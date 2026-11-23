@@ -1,0 +1,25 @@
+{
+  "scope": "Read-only spans of the two retained real reviewer calls; no new inference",
+  "rows": [
+    {
+      "profile": "raon-nano",
+      "turn_id": "chat-turn-8daeab6a-d655-4ae4-a7d7-f622c39ba211",
+      "queue_ms": 50,
+      "owner_and_compiler_ms": 2010,
+      "native_and_finalization_ms": 4904,
+      "total_server_ms": 6964,
+      "output_tokens": 192,
+      "performance_benchmark": false
+    },
+    {
+      "profile": "raon-mini",
+      "turn_id": "chat-turn-7fd29a59-06c9-42e3-a38f-c801bfbadcd1",
+      "queue_ms": 54,
+      "owner_and_compiler_ms": 2053,
+      "native_and_finalization_ms": 6584,
+      "total_server_ms": 8691,
+      "output_tokens": 168,
+      "performance_benchmark": false
+    }
+  ]
+}

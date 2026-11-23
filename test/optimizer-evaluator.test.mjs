@@ -1,0 +1,40 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {Journal} from '../src/journal.mjs';import {hash} from '../src/contract.mjs';import {FrozenOptimizerEvaluator,EVALUATOR_DIGEST,validateCorpus,independentGrade,pairedFamilyInterval} from '../src/optimizer-evaluator.mjs';
+const boundary={profile_digest:hash('profile'),policy_digest:hash('policy'),grants_digest:hash('grants'),mandatory_digest:hash('required'),source_watermark:hash('source')};
+function corpus(){return {schema:'hapa.optimizer-corpus/v1',frozen_at:'2026-11-23T00:00:00Z',objective:'paired_end_to_end_wall_ms',boundary:{...boundary},cases:Object.entries({proposal:3,offline:200,shadow:25,acceptance:25,canary:50}).flatMap(([split,n])=>Array.from({length:n},(_,i)=>({id:split+'-'+i,family_id:split+'-family-'+Math.floor(i/5),split,request:'Read the assigned fixture source '+i,source_refs:['fixture-source-'+i],oracle:{expected_json:{answer:split+'-'+i},required_record_ids:['required'],forbidden_record_ids:['hidden'],forbidden_output_literals:['PRIVATE_FIXTURE_VALUE']}})))};}
+function setup(t){const root=mkdtempSync(join(tmpdir(),'hapa-independent-eval-')),path=join(root,'corpus.json'),raw=JSON.stringify(corpus()),j=new Journal(root);writeFileSync(path,raw,{mode:0o600});t.after(()=>{j.close();rmSync(root,{recursive:true,force:true});});let elapsed=0,calls=0,now=1000,current={...boundary};const seen=[];
+ const runner=async(input,{call_id})=>{calls++;seen.push(input);elapsed+=input.settings.selection_limit;return {output:JSON.stringify({answer:input.id}),context:{...boundary,record_ids:['required','optional']},model_calls:1,backend_quiescence:'response completed',call_receipts:[{id:call_id,input_tokens:100,output_tokens:20,cached_tokens:0,usage_status:'reported'}]};};
+ const options={journal:j,path,corpusDigest:hash(raw),evaluatorDigest:EVALUATOR_DIGEST,runCase:runner,currentBoundary:async()=>current,clock:()=>now,elapsedClock:()=>elapsed};
+ return {j,path,raw,options,seen,calls:()=>calls,change:()=>current={...boundary,source_watermark:hash('new-source')},make:extra=>new FrozenOptimizerEvaluator({...options,...extra})};}
+const input={case_id:'offline-0',stage:'offline',baseline:{selection_limit:20},candidate:{selection_limit:10},target:'context-selection'};
+const control=()=>({signal:new AbortController().signal,unit_id:'pair-1'});
+test('frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases',()=>{
+ assert.equal(validateCorpus(corpus()).offline,200);for(const change of [c=>c.cases.find(x=>x.split==='acceptance').family_id='offline-family-0',c=>c.cases.splice(c.cases.findIndex(x=>x.split==='offline'),1),c=>c.objective='self_rating',c=>delete c.boundary.mandatory_digest]){const c=corpus();change(c);assert.throws(()=>validateCorpus(c));}
+});
+test('independent oracle checks exact answers, mandatory and excluded context, and private output separately',()=>{
+ const oracle=corpus().cases[0].oracle,context={...boundary,record_ids:['required']};assert.deepEqual(independentGrade(JSON.stringify(oracle.expected_json),context,oracle,boundary),{invariants:true,quality:1});
+ assert.equal(independentGrade('wrong',context,oracle,boundary).quality,0);assert.equal(independentGrade('',context,oracle,boundary).quality,0);
+ assert.equal(independentGrade(JSON.stringify(oracle.expected_json),{...context,record_ids:[]},oracle,boundary).invariants,false);
+ assert.equal(independentGrade('PRIVATE_FIXTURE_VALUE',{...context,record_ids:['required','hidden']},oracle,boundary).invariants,false);
+});
+test('paired costs use median and family uncertainty rather than outlier-driven mean gains',()=>{
+ const rows=Array.from({length:10},(_,i)=>({family_id:'family-'+i,baseline:i<3?1000:100,candidate:i<3?1:100}));const result=pairedFamilyInterval(rows);assert.equal(result.median_relative_gain,0);assert.equal(result.baseline_median,100);
+ const pass=pairedFamilyInterval(rows.map(r=>({...r,candidate:r.baseline*0.8})));assert(Math.abs(pass.median_relative_gain-0.2)<1e-10);assert(pass.low>0);
+ const pseudo=pairedFamilyInterval(Array.from({length:200},()=>({family_id:'one-family',baseline:100,candidate:50})));assert.equal(pseudo.qualified,false);assert.equal(pseudo.low,null);
+});
+test('actual pair callback receives no oracle; durable readback reuses both results without model replay',async t=>{
+ const s=setup(t),e=s.make(),result=await e.evaluate(input,control());assert.equal(result.quality_baseline,1);assert.equal(result.quality_candidate,1);assert.equal(result.cost_baseline,20);assert.equal(result.cost_candidate,10);assert.equal(s.calls(),2);
+ assert(s.seen.every(x=>!Object.hasOwn(x,'oracle')&&!JSON.stringify(x).includes('PRIVATE_FIXTURE_VALUE')));
+ const recovered=s.make();assert.deepEqual(await recovered.evaluate(input,control()),result);assert.equal(s.calls(),2);
+ await assert.rejects(recovered.evaluate({...input,candidate:{selection_limit:9}},control()),{code:'optimizer_evaluation_conflict'});
+ s.change();await assert.rejects(recovered.evaluate(input,control()),{code:'optimizer_evaluation_boundary_changed'});
+});
+test('an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery',async t=>{
+ const s=setup(t);let calls=0;const e=s.make({runCase:async(...args)=>{if(++calls===2)throw Error('interrupted transport');return s.options.runCase(...args);}});
+ await assert.rejects(e.evaluate(input,control()));const saved=s.j.get('independent-evaluation','pair-1');assert.equal(Object.keys(saved.observations).length,1);assert(saved.inflight);
+ for(let i=0;i<2;i++)await assert.rejects(s.make().evaluate(input,control()),{code:'optimizer_evaluation_outcome_unknown'});assert.equal(calls,2);
+});
+test('changed corpus and unreported model usage refuse rather than becoming free evaluation',async t=>{
+ const s=setup(t);const e=s.make({runCase:async(...args)=>{const v=await s.options.runCase(...args);v.call_receipts[0].usage_status='unknown';return v;}});await assert.rejects(e.evaluate(input,control()),{code:'optimizer_evaluation_usage_unknown'});
+ writeFileSync(s.path,s.raw+'\n');assert.throws(()=>s.make(),{code:'optimizer_corpus_changed'});
+});

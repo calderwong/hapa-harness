@@ -79,12 +79,10 @@ all child handles are awaited and temporary directories removed. Read
 [evidence](evidence/RESULTS.json), [build state](docs/BUILD_STATE.md),
 [operations](docs/OPERATIONS.md), and [source decisions](docs/DECISIONS.md).
 
-The semantic context compiler and the original optimizer fixture library have independent
-fixture tests for visibility, correction retention, revision conflicts, trigger
-deduplication, protected evaluator boundaries, canary requirements and rollback.
-They are not wired to qualified reviewers or production context. No measured
-model improvement, fast-answer benchmark, full T12 owner/backup recovery, native
-worker qualification, complete UI acceptance or game release is claimed.
+Fixture tests cover context visibility, corrections, revision conflicts, optimizer
+boundaries, canary requirements and rollback. They do not establish full-release
+recovery, useful-answer benchmarks, two measured improvements, game integration
+or human acceptance. See [current build state](docs/BUILD_STATE.md).
 
 ## Ownership and attribution
 
@@ -111,8 +109,7 @@ read binding cannot authorize capture. See the owner's `docs/HARNESS_CAPTURE.md`
 Never point a fixture-identity stream at Red's real namespace.
 
 The actual owner CLI passed disposable-database qualification, including two
-SIGKILLs after source commit but before acknowledgment. Native worker, real
-namespace migration/shared policy and live deployment remain separate work.
+SIGKILLs after source commit but before acknowledgment. Native worker and shared-namespace release acceptance remain separate work.
 Integration tests use `HAPA_CAPTURE_OWNER_SCRIPT` when the owner is installed
 elsewhere; absent owner source is reported as skipped, not a passing integration.
 
@@ -201,22 +198,17 @@ It queues into the same Pi session and fences obsolete tool calls. Already
 completed effects remain history. Steering is bounded by the run’s original
 lease/tool limits; it does not authorize another process or reset the budget.
 
-The worker profile adapts LM Studio virtual-model configuration only. Qwen’s
-weights/tokenizer remain upstream Qwen; the installed4bit conversion is from
-lmstudio-community. The original model and its defaults are unchanged.
-[LM Studio’s model.yaml specification](https://lmstudio.ai/docs/app/modelyaml)
-describes the custom Jinja fields used by this local profile. See the retained
-runtime/tokenizer evidence for the actual qualification boundary.
+The worker adapts [LM Studio virtual-model configuration](https://lmstudio.ai/docs/app/modelyaml).
+Qwen weights/tokenizer and the lmstudio-community4bit conversion remain upstream;
+the original model defaults are unchanged. See [provenance](docs/UPSTREAM_PROVENANCE.md).
 
-Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. A settled failed/stopped task needs a qualified checkpoint and unchanged context, profile, source and owner authority. One successor is admitted per attempt. Native history and the original artifact are preserved; completed writes are not repeated. Three total attempts share at most12model turns,24tool calls and2700seconds, with each lease further bounded. Unknown outcomes, pending tools, changed bindings and old unqualified checkpoints require reconciliation. SDK transport termination does not prove model-server quiescence.
+Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. Only settled failed/stopped tasks with qualified checkpoints and unchanged source/owner bindings can resume. Completed effects are retained. Three attempts share12model turns,24tool calls and2700seconds. Unknown effects require reconciliation; SDK cancellation does not prove model-server quiescence. See [operations](docs/OPERATIONS.md).
 
-Credential capture is an explicit limited mode. Recognized provider tokens,
-private keys, bearer tokens and labelled credentials are refused before task
-admission or context transport. Native responses are checked as bounded complete
-messages before Pi persists them or invokes tools; token deltas are not forwarded.
-Excluded output leaves metadata and available usage, never the credential body.
-Arbitrary unlabelled secrets remain unqualified. Existing source memories are not
-rewritten by this boundary; a credential-bearing required context refuses.
+Credential capture remains limited: recognized tokens, keys and labelled secrets
+refuse before transport/persistence, and native responses are checked before
+capture or tool effects. Arbitrary unlabelled secrets remain unqualified.
+Credential-bearing required context refuses; original memories are not rewritten.
+See [operations](docs/OPERATIONS.md) for the declared capture boundaries.
 
 ## Shared memory
 
@@ -276,8 +268,12 @@ on rollback. An interrupted or unsettled host call stays held without replay.
 A host-bound live selection can affect optional retrieval/selection only; required
 persona, history, corrections, skills and authority remain mandatory.
 
-Tests qualify the stage engine with synthetic receipts and simulated time, not
-F06, real model improvements, or a one-hour live canary. The fresh linked second
-experiment, qualified production reviewer/evaluator, automatic scheduling, and
-model/resource accounting remain unfinished. `measured_release_improvements`
-therefore remains unknown.
+Tests qualify the engine with synthetic receipts and simulated time. A host-enabled
+controller implements bounded substantive-turn and daily off-peak triggers using
+the existing supervisor timer. The frozen evaluator protects independent oracles
+and uses paired task-family uncertainty for the required median improvement.
+A local native reviewer can draft bounded settings changes; no-op drafts refuse,
+and abstentions remain counted experiments. Automatic reviews remain disabled
+without a qualified production host and frozen workload. Actual F06/T31, two
+measured improvements, native foreground preemption and full cost/amortization
+remain unpassed. See [current delivery state](docs/BUILD_STATE.md).

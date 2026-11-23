@@ -1,0 +1,25 @@
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (18.732167ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.606542ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (5.967708ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (41.458667ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (49.850834ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (19.282666ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (7.976458ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (6.54225ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (20.186792ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (405.245ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (341.59025ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.681541ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (341.5115ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (37.146833ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (6.404292ms)
+(node:72122) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1328.758833

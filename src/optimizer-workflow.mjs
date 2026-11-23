@@ -1,4 +1,5 @@
 import {exact,identifier,text,hash,id,fail} from './contract.mjs';
+import {pairedFamilyInterval} from './optimizer-evaluator.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 
 // These are host acceptance rules, never fields supplied by a reviewer or API.
@@ -22,7 +23,7 @@ export function proposalDiff(value,target,baseline=null){
 }
 function validateManifest(host){
  const m=host.manifest;
- exact(m,['version','integration','evaluator_digest','policy_digest','grants_digest','budget_digest','proposal_ids','offline_ids','shadow_ids','holdout_ids','dataset_digest']);
+ exact(m,['version','integration','evaluator_digest','policy_digest','grants_digest','budget_digest','proposal_ids','offline_ids','shadow_ids','holdout_ids','dataset_digest','case_families','canary_ids']);
  if(m.version!==1||!['live-owner','disposable-fixture'].includes(m.integration))fail('optimizer_manifest_invalid');
  for(const key of ['evaluator_digest','policy_digest','grants_digest','budget_digest','dataset_digest'])if(!digest(m[key]))fail('optimizer_manifest_invalid');
  if(m.policy_digest!==hash(REVIEW_POLICY))fail('optimizer_policy_mismatch');
@@ -32,6 +33,11 @@ function validateManifest(host){
  }
  if(m.offline_ids.length<REVIEW_POLICY.offlineMin)fail('optimizer_offline_cohort_too_small');
  if(m.offline_ids.length+m.shadow_ids.length+m.holdout_ids.length>350)fail('optimizer_cohort_reservation_bound');
+ if(m.integration==='live-owner'){
+  if(!Array.isArray(m.canary_ids)||m.canary_ids.length<50||m.canary_ids.length>2000||!m.case_families||typeof m.case_families!=='object'||Array.isArray(m.case_families))fail('optimizer_live_families_required');
+  const families=new Map();for(const key of ['proposal_ids','offline_ids','shadow_ids','holdout_ids','canary_ids']){const cohort=new Set();for(const caseId of m[key]){identifier(caseId);if(key==='canary_ids'){if(seen.has(caseId))fail('optimizer_dataset_overlap');seen.add(caseId);}const family=m.case_families[caseId];identifier(family);if(families.has(family)&&families.get(family)!==key)fail('optimizer_family_overlap');families.set(family,key);cohort.add(family);}if(key!=='proposal_ids'&&cohort.size<5)fail('optimizer_independent_families_required');}
+  if(Object.keys(m.case_families).length!==seen.size)fail('optimizer_family_manifest_mismatch');
+ }
  if(!digest(host.revision))fail('optimizer_host_revision_required');
  for(const method of ['current','review','evaluate','canaryReceipt'])if(typeof host[method]!=='function')fail('optimizer_host_incomplete');
  return Object.freeze(copy(m));
@@ -189,12 +195,10 @@ export class OptimizerWorkflow {
  stageIds(stage){return this.manifest[stage==='acceptance'?'holdout_ids':stage+'_ids'];}
  completeStage(job,stage,candidate){
   const rows=this.j.all('review-observation').filter(r=>r.job_id===job.id&&r.candidate_id===candidate.id&&r.stage===stage);
-  const n=rows.length,deltas=rows.map(r=>r.cost_baseline?r.cost_candidate/r.cost_baseline:NaN),gains=deltas.map(x=>1-x);
-  const mean=gains.reduce((a,b)=>a+b,0)/n,variance=gains.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n-1);
-  const quality=rows.reduce((a,r)=>a+r.quality_candidate-r.quality_baseline,0)/n;
-  const low=mean-1.96*Math.sqrt(variance/n);
-  const pass=n===this.stageIds(stage).length&&rows.every(r=>r.invariants)&&Number.isFinite(mean)&&quality>=-0.01&&mean>=0.1&&low>0;
-  candidate[stage]={n,quality_delta:quality,relative_gain:mean,paired_interval_low:low,method:'normal paired mean interval; distribution qualification remains host responsibility',passed:pass};
+  const n=rows.length,quality=rows.reduce((a,r)=>a+r.quality_candidate-r.quality_baseline,0)/n;
+  let stats;try{stats=pairedFamilyInterval(rows.map(r=>({family_id:this.manifest.case_families?.[r.case_id]??r.case_id,baseline:r.cost_baseline,candidate:r.cost_candidate})),{minimumFamilies:this.manifest.integration==='live-owner'?5:2});}catch{stats={qualified:false,median_relative_gain:null,low:null};}
+  const pass=n===this.stageIds(stage).length&&rows.every(r=>r.invariants)&&rows.some(r=>r.quality_baseline>0&&r.quality_candidate>0)&&quality>=-0.01&&stats.qualified&&stats.median_relative_gain>=0.1&&stats.low>0;
+  candidate[stage]={n,quality_delta:quality,median_relative_gain:stats.median_relative_gain,paired_interval_low:stats.low,statistics:stats,passed:pass};
   if(!pass){candidate.state='rejected';candidate.reason=stage+'_gate';this.nextCandidate(job);return;}
   if(stage==='offline'){job.state='shadow';candidate.state='shadow';}
   else if(stage==='shadow'){job.state='acceptance';candidate.state='acceptance';}
@@ -209,20 +213,20 @@ export class OptimizerWorkflow {
    const key=hash({job_id:jobId,task_id:taskId}),prior=this.j.get('review-canary',key);if(prior)return prior;
    try{this.current(job);}catch(e){this.closeState(job,'rolled-back',e.code);return {sampled:true,rollback:true};}
    const r=this.host.canaryReceipt(taskId,job);assertSecretFree(r);
-   exact(r,['id','task_id','job_id','candidate_id','evaluator_digest','invariants','quality_delta','objective_gain','completed_at','configuration_digest']);
+   exact(r,['id','task_id','job_id','candidate_id','evaluator_digest','invariants','quality_delta','objective_gain','completed_at','configuration_digest','case_id','family_id','cost_baseline','cost_candidate']);
    const candidate=job.candidates.find(c=>c.id===job.selected_candidate);
    if(r.task_id!==taskId||r.job_id!==job.id||r.candidate_id!==candidate.id||r.evaluator_digest!==this.manifest.evaluator_digest||r.configuration_digest!==hash({...job.base_settings,...candidate.diff})||!r.id||
     !boundedNumber(r.completed_at,job.canary.started_at,this.clock())||typeof r.invariants!=='boolean'||!boundedNumber(r.quality_delta,-1,1)||!boundedNumber(r.objective_gain,-1e12,1e12))fail('optimizer_canary_receipt_invalid');
-   if(this.j.all('review-canary').some(x=>x.receipt.id===r.id))fail('optimizer_duplicate_canary_receipt');
+   if(this.manifest.integration==='live-owner'&&(!this.manifest.canary_ids.includes(r.case_id)||this.manifest.case_families[r.case_id]!==r.family_id||!boundedNumber(r.cost_baseline,0.000001,1e12)||!boundedNumber(r.cost_candidate,0,1e12)||Math.abs(r.objective_gain-(1-r.cost_candidate/r.cost_baseline))>1e-9))fail('optimizer_canary_measurement_invalid');
+   if(this.j.all('review-canary').some(x=>x.receipt.id===r.id||(this.manifest.integration==='live-owner'&&x.job_id===job.id&&x.receipt.case_id===r.case_id)))fail('optimizer_duplicate_canary_receipt');
    this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-canary',{id:key,job_id:jobId,task_id:taskId,sampled:true,receipt:copy(r)});
-   job.canary.completed++;const ok=r.invariants&&r.quality_delta>=-0.01&&r.objective_gain>=0;
+   job.canary.completed++;const ok=r.invariants&&r.quality_delta>=-0.01;
    if(!ok){job.canary.failed++;this.closeState(job,'rolled-back','canary_regression');}
    else if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)this.closeState(job,'held','canary_window_expired');
    else if(job.canary.completed>=REVIEW_POLICY.canaryMin&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryMs){
-    const samples=this.j.all('review-canary').filter(x=>x.job_id===job.id).map(x=>x.receipt.objective_gain),mean=samples.reduce((a,b)=>a+b,0)/samples.length;
-    const variance=samples.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,samples.length-1),low=mean-1.96*Math.sqrt(variance/samples.length);
-    job.canary.relative_gain=mean;job.canary.paired_interval_low=low;
-    if(mean<0.1||low<=0){this.closeState(job,'held','canary_objective_insufficient');return this.j.get('review-canary',key);}
+    const samples=this.j.all('review-canary').filter(x=>x.job_id===job.id).map(x=>({family_id:x.receipt.family_id??x.task_id,baseline:x.receipt.cost_baseline??1,candidate:x.receipt.cost_candidate??(1-x.receipt.objective_gain)}));
+    const stats=pairedFamilyInterval(samples);job.canary.median_relative_gain=stats.median_relative_gain;job.canary.paired_interval_low=stats.low;job.canary.statistics=stats;
+    if(!stats.qualified||stats.median_relative_gain<0.1||stats.low<=0){this.closeState(job,stats.qualified&&stats.high<0?'rolled-back':'held',stats.qualified&&stats.high<0?'canary_median_regression':'canary_objective_insufficient');return this.j.get('review-canary',key);}
     const old=this.j.get('review-configuration',job.target+':'+job.mount_id);
     if((old?.revision??0)!==job.base_revision)fail('optimizer_promotion_conflict',undefined,409);
     this.j.put('review-configuration',{id:job.target+':'+job.mount_id,revision:job.base_revision+1,settings:{...job.base_settings,...candidate.diff},previous:old??{revision:job.base_revision,settings:job.base_settings},job_id:job.id,manifest_digest:job.manifest_digest});

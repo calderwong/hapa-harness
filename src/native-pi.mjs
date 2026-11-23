@@ -14,6 +14,11 @@ function durable(path,value){const next=path+'.pending';writeFileSync(next,canon
 function privateRoot(path){mkdirSync(path,{recursive:true,mode:0o700});const st=lstatSync(path);if(!st.isDirectory()||st.isSymbolicLink()||(st.mode&0o077)||st.uid!==process.getuid())fail('private_native_root_required');}
 function artifact(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const st=fstatSync(fd);if(!st.isFile()||st.size>16384)fail('native_artifact_bound');return readFileSync(fd,'utf8');}finally{closeSync(fd);}}
 
+export function inspectNativeSource(source){
+ if(!source||typeof source.path!=='string'||!source.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(source.sha256))fail('native_source_binding');identifier(source.id);
+ const body=artifact(source.path);assertSecretFree(body);if(hash(body)!==source.sha256)fail('native_source_changed');return {source_id:source.id,digest:source.sha256,bytes:Buffer.byteLength(body)};
+}
+
 // One SDK session, no child processes and no built-in shell, filesystem,
 // package, extension, delegation or discovery tools. Native Pi owns its loop.
 export class NativePi {

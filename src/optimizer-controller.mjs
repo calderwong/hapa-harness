@@ -23,7 +23,7 @@ export class OptimizerController {
   });}
  }
  status(){return {enabled:this.enabled,configured:Boolean(this.config),policy:SCHEDULE_POLICY,window:this.config??null,
-  state:this.closed?'closed':!this.enabled?'disabled':this.running?'running':this.reason?'parked':'ready',reason:this.fault??this.reason??(!this.w.host?'qualified_host_unavailable':!this.config?.enabled?'host_schedule_not_enabled':null),
+  state:this.closed?'closed':!this.enabled?'disabled':this.running?'running':this.reason||this.fault?'parked':'ready',reason:this.fault??this.reason??(!this.w.host?'qualified_host_unavailable':!this.config?.enabled?'host_schedule_not_enabled':null),
   attempts:this.j.all('review-controller-attempt'),accounting:this.accounting()};}
  noteForeground(){if(!this.w.host||this.closed)return;this.j.transaction(()=>{const s=this.j.get('review-controller','state')??{id:'state',cursor:0};this.j.capacity({bytes:8192,events:0,control:true});this.j.put('review-controller',{...s,last_foreground_at:this.clock()});});}
  accounting(){const rows=this.j.all('review-unit-account');return {units:rows.length,settled:rows.filter(x=>x.state==='settled').length,unknown:rows.filter(x=>x.state!=='settled').length,

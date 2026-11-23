@@ -52,5 +52,5 @@ test('disabled or absent host never scans or starts work; explicit close prevent
 });
 test('unknown scheduler faults latch durably rather than retrying every timer tick',async t=>{
  const s=setup(t);let scans=0;s.c.scan=()=>{scans++;throw Object.assign(new Error('unavailable owner'),{code:'owner_unavailable'});};await s.c.tick();s.advance(1000);await s.c.tick();assert.equal(scans,1);
- s.restart();await s.c.tick();assert.equal(s.c.status().reason,'owner_unavailable');assert.equal(s.calls(),0);
+ s.restart();await s.c.tick();assert.equal(s.c.status().reason,'owner_unavailable');assert.equal(s.c.status().state,'parked');assert.equal(s.calls(),0);
 });

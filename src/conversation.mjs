@@ -1,5 +1,5 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
-import {NativePi} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
+import {NativePi,inspectNativeSource} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
@@ -36,6 +36,7 @@ export class Conversation {
   if(input.shared_namespace_ids!==undefined&&(!Array.isArray(input.shared_namespace_ids)||input.shared_namespace_ids.length>2||new Set(input.shared_namespace_ids).size!==input.shared_namespace_ids.length))fail('shared_namespace_selection_invalid');input.shared_namespace_ids?.forEach(identifier);
   if(kind==='worker'){if(!this.config.worker)fail('native_worker_unavailable',undefined,503);if(input.conversation_id)fail('worker_conversation_not_supported');}
   return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:kind,...input}),()=>{
+   if(kind==='worker')inspectNativeSource(this.config.worker.source);
    const route=routeTurn({input,kind,config:this.config});
    const mount=this.rt.mount(input.mount_id);if(mount.fixture||mount.avatar_id!==this.owner.config.avatarId)fail('real_owner_mount_required');
    const cid=input.conversation_id??id('red-conversation');identifier(cid);let conversation=this.rt.j.get('red-conversation',cid);

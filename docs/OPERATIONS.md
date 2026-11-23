@@ -285,7 +285,7 @@ usage stays unknown-reserved, never zero. Interrupted/unsettled calls retain an
 unknown duty hold with no time-based expiration. Provider-token cost and accepted
 useful-task amortization remain unknown until an actual host supplies independent
 complete accounting; one host unit can contain calls whose detail the host must
-expose. These records alone do not qualify M19/T28.
+expose. These records alone do not qualify M20/T28.
 
 While foreground work waits, no optimizer unit starts and the active unit gets
 cooperative cancellation. For the minute after foreground activity, conservative
@@ -327,3 +327,46 @@ Nano's window overlapped disposable runtime tests; Mini's did not. Neither is an
 F01 benchmark. The SDK's nominal local zero-price table does not measure GPU,
 energy or amortized resource cost. Tests qualify the new wrapper/parser, while
 these two live calls qualify the existing native proposal transport separately.
+
+## Frozen independent evaluation
+
+`FrozenOptimizerEvaluator` admits a private bounded1MiB corpus only with exact
+corpus and evaluator-code SHA256 pins. Its objective is predeclared paired
+end-to-end wall time. At least200offline cases, disjoint proposal/shadow/acceptance/
+canary families, at least50canary cases, and at least five independent families
+per evaluated split are required. Offline+shadow+acceptance are capped at350;
+the complete corpus is capped at1000cases. No actual release corpus or production
+model-task callback has been installed yet; generated test data is fixture proof.
+
+Only case request/source references and the approved settings reach the model
+callback. Independent expected JSON, protected/excluded record lists and forbidden
+output checks remain inside the frozen evaluator. Mandatory context, policy,
+grants, profile and source watermark digests must match for both paired calls.
+Each native call must supply distinct receipts, known input/output usage and
+completed-response evidence. Unknown usage/quiescence holds rather than becoming
+free work. The host callback still owns complete actual I/O capture and may not
+substitute model-written scores or measured spans.
+
+Case order is deterministically counterbalanced. Actual callback wall time includes
+context preparation and model work; the small independent grading step is separate.
+The existing journal persists pair intent, each lane's result and final receipt.
+Completed pairs reuse their exact original results; a pending uncertain native
+call holds across repeated restarts without replaying either lane. Each mutation
+charges the supplied reservation/shared runtime cap (32KiB ordinary,64KiB result);
+there are no new children, timers, model starts, source-body mirrors or databases.
+This module does not enable a full benchmark or bypass its aggregate admission.
+Before live scale, the concrete host must reserve complete model-I/O and evaluation
+capture for its entire selected cohort, including first use and failed calls.
+
+M22's objective is now median cost reduction, not mean relative gain. Offline,
+shadow, acceptance and canary gates use a deterministic2000-resample paired
+whole-family bootstrap of `1 - median(candidate) / median(baseline)`, requiring
+≥10%median improvement, a positive95%interval lower bound, preserved accepted-task
+rate and all invariants. All-incorrect paired results cannot qualify. Live hosts
+must bind case/family IDs and frozen canary cases; repeated canary case receipts
+cannot inflate evidence. Synthetic stage fixtures retain their explicit status.
+A single slower cost observation is not an aggregate regression: invariant or
+quality failures fence immediately; independently significant median cost
+regression rolls back, while insufficient improvement holds unpromoted.
+This fixes an acceptance-calculation mismatch; it is not evidence of an actual
+improvement. Overall optimizer/cache/first-use amortization remains a separate gate.

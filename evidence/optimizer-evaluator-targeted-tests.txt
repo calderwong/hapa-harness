@@ -1,0 +1,77 @@
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (18.058708ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.730084ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (6.32975ms)
+✖ actual pair callback receives no oracle; durable readback reuses both results without model replay (5.336666ms)
+✖ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (4.568667ms)
+✖ changed corpus and unreported model usage refuse rather than becoming free evaluation (4.234042ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (9.370167ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (6.64625ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (20.465833ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (453.201416ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (340.363041ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (8.849417ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (346.956667ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (9.086416ms)
+(node:71961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1253.355917
+
+✖ failing tests:
+
+test at test/optimizer-evaluator.test.mjs:25:1
+✖ actual pair callback receives no oracle; durable readback reuses both results without model replay (5.336666ms)
+  Error: optimizer_corpus_boundary_invalid
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at validateCorpus (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:16:99)
+      at new FrozenOptimizerEvaluator (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:57:37)
+      at Object.make (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:8:131)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:26:23)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12) {
+    code: 'optimizer_corpus_boundary_invalid',
+    status: 400
+  }
+
+test at test/optimizer-evaluator.test.mjs:32:1
+✖ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (4.568667ms)
+  Error: optimizer_corpus_boundary_invalid
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at validateCorpus (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:16:99)
+      at new FrozenOptimizerEvaluator (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:57:37)
+      at Object.make (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:8:131)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:33:41)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12) {
+    code: 'optimizer_corpus_boundary_invalid',
+    status: 400
+  }
+
+test at test/optimizer-evaluator.test.mjs:37:1
+✖ changed corpus and unreported model usage refuse rather than becoming free evaluation (4.234042ms)
+  Error: optimizer_corpus_boundary_invalid
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at validateCorpus (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:16:99)
+      at new FrozenOptimizerEvaluator (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-evaluator.mjs:57:37)
+      at Object.make (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:8:131)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-evaluator.test.mjs:38:29)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12) {
+    code: 'optimizer_corpus_boundary_invalid',
+    status: 400
+  }

@@ -44,7 +44,8 @@ test('full synthetic stage engine preserves 200 validation plus disjoint shadow 
  const s=setup(t),job=await toCanary(s),tasks=sampled(s.workflow,job.id);
  assert.equal(s.rt.j.all('review-observation').length,208);
  const stored=s.workflow.require(job.id);assert.equal(stored.candidates[0].acceptance.n,4);assert.equal(stored.candidates[0].offline.n,200);
- for(const task of tasks.slice(0,50)){s.canary(job,task);s.canary(job,task);}
+ for(const task of tasks.slice(0,50)){const extra=task===tasks[0]?{objective_gain:-0.1}:{};s.canary(job,task,extra);s.canary(job,task,extra);}
+ // A single slower sample is not an aggregate median regression.
  assert.equal(s.workflow.require(job.id).canary.completed,50);assert.equal(s.workflow.require(job.id).state,'canary');
  s.advance(3600000);s.canary(job,tasks[50]);assert.equal(s.workflow.require(job.id).state,'promoted');
  const config=s.rt.j.get('review-configuration','context-selection:'+s.mount.id);assert.equal(config.revision,1);assert.equal(config.settings.selection_limit,8);
@@ -77,4 +78,10 @@ test('restart converts persisted inflight work to held without replay; foregroun
 test('reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate',async t=>{
  const s=setup(t);s.host.review=async()=>({candidates:[],usage:{input:10,output:5},call_receipt:{id:'abstention',profile_digest:s.host.reviewer.digest}});const job=s.start();const settled=await s.workflow.step({job_id:job.id});assert.equal(settled.state,'rejected');assert.equal(settled.reason,'reviewer_abstained');assert.equal(settled.model_calls,1);assert.equal(s.rt.j.all('review-unit-account')[0].state,'settled');assert.equal(s.rt.j.reservations().bytes,0);
  assert.throws(()=>proposalDiff({selection_limit:10},'context-selection',{selection_limit:10}),{code:'optimizer_noop_proposal'});
+});
+test('live acceptance requires frozen disjoint families and explicit canary cases',t=>{
+ const s=setup(t),m={...structuredClone(s.host.manifest),integration:'live-owner',canary_ids:Array.from({length:50},(_,i)=>'canary-'+i)};m.shadow_ids.push('shadow-5');m.holdout_ids.push('held-5');
+ m.case_families=Object.fromEntries(['proposal_ids','offline_ids','shadow_ids','holdout_ids','canary_ids'].flatMap(k=>m[k].map(id=>[id,'family-'+id])));
+ assert.doesNotThrow(()=>new OptimizerWorkflow(s.rt,{host:{...s.host,manifest:m}}));
+ m.case_families['held-1']=m.case_families['validation-0'];assert.throws(()=>new OptimizerWorkflow(s.rt,{host:{...s.host,manifest:m}}),{code:'optimizer_family_overlap'});
 });
