@@ -1,0 +1,7 @@
+{
+  "scope": "Read-only SDK1.5.0 rendering/tokenization of synthetic context; no inference",
+  "model": "hapa-harness-qwen27-worker-64k",
+  "formatted": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.\n\nSynthetic template diagnostic. No actions.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+  "token_count": 64,
+  "digest": "271f3556a45fb3b027625cb715c72ca2b778fb84594646b2416d584051e739f9"
+}

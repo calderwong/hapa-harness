@@ -368,7 +368,9 @@
       "runtime": {
         "backend": "LM Studio MLX",
         "version": "1.10.1",
-        "app": "0.4.13+1"
+        "app": "0.4.13+1",
+        "virtual_model": "hapa/qwen27-worker",
+        "virtual_model_sha256": "ab9c58dc050ab288fa4b6cf276c00ef45b6f673c84a5726d11710f9416742b14"
       },
       "license": "Apache-2.0",
       "artifacts": [
@@ -446,7 +448,12 @@
       "thinking": false,
       "tools": [],
       "execution_qualification": "offline context preparation only; native tool envelope and execution unqualified",
-      "tokenizer_runtime": "transformers==5.20.2"
+      "tokenizer_runtime": "transformers==5.20.2",
+      "template_variables": {
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "wire_normalization": "lmstudio-openai-tools/v1"
     }
   ]
 }

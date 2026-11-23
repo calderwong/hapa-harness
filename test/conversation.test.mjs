@@ -47,4 +47,12 @@ test('real-identity worker controller mounts skills, measures every native tool 
  assert.equal(turn.state,'worker-finished',JSON.stringify(turn));assert.equal(measured,4);assert.equal(calls,4);assert.deepEqual(builds[0].skillIds,['fixture-skill']);assert.equal(builds[0].toolGrants.length,3);
  assert.equal(turn.verification.status,'artifact_readback_verified');assert.equal((await controller.readArtifact({turn_id:turn.id})).body,'Derived artifact\n');
  writeFileSync(join(root,'state','native',turn.run_id,'result.txt'),'tampered');await assert.rejects(controller.readArtifact({turn_id:turn.id}),{code:'native_artifact_changed'});
+ // Controller receipt semantics use a synthetic transport here; the separate
+ // native SDK test proves actual queue delivery and stale-effect fencing.
+ const original=controller.worker;let submissions=0;controller.worker={canSteer:()=>true,steer:async()=>{submissions++;},stop:()=>{},close:async()=>{}};
+ rt.j.put('chat-turn',{...turn,state:'running',generation:1});
+ const guidance={request_id:'guidance-one',turn_id:turn.id,expected_generation:1,text:'Use the revised objective.'};
+ const acceptedGuidance=await controller.steer(guidance);assert.equal(acceptedGuidance.delivery,'native-queued');assert.equal(acceptedGuidance.generation,2);
+ assert.deepEqual(await controller.steer(guidance),acceptedGuidance);assert.equal(submissions,1);
+ await assert.rejects(controller.steer({...guidance,request_id:'stale-guidance'}),{code:'generation_conflict'});assert.equal(submissions,1);controller.worker=original;
 });

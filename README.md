@@ -190,3 +190,15 @@ manifest with exact Avatar, skill entrypoint/dependency IDs and SHA256-pinned
 UTF8 documents. Context preparation accepts optional `skill_ids`; required
 procedure bodies are complete or the build refuses. A procedure cannot grant
 execution authority. Source changes require explicit host requalification.
+
+Native steering uses `native-steer {"request_id":"ID","turn_id":"TURN_ID","expected_generation":1,"text":"Updated instruction"}` or **Steer file task**.
+It queues into the same Pi session and fences obsolete tool calls. Already
+completed effects remain history. Steering is bounded by the run’s original
+lease/tool limits; it does not authorize another process or reset the budget.
+
+The worker profile adapts LM Studio virtual-model configuration only. Qwen’s
+weights/tokenizer remain upstream Qwen; the installed4bit conversion is from
+lmstudio-community. The original model and its defaults are unchanged.
+[LM Studio’s model.yaml specification](https://lmstudio.ai/docs/app/modelyaml)
+describes the custom Jinja fields used by this local profile. See the retained
+runtime/tokenizer evidence for the actual qualification boundary.

@@ -1,0 +1,14 @@
+{
+  "relationship": "Adapted local virtual model configuration; original Qwen weights and tokenizer unchanged",
+  "upstream_config": "/Users/calderwong/.lmstudio/hub/models/qwen/qwen3.8-27b/model.yaml",
+  "upstream_sha256": "792da9bd63eaefe1db045ddd142e1e20f2593bed06d5786f047383b336c33793",
+  "derived_sha256": "ab9c58dc050ab288fa4b6cf276c00ef45b6f673c84a5726d11710f9416742b14",
+  "changes": [
+    "distinct local virtual identity",
+    "only installed 4bit source",
+    "enableThinking default false",
+    "preserveThinking default false",
+    "reasoningEffort default medium"
+  ],
+  "execution_qualification": "pending actual rendered-template check"
+}

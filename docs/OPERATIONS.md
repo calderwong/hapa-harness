@@ -158,3 +158,20 @@ remain inside the existing256MiB shared ceiling; same20GiB task/16GiB recovery
 generation is reused. No new full backup. Fixture source/SDK tests passed; human
 acceptance, model benchmarks, hard-kill/resume/steer and independent protection
 remain separate and open.
+
+Superseding worker lease/config evidence: the first120s attempt ended at80.4%
+prefill without effects; retain it. Worker-only900s now covers the measured
+650–850s conservative four-cold-request forecast, with same4turns/8tools/512tokens;
+ordinary conversation remains60s. SDK stopped does not prove backend quiescence:
+LM Studio finishes current prefill after client disconnect. Its exact profile
+was observed idle/queued0 before replacement; no unrelated model was unloaded.
+
+The2,089-byte adapted virtual definition at profiles/qwen27-worker-model.yaml
+is installed at ~/.lmstudio/hub/models/hapa/qwen27-worker/model.yaml. It points
+to unchanged upstream4bit weights. No original model/template/default was edited,
+no download or weight copy. Its enableThinking/preserveThinking defaults are false;
+reasoningEffort is medium. Model registry records exact definition SHA256.
+Actual SDK-render/server canary qualifies that setting only; full task remains
+pending. Tokenization normalizes only the measured LM Studio strict:false removal, tool-schema key ordering
+and OpenAI JSON arguments, retaining the original wire digest. At most3native
+steering controls share the same4turn/8tool/runtime budget; no new lease/retry.

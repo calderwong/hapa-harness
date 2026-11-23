@@ -1,0 +1,7 @@
+{
+  "scope": "Read-only SDK1.5.0 rendering/tokenization of synthetic context; no inference",
+  "model": "hapa-harness-qwen27-worker-64k",
+  "formatted": "<|im_start|>system\nSynthetic template diagnostic. No actions.<|im_end|>\n<|im_start|>user\nReply OK.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+  "token_count": 28,
+  "digest": "50ec7f7618f959ccf5084a4797cc2152e7c6010478653b0b1ce3fe73554e3fdd"
+}

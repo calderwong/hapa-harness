@@ -34,6 +34,19 @@ test('native stop aborts same SDK request, retains durable stopped result and do
  const start=Date.now();assert.equal(w.stop(f.input.runId),true);
  const result=await work;assert.equal(result.state,'stopped');assert(Date.now()-start<2500);assert.equal(f.calls,1);assert.equal(w.active,null);
 });
+test('native steering fences the old generation before a stale write and delivers guidance through Pi',{skip:!available},async t=>{
+ let ready,release;const waiting=new Promise(r=>ready=r);
+ const f=await fixture(t,({calls,body,event,finish})=>{
+  if(calls===1){release=()=>{tool(event,'write_result',{text:'obsolete\n'},'old-write');finish();};ready();return;}
+  if(calls===2){assert(JSON.stringify(body.messages).includes('Use the corrected value'));tool(event,'write_result',{text:'qualified\n'},'new-write');}
+  else if(calls===3)tool(event,'read_result',{},'read');else{event({role:'assistant',content:'Read corrected artifact.'});event({},'stop');}finish();
+ });const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload}),timeoutMs:3000});t.after(()=>w.close());
+ const work=w.run(f.input);let timer;try{await Promise.race([waiting,work.then(r=>{throw Error('premature result '+JSON.stringify(r));}),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('dispatch deadline')),4000))]);}finally{clearTimeout(timer);}
+ assert.equal(w.canSteer(f.input.runId),true);assert.equal((await w.steer(f.input.runId,'Use the corrected value',2)).status,'queued_in_native_session');release();
+ const result=await work;assert.equal(result.state,'worker-finished',JSON.stringify(result));assert.equal(result.verification.status,'passed');assert.equal(result.generation,2);
+ assert.equal(events.filter(e=>e.type==='tool_intent').length,1);assert.deepEqual(events.filter(e=>e.type==='model_request').map(e=>e.payload.generation),[1,2,2,2]);
+ assert.equal(readFileSync(join(f.root,f.input.runId,'result.txt'),'utf8'),'qualified\n');
+});
 test('terminal capture failure preserves original native completion and holds replay without redispatch',{skip:!available},async t=>{
  const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'Saved native answer.'});event({},'stop');finish();});
  let terminalAttempts=0;const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type)=>{if(type==='native_result'){terminalAttempts++;throw Error('capture unavailable');}}});t.after(()=>w.close());

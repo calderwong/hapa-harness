@@ -47,7 +47,7 @@ export class NativePi {
   if(!Number.isSafeInteger(input.profile.maxTokens)||input.profile.maxTokens<1||input.profile.maxTokens>1024)fail('native_output_bound');
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
-  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0};this.active=active;
+  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
   let timer;let result;let completionHoldReason=null;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
@@ -60,7 +60,7 @@ export class NativePi {
    const model=registry.find('hapa-local',input.profile.modelId);
    const settings=SettingsManager.inMemory({compaction:{enabled:false},retry:{enabled:false,maxRetries:0},enableInstallTelemetry:false,enableAnalytics:false,packages:[],extensions:[],skills:[],prompts:[],themes:[]});
    const loader=new DefaultResourceLoader({cwd:root,agentDir:join(root,'agent'),settingsManager:settings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPrompt:input.context.messages[0].content});await loader.reload();
-   const toolGuard=async action=>{await guard(action);if(++active.tools>8)throw Error('native_tool_budget');};
+   const toolGuard=async action=>{await guard(action);if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');if(++active.tools>8)throw Error('native_tool_budget');};
    const customTools=input.fileTools?[
     defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
      await toolGuard('write_result');if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
@@ -89,6 +89,7 @@ export class NativePi {
    send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
    const nativeStream=session.agent.streamFn;let wireBase=null;
    session.agent.streamFn=(m,c,o)=>nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
+    const requestGeneration=active.generation;
     if(!input.fileTools){
      // Pi represents a user text message as one typed text block. Normalize
      // that losslessly to the exact string measured by the pinned tokenizer.
@@ -99,7 +100,7 @@ export class NativePi {
      if(hash(messages)!==input.context.messages_digest)throw Error('native_wire_context_mismatch');
      payload={...payload,messages};
     }
-    payload={...payload,chat_template_kwargs:{enable_thinking:false,truncate_history_thinking:false}};
+    payload={...payload,chat_template_kwargs:{enable_thinking:false,preserve_thinking:false}};
     let measurement=null;
     if(input.fileTools&&this.measureWire){
      measurement=await this.measureWire({profileId:input.profile.id,messages:payload.messages,tools:payload.tools??[],maxTokens:input.profile.maxTokens});
@@ -110,7 +111,7 @@ export class NativePi {
     if(input.fileTools&&hash(wireMessages.slice(0,2))!==hash(wireBase.messages))throw Error('native_wire_base_changed');
     const wire={parameters:wireParameters,messages:input.fileTools?{captured_base:wireBase.manifest,tail:wireMessages.slice(2)}:{base_digest:input.context.messages_digest,tail:wireMessages.slice(2)}};
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
-    await guard('model_request');send('model_request',{profile:input.profile.id,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
+    await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
     return payload;
    }});
    session.subscribe(event=>{
@@ -135,9 +136,9 @@ export class NativePi {
     const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
     verification={status:actual===null?'missing_artifact':'artifact_readback_verified',method:'host-bounded-artifact-readback/v1',actual_digest:actual===null?null:hash(actual),bytes:actual===null?null:Buffer.byteLength(actual),semantic_acceptance:'not_evaluated'};
    }
-   const allowed=await this.authorize(input.runId,'presentation');
+   const allowed=await this.authorize(input.runId,'presentation')&&active.requestGeneration===active.generation;
    result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
-    state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,
+    state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,
     reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped?'unverified; SDK transport ended only':'response completed'};
    if(session.sessionFile){const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
    durable(resultPath,result);
@@ -162,6 +163,14 @@ export class NativePi {
   return result;
  }
  stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
+ canSteer(runId){return Boolean(this.active?.runId===runId&&!this.active.stopped&&this.active.session?.isStreaming&&this.active.steers<3);}
+ async steer(runId,text,generation){
+  if(!this.canSteer(runId))fail('native_steer_unavailable',undefined,409);const active=this.active;
+  if(generation!==active.generation+1||typeof text!=='string'||Buffer.byteLength(text)>8000)fail('native_steer_conflict',undefined,409);
+  active.generation=generation;active.steers++;
+  try{await active.session.steer('Operator steering for generation '+generation+':\n'+text);return {generation,status:'queued_in_native_session'};}
+  catch(error){this.stop(runId);throw error;}
+ }
  readArtifact(runId){identifier(runId);const body=artifact(join(this.root,runId,expectedFile));return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
 }

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {ModelContext} from '../src/model-context.mjs';
 const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url);
 test('pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy',{skip:!existsSync(config)},async t=>{
@@ -30,4 +30,9 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  await assert.rejects(compiler.measure({profileId:'raon-nano',messages:[{role:'system',content:'Oversized '.repeat(30000)},{role:'user',content:'Read'}],tools,maxTokens:128}),{code:'native_context_budget'});
  compiler.skills={mount:()=>({metadata:[],documents:[{body:'Mandatory procedure '.repeat(16000)}],digest:'oversize'})};
  await assert.rejects(compiler.compile({...args,skillIds:['fixture-procedure']}),{code:'mandatory_context_overflow'});
+});
+test('LM Studio normalization matches independently observed runtime and server tool-token count',{skip:!existsSync(config)||!existsSync(new URL('../evidence/lm-derived-tool-canary.json',import.meta.url))},async t=>{
+ const compiler=new ModelContext(config);t.after(()=>compiler.close());const e=JSON.parse(readFileSync(new URL('../evidence/lm-derived-tool-canary.json',import.meta.url),'utf8'));
+ const measured=await compiler.measure({profileId:'qwen27-worker-64k',messages:e.request.messages,tools:e.request.tools,maxTokens:64});
+ assert.equal(measured.input_tokens,e.runtime_tokens);assert.equal(measured.input_tokens,e.server_tokens);assert.equal(e.reasoning_bytes,0);
 });

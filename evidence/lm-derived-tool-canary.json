@@ -1,0 +1,119 @@
+{
+  "scope": "One synthetic non-executing tool request; no owner memory or effects",
+  "model": {
+    "type": "llm",
+    "modelKey": "hapa/qwen27-worker",
+    "format": "safetensors",
+    "displayName": "Qwen27 Worker",
+    "publisher": "hapa",
+    "path": "hapa/qwen27-worker",
+    "sizeBytes": 16081500309,
+    "indexedModelIdentifier": "hapa/qwen27-worker",
+    "deviceIdentifier": null,
+    "paramsString": "27B",
+    "architecture": "qwen3_5",
+    "quantization": {
+      "name": "4bit",
+      "bits": 4
+    },
+    "variants": [
+      "hapa/qwen27-worker@4bit"
+    ],
+    "selectedVariant": "hapa/qwen27-worker@4bit",
+    "identifier": "hapa-harness-qwen27-worker-64k",
+    "instanceReference": "LSN6h5+UKUrMpP0dMnYnlQu2",
+    "ttlMs": 900000,
+    "lastUsedTime": 1795430606367,
+    "vision": true,
+    "trainedForToolUse": true,
+    "maxContextLength": 262144,
+    "contextLength": 65536
+  },
+  "request": {
+    "model": "hapa-harness-qwen27-worker-64k",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Synthetic tool parser qualification. Do only the requested tool call."
+      },
+      {
+        "role": "user",
+        "content": "Call read_source now with no arguments. Do not explain."
+      }
+    ],
+    "tools": [
+      {
+        "function": {
+          "description": "Write result.txt once in the authorized isolated workspace. No arbitrary paths.",
+          "name": "write_result",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "maxLength": 16384,
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Read only result.txt in the isolated authorized workspace.",
+          "name": "read_result",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      },
+      {
+        "function": {
+          "description": "Read the single host-assigned, hash-pinned source. No path or network access is exposed.",
+          "name": "read_source",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "strict": false
+        },
+        "type": "function"
+      }
+    ],
+    "max_tokens": 64,
+    "temperature": 0,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false,
+      "preserve_thinking": false
+    }
+  },
+  "rendered_digest": "fe9bcb3853b19006f677c67b826652eee3b7ca0251fdaa65b1590422ca13b57a",
+  "runtime_tokens": 428,
+  "local_tokens": 443,
+  "server_tokens": 428,
+  "output_tokens": 14,
+  "reasoning_bytes": 0,
+  "finish_reason": "tool_calls",
+  "tool_calls": [
+    {
+      "type": "function",
+      "id": "435858072",
+      "function": {
+        "name": "read_source",
+        "arguments": "{}"
+      }
+    }
+  ],
+  "content": ""
+}

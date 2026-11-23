@@ -1,0 +1,41 @@
+(node:38770) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (538.481167ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (92.29675ms)
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (7984.71325ms)
+✖ LM Studio normalization matches independently observed runtime and server tool-token count (1074.339791ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (66.331333ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (40.943542ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (66.455584ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (53.160542ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (59.97325ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (60.869959ms)
+✔ UI/API auth, exact origin, private cookies, replay and common task contract (28.248416ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10089.468209
+
+✖ failing tests:
+
+test at test/model-context.test.mjs:34:1
+✖ LM Studio normalization matches independently observed runtime and server tool-token count (1074.339791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  431 !== 428
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/model-context.test.mjs:37:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 431,
+    expected: 428,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

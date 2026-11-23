@@ -542,3 +542,35 @@ in native-worker-prefill-timeout.json. Repair: worker-only900s lease, retaining
 including tokenization/owner/decoding/cleanup. Fast conversations remain60s.
 This is a deliberate new qualification after measured feasibility repair, not
 an automatic retry or a completed benchmark. Earlier run/evidence remain intact.
+
+Attempt2 reached read_source, then hit the512-token output cap before creating
+an artifact. It lasted79.654s; preserved in native-worker-live-v2.json. Host/server
+input counts differed by21/24tokens. Read-only SDK rendering confirmed the
+original virtual model injected xhigh reasoning despite the request flag.
+A distinct local hapa/qwen27-worker model.yaml now references only the same
+installed4bit weights; original model/config unchanged. Its actual template
+closes thinking before generation. One64-token synthetic tool canary produced
+read_source with zero reasoning bytes,14output tokens. SDK and server both
+counted428input tokens. Host443 included three strict:false fields that the
+runtime removes; a further three-token mismatch exposed schema key ordering.
+Exact rendered-prompt comparison identified the runtime order for tool/function/
+parameter keys; profile normalization now applies both corrections. This is a
+measured parser/config fix, not a renamed score or successful full worker task.
+Sources: local exact model YAML/template/SDK1.5.0 and retained evidence;
+LM Studio model.yaml docs describe customFields→Jinja variables. Public issue2413
+reports a similar OpenAI/MLX flag gap but is corroboration, not our test evidence.
+
+Native steering is source-built through UI/API/CLI: durable idempotent command,
+generation CAS, at most3queued steering controls, actual Pi native queue,
+stale-generation tool-effect fence and held stale presentation. Installed SDK
+fixture proved obsolete write was refused and revised artifact written/read;
+controller fixture proved one submission on duplicate command and stale conflict.
+Resume and hard-kill containment remain open. Neither newer steering nor corrected
+profile is yet a complete release qualification. Next: coherent checks/deploy,
+then one deliberate full-context task with the measured corrected profile.
+
+After both normalization corrections, the required coherent suite passed43tests
+in20.008s, including independently observed428-token parity and zero reasoning
+canary evidence. The earlier failed three-token comparison remains retained as
+native-steering-profile-tests.txt; the corrected full result is
+native-steering-runtime-suite.txt. Deployment remains the next action.
