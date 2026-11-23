@@ -41,7 +41,7 @@ export class ModelContext {
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
   const result=await this.invoke(input);const selected=new Set(result.selected_ids);const records=[...mandatory,...candidates.filter(r=>selected.has(r.id))];
   return {...result,namespace_id:mount.namespace_id,owner_revision:owner.owner_revision,source_watermark:owner.source_watermark,policy_digest:owner.access_policy.digest,
-     owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
+     retrieval_query:owner.retrieval_query??null,owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
      dependencies:records.map(r=>({id:r.id,revision:r.revision,digest:r.digest})),
      cache_fingerprint:hash({profile:hash(profile),policy:owner.access_policy.digest,watermark:owner.source_watermark,request:hash(request),correction,context:result.messages_digest}),
      execution:'not authorized by context compilation',skills_status:skills?'complete pinned text mounted; execution qualification separate':'none selected',skill_mount_digest:skills?.digest??null};

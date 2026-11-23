@@ -14,6 +14,7 @@ test('exact mount: real namespace owner CLI, bounded fixture Builder, API parity
   child.stderr.on('data',b=>{n+=b.length;if(n<65536)chunks.push(b);else child.kill('SIGTERM');});child.on('error',reject);child.on('close',code=>{clearTimeout(timer);clearTimeout(kill);resolve({code,error:Buffer.concat(chunks).toString()});});
  });assert.equal(setup.code,0,setup.error);
  const config=join(root,'service.json');owner=new AvatarOwner(config);
+ const multiline=await owner.context('Read source.\nKeep the exact output.\tDo not claim acceptance.');assert.equal(multiline.retrieval_query.truncated,false);assert.notEqual(multiline.retrieval_query.original_digest,multiline.retrieval_query.search_digest);
  await assert.rejects(owner.mount('Red'),{code:'exact_avatar_unavailable'});
  wrong=true;await assert.rejects(owner.mount('red-reaper'),{code:'builder_exact_identity_mismatch'});wrong=false;
  app=await startServer({root:join(root,'state'),interval:10000,avatarConfig:config});

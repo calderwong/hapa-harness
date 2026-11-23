@@ -28,5 +28,11 @@ export class AvatarOwner extends OwnerCommandTransport {
   return result;
  }
  async mount(avatarId){const identity=await this.identity(avatarId);const memory=await this.page();return {identity,memory};}
- async context(query,limit=50){return this.call('context',{namespace_id:this.config.namespaceId,query,limit});}
+ async context(query,limit=50){
+  // Owner retrieval accepts single-line search text. Preserve the complete task
+  // independently in the compiler/journal; only whitespace differs for search.
+  const search=typeof query==='string'?query.replace(/[\r\n\t]/g,' '):query;
+  const result=await this.call('context',{namespace_id:this.config.namespaceId,query:search,limit});
+  return {...result,retrieval_query:{transform:'line-whitespace-to-space/v1',original_digest:hash(query),search_digest:hash(search),truncated:false}};
+ }
 }

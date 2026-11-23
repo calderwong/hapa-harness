@@ -1,0 +1,27 @@
+{
+  "scope": "One actual local Qwen/Pi interruption after durable write and explicit native checkpoint resume; not full release/human acceptance",
+  "supervisor_pid": 42597,
+  "original_turn": "chat-turn-ee065fc8-7e08-472d-ab4d-6e22157a56d3",
+  "original_state": "failed",
+  "original_reason": "invalid_query",
+  "resumed_turn": null,
+  "resumed_state": null,
+  "resumed_reason": null,
+  "same_native_session": false,
+  "resume_receipt": null,
+  "consumption": null,
+  "write_receipts": 0,
+  "artifact": null,
+  "original_checkpoint_preserved": null,
+  "source_capture": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 3,
+    "counts": {
+      "pending": 3
+    },
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "backend_quiescence_after_stop": "unverified",
+  "human_accepted": false
+}
