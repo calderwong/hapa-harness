@@ -57,6 +57,7 @@ export class FrozenOptimizerEvaluator {
   this.j=journal;this.path=path;this.corpusDigest=corpusDigest;this.raw=readCorpus(path);if(hash(this.raw)!==corpusDigest)fail('optimizer_corpus_changed');
   const corpus=JSON.parse(this.raw);validateCorpus(corpus);this.#cases=new Map(corpus.cases.map(c=>[c.id,structuredClone(c)]));this.boundary=Object.freeze(structuredClone(corpus.boundary));
   this.ids=Object.freeze(Object.fromEntries(splits.map(s=>[s,Object.freeze(corpus.cases.filter(c=>c.split===s).map(c=>c.id))])));
+  this.proposalSources=Object.freeze([...new Set(corpus.cases.filter(c=>c.split==='proposal').flatMap(c=>c.source_refs))]);
   this.families=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,c.family_id])));this.runCase=runCase;this.currentBoundary=currentBoundary;this.clock=clock;this.elapsedClock=elapsedClock;this.busy=false;
  }
  async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}

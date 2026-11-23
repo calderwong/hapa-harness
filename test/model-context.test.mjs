@@ -13,6 +13,8 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  assert(result.messages[0].content.includes(args.correction));assert(result.messages[0].content.includes('Unfinished task remains unfinished.'));
  assert.deepEqual(result.selected_ids,['small']);assert.equal(result.omitted_for_budget,1);assert.equal(result.inference_performed,false);
  const selection={settings:{selection_limit:1},job_id:'review-fixture',candidate_id:'candidate-fixture',revision:0,configuration_digest:hash({selection_limit:1}),stage:'canary'};
+ await assert.rejects(compiler.compile({...args,selection:{...selection,source_watermark:hash('older-owner-head'),source_policy_digest:owner.access_policy.digest}}),{code:'context_selection_source_changed'});
+ await assert.rejects(compiler.compile({...args,selection:{...selection,source_watermark:hash(owner.source_watermark),source_policy_digest:'stale-policy'}}),{code:'context_selection_source_changed'});
  const selected=await compiler.compile({...args,selection});
  assert.deepEqual(selected.selected_ids,[]);assert.equal(selected.omitted_for_selection,1);
  assert(selected.messages[0].content.includes(args.correction));assert(selected.messages[0].content.includes('Unfinished task remains unfinished.'));

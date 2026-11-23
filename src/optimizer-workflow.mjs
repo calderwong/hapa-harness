@@ -117,7 +117,7 @@ export class OptimizerWorkflow {
   if(terminal.has(job.state)||this.closed)return this.publicJob(job);
   if(this.busy)fail('optimizer_busy',undefined,409);
   this.j.transaction(()=>this.budget.reconcile(job));
-  try{const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
+  try{await this.host?.refresh?.();const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
   catch(e){return this.j.transaction(()=>this.closeState(job,'held',e.code??'optimizer_dependency_unavailable'));}
   if(job.state==='canary'){
    if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
@@ -181,7 +181,7 @@ export class OptimizerWorkflow {
    this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
    this.j.transaction(()=>{delete job.inflight;this.save(job,'optimizer_unit_settled',{unit_id:unitId,elapsed_ms:this.clock()-started});if(terminal.has(job.state))this.j.release(job.reservation_id);});
    return this.publicJob(job);
-  }catch(e){return this.j.transaction(()=>{
+  }catch(e){if(e.code==='optimizer_native_settlement_unknown')hostSettled=false;return this.j.transaction(()=>{
    job.usage.push({stage,unit_id:unitId,usage:null,accounting:'unknown-reserved',elapsed_ms:this.clock()-started});
    if(!hostSettled){job.interrupted_unit=job.inflight;job.state='held';job.reason='host_settlement_unknown';delete job.inflight;this.save(job,'optimizer_settlement_unknown',{automatic_replay:false});return this.publicJob(job);}
    return this.closeState(job,'held',e.code??'optimizer_unit_failed');
@@ -266,7 +266,7 @@ export class OptimizerWorkflow {
   if(job.state==='canary'&&(!taskId||!this.canaryLane(job.id,taskId)))return null;
   if(job.state==='canary'&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs){this.j.transaction(()=>this.closeState(job,'held','canary_window_expired'));return null;}
   const candidate=job.candidates.find(c=>c.id===job.selected_candidate),settings=job.state==='promoted'?config.settings:{...job.base_settings,...candidate.diff};
-  return {settings:copy(settings),job_id:job.id,candidate_id:candidate.id,revision:expected,configuration_digest:hash(settings),stage:job.state};
+  return {settings:copy(settings),job_id:job.id,candidate_id:candidate.id,revision:expected,configuration_digest:hash(settings),stage:job.state,source_watermark:job.watermark,source_policy_digest:job.source_policy_digest};
  }
  async close(){this.closed=true;this.busy?.controller.abort('supervisor_close');}
 }

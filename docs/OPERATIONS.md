@@ -472,3 +472,23 @@ request retry still returns its original receipt. This fixed an actual latent
 failure when the README exceeded the source limit; the concise overview is now
 16102bytes. The file tool rechecks source identity again when reading. Procedure
 mount bounds and native assigned-source bounds are separate contracts.
+
+
+Native host composition (source-built, not deployed): `createNativeOptimizerHost`
+connects NativeOptimizerReviewer, FrozenOptimizerEvaluator and NativeEvaluationRunner
+in the existing Runtime. Required binding: exact mount/local profiles, pinned
+private corpus, host reviewer qualification digest and committed ordinary source
+IDs listed in its proposal partition. Held-out oracles never enter model input.
+A supervisor-only factory supplies the owning journal/owner/compiler; public
+HTTP callers still cannot supply hosts, scores or candidates. No environment
+binding, production corpus or automatic schedule is enabled by this module.
+
+Admission/steps/controller/selection refresh owner policy and watermark; optional
+selection pins both to actual compiled context. Native unknown response settlement
+retains allocation across repeated recovery even after promise rejection. Successful
+call reuse, attempts and cost receipts remain unchanged. Factory failure closes
+owned resources; an unconfirmed cleanup keeps its lock.99final runtime tests
+passed with0skips; tests use synthetic model/owner transport and disposable state.
+The earlier actual Mini pair remains the live transport evidence, not a newly
+qualified host/corpus. `canaryReceipt` explicitly refuses: native independent
+canary traffic, stronger linked review and full workload admission remain open.

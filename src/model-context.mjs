@@ -48,7 +48,8 @@ export class ModelContext {
   const policy=toolGrants.length?CONTEXT_POLICY.replace('No tools or remote export are granted by this context.','Only the explicitly enumerated host tools are granted for this task. No shell, arbitrary path, network, plugin or remote export authority is granted.'):CONTEXT_POLICY;
   assertSecretFree({envelope,candidates,request,policy,instructions:skills?.documents??[]});
   if(selection){
-   exact(selection,['settings','job_id','candidate_id','revision','configuration_digest','stage']);exact(selection.settings,['selection_limit','retrieval_limit']);
+   exact(selection,['settings','job_id','candidate_id','revision','configuration_digest','stage','source_watermark','source_policy_digest']);exact(selection.settings,['selection_limit','retrieval_limit']);
+   if(('source_watermark' in selection||'source_policy_digest' in selection)&&(selection.source_watermark!==hash(owner.source_watermark)||selection.source_policy_digest!==owner.access_policy.digest))fail('context_selection_source_changed');
    if(selection.configuration_digest!==hash(selection.settings)||!['canary','promoted'].includes(selection.stage))fail('context_selection_invalid');
    for(const n of Object.values(selection.settings))if(!Number.isSafeInteger(n)||n<1||n>50)fail('context_selection_invalid');
   }

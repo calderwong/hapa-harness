@@ -1,0 +1,14 @@
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (47.49675ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (51.37325ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (17.750167ms)
+(node:90055) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supervisor owns a host factory lifetime and removes its lock after failed initialization (11.891ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.902125

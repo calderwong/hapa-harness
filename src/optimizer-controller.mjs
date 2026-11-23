@@ -93,7 +93,7 @@ export class OptimizerController {
    // Persist once before admission. Recovery reconciles an already committed
    // job by request ID; an uncertain pre-admission attempt is held, never replayed.
    this.j.transaction(()=>{this.j.capacity({bytes:16384,events:0});this.j.put('review-controller-attempt',attempt);});
-   try{const job=this.w.admit({request_id,mount_id:latest.mount_id,target:'context-selection',review_kind:kind});
+   try{await this.w.host?.refresh?.();const job=this.w.admit({request_id,mount_id:latest.mount_id,target:'context-selection',review_kind:kind});
     this.j.transaction(()=>this.j.put('review-controller-attempt',{...attempt,state:'admitted',job_id:job.id}));this.reason=null;
    }catch(e){this.j.transaction(()=>this.j.put('review-controller-attempt',{...attempt,state:'rejected',reason:e.code??'optimizer_admission_failed'}));this.reason=e.code??'optimizer_admission_failed';}
    return;

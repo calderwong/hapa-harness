@@ -54,7 +54,7 @@ export class NativeEvaluationRunner {
    if(context.profile_digest!==this.boundary.profile_digest||context.policy_digest!==this.boundary.policy_digest||hash(context.source_watermark)!==this.boundary.source_watermark||context.shared_sources?.length)fail('evaluation_compiler_boundary');
    captureInput((type,payload)=>this.capture(run,type,payload),'context_compiled',context,{maxBytes:131072});
    const remaining=deadline-Date.now()-250;if(remaining<100)fail('evaluation_dispatch_lease_insufficient');
-   record.state='dispatched';this.j.transaction(()=>{this.charge();this.j.put('native-evaluation-call',record);});
+   record.state='dispatched';record.dispatch_started=true;this.j.transaction(()=>{this.charge();this.j.put('native-evaluation-call',record);});
    const result=await this.worker.run({runId:run,profile:this.profile,context,timeoutMs:remaining});
    record.usage=result.usage??null;record.result_digest=hash(result);record.native_state=result.state;record.backend_quiescence=result.backend_quiescence??'unverified';record.finished_at=Date.now();
    this.capture(run,'evaluation_receipt',{state:result.state,reason:result.reason??null,usage:record.usage,usage_status:record.usage?'reported':'unknown-reserved',result_digest:record.result_digest,backend_quiescence:record.backend_quiescence});

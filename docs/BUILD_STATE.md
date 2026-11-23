@@ -36,8 +36,9 @@ historical context without deleting source evidence or canonical memories.
    latency/F01, and independent performance/quality acceptance remains open.
    Model availability UI/API/CLI is deployed and inspected (84tests, actual4GET
    readback); no model was invoked or loaded by availability verification.
-2. Compose the actual optimizer host from NativeOptimizerReviewer,
-   FrozenOptimizerEvaluator and the newly qualified NativeEvaluationRunner.
+2. Native reviewer/evaluator host composition is source-built and fixture-tested;
+   production enablement, independent corpus and canary traffic adapter remain.
+   Native canary receipts explicitly refuse until that path is implemented.
    Storage settlement is deployed: settled units
    account physical root high-water growth and pending-source occupancy; unknown
    calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
@@ -102,6 +103,19 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Native host composition is source-built, not deployed. Exact local reviewer
+  qualification and canonically committed ordinary evidence must match the frozen
+  proposal partition. Complete reviewer/evaluator capture and reservation IDs
+  share the owning workflow. Factory belongs to the same supervisor; malformed
+  startup closes owned resources/removes its lock only after confirmed cleanup.
+  Native transport uncertainty now retains allocation and durable unknown state
+  even when the JS promise rejected; repeated recovery cannot replay it.
+  Async owner refresh precedes admission/selection; compiler fences selection
+  against actual source/policy to close the refresh→retrieval race.99final tests
+  pass with0skips (see native-host-final-runtime-tests.txt); all model/owner data
+  in these new host tests are synthetic, no real model call or promotion.
+  Native canary transport and stronger linked review intentionally remain
+  unqualified. Corpus preparation can continue within existing resource limits.
 - Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
@@ -129,7 +143,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   events untouched. Evidence:capture-reference-{live,deployment,source-commitment,
   runtime-tests}. No old-byte reclamation, Overwind, backup or full-cohort claim.
 
-- NativeEvaluationRunner is source-built with actual paired Mini qualification;
+- NativeEvaluationRunner has actual paired Mini qualification;
   no production host enabled. Current source/policy/identity/grants/mandatory
   boundary, complete effective input/native I/O capture, exact one-model-call
   usage, stable completed-call reuse and repeated unknown-call holds implemented.
@@ -229,56 +243,15 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Tests use synthetic receipts and controlled time: no real improvement claimed.
   Production host, automatic reviews and promotion remain disabled; fresh linked
   second-cohort admission explicitly refuses until qualified.
-- Bounded optimizer controller c085f36 uses the existing supervisor timer only.
-  Durable64event scans exclude acknowledgments/optimizer output;3substantive
-  events or120s idle coalesce cheap reviews;60s Avatar debounce. Explicit IANA
-  off-peak window,5new turns/one failure and one global daily attempt govern
-  stronger host-qualified review. Failed/uncertain admission is not replayed.
-  Every dispatched host unit has durable intent/lease/settlement accounting;
-  unknown usage remains unknown. Foreground waits block dispatch; recent activity
-  constrains leases by conservative6s rolling-minute wall occupancy. Unknown
-  settlement holds indefinitely; backend GPU preemption remains unqualified.
-  Faults latch rather than retrying on each tick. API/UI expose controller/accounting.
- 68tests passed28.762s,0skips; actual disposable supervisor start/read/close
-  qualified one scheduled synthetic call, closed listener and no calls after
-  close. No model/owner write/new window. Live status is disabled/no qualified
-  host; real model costs, F06/T31 and accepted-task amortization remain unproved.
-  Evidence:`optimizer-controller-runtime-tests.txt`, `optimizer-controller-lifecycle.json`,
-  `optimizer-controller-deployment.json`. All prior turns/tasks/artifact preserved.
-- Native proposal reviewer wrapper/parser is source-built and tested; it is not
-  yet composed into a production evaluator host. It reuses exact owner/tokenizer
-  context, tools-disabled installedPi, current policy/watermark checks and bounded
-  capture/leases. No-op settings now refuse; empty proposals become counted
-  abstentions, never fabricated improvements.72tests pass29.979s,0skips.
-  Two actual proposals used existing deployed conversation/Pi API: Nano7.118s,
-  8592in/192out failed invalid source/no-op; Mini8.807s,5935in/168out produced one
-  valid50→20optional retrieval/selection proposal with all3source references.
-  Mini turn`chat-turn-7fd29a59-06c9-42e3-a38f-c801bfbadcd1`; Nano turn
-  `chat-turn-8daeab6a-d655-4ae4-a7d7-f622c39ba211`. Neither is independently quality
-  accepted or promoted. Source-built wrapper tests and existing transport live
-  qualification are distinct. Raw drafts/plans are private under repo`work/`;
-  safe evidence is`local-reviewer-{mini-,}probe.json`. Source delta22events/
-  159848bytes committed once9.288s; canonical exact readback is in
-  `reviewer-source-commitment.json`. No Overwind or independent-backup claim.
-- FrozenOptimizerEvaluator is source-built; production model-task callback and
-  release corpus remain absent. Private1MiB hash-pinned corpus, disjoint task
-  families/holdouts, expected JSON and protected-record oracle hidden from model,
-  paired callback cost accounting and durable completed-lane reuse implemented.
-  Unknown native calls hold across repeated recovery. M22 corrected to median
-  cost reduction with2000-resample paired whole-family bootstrap; live hosts
-  require≥5independent families/split and unique frozen canary cases. Single
-  slower samples are assessed by aggregate median evidence; invariant failures
-  still fence immediately. This is not F06 or a measured improvement.
- 79tests passed29.763s after all changes; initial evaluator test fixture shared
-  mutation was corrected, with failed output preserved separately.
-  Assigned README had exceeded16KiB; concise16102byte overview and pre-admission
-  exact source/hash/size validation repair it. New requests refuse invalid source
-  before model dispatch; identical retry preserves its original receipt.
-  Deployment preserved14turns/5fixture tasks/exact artifact; old idle supervisor
-  exit143 was observed, not described as graceful completion.
-  `reviewer-probe-spans.json` reuses captured timings: Nano owner+compiler2010ms,
-  native/finalization4904ms; Mini2053ms and6584ms. These192/168output-token probes
-  are not F01. Compiler startup remains a concrete next performance obligation.
+- Optimizer controller/reviewer/evaluator prior evidence remains reusable: bounded
+  substantive-turn/off-peak scheduling with unknown holds, actual Nano rejected
+  draft and valid Mini50→20proposal, frozen independent oracles and paired-family
+  median bootstrap. Production schedule/host remains disabled. See
+  `optimizer-controller-{runtime-tests,lifecycle,deployment}.json`,
+  `local-reviewer-{mini-,}probe.json`, `reviewer-source-commitment.json`, and
+  `optimizer-evaluator-*`. The actual reviewer source delta22events/159848B is
+  committed/read back; no accepted improvement. Existing source-size validation
+  and pinned complete procedures remain in effect. Broader history is in Git.
 - Source packaging includes provenance, Hapa/upstream links and5exact notices,
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
@@ -317,8 +290,8 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current94runtime tests plus one added owner integration check
-  passing are supporting evidence, not complete v0.2 or human acceptance.
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current99
+  passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
 ## Exact owner/runtime pointers and limits

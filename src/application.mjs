@@ -10,7 +10,7 @@ export class Application {
    if(!this.optimizer)fail('optimizer_workflow_unavailable',undefined,503);
    if(operation==='optimizer-status'){exact(input,[]);return this.optimizer.status();}
    if(['optimizer-start','optimizer-step'].includes(operation)&&(this.conversation?.active||this.runtime.j.all('chat-turn').some(t=>t.state==='queued')))fail('foreground_waiting',undefined,409);
-   if(operation==='optimizer-start')return this.optimizer.admit(input);
+   if(operation==='optimizer-start'){await this.optimizer.host?.refresh?.();return this.optimizer.admit(input);}
    if(operation==='optimizer-step')return this.optimizer.step(input);
    if(operation==='optimizer-stop')return this.optimizer.stop(input);
    if(operation==='optimizer-rollback')return this.optimizer.rollback(input);

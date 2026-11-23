@@ -102,7 +102,7 @@ export class Conversation {
   this.active={turnId:turn.id,context:null};
   try{
    this.rt.j.transaction(()=>{turn.state='compiling';turn.attempts++;this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_context_started',{profile:turn.profile_id});});
-   const mount=this.rt.mount(turn.mount_id),selection=this.selectionProvider?.(mount.id,turn.id)??null,owner=await this.owner.context(turn.input,selection?.settings.retrieval_limit??50,turn.shared_namespace_ids??[]);
+   const mount=this.rt.mount(turn.mount_id),selection=await this.selectionProvider?.(mount.id,turn.id)??null,owner=await this.owner.context(turn.input,selection?.settings.retrieval_limit??50,turn.shared_namespace_ids??[]);
    const previous=this.rt.j.all('chat-turn').filter(t=>t.conversation_id===turn.conversation_id&&t.id!==turn.id&&t.state==='answered');
    // Retain the complete current conversation or refuse its mandatory budget.
    // A semantic compactor must be separately qualified; never silently crop it.

@@ -1,0 +1,20 @@
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (17.761084ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.518375ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (5.673ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (39.37075ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (48.339708ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (19.236208ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (40.400833ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (48.850125ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (28.800208ms)
+(node:90828) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supervisor owns a host factory lifetime and removes its lock after failed initialization (30.870083ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 311.195125
