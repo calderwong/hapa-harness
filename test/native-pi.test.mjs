@@ -2,10 +2,10 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
 import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,readdirSync,mkdirSync,symlinkSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {NativePi,PI_ROOT} from '../src/native-pi.mjs';import {hash} from '../src/contract.mjs';
 const available=existsSync(PI_ROOT+'/package.json');
-async function fixture(t,behavior){
+async function fixture(t,behavior,{status=200}={}){
  const root=mkdtempSync(join(tmpdir(),'hapa-native-pi-'));let calls=0;const payloads=[];
  const server=createServer(async(req,res)=>{let raw='';for await(const b of req)raw+=b;const body=JSON.parse(raw);payloads.push(body);calls++;
-  res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});
+  res.writeHead(status,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});
   const event=(delta,finish_reason=null)=>res.write('data: '+JSON.stringify({id:'fixture-'+calls,object:'chat.completion.chunk',created:1,model:'fixture-model',choices:[{index:0,delta,finish_reason}]})+'\n\n');
   const finish=()=>{res.write('data: [DONE]\n\n');res.end();};behavior({calls,body,event,finish,res});
  });await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -103,4 +103,24 @@ test('credential output is excluded before native tools, checkpoints and capture
  const inspect=path=>{for(const f of readdirSync(path,{withFileTypes:true})){const p=join(path,f.name);if(f.isDirectory())inspect(p);else assert(!readFileSync(p).includes(Buffer.from(canary)),p);}};inspect(join(f.root,f.input.runId));
  writeFileSync(join(f.root,f.input.runId,'result.json'),JSON.stringify({...result,body:canary}));
  await assert.rejects(w.run(f.input),{code:'credential_content_excluded'});assert.equal(f.calls,1);
+});
+test('native structured reviewer transport captures exact schema without changing measured messages',{skip:!available},async t=>{
+ const {reviewerOutputSchema}=await import('../src/optimizer-reviewer.mjs');const schema=reviewerOutputSchema({target:'context-selection',settings:{selection_limit:50,retrieval_limit:50},evidence:[{id:'source-one'}]});
+ const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'{"candidates":[]}'});event({},'stop');finish();});
+ const events=[],w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
+ const input={...f.input,fileTools:false,structuredOutput:{mode:'omlx-json-schema/v1',schema}};
+ const result=await w.run(input);assert.equal(result.state,'worker-finished');assert.equal(f.calls,1);
+ assert.deepEqual(f.payloads[0].structured_outputs,{json:schema});assert.equal(f.payloads[0].response_format,undefined);assert.deepEqual(f.payloads[0].messages,input.context.messages);
+ assert.deepEqual(events.find(e=>e.type==='model_request').payload.wire.parameters.structured_outputs,{json:schema});
+ assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);
+ await assert.rejects(w.run({...input,structuredOutput:{...input.structuredOutput,schema:{...schema,properties:{}}}}));assert.equal(f.calls,1);
+});
+
+test('native unavailable grammar returns a retained failure without unstructured fallback or retry',{skip:!available},async t=>{
+ const {reviewerOutputSchema}=await import('../src/optimizer-reviewer.mjs');const schema=reviewerOutputSchema({target:'context-selection',settings:{selection_limit:50,retrieval_limit:50},evidence:[{id:'source-one'}]});
+ const f=await fixture(t,({res})=>res.end(JSON.stringify({error:{message:'Structured output requires xgrammar',type:'invalid_request_error'}})),{status:400});
+ const events=[],w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
+ const input={...f.input,fileTools:false,structuredOutput:{mode:'omlx-json-schema/v1',schema}};const result=await w.run(input);
+ assert.equal(result.state,'failed');assert.equal(f.calls,1);assert.deepEqual(f.payloads[0].structured_outputs,{json:schema});assert.equal(f.payloads[0].response_format,undefined);
+ assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);assert.equal(events.filter(e=>e.type==='model_request').length,1);
 });

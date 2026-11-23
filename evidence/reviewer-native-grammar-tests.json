@@ -1,0 +1,47 @@
+{
+  "scope": "installed xgrammar actual schema matcher; no model-quality claim",
+  "cases": [
+    {
+      "case": "valid",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "abstain",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "noop",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "partial",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "bounds",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "source",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "extra",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "prose",
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "passed": 8,
+  "model_calls": 0
+}

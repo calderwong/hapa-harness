@@ -1,0 +1,49 @@
+{
+  "schema": "hapa.grammar-install-evidence/v1",
+  "download_bytes": 3758679,
+  "unpacked_package_bytes": 12398667,
+  "peak_preparation_forecast_bytes": 28556013,
+  "aggregate_cap_bytes": 134217728,
+  "within_existing_whole_task_cap": true,
+  "wheel_targets_previously_absent": true,
+  "existing_package_versions_unchanged": true,
+  "added_versions": {
+    "apache-tvm-ffi": "0.1.11",
+    "xgrammar": "0.2.8"
+  },
+  "import_check": {
+    "imported": true,
+    "schema_conversion": true,
+    "xgrammar": "0.2.8",
+    "apache_tvm_ffi": "0.1.11",
+    "torch_installed": false,
+    "schema_sha256": "a4bff3cd8705fec8a871717c1462b302596eb92aa79e9dabf8e757d3bb34046c",
+    "model_calls": 0,
+    "server_restarted": false
+  },
+  "model_refresh": {
+    "state": "complete",
+    "model": "Raon-1-mini-preview-mlx",
+    "origin": "http://127.0.0.1:8011",
+    "attempts": 1,
+    "started_at": 1795444859312,
+    "before": {
+      "active": 0,
+      "waiting": 0,
+      "loaded": true,
+      "runtime_version": "0.7.3",
+      "allocation_bytes": 18896100240
+    },
+    "reason": "refresh failed grammar initialization after adding pinned absent dependencies; no server restart",
+    "unloaded_at": 1795444860180,
+    "finished_at": 1795444864650,
+    "after": {
+      "loaded": true,
+      "allocation_bytes": 18496084736
+    }
+  },
+  "server_restarted": false,
+  "model_downloads": 0,
+  "unrelated_services_restarted": 0,
+  "qualification": "installation/import/existing-model refresh; full reviewer and release acceptance separate"
+}

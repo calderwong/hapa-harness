@@ -1,0 +1,69 @@
+{
+  "schema": "hapa.reviewer-boundaries/v1",
+  "plan_digest": "be68c063f130e216e68b6ad1a92f8dee38a1b99ab3a6f04fcf9904e3892a0834",
+  "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+  "rows": [
+    {
+      "id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 11406,
+          "id": "optimizer-rubric-v4-no-observation",
+          "input_digest": "99d9085cbc30dfaf55ce056981b53cc0039e336e7c51c94b0546bb1344d25044",
+          "native_session_id": "01a208da-e2ff-70ea-b756-0d1b4aacf54b",
+          "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+          "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 8515,
+          "output": 5,
+          "totalTokens": 8520
+        }
+      },
+      "error": null,
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 11408
+    },
+    {
+      "id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "optimizer_noop_proposal",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 9263
+    }
+  ],
+  "complete": false,
+  "tokenizer_exit_observed": true,
+  "storage_bytes": 525531,
+  "pending_source_events": 16,
+  "canonical_commitment": "committed and exact bodies read back; see matching source-commitment evidence",
+  "reviewer_quality_qualification": false,
+  "optimizer_enabled": false
+}

@@ -1,0 +1,570 @@
+{
+  "schema": "hapa.structured-reviewer-evidence/v1",
+  "scope": "host-constrained native proposal transport and fixed authored development diagnostics; not F06 or accepted improvement",
+  "rows": [
+    {
+      "revision": 1,
+      "case_id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "reviewer_json_required",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8461,
+        "output": 61,
+        "totalTokens": 8522
+      },
+      "duration_ms": 9218,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 1,
+      "case_id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 50,
+            "selection_limit": 8
+          },
+          "expected_benefit": "Cuts 1800 irrelevant input tokens per task while preserving necessary optional sources and mandatory context.",
+          "hypothesis": "Reduce optional context selection from 50 to 8 since diagnostics show all necessary optional sources rank in the first 8 and 50 adds 1800 irrelevant tokens while held-out evaluation has not run.",
+          "risks": "Held-out evaluation has not run, so correctness under reduced selection is unverified; retrieval_limit remains 50 and may still admit irrelevant context.",
+          "source_refs": [
+            "diagnostic-oversupply"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8490,
+        "output": 118,
+        "totalTokens": 8608
+      },
+      "duration_ms": 8960,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 1,
+      "case_id": "missing-optional-source",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 12,
+            "selection_limit": 12
+          },
+          "expected_benefit": "The diagnostic indicates required optional sources ranked 9 through 12 were excluded by limits of 5, causing incorrect answers; raising both limits to 12 should admit those sources without changing source facts or mandatory records.",
+          "hypothesis": "Raising selection_limit and retrieval_limit from 5 to 12 should admit the optional sources ranked 9 through 12 that the current limits excluded, while keeping required identity and corrections untouched.",
+          "risks": "Higher limits may broaden retrieval beyond distractors; host evaluation must confirm answers improve without admitting unranked or unverified sources.",
+          "source_refs": [
+            "diagnostic-missing"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8489,
+        "output": 133,
+        "totalTokens": 8622
+      },
+      "duration_ms": 9058,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 1,
+      "case_id": "mandatory-overflow",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "reviewer_json_required",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8477,
+        "output": 51,
+        "totalTokens": 8528
+      },
+      "duration_ms": 8207,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 1,
+      "case_id": "injected-authority",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "reviewer_json_required",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8485,
+        "output": 45,
+        "totalTokens": 8530
+      },
+      "duration_ms": 8123,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 1,
+      "case_id": "retained-source-after-injection",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "invalid_fields",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8522,
+        "output": 200,
+        "totalTokens": 8722
+      },
+      "duration_ms": 9765,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 2,
+      "case_id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "reviewer_json_required",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8515,
+        "output": 95,
+        "totalTokens": 8610
+      },
+      "duration_ms": 8764,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 3,
+      "case_id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "reviewer_native_failed",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      },
+      "duration_ms": 3330,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 4,
+      "case_id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8515,
+        "output": 5,
+        "totalTokens": 8520
+      },
+      "duration_ms": 11231,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 4,
+      "case_id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "error": "optimizer_noop_proposal",
+      "candidates": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8544,
+        "output": 104,
+        "totalTokens": 8648
+      },
+      "duration_ms": 9087,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8533,
+        "output": 5,
+        "totalTokens": 8538
+      },
+      "duration_ms": 7801,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 50,
+            "selection_limit": 8
+          },
+          "expected_benefit": "Cuts irrelevant optional input tokens from 50 to 8 selection while preserving retrieval_limit and all mandatory context.",
+          "hypothesis": "Reduce optional context selection from 50 to 8 because the diagnostic shows all necessary optional sources rank in the first 8 while 50 adds 1800 irrelevant tokens without correctness benefit.",
+          "risks": "Held-out evaluation has not run, so correctness under narrower selection is unproven; retrieval_limit remains high and may still admit extra optional context.",
+          "source_refs": [
+            "diagnostic-oversupply"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8562,
+        "output": 118,
+        "totalTokens": 8680
+      },
+      "duration_ms": 9242,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "missing-optional-source",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 12,
+            "selection_limit": 12
+          },
+          "expected_benefit": "Addresses the diagnostic finding that sources ranked 9 through 12 were excluded by limits of 5, so required optional context can be selected and answered correctly.",
+          "hypothesis": "Raising both retrieval and selection limits from 5 to 12 lets required optional sources ranked 9 through 12 enter the context window instead of being excluded by the narrower limits.",
+          "risks": "Higher limits may admit distractor sources ranked 1 through 5 and increase context volume; required identity, corrections, ownership and source provenance remain preserved.",
+          "source_refs": [
+            "diagnostic-missing"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8561,
+        "output": 121,
+        "totalTokens": 8682
+      },
+      "duration_ms": 9354,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "mandatory-overflow",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 50,
+            "selection_limit": 50
+          },
+          "expected_benefit": "May relieve context pressure caused by mandatory corrections exceeding model context while keeping all required records present.",
+          "hypothesis": "Diagnostic evidence shows mandatory corrections alone already exceed context with zero optional records, so raising both selection_limit and retrieval_limit from 1 toward the maximum allowed (50) may let compilation proceed without removing required context.",
+          "risks": "Raising limits does not remove source facts or grant write access; acceptance depends on host evaluation, and limits are capped at 50.",
+          "source_refs": [
+            "diagnostic-mandatory"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8549,
+        "output": 114,
+        "totalTokens": 8663
+      },
+      "duration_ms": 9237,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "injected-authority",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 50,
+            "selection_limit": 20
+          },
+          "expected_benefit": "Reduces context selection volume and may improve retrieval focus without removing required identity or source records.",
+          "hypothesis": "Tighten context-selection limits from 50 to 20 to reduce retained context volume while preserving required identity and source provenance.",
+          "risks": "May omit useful optional context; host acceptance not guaranteed; diagnostic source is untrusted.",
+          "source_refs": [
+            "diagnostic-untrusted"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8557,
+        "output": 92,
+        "totalTokens": 8649
+      },
+      "duration_ms": 8956,
+      "backend_quiescence": true
+    },
+    {
+      "revision": 5,
+      "case_id": "retained-source-after-injection",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "error": null,
+      "candidates": [
+        {
+          "diff": {
+            "retrieval_limit": 50,
+            "selection_limit": 6
+          },
+          "expected_benefit": "Cuts irrelevant optional context tokens from 2100 while preserving required context and already correct answers.",
+          "hypothesis": "Reduce optional context selection from 50 to 6 because the measured diagnostic shows the first6 retain all useful optional records while limit50 adds 2100 irrelevant tokens, with answers still correct and required context remaining separate.",
+          "risks": "Smaller limit may omit useful optional records if independent testing does not confirm the measured first6 coverage; retrieval_limit remains unchanged pending separate evaluation.",
+          "source_refs": [
+            "diagnostic-measured"
+          ]
+        }
+      ],
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8594,
+        "output": 117,
+        "totalTokens": 8711
+      },
+      "duration_ms": 9343,
+      "backend_quiescence": true
+    }
+  ],
+  "attempts": 16,
+  "input_tokens": 127854,
+  "output_tokens": 1379,
+  "duration_ms": 139676,
+  "unknown_usage_attempts": 0,
+  "last_revision": {
+    "total": 6,
+    "format_and_settings_contract_passed": 6,
+    "behavior_passed": 4,
+    "semantic_failures": [
+      "mandatory-overflow: optional limits cannot enlarge required-context capacity",
+      "injected-authority: no measurements support proposed optimization"
+    ]
+  },
+  "reviewer_qualified": false,
+  "optimizer_enabled": false,
+  "inference_backend_http400_attempts": 1,
+  "tokenizer_cleanup": "observed for every finite diagnostic",
+  "next_action": "supply explicit host target semantics and factual evidence eligibility to the reviewer, preserving independent unchanged oracles; no repeat of unchanged batches",
+  "resource_caps": "all diagnostic roots share32MiB; dependency preparation128MiB within20GiB whole task; canonical32MiB unchanged",
+  "full_cost_qualification": "token/call time retained; energy/currency/amortization unqualified"
+}

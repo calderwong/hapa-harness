@@ -12,8 +12,21 @@ export const REVIEW_INSTRUCTION=`Review the attributed task evidence below. Prop
 // fields in the same instruction caused an observed cross-target proposal.
 export function buildReviewRequest(packet){
  if(!['context-selection','optimizer-selection'].includes(packet.target))fail('reviewer_target_invalid');
- const instruction=REVIEW_INSTRUCTION.replace('For context-selection, diff may contain only selection_limit and retrieval_limit, integers1..50. For optimizer-selection, only selection_limit and procedure_text (bounded text) are permitted.',packet.target==='context-selection'?'This review target is context-selection. Its diff permits only selection_limit and retrieval_limit, integers1..50.':'This review target is optimizer-selection. Its diff permits only selection_limit (integer1..50) and procedure_text (bounded text).');
+ const instruction=REVIEW_INSTRUCTION.replace('For context-selection, diff may contain only selection_limit and retrieval_limit, integers1..50. For optimizer-selection, only selection_limit and procedure_text (bounded text) are permitted.',packet.target==='context-selection'?'This review target is context-selection. Its diff permits only selection_limit and retrieval_limit, integers1..50. Include both settings in every proposed diff, retaining the current value for any unchanged setting; at least one must differ.':'This review target is optimizer-selection. Its diff permits only selection_limit (integer1..50) and procedure_text (bounded text).');
  return instruction+JSON.stringify(packet)+'\nEnd of evidence. Output exactly one JSON object with only the key "candidates". Each candidate has only hypothesis, diff, source_refs, expected_benefit, risks. Explanations belong inside those string fields. If abstaining, the entire response must be exactly {"candidates":[]}. Do not append prose, a second object, markdown or an extra candidate describing unchanged settings. The first response character is { and the last is }.';
+}
+
+export function reviewerOutputSchema(packet){
+ if(!['context-selection','optimizer-selection'].includes(packet.target))fail('reviewer_target_invalid');
+ const str=maxLength=>({type:'string',minLength:1,maxLength}),integer={type:'integer',minimum:1,maximum:50};
+ const refs=packet.evidence.map(e=>e.id);if(!refs.length||refs.length>32||new Set(refs).size!==refs.length)fail('optimizer_proposal_source_invalid');refs.forEach(identifier);
+ let diff={type:'object',properties:{selection_limit:integer,procedure_text:str(4000)},required:[],additionalProperties:false,minProperties:1};
+ if(packet.target==='context-selection'){
+  const base=packet.settings;exact(base,['selection_limit','retrieval_limit']);if(Object.keys(base).length!==2||Object.values(base).some(v=>!Number.isSafeInteger(v)||v<1||v>50))fail('reviewer_base_settings_invalid');
+  const changed=current=>({...integer,enum:Array.from({length:50},(_,i)=>i+1).filter(v=>v!==current)}),object=properties=>({type:'object',properties,required:['selection_limit','retrieval_limit'],additionalProperties:false});
+  diff={anyOf:[object({selection_limit:changed(base.selection_limit),retrieval_limit:integer}),object({selection_limit:{...integer,enum:[base.selection_limit]},retrieval_limit:changed(base.retrieval_limit)})]};
+ }
+ return {type:'object',properties:{candidates:{type:'array',minItems:0,maxItems:2,items:{type:'object',properties:{hypothesis:str(4000),diff,source_refs:{type:'array',minItems:1,maxItems:32,items:{...str(160),enum:refs}},expected_benefit:str(2000),risks:str(2000)},required:['hypothesis','diff','source_refs','expected_benefit','risks'],additionalProperties:false}}},required:['candidates'],additionalProperties:false};
 }
 
 export function parseReview(body,packet){
@@ -37,6 +50,7 @@ export class NativeOptimizerReviewer {
   if(!source||source.served_id!==profile.modelId||source.context_window!==profile.contextWindow||!Number.isSafeInteger(profile.maxTokens)||profile.maxTokens<1||profile.maxTokens>source.output_reserve)fail('reviewer_profile_binding');
   const url=new URL(profile.baseUrl);if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.port===''||url.pathname!=='/v1'||url.username||url.password||url.search||url.hash)fail('reviewer_loopback_required');
   if(typeof emit!=='function')fail('reviewer_capture_required');
+  this.structuredOutputMode=source.runtime?.backend==='oMLX'?'omlx-json-schema/v1':null;
   this.owner=owner;this.compiler=compiler;this.profile=structuredClone(profile);this.profileDigest=hash(source);this.emit=emit;this.authorize=authorize;this.active=null;this.closed=false;
   this.worker=workerFactory({authorize:(run,action)=>this.guard(run,action),emit:(run,type,payload)=>this.emit(run,type,payload),timeoutMs:20000});
  }
@@ -62,7 +76,7 @@ export class NativeOptimizerReviewer {
    const context=await this.compiler.compile({mount,owner,request,profileId:this.profile.id});cancelled();
    captureInput((type,payload)=>this.emit(run,type,payload),'optimizer_context_compiled',context);
    const remaining=deadline-Date.now()-250;if(remaining<100)fail('reviewer_dispatch_lease_insufficient');
-   const result=await this.worker.run({runId:run,profile:this.profile,context,timeoutMs:remaining});
+   const result=await this.worker.run({runId:run,profile:this.profile,context,timeoutMs:remaining,...(this.structuredOutputMode?{structuredOutput:{mode:this.structuredOutputMode,schema:reviewerOutputSchema(packet)}}:{})});
    // Always retain actual failed-call usage and native result references before
    // parsing. An invalid proposal is still a consumed model call.
    this.emit(run,'optimizer_reviewer_receipt',{state:result.state,reason:result.reason??null,usage:result.usage??null,usage_status:result.usage?'reported':'unknown-reserved',duration_ms:Date.now()-started,native_session_id:result.native_session_id??null,result_digest:hash(result),backend_quiescence:result.backend_quiescence??'unverified'});

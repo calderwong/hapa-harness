@@ -38,3 +38,35 @@ foreground safety, first and stronger second improvements, all attempted-call
 costs and amortization remain unqualified. Keep current resource caps and disabled
 production host/schedule until their gates are met. Do not turn a parsing probe
 into reviewer qualification or sampled input checks into full benchmark results.
+
+## Reviewer diagnostics and constrained output
+
+`reviewer-rubric.mjs` contains six authored development cases. These guided
+adapter repairs and are not independent acceptance holdouts or real traffic.
+All attempts remain in `../evidence/reviewer-structured-summary.json` with usage
+and source-commitment evidence. The final constrained cohort passed6/6 structural
+contracts but4/6 behavior checks: Mini proposed increasing optional limits for a
+mandatory overflow, and an unsupported optimization from unmeasured injected text.
+Reviewer quality and production optimizer enablement remain unqualified.
+
+The host generates a bounded JSON schema with exact source references, permitted
+target fields and non-noop context settings. NativePi transmits oMLX
+`structured_outputs: {json: schema}`; unavailable grammar fails without retry or
+fallback. Ordinary chat/file execution does not receive a schema. The independent
+parser still checks complete model responses, source attribution and settings.
+The installed native grammar matcher rejected partial/no-op/out-of-range settings,
+invented sources, extra fields and trailing prose in eight finite checks.
+
+The existing Mini environment now includes the exact absent optional packages in
+`../profiles/omlx-grammar-lock.json`. Official wheels totaled3,758,679bytes;
+unpacked packages12,398,667bytes. Installation used no dependency resolution,
+upgrades or PyTorch: oMLX's existing import stub supplies the compatibility path.
+Only the idle Mini model was refreshed through the existing service; no server,
+fleet or unrelated service was restarted. The128MiB preparation cap remains
+inside the existing20GiB task allowance. This dependency evidence does not approve
+the separate pending full-benchmark resource allocation.
+
+Next improve the reviewer’s explicit knowledge of what the two settings can
+change and what evidence supports a hypothesis. Do not weaken the unchanged
+behavior oracles or confuse constrained syntax with valid reasoning. Two measured
+optimizer improvements and all-cost/amortized acceptance remain open.

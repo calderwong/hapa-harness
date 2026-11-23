@@ -1,0 +1,24 @@
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (497.517834ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (39.905625ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (67.469167ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (53.347917ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (56.409542ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (58.403583ms)
+✔ native resume survives two settled interruptions without repeating an artifact or resetting budgets (187.248167ms)
+✔ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (88.562042ms)
+✔ credential output is excluded before native tools, checkpoints and capture (40.672875ms)
+✔ native structured reviewer transport captures exact schema without changing measured messages (42.630959ms)
+✔ native unavailable grammar returns a retained failure without unstructured fallback or retry (38.463291ms)
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (1.840166ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (4.533166ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.755833ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.13525ms)
+✔ host reviewer schema preserves closed target and evidence bounds without fallback format (1.324875ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1236.66875

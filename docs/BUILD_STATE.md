@@ -30,15 +30,15 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Implement host-owned constrained reviewer output through NativePi. The installed
-   oMLX source at /Users/calderwong/AI/sensenova-code2video/omlx-source provides
-   structured_outputs:{json:schema}; its server.py5915–5990 rejects unavailable
-   grammar. response_format can silently downgrade to prompt-only and is unsuitable.
-   Pin/validate bounded target schema, capture wire parameters, test refusal and
-   unchanged context. Then qualify one call before the remaining fixed rubric.
-   Original6case Mini rubric passed2/6. Revised target-specific prompt still failed
-   first abstention; that batch is stopped, five remaining cases not_run. Never
-   replay retained calls or weaken parser to pass. No reviewer/host qualified.
+1. Repair reviewer understanding of host target semantics and evidence eligibility.
+   Constrained output is now implemented and actually works, but Mini passed4/6
+   fixed development diagnostics: it incorrectly raised optional limits to solve
+   mandatory overflow and invented a change from unmeasured injected text. Do not
+   grant reviewer quality qualification from structural success. Define the exact
+   selection/retrieval effects in the host prompt/packet, distinguish measured
+   facts from text, and verify affected behavior before fresh qualification.
+   Existing parser, unchanged case oracles and source/evaluator/resource caps stay
+   binding. No unchanged batch replay or further formatting-only tuning.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -59,7 +59,7 @@ Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
 automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
-a15aca5 is confirmed; current reviewer diagnostics are being published.
+6b98217 is confirmed; constrained-reviewer changes are being published.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
@@ -118,24 +118,34 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   one-hour pacing, lease/sample admission and two-restart recovery are tested.
   Earlier99/107test evidence remains in native-host/native-canary files; no live
   promotion/full amortization/F06 acceptance claimed.
-- Actual reviewer diagnostics:6fixed constructed cases,2/6passed after correcting
-  grader handling of unchanged companion settings.3abstentions appended prose;
-  mixed measured/injected evidence added a forbidden cross-target procedure diff.
-  Strict parser rejected all4; no settings changed.48events/205339source bytes
-  committed/read back once19.088s/6.404s, capture267→315. All calls settled,
-  prepared and backend token counts match8461–8522. Two useful directional
-  proposals retained; no general reviewer quality or improvement acceptance.
-  Target-only prompt and final JSON contract added;114tests pass25.302s,0skips.
-  First revised abstention appended prose; batch stopped1/6 with5not_run.
-  Its8events/37762B committed/read back3.199s/1.164s; capturehead323 digest
-  f9a6fe611ee23bf288cd986090b483c1c3e5c7436e02c05fc0dd17c3ef3b2151.
-  Source/runtime evidence retained in work/native-reviewer-rubric and its nested
-  revised-prompt root; aggregate32MiB unchanged. No replay or automatic retries.
-  Next implement fail-closed structured output from installed oMLX, preserving
-  strict parse, complete context and all attempted-call usage. Evidence:
-  reviewer-rubric-*.json,reviewer-target-runtime-tests.txt. Do not rerun stopped
-  v2 helper or completed source-sync inventories. Source-built prompt is not
-  deployed; production optimizer host/schedule and all resource caps unchanged.
+- Reviewer constrained output is source-built: bounded host-only JSON schema,
+  exact source-ID enums, target-specific fields, both context limits required,
+  and the exact current pair excluded. Strict parser still rejects invalid/no-op
+  proposals. NativePi retains schema/wire input and refuses unsupported grammar
+  without unstructured fallback/retry.118tests pass24.818s,0skips;16transport
+  tests and8actual installed-grammar acceptance/rejection checks passed.
+  One earlier suite's sole incorrect cross-target fixture assertion was repaired;
+  failure evidence retained. See reviewer-structured-*-tests and native-grammar.
+- Installed absent xgrammar0.2.8 and apache-tvm-ffi0.1.11 using official hash-pinned
+  wheels, offline/no-deps. Existing package versions unchanged, no PyTorch/model
+  download/server restart.3,758,679B wheels/12,398,667B unpacked;128MiB preparation
+  cap within existing20GiB task. Existing oMLX torch stub/import/schema check pass.
+  Exact idle Mini model refreshed once via8011 API in5.338s, before0active/0waiting;
+  no unrelated service changed. profiles/omlx-grammar-lock.json and
+  evidence/reviewer-grammar-install.json preserve pins, hashes and scope.
+- Real reviewer development diagnostics preserve every attempted revision:
+  v1six calls2/6pass; v2prompt-onlyfirst abstention failed, batch stopped;
+  v3one HTTP400missing-grammar attempt; v4grammarfixed abstention, then no-op
+  settings rejected; v5non-noop schema6/6structural but4/6behavior pass. Semantic
+  failures above remain open; no settings promoted/reviewer qualified.16attempts
+  total, all settled; exact usage/time in reviewer-structured-summary.json.
+  Original source contexts/checkpoints remain once in work/native-reviewer-rubric
+  and its revision subdirectories, aggregate32MiB. Stop old v2/v4helpers; completed
+  calls and source-sync inventories are never replayed. All128events/572447source bytes
+  committed/read back; capturehead395 digest
+  cb1c610c89602219da544228c946e306fd8e07080b97021dca36cd3705ae089d.
+  See reviewer-rubric[-vN]-source-commitment; Overwind remains separate.
+  Production Harness runtime4787156/host/schedule and canonical32MiB cap unchanged.
 - Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
@@ -183,21 +193,13 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   CLI, no automatic probes/load/inference. Exact source/model keys, unknown/error/
   expiry and abort verified; actual browser/API saw Nano/Mini loaded and Qwen
   unloaded. Evidence:model-status-*. This is not total-RAM or latency isolation.
-- Resident tokenizer3bec1c4 is deployed with all prior turns/artifact preserved.
-  One lazy owned Python child, one evicting cache slot, complete entrypoint/
-  artifact rehash per request, bounded frames/deadlines and latched failure with
-  no automatic replacement. Actual close/source-change/SIGKILL tests observe exit.
-  Full coherent suite81passed20.034s,0skips. One frozen real owner pack compared
-  old/new/cached messages, token totals, selected records and procedure digests:
-  exact match. Nano5491input:1312ms old→159ms resident; Qwen45898input:2130ms→1015ms.
-  Candidate peakRSS618070016B below768MiB sampled guard; not an OS hard limit.
-  Comparison used one candidate child plus at most one baseline child; baseline
-  RSS unknown. No model inference, weight/corpus copy or F01 claim. Evidence:
-  `tokenizer-process-{lifecycle,targeted-tests,runtime-tests}` and
-  `tokenizer-pack-equivalence.json`. Live owner+compile cold1693ms/warm594ms,
-  same7671tokens/exact digest/samePID; peakRSS327483392B. This adds owner retrieval
-  but no model call. `tokenizer-process-deployment.json` records readback.
-  Whole-response latency remains unqualified.
+- Resident tokenizer3bec1c4 deployed with prior turns/artifact intact. One owned
+  lazy child, one evicting cache slot, pinned complete inputs, bounded transport
+  and latched failure without automatic replacement. Exact old/new/cache pack
+  equivalence and actual close/change/SIGKILL lifecycle qualified. Nano5491input
+ 1312→159ms; Qwen45898input2130→1015ms; candidate peakRSS618070016B. Live
+  owner+compile same7671tokens1693ms cold/594ms warm. These measure context prep,
+  not full response/F01. Evidence:tokenizer-process-* and tokenizer-pack-equivalence.
 - Durable fixture supervisor: common authenticated UI/API/CLI, idempotent intents,
   generations, steering/Stop, replay, independent artifact verification, bounded
   spool and100actual SIGKILL cases at six fixture boundaries. Fixture results do
@@ -255,15 +257,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Tests use synthetic receipts and controlled time: no real improvement claimed.
   Production host, automatic reviews and promotion remain disabled; fresh linked
   second-cohort admission explicitly refuses until qualified.
-- Optimizer controller/reviewer/evaluator prior evidence remains reusable: bounded
-  substantive-turn/off-peak scheduling with unknown holds, actual Nano rejected
-  draft and valid Mini50→20proposal, frozen independent oracles and paired-family
-  median bootstrap. Production schedule/host remains disabled. See
-  `optimizer-controller-runtime-tests.txt`, controller lifecycle/deployment JSON,
-  `local-reviewer-{mini-,}probe.json`, `reviewer-source-commitment.json`, and
-  `optimizer-evaluator-*`. The actual reviewer source delta22events/159848B is
-  committed/read back; no accepted improvement. Existing source-size validation
-  and pinned complete procedures remain in effect. Broader history is in Git.
+- Earlier controller scheduling, native probe and frozen evaluator evidence remains
+  in optimizer-controller-*,local-reviewer-*-probe,reviewer-source-commitment and
+  optimizer-evaluator-*. Historical22reviewer events/159848B were committed/read
+  back separately. No accepted improvement; production schedule remains disabled.
 - Source packaging includes provenance, Hapa/upstream links and5exact notices,
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
@@ -348,6 +345,6 @@ DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
 Context epoch14 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
-prior epoch retained applicable implementation standards. Awareness persistence
+implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.

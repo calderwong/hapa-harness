@@ -1,0 +1,27 @@
+{
+  "schema": "hapa.omlx-grammar-dependencies/v1",
+  "scope": "optional reviewer constrained output; no evaluator corpus/oracle/profile cap changes",
+  "owner_runtime": "oMLX0.7.3",
+  "packages": [
+    {
+      "name": "xgrammar",
+      "version": "0.2.8",
+      "filename": "xgrammar-0.2.8-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://files.pythonhosted.org/packages/b6/b8/44cf923b934efc3b4e812279c85777ba6a8977f6ce0f3f769bead42816d2/xgrammar-0.2.8-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 1339886,
+      "sha256": "e01f70fbb788d5a95e6a2ac686b746c2dd03bffc07c7d94f10ec3ca2a95c4447"
+    },
+    {
+      "name": "apache-tvm-ffi",
+      "version": "0.1.11",
+      "filename": "apache_tvm_ffi-0.1.11-cp312-abi3-macosx_11_0_arm64.whl",
+      "url": "https://files.pythonhosted.org/packages/05/9d/0f81ca556e5836b3ca64818cdae3f47dc7822bd35d22ddef7a54106d801d/apache_tvm_ffi-0.1.11-cp312-abi3-macosx_11_0_arm64.whl",
+      "bytes": 2418793,
+      "sha256": "6ae51cc7df415b5f373a9df4baa1165a65608e519bea81e7dd23428f00eeb689"
+    }
+  ],
+  "torch": "not installed; existing omlx._torch_stub import compatibility path",
+  "stub_sha256": "bb7dd0ae92aa0d15d981a47810fc8b9c666cf1fe007ac0c6df49d4922f2ca98d",
+  "installation": "exact absent wheels only, offline/no-index/no-deps/no-cache; installed existing package versions unchanged",
+  "purpose": "structured_outputs fails closed if grammar is unavailable; strict parse and independent grading still required"
+}

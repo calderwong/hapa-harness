@@ -4,6 +4,7 @@ import {hash,identifier,fail,canonical} from './contract.mjs';
 import {assertSecretFree,secretKinds,guardedNativeResponse} from './secret-boundary.mjs';
 import {BUILD_REFERENCE,SOURCE_BUILD} from './build-provenance.mjs';
 import {captureInput} from './input-capture.mjs';
+import {structuredOutputParameters} from './structured-output.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 
 export const PI_VERSION='0.80.2';
@@ -31,6 +32,7 @@ export class NativePi {
  async run(input){
   assertSecretFree(input);
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
+  const structuredParameters=structuredOutputParameters(input.structuredOutput,{fileTools:input.fileTools});
   let executionTimeout=input.timeoutMs??this.timeoutMs;
   if(!Number.isSafeInteger(executionTimeout)||executionTimeout<100||executionTimeout>900000)fail('native_timeout_invalid');
   const root=join(this.root,input.runId);privateRoot(root);
@@ -117,7 +119,7 @@ export class NativePi {
      if(hash(messages)!==input.context.messages_digest)throw Error('native_wire_context_mismatch');
      payload={...payload,messages};
     }
-    payload={...payload,chat_template_kwargs:{enable_thinking:false,preserve_thinking:false}};
+    payload={...payload,...structuredParameters,chat_template_kwargs:{enable_thinking:false,preserve_thinking:false}};
     let measurement=null;
     if(input.fileTools&&this.measureWire){
      measurement=await this.measureWire({profileId:input.profile.id,messages:payload.messages,tools:payload.tools??[],maxTokens:input.profile.maxTokens});

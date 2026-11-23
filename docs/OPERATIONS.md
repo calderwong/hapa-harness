@@ -411,17 +411,22 @@ than creating a fabricated improvement. Native failed-call usage is captured
 before parsing; unreported usage remains unknown. Required owner context stays
 complete, and changed authority fences proposal presentation.
 
-Two finite qualification calls used the existing conversation API/native Pi
-path, rather than the still-unconfigured production optimizer host. Nano returned
-in7.118s (8592input/192output), but an invalid source reference and no-op draft
-failed qualification. Mini, with an explicit abstention/no-op instruction, returned
-one valid settings proposal in8.807s (5935input/168output):50→20 optional retrieval/
-selection. The actual source-linked proposal is retained privately with native
-capture. It is unapplied and has no independent quality/improvement acceptance.
-Nano's window overlapped disposable runtime tests; Mini's did not. Neither is an
-F01 benchmark. The SDK's nominal local zero-price table does not measure GPU,
-energy or amortized resource cost. Tests qualify the new wrapper/parser, while
-these two live calls qualify the existing native proposal transport separately.
+Earlier Nano/Mini transport probes remain in local-reviewer-*-probe.json; their
+single outputs did not qualify reviewer quality. Later actual development trials
+and all costs are retained in reviewer-structured-summary.json. Final constrained
+cohort passed6/6format/settings contracts but4/6behavior checks; mandatory-overflow
+and unmeasured-evidence reasoning still failed. No production host is enabled.
+
+For the oMLX reviewer, NativePi now sends a host-owned bounded structured_outputs
+JSON schema, not the best-effort response_format fallback. Closed fields, source
+ID enums and full non-noop context settings are constrained; strict parsing still
+applies. Other backends retain their separately unqualified proposal transport.
+Installed optional xgrammar0.2.8/tvm-ffi0.1.11 pins and dependency evidence are in
+profiles/omlx-grammar-lock.json. No models, PyTorch or existing packages changed;
+only idle Mini was refreshed in its existing service. Diagnostic roots share32MiB;
+package preparation128MiB remains within20GiB whole task. Canonical32MiB and
+production optimizer caps are unchanged. 118tests and8actual grammar checks pass;
+reviewer quality, F06, full resource admission and amortization remain open.
 
 ## Frozen independent evaluation
 
