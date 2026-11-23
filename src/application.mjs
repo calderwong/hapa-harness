@@ -1,22 +1,47 @@
-import {exact,identifier,fail,CAPABILITIES} from './contract.mjs';
+import {exact,identifier,fail,CAPABILITIES,id,hash} from './contract.mjs';
 export class Application {
- constructor(runtime,owner=null,capture=null){this.runtime=runtime;this.owner=owner;this.capture=capture;}
+ constructor(runtime,owner=null,capture=null,avatarOwner=null){this.runtime=runtime;this.owner=owner;this.capture=capture;this.avatarOwner=avatarOwner;this.ownerBusy=false;}
  async execute(operation,input={}){
+  if((operation==='mount'&&input.avatar_id!=='fixture-avatar-red')||operation==='avatar-memory'){
+   if(!this.avatarOwner)fail('avatar_owner_unavailable','An owned Avatar namespace binding is required.',503);
+   if(this.ownerBusy||this.owner?.active||this.capture?.busy)fail('owner_busy',undefined,503);
+   this.ownerBusy=true;
+   try{
+    if(operation==='avatar-memory'){
+     exact(input,['mount_id','after_sequence']);const mount=this.runtime.mount(input.mount_id);
+     if(mount.fixture||mount.avatar_id!==this.avatarOwner.config.avatarId)fail('owner_mount_mismatch');
+     return this.avatarOwner.page(input.after_sequence??0);
+    }
+    exact(input,['avatar_id']);identifier(input.avatar_id);const {identity,memory}=await this.avatarOwner.mount(input.avatar_id);
+    const pack={schema:'hapa.avatar.mount.v0_2',avatar_id:input.avatar_id,identity,namespace_id:memory.namespace.namespace_id,
+     owner_revision:memory.owner_revision,source_watermark:memory.source_watermark,access_policy:memory.access_policy,
+     freshness:memory.freshness,source_records:memory.records,omissions:{filtered_candidates:memory.omitted_candidates,next_after_sequence:memory.next_after_sequence},
+     packing:{profile:'owner-source-page/v1',max_records:20,transport_bytes:524288,model_token_budget:null},
+     skill_revisions:[],tool_capabilities:[],overwind:{status:'unavailable',watermark:null},memory_owner:'hapa-second-brain',
+     production_context:'unqualified; select a qualified tokenizer/model profile before inference'};
+    const mount={id:id('mount'),avatar_id:input.avatar_id,actor_instance:id('actor'),namespace_id:memory.namespace.namespace_id,
+     fixture:false,identity_status:'exact-owner-index',policy_revision:memory.access_policy.digest,memory_status:'available',
+     owner_revision:memory.owner_revision,source_watermark:memory.source_watermark,identity,pack_digest:hash(pack),
+     source_dependencies:memory.records.map(r=>({id:r.record_id,sequence:r.sequence,digest:r.digest})),integration:this.avatarOwner.config.integration};
+    this.runtime.j.transaction(()=>{this.runtime.j.capacity();this.runtime.j.put('mount',mount);this.runtime.event('owner_mounted',{mount,source_bodies_copied:false},{mount,authority:`owner-policy:${mount.policy_revision}`});});
+    return {...mount,pack};
+   }finally{this.ownerBusy=false;}
+  }
   if(operation==='sync'){
    exact(input,[]);if(!this.capture)fail('capture_owner_unavailable','No Harness capture binding configured.',503);
-   if(this.owner?.active)fail('owner_busy',undefined,503);
+   if(this.ownerBusy||this.owner?.active)fail('owner_busy',undefined,503);
    return this.capture.step();
   }
   if(operation==='sync-status'){exact(input,[]);return {...this.runtime.j.syncStatus(),configured:Boolean(this.capture),integration:this.capture?.owner.config.integration??null};}
   if(operation==='owner-memory'){
-   if(this.capture?.busy)fail('owner_busy',undefined,503);
+   if(this.ownerBusy||this.capture?.busy)fail('owner_busy',undefined,503);
    exact(input,['avatar_id']);identifier(input.avatar_id);
    if(input.avatar_id!=='red-reaper')fail('owner_subject_not_configured','Only the discovered exact Red subject is enabled.',403);
    if(!this.owner)fail('owner_unavailable','Configure the existing owner service file before reading.',503);
    this.runtime.j.transaction(()=>{this.runtime.j.capacity();this.runtime.event('owner_read_intent',{subject_avatar_id:input.avatar_id,owner:'second-brain',read_only:true});});
    try{const result=await this.owner.read(input.avatar_id);this.runtime.j.transaction(()=>this.runtime.event('owner_read_receipt',{subject_avatar_id:input.avatar_id,owner:'second-brain',revision:result.character.revision,digest:result.character.digest,content_copied:false}));return result;}catch(error){this.runtime.j.transaction(()=>this.runtime.event('owner_read_failed',{subject_avatar_id:input.avatar_id,error:error.code??'owner_unavailable'}));throw error;}
   }
-  if(operation==='capabilities')return {...this.runtime.dispatch(operation,input),character_owner:{status:this.owner?'configured-read-only':'unavailable',avatar_id:'red-reaper',full_avatar_namespace_contract:'unimplemented'},capture_owner:{configured:Boolean(this.capture),integration:this.capture?.owner.config.integration??null,contract:'hapa.harness-capture/v1',dispatch:'explicit-one-event-sync',subscriber_delivery:false},operations:[...CAPABILITIES.operations,'owner-memory','sync','sync-status'],optimizer:{infrastructure:'fixture-tested',qualified_reviewer:null,automatic_reviews:'disabled-no-qualified-profile',measured_improvements:null}};
+  if(operation==='capabilities')return {...this.runtime.dispatch(operation,input),character_owner:{status:this.owner?'configured-read-only':'unavailable',avatar_id:'red-reaper',full_avatar_namespace_contract:'unimplemented'},capture_owner:{configured:Boolean(this.capture),integration:this.capture?.owner.config.integration??null,contract:'hapa.harness-capture/v1',dispatch:'explicit-one-event-sync',subscriber_delivery:false},avatar_namespace_owner:{configured:Boolean(this.avatarOwner),contract:'hapa.avatar-memory/v1',integration:this.avatarOwner?.config.integration??null,execution:'read-only until profile qualification'},operations:[...CAPABILITIES.operations,'owner-memory','avatar-memory','sync','sync-status'],optimizer:{infrastructure:'fixture-tested',qualified_reviewer:null,automatic_reviews:'disabled-no-qualified-profile',measured_improvements:null}};
   return this.runtime.dispatch(operation,input);
  }
 }

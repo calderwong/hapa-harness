@@ -9,9 +9,9 @@ export class Runtime {
   this.fault=options.fault||(()=>{});this.instance=id('supervisor');
   this.j.transaction(()=>{if(!this.j.get('registry','fixture-red'))this.j.put('registry',{id:'fixture-red',avatar_id:'fixture-avatar-red',display_name:'Red',namespace_id:'fixture-namespace-red',identity_status:'fixture-unbound',source:'explicit fixture; not a Builder identity'});});
  }
- event(type,payload,{task,run,turn,causes=[]}={}) {
+ event(type,payload,{task,run,turn,causes=[],mount=null,authority='local-operator:fixture-only/v1'}={}) {
   const event={id:id('event'),type,payload,recorded_at:this.clock(),occurred_at:this.clock(),causal_parents:causes,
-   provenance:{recorded_by:this.principal,authority:'local-operator:fixture-only/v1',acting_avatar:task?.avatar_id??null,actor_instance:task?.actor_instance??null,owner_namespace:task?.namespace_id??null,authored_by:run?'fixture-worker:v1':this.principal,for_principals:[this.principal],about_entities:task?[task.id]:[],producer_model:{value:null,reason:'not applicable: deterministic fixture'},harness:'hapa-harness:0.2.0-prototype.1',worker:run?'fixture:v1':null,executor:this.executor,task_id:task?.id??null,run_id:run?.id??null,turn_id:turn?.id??task?.turn_id??null,operation_id:run?.operation_id??null,source_revisions:[],policy_revision:'fixture-policy:1'}};
+   provenance:{recorded_by:this.principal,authority,acting_avatar:task?.avatar_id??mount?.avatar_id??null,actor_instance:task?.actor_instance??mount?.actor_instance??null,owner_namespace:task?.namespace_id??mount?.namespace_id??null,authored_by:run?'fixture-worker:v1':this.principal,for_principals:[this.principal],about_entities:task?[task.id]:[],producer_model:{value:null,reason:run?'not applicable: deterministic fixture':'not applicable: host operation'},harness:'hapa-harness:0.2.0-prototype.1',worker:run?'fixture:v1':null,executor:this.executor,task_id:task?.id??null,run_id:run?.id??null,turn_id:turn?.id??task?.turn_id??null,operation_id:run?.operation_id??null,source_revisions:mount?.identity?[mount.identity]:[],policy_revision:mount?.policy_revision??'fixture-policy:1'}};
   return this.j.append(event);
  }
  dispatch(operation,input={}) {
@@ -23,7 +23,7 @@ export class Runtime {
   if(operation==='memory') {this.mount(input.mount_id);return {status:'unavailable',owner:'second-brain',records:null,reason:'Harness owner binding not configured; an unavailable owner is not empty memory.'};}
   if(operation==='context'){const mount=this.mount(input.mount_id);return {status:'unavailable',mount,request:text(input.request,'request'),correction:input.correction??null,reason:'Canonical persona/memory binding unavailable; no production context compiled.'};}
   return this.j.transaction(()=> {
-   if(operation==='mount'){if(input.avatar_id!=='fixture-avatar-red')fail('exact_avatar_unavailable','Only fixture-avatar-red is configured. No fuzzy lookup.',503);this.j.capacity();const mount={id:id('mount'),avatar_id:input.avatar_id,actor_instance:id('actor'),namespace_id:'fixture-namespace-red',fixture:true,policy_revision:'fixture-policy:1',memory_status:'unavailable',owner_revision:null};this.j.put('mount',mount);this.event('mounted',{mount});return mount;}
+   if(operation==='mount'){if(input.avatar_id!=='fixture-avatar-red')fail('exact_avatar_unavailable','Only fixture-avatar-red is configured. No fuzzy lookup.',503);this.j.capacity();const mount={id:id('mount'),avatar_id:input.avatar_id,actor_instance:id('actor'),namespace_id:'fixture-namespace-red',fixture:true,policy_revision:'fixture-policy:1',memory_status:'unavailable',owner_revision:null};this.j.put('mount',mount);this.event('mounted',{mount},{mount});return mount;}
    if(operation==='turn')return this.admit(input);
    if(operation==='steer'||operation==='stop')return this.control(operation,input);
    fail('unknown_operation');
@@ -33,7 +33,7 @@ export class Runtime {
  task(taskId){identifier(taskId);const t=this.j.get('task',taskId);if(!t)fail('task_not_found',undefined,404);return t;}
  inspect(taskId){const t=this.task(taskId);return {...t,runs:this.j.all('run').filter(r=>r.task_id===t.id),effects:this.j.all('effect').filter(e=>e.task_id===t.id),presentations:this.j.all('presentation').filter(p=>p.task_id===t.id),canonical_sync:this.j.syncStatus(taskId)};}
  admit(input){identifier(input.request_id);const digest=hash(input);return this.j.once(input.request_id,digest,()=>{
-  const m=this.mount(input.mount_id);text(input.text,'text');const kind=input.kind??'new_task';if(!['new_task','status'].includes(kind))fail('invalid_intent');
+  const m=this.mount(input.mount_id);if(!m.fixture)fail('real_execution_unqualified','This exact Avatar mount is read-only until a real conversation/worker profile is qualified.',503);text(input.text,'text');const kind=input.kind??'new_task';if(!['new_task','status'].includes(kind))fail('invalid_intent');
   const cid=input.conversation_id??id('conversation');identifier(cid);let c=this.j.get('conversation',cid);if(c&&c.mount_id!==m.id)fail('conversation_mount_conflict',undefined,409);c??={id:cid,mount_id:m.id,generation:0};
   if(input.fixture_mode&&!fixtureModes.includes(input.fixture_mode))fail('invalid_fixture_mode');
   const target=kind==='status'?this.task(input.task_id):null;if(target&&target.conversation_id!==cid)fail('task_conversation_mismatch',undefined,409);

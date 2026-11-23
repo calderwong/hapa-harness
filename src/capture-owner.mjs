@@ -2,19 +2,19 @@ import {spawn} from 'node:child_process';
 import {openSync,closeSync,fstatSync,readFileSync,constants} from 'node:fs';
 import {fail,exact,identifier} from './contract.mjs';
 
-export class CaptureOwner {
- constructor(configPath){
+export class OwnerCommandTransport {
+ constructor(configPath,{commands,contract,configKeys=[]}){
   const fd=openSync(configPath,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
   let config;
   try{const st=fstatSync(fd);if(!st.isFile()||st.size>8192||(st.mode&0o077)||st.uid!==process.getuid())fail('private_capture_config_required');config=JSON.parse(readFileSync(fd,'utf8'));}finally{closeSync(fd);}
-  exact(config,['python','script','accessFile','db','namespaceId','principalId','integration']);
+  exact(config,['python','script','accessFile','db','namespaceId','principalId','integration',...configKeys]);
   if(!['python','script','accessFile','db'].every(k=>typeof config[k]==='string'&&config[k].startsWith('/')))fail('invalid_capture_config');
   identifier(config.namespaceId);identifier(config.principalId);
   if(!['disposable-owner','live-owner'].includes(config.integration))fail('invalid_capture_integration');
-  this.config=config;this.active=null;
+  this.config=config;this.active=null;this.commands=commands;this.contract=contract;
  }
  async call(command,request){
-  if(!['head','lookup','append','read'].includes(command))fail('capture_operation_denied');
+  if(!this.commands.includes(command))fail('owner_operation_denied');
   if(this.active)fail('capture_busy',undefined,503);
   const payload=JSON.stringify(request);if(Buffer.byteLength(payload)>262144)fail('capture_request_limit');
   const c=this.config,args=['-E','-s','-B',c.script,command,'--access-file',c.accessFile,'--db',c.db,'--request','-'];
@@ -30,11 +30,14 @@ export class CaptureOwner {
    child.on('close',code=>{
     if(failure)return reject(Object.assign(new Error(failure),{code:failure,status:503}));
     let value;try{value=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return reject(Object.assign(new Error('capture_response_invalid'),{code:'capture_response_invalid',status:503}));}
-    if(code!==0||!value.ok||value.contract!=='hapa.harness-capture/v1')return reject(Object.assign(new Error('Capture owner refused'),{code:value.error?.code??'capture_owner_unavailable',status:503}));
+    if(code!==0||!value.ok||value.contract!==this.contract)return reject(Object.assign(new Error('Owner refused'),{code:value.error?.code??'capture_owner_unavailable',status:503}));
     resolve(value);
    });
    child.stdin.end(payload);
   });}finally{clearTimeout(timer);clearTimeout(killTimer);this.active=null;}
  }
  async close(){const child=this.active;if(child){child.kill('SIGTERM');const timer=setTimeout(()=>child.kill('SIGKILL'),750);try{await new Promise(resolve=>child.once('close',resolve));}finally{clearTimeout(timer);}}}
+}
+export class CaptureOwner extends OwnerCommandTransport {
+ constructor(configPath){super(configPath,{commands:['head','lookup','append','read'],contract:'hapa.harness-capture/v1'});}
 }

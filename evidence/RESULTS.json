@@ -3,7 +3,7 @@
   "date": "2026-11-23",
   "source_matrix": "absent; this is a derived implementation ledger",
   "release_complete": false,
-  "milestone": "Fixture runtime plus real read-only owner and actual-owner-CLI capture/reconciliation qualified on disposable databases; namespaces/live deployment incomplete",
+  "milestone": "Fixture runtime, owner capture and reconciliation, owned/shared namespace and exact mount source page qualified; live migration and native worker remain incomplete",
   "commands": [
     "npm test",
     "npm run check",
@@ -11,146 +11,156 @@
     "node src/cli.mjs snapshot"
   ],
   "unit_summary": {
-    "passed": 27,
+    "passed": 29,
     "failed": 0,
     "blocked": 0,
     "unsupported": 0,
     "not_run": 0,
-    "duration_ms": 9265.8275
+    "duration_ms": 9874.462875
   },
   "unit_results": [
     {
-      "name": "owner application records host-stamped intent/receipt without cloning canonical content (9.54825ms)",
+      "name": "owner application records host-stamped intent/receipt without cloning canonical content (9.55725ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1424.010333ms)",
+      "name": "exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (554.192042ms)",
       "status": "passed",
-      "integration": "real-owner-cli/disposable-db"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "real owner CLI: outage retains source; revoked grant refuses then original operation resumes (1049.3265ms)",
+      "name": "real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1337.613542ms)",
       "status": "passed",
-      "integration": "real-owner-cli/disposable-db"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (898.001ms)",
+      "name": "real owner CLI: outage retains source; revoked grant refuses then original operation resumes (999.451375ms)",
       "status": "passed",
-      "integration": "real-owner-cli/disposable-db"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "application exposes pending/committed source state without recursively capturing sync receipts (507.893833ms)",
+      "name": "real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (879.552333ms)",
       "status": "passed",
-      "integration": "real-owner-cli/disposable-db"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.583041ms)",
+      "name": "application exposes pending/committed source state without recursively capturing sync receipts (481.650791ms)",
       "status": "passed",
-      "integration": "fixture"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "T18 context CAS rejects changed policy and watermark; caches bind roles (3.456125ms)",
+      "name": "namespace binding skips unrelated pending events without acknowledging them (607.98525ms)",
       "status": "passed",
-      "integration": "fixture"
+      "integration": "actual-owner-cli/disposable-db"
     },
     {
-      "name": "T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (4.926208ms)",
-      "status": "passed",
-      "integration": "fixture"
-    },
-    {
-      "name": "T26 candidate cannot change evaluator, permission, code or budget; limits persist (4.65375ms)",
+      "name": "T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.751292ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (11.059ms)",
+      "name": "T18 context CAS rejects changed policy and watermark; caches bind roles (3.000083ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (5178.818709ms)",
+      "name": "T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (3.444208ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T09/T12 admission is atomic and exact retries return existing identity (4.74225ms)",
+      "name": "T26 candidate cannot change evaluator, permission, code or budget; limits persist (3.659875ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T21 worker finished is separate from verification and success (10.010083ms)",
+      "name": "T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (6.84375ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T21 bad-artifact cannot pass verification (9.644708ms)",
+      "name": "T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (4846.447834ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T21 false-success cannot pass verification (7.85475ms)",
+      "name": "T09/T12 admission is atomic and exact retries return existing identity (6.503667ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T09 status does not cancel task; late completion is linked (8.726667ms)",
+      "name": "T21 worker finished is separate from verification and success (7.741416ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T10 steering preserves late receipts and only current intent presents (10.883333ms)",
+      "name": "T21 bad-artifact cannot pass verification (7.640625ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T11 queued cancellation prevents dispatch (6.284667ms)",
+      "name": "T21 false-success cannot pass verification (6.708667ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T11 active stop reconciles authentic receipt without presenting (6.953417ms)",
+      "name": "T09 status does not cancel task; late completion is linked (7.649584ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T12 unknown effects remain unknown and are never repeated (6.343833ms)",
+      "name": "T10 steering preserves late receipts and only current intent presents (9.453083ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T13 spool backpressure rejects before durable admission; Stop reserve remains (5.957375ms)",
+      "name": "T11 queued cancellation prevents dispatch (5.786583ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T16 host provenance cannot be asserted by request payload (4.787334ms)",
+      "name": "T11 active stop reconciles authentic receipt without presenting (7.234875ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T09 exact mounts; missing owner never becomes empty memory (4.307333ms)",
+      "name": "T12 unknown effects remain unknown and are never repeated (5.286291ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T10 stale steering conflicts, duplicate control is idempotent (4.607334ms)",
+      "name": "T13 spool backpressure rejects before durable admission; Stop reserve remains (5.348459ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T09 duplicate delivery produces one receipt and one final (11.035125ms)",
+      "name": "T16 host provenance cannot be asserted by request payload (5.740334ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.867959ms)",
+      "name": "T09 exact mounts; missing owner never becomes empty memory (4.285625ms)",
+      "status": "passed",
+      "integration": "actual-owner-cli/disposable-db"
+    },
+    {
+      "name": "T10 stale steering conflicts, duplicate control is idempotent (4.905333ms)",
       "status": "passed",
       "integration": "fixture"
     },
     {
-      "name": "UI/API auth, exact origin, private cookies, replay and common task contract (37.65725ms)",
+      "name": "T09 duplicate delivery produces one receipt and one final (9.321833ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.358708ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "UI/API auth, exact origin, private cookies, replay and common task contract (13.471ms)",
       "status": "passed",
       "integration": "fixture"
     }
@@ -185,27 +195,30 @@
     "src/journal.mjs": "9c3bcefe011835ccb44a75f2ddfbf35fe05a2bba4fa3467d763d04f18137711a",
     "src/fixture.mjs": "ac72b0bca73a32339bf57c7f0e0cf69ec3edc1c71796db8ee663df242ba2e4c3",
     "src/optimizer.mjs": "e27de86cf211ba998315c5fd410059330c5a6c5a25a94a4239f15f23c1387316",
-    "src/capture-sync.mjs": "f26692dad34a266359ee957a2a7fa561ce85194a6fbe3827929841ae5586e53d",
+    "src/capture-sync.mjs": "380dab838e2e82aca6a83935b9c4be17db2e4459bac40a42e5d6ad3eb0a37e2b",
     "src/contract.mjs": "c886eafdf44af267a4c4d0dcb89933a9525c2459637eff0f27c807ea50a31515",
     "src/owner.mjs": "c9f5ba7f51d71c809098e25652a763d9104e69f230263dfd2ba610846f129a1d",
-    "src/application.mjs": "f14efeda74223555e4dd1a029f6b51f7d9a41374e8f6d2b1bdb2c8547769b58e",
-    "src/runtime.mjs": "6b4238a190c222bb5406141916cdaff16060e73c9cde492710d5136c82551a75",
-    "src/capture-owner.mjs": "19847bfc9ce5b023d741bd2b8bf4cf19ac1027a8bfd1fa13691b347cd891c6f9",
-    "src/server.mjs": "62bca1e42d7bcdb44721edf5448006804a7bbf63823763515b634c0bc88f37ca",
+    "src/application.mjs": "1713530bbb01839ab7b8e1e3afea747c0471efd1dae6e20e69a03a10e98b8506",
+    "src/runtime.mjs": "fdac37fc4cd61aa203fa99169a16b97a3fef41b15cc91716df81a3ed6d236fa9",
+    "src/capture-owner.mjs": "1eae40153efdf940a7f048c6014e937b1a7421cac4f9bff128b3229ca6f9af64",
+    "src/server.mjs": "65c7dd4357d4c4a7eb55901b271a5d6c869e590fd854008f54ce976e8485bff3",
     "src/probe-owner.mjs": "2bdf3346744781d34a4260fe6fc999b38804c21796f72602266d43f5f5c3dcf2",
-    "src/cli.mjs": "9d3127d5574bdfdefb0dfcd6651d03c9f6d2a8baa1a7c8ab07874b274f1bbf99",
+    "src/cli.mjs": "8e86d940540d90c6cb711f43e1d4372cbd4ffc1b0a4665fa35b64a8ebe0261d3",
     "test/capture-owner-fixture.py": "f5a76fc896996caa57b0386a9c107fe3ed5e13b16cf09bcac3f46e000f08e27d",
     "test/crash.test.mjs": "882a6ec15359e1281c5f6141f24db4d7e38bb54d2a31d9e1278c70d95b77d334",
-    "test/capture.test.mjs": "607df8419df617c26cf615af5e0474b484ff97768b1f3c518281c0cf12abdc73",
-    "test/runtime.test.mjs": "d3636cf62b025a827200d6d1f6e48f85e637e124f5d85112008d1d4deb9d77aa",
+    "test/capture.test.mjs": "931412258a46e1425b365ac844851044b57a7489dc791f8263f31568f186c3ec",
+    "test/runtime.test.mjs": "b3560b9a944c3d8599027ff727db59eb1ce4b2bd1e816609fab53e11347bc292",
     "test/capture-crash-child.mjs": "d51f32ad725b862b271f3093213c782a57c5811cda89d99104bd1a84387e7a11",
     "test/crash-child.mjs": "00432ab9bcba965808b856e575ecd9377ebd5e0e0b7c8461bcfb750ac25da942",
     "test/application.test.mjs": "6d35501643e8c24fdb7b83e6eb477f4e6bd1d27be261cba867d5b15e9ef3a69f",
     "test/context-optimizer.test.mjs": "b581696ee7b6b8289376a5e0bef72f8bfd5e98c93c7c5c9f9657e726a9cd551f",
     "test/server.test.mjs": "8d56f2175a949f6c8c08a13442d103a27662822501c0684b2967d058379299b7",
-    "public/index.html": "d6724f5b527c39ef7e90a689f0452bc43b9276319032c3ce72312778dbace0f4",
+    "public/index.html": "7c76864208d0206819b1a49f17bac4aacce038814655e1a5741623e7c74187ed",
     "public/style.css": "8d6b491fa010456f1125b288a4287fd5a7467cabd6a05611f89354310416330e",
-    "public/app.js": "5cc288ae3a62d55a66c0d5a04b4aeb461e7aee6468fe4424bd1880f384666e3e"
+    "public/app.js": "d883f32b31a9a5cde825483c0f707c83571cc5400d2b494523f63099797a8499",
+    "src/avatar-owner.mjs": "bc7b70da244b66d8e69ef5510fba8164aaba33fa7907e6f48e41b8fd43b05947",
+    "test/avatar-owner-fixture.py": "f6a9cc68685f27e4ff2ecbef02a800f7a6776c874b67906cf613d093de54fb4f",
+    "test/avatar-owner.test.mjs": "b6a99852a6f14d2a14c6c9d310ca96f6ba6d1469c29bc1f9f0d31efc27f8ae31"
   },
   "acceptance_cases": [
     {

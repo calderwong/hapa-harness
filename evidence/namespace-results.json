@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-23",
+  "owner_contract": "hapa.avatar-memory/v1",
+  "owner_tests": {
+    "passed": 17,
+    "failed": 0
+  },
+  "harness_tests": {
+    "passed": 29,
+    "failed": 0,
+    "blocked": 0,
+    "unsupported": 0,
+    "not_run": 0,
+    "duration_ms": 9874.462875
+  },
+  "integration": "actual Second Brain CLI on disposable owner DB, fixture Builder server",
+  "live_identity_discovery": {
+    "owner": "hapa-avatar-builder",
+    "endpoint": "http://127.0.0.1:8797",
+    "avatar_id": "red-reaper",
+    "revision": "2026-10-16T00:08:24.735Z",
+    "source": "compact index exact ID; no fuzzy resolution"
+  },
+  "live_namespace_provisioned": false,
+  "live_memory_migrated": false,
+  "production_context_qualified": false,
+  "remaining": [
+    "Scoped live binding, owner backup and migration",
+    "Model-token budget and skills composite mount",
+    "Participant metadata privacy before game deployment",
+    "Native worker lifecycle and full release acceptance"
+  ]
+}

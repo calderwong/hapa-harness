@@ -5,7 +5,7 @@ function message(who,body){const el=document.createElement('div');el.className=`
 function button(label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>fn().catch(showError);return b;}
 function showError(e){$('#error').textContent=e.message;}
 async function refresh(){if(busy)return;busy=true;try{
- const snapshot=await api('/v1/harness/snapshot');mount=snapshot.mounts[0]??mount;conversation=snapshot.conversations.find(c=>c.mount_id===mount?.id)?.id??conversation;
+ const snapshot=await api('/v1/harness/snapshot');mount=snapshot.mounts.find(m=>m.fixture)??mount;conversation=snapshot.conversations.find(c=>c.mount_id===mount?.id)?.id??conversation;
  const taskSignature=JSON.stringify(snapshot.tasks);
  if(taskSignature!==renderedTasks){
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));
@@ -31,4 +31,5 @@ $('#steer-dismiss').onclick=()=>$('#steer-dialog').close();
 $('#steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api(`/v1/harness/tasks/${steeringTask.id}/steer`,{request_id:crypto.randomUUID(),expected_generation:steeringTask.generation,text:$('#steer-text').value});$('#steer-dialog').close();await refresh();}catch(error){$('#steer-error').textContent=error.message;}finally{b.disabled=false;}};
 $('#owner-memory').onclick=async()=>{const b=$('#owner-memory');b.disabled=true;$('#owner-result').textContent='Reading the owner…';try{$('#owner-result').textContent=JSON.stringify(await api('/v1/harness/owner-memory',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#owner-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
+$('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;try{$('#mount-result').textContent=JSON.stringify(await api('/v1/harness/mounts',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{b.disabled=false;}};
 await poll();

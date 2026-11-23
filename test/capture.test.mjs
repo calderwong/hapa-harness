@@ -62,3 +62,13 @@ test('application exposes pending/committed source state without recursively cap
  rt.event('fixture-proof',{});assert.equal((await app.execute('sync-status')).pending_events,1);assert.equal((await app.execute('sync')).status,'committed');assert.equal((await app.execute('sync-status')).status,'committed');assert.equal(rt.j.events().length,1);
  assert.equal((await app.execute('capabilities')).capture_owner.integration,'disposable-owner');
 });
+
+test('namespace binding skips unrelated pending events without acknowledging them',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});
+ j.transaction(()=>j.append({id:'other-avatar',type:'admitted',payload:{},provenance:{owner_namespace:'other-namespace'}}));
+ add(j,'bound-avatar');const sync=new CaptureSync(j,owner);
+ const result=await sync.step();assert.equal(result.event_id,'bound-avatar');assert.equal(result.status,'committed');
+ assert.equal((await sync.step()).status,'binding_caught_up');assert.equal(j.pending(),1);
+ assert.equal(j.db.prepare('SELECT state FROM outbox WHERE event_id=?').get('other-avatar').state,'pending');
+ assert.equal((await owner.call('head',{})).head.sequence,1);
+});

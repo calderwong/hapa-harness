@@ -2,13 +2,12 @@
 
 ## Resume here
 
-User objective: implement the complete v0.2 Hapa Harness release around persistent
-Red, continuing through unblocked work. The first fixture milestone is not the
-full release. Canonical capture append/receipt lookup and Harness reconciliation
-are now implemented and qualified through the actual owner CLI on disposable
-owner-schema databases. Next substantive work is the owned/shared namespace,
-policy and exact-mount contract (hh-009), then scoped live migration/deployment.
-Retain the real read adapter and fixture proof; no live capture grant exists yet.
+Active user goal: drain the complete v0.2 Overwatch board and check back when
+complete. Capture and outbox cards are done; hh-009 namespace/mount remains active.
+Owned/shared namespace and exact mount source page are implemented and qualified
+against disposable owner databases. Next: scoped live owner backup/binding and
+Red migration, then qualified local native worker and production context. No live
+namespace write, new grant, model dispatch or runtime replacement has occurred.
 
 Actual repository:
 `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`
@@ -158,3 +157,35 @@ Previous sections are the initial milestone history; newer capture evidence here
 supersedes their claims of unimplemented outbox transport and23-test coverage.
 Full G0–G4 and M01–M25 still unmeasured/unpassed. Live runtime replacement has not
 yet occurred in this pass; existing supervisor retains its previous build/state.
+
+## Namespace and exact mount milestone — 2026-11-23
+
+Second Brain `avatar_memory.py` supplies exact namespace provisioning, same-domain
+shared reads, explicit writes/delegation/canon grants, immutable attributed history,
+CAS/idempotency, correction/dispute/tombstone/restore and bounded owner pages.
+17 focused namespace tests pass (29 together with capture). Current policy applies
+to historical lookup and derived dependencies; tombstone, source restriction,
+missing dependency or cycles fail closed. Existing personal agent memory is not
+repurposed. No live namespace/migration or access expansion yet.
+
+Harness exact Builder-ID mount joins this owner page with revision, policy,
+watermark and dependencies. It stores operational metadata rather than canonical
+record bodies, exposes the same UI/API/CLI route, and refuses fixture execution
+under a real Avatar identity. Capture selects only its configured namespace and
+leaves other pending events untouched. 29 Harness tests pass in 9.874 seconds;
+see `evidence/namespace-results.json`. The changed host-event attribution is now
+separate from fixture-worker attribution. Production token budget, skill packages,
+participant-safe metadata and owner delivery are not qualified by this result.
+
+Installed LM Studio server is already listening on loopback1234 with no loaded
+models. Read-only installed inventory reports9 LLM entries plus1 embedding entry
+(including variants); earlier8-directory count is historical. Existing oMLX8010
+lists Code2Video models; it is not the selected Harness worker. Installed Pi SDK
+is being evaluated as the explicitly allowed native local alternative while old
+Bionic lacks its requested headless contract. No model load, download, paid call,
+GUI launch or inference has been performed in this pass.
+
+Current board counts:9done,1ready,1in_progress,6backlog,1blocked. An earlier checkpoint
+miscount is corrected by an appended board event. No release gates or human
+acceptance closed. Awareness epoch after compaction:hh-goal-namespace-epoch3;
+shared grounding and Agent Start freshly read; owner awareness persistence pending.

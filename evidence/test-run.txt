@@ -2,40 +2,42 @@
 > hapa-harness@0.2.0-prototype.1 test
 > node --test --test-isolation=none test/*.test.mjs
 
-✔ owner application records host-stamped intent/receipt without cloning canonical content (9.54825ms)
-(node:8184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+✔ owner application records host-stamped intent/receipt without cloning canonical content (9.55725ms)
+(node:14026) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1424.010333ms)
-✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (1049.3265ms)
-✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (898.001ms)
-✔ application exposes pending/committed source state without recursively capturing sync receipts (507.893833ms)
-✔ T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.583041ms)
-✔ T18 context CAS rejects changed policy and watermark; caches bind roles (3.456125ms)
-✔ T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (4.926208ms)
-✔ T26 candidate cannot change evaluator, permission, code or budget; limits persist (4.65375ms)
-✔ T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (11.059ms)
-✔ T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (5178.818709ms)
-✔ T09/T12 admission is atomic and exact retries return existing identity (4.74225ms)
-✔ T21 worker finished is separate from verification and success (10.010083ms)
-✔ T21 bad-artifact cannot pass verification (9.644708ms)
-✔ T21 false-success cannot pass verification (7.85475ms)
-✔ T09 status does not cancel task; late completion is linked (8.726667ms)
-✔ T10 steering preserves late receipts and only current intent presents (10.883333ms)
-✔ T11 queued cancellation prevents dispatch (6.284667ms)
-✔ T11 active stop reconciles authentic receipt without presenting (6.953417ms)
-✔ T12 unknown effects remain unknown and are never repeated (6.343833ms)
-✔ T13 spool backpressure rejects before durable admission; Stop reserve remains (5.957375ms)
-✔ T16 host provenance cannot be asserted by request payload (4.787334ms)
-✔ T09 exact mounts; missing owner never becomes empty memory (4.307333ms)
-✔ T10 stale steering conflicts, duplicate control is idempotent (4.607334ms)
-✔ T09 duplicate delivery produces one receipt and one final (11.035125ms)
-✔ T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.867959ms)
-✔ UI/API auth, exact origin, private cookies, replay and common task contract (37.65725ms)
-ℹ tests 27
+✔ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (554.192042ms)
+✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1337.613542ms)
+✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (999.451375ms)
+✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (879.552333ms)
+✔ application exposes pending/committed source state without recursively capturing sync receipts (481.650791ms)
+✔ namespace binding skips unrelated pending events without acknowledging them (607.98525ms)
+✔ T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.751292ms)
+✔ T18 context CAS rejects changed policy and watermark; caches bind roles (3.000083ms)
+✔ T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (3.444208ms)
+✔ T26 candidate cannot change evaluator, permission, code or budget; limits persist (3.659875ms)
+✔ T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (6.84375ms)
+✔ T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (4846.447834ms)
+✔ T09/T12 admission is atomic and exact retries return existing identity (6.503667ms)
+✔ T21 worker finished is separate from verification and success (7.741416ms)
+✔ T21 bad-artifact cannot pass verification (7.640625ms)
+✔ T21 false-success cannot pass verification (6.708667ms)
+✔ T09 status does not cancel task; late completion is linked (7.649584ms)
+✔ T10 steering preserves late receipts and only current intent presents (9.453083ms)
+✔ T11 queued cancellation prevents dispatch (5.786583ms)
+✔ T11 active stop reconciles authentic receipt without presenting (7.234875ms)
+✔ T12 unknown effects remain unknown and are never repeated (5.286291ms)
+✔ T13 spool backpressure rejects before durable admission; Stop reserve remains (5.348459ms)
+✔ T16 host provenance cannot be asserted by request payload (5.740334ms)
+✔ T09 exact mounts; missing owner never becomes empty memory (4.285625ms)
+✔ T10 stale steering conflicts, duplicate control is idempotent (4.905333ms)
+✔ T09 duplicate delivery produces one receipt and one final (9.321833ms)
+✔ T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.358708ms)
+✔ UI/API auth, exact origin, private cookies, replay and common task contract (13.471ms)
+ℹ tests 29
 ℹ suites 0
-ℹ pass 27
+ℹ pass 29
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 9265.8275
+ℹ duration_ms 9874.462875

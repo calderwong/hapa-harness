@@ -109,3 +109,17 @@ SIGKILLs after source commit but before acknowledgment. Native worker, real
 namespace migration/shared policy and live deployment remain separate work.
 Integration tests use `HAPA_CAPTURE_OWNER_SCRIPT` when the owner is installed
 elsewhere; absent owner source is reported as skipped, not a passing integration.
+
+## Owned/shared memory mount
+
+Set `HAPA_HARNESS_AVATAR_CONFIG` to a private same-user mode0600 JSON file with
+`python`, `script` (owner `avatar_memory.py`), `accessFile`, `db`, `namespaceId`,
+`principalId`, `integration`, `avatarId`, `builderUrl` and `builderOffset`.
+The exact Builder compact-index offset is only a locator; the returned ID must
+match. Use a loopback Builder URL. The owner binding supplies current read policy.
+
+`node src/cli.mjs mount '{"avatar_id":"red-reaper"}'` returns a source-page mount;
+`avatar-memory '{"mount_id":"MOUNT_ID"}'` reads its current owner page. The UI has
+the same mount action. This does not provision a namespace, migrate records or
+qualify production execution. Model-token budgets and full skill/context assembly
+remain open; fixture tasks cannot use this real identity.
