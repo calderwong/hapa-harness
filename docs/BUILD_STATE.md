@@ -368,3 +368,32 @@ Remaining: deployed conversation acceptance/Stop; real native file-tool context,
 steering and reconnect; Builder write-through, skill mounting, three-profile
 qualification/benchmarks, optimizer, games, storage/privacy, packaging and human
 release gates. Continue authorized implementation; goal remains active.
+
+
+## Deployed conversation and canonical capture — 2026-11-23
+
+Live same-state supervisor is nowPID24777/session17674 at127.0.0.1:61237,
+commitcc84042, private native-service.json enables existing Nano8012 andMini8011.
+UI admitted Copper Finch as an unfinished demo plan; Nano acknowledged it.
+After browser reload and switching to Mini, the same conversation retained the
+name and unfinished status. This two-reply live journey is usable integration
+proof, not the30-case persona rubric. Existing5 fixture tasks remain intact.
+An API cancellation test waited for actual pi_model_request, sent exactlyoneStop,
+and observedstopped with no presented reply. No repeated inference or new model
+service occurred. Browser completion was emitted for this finished UI check.
+
+A frozen batch of Red's pending source/control events was committed through the
+existing CaptureSync API; private incremental receipts live in chat
+work/live-conversation-sync.json and source-safe summary in
+live-conversation-results.json.48 fixture/unassigned events remain untouched;
+Overwind remainsnot_dispatched. Future capture binding now names producer_kind
+native and exact harnesscc84042/epochv2, retaining the same namespace, principal
+and permissions; earlier immutable receipts remain attributed as originally
+captured. Earlier9284d9e build attribution gap is historical, not rewritten.
+Operational predeployment rollback journals are in runtime-before-native under
+the existing recovery point; no second full owner DB/media/model copy was made.
+
+Next: complete owner-backed Builder write-through and full skills/tool mount;
+qualify native tool-context envelopes, steering/reconnect and remaining model
+profiles; then benchmarks, optimizer, authoritative games and full release gates.
+The active goal and9done/3active/5backlog/1blocked distinction remain unchanged.

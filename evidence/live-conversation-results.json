@@ -1,0 +1,75 @@
+{
+  "scope": "Live UI conversation, page reload, Nano-to-Mini continuation, then API Stop after native model-request event",
+  "supervisor_pid": 24777,
+  "conversation_id": "red-conversation-9d22b916-6baf-4548-b5f2-3e8afd12e49a",
+  "answers": [
+    {
+      "id": "chat-turn-7cc68673-419d-4a4b-aaf1-90f87bc31005",
+      "profile": "raon-nano",
+      "input": "For this conversation, call the unfinished demo plan Copper Finch. Briefly acknowledge that name and keep the plan marked unfinished.",
+      "response": "Unfinished demo plan: Copper Finch. Acknowledged \u2014 this plan is still unfinished.",
+      "state": "answered",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 7815,
+        "output": 17,
+        "totalTokens": 7832
+      },
+      "native_session_id": "01a207d2-5928-7d20-aee2-fd622edee20a"
+    },
+    {
+      "id": "chat-turn-712e0212-fb1e-4a1b-a274-29f25ef649e2",
+      "profile": "raon-mini",
+      "input": "What name did I give the demo plan, and is it finished? Answer briefly from this conversation.",
+      "response": "You called the unfinished demo plan **Copper Finch**, and it remains marked unfinished.",
+      "state": "answered",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 7973,
+        "output": 14,
+        "totalTokens": 7987
+      },
+      "native_session_id": "01a207d2-b359-7f36-83e5-2c053e9e6833"
+    }
+  ],
+  "stop": {
+    "turn_id": "chat-turn-9975c27a-0766-44a3-8ce6-797068211082",
+    "dispatched": true,
+    "receipt": {
+      "turn_id": "chat-turn-9975c27a-0766-44a3-8ce6-797068211082",
+      "state": "stopping",
+      "dispatch_fenced": true
+    },
+    "state": "stopped",
+    "has_presented_reply": false
+  },
+  "qualification": "bounded integration proof; not persona/latency/full worker release",
+  "fixture_tasks_preserved": 5,
+  "canonical_capture": {
+    "complete": true,
+    "frozen_events": 32,
+    "committed_receipts": 32,
+    "last_owner_sequence": 33,
+    "subscriber": "not_dispatched",
+    "unrelated_fixture_events_retained": 48,
+    "harness_revision": "cc84042",
+    "producer_kind": "native",
+    "old_receipts_unchanged": true
+  }
+}
