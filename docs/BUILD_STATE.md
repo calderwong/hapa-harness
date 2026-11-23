@@ -18,6 +18,8 @@ Append board events through its owner; do not rewrite history or close unproved
 outcomes. No subagents are active. A pending user question asks for the existing
 Hapa Versus rules-engine checkout/service; no answer has arrived. A second pending
 question asks for an existing permitted Avatar namespace/read grant beyond Red.
+A third asks for the exact bounded release storage allocation in
+RELEASE_RESOURCE_PLAN.md. It is prepared, not approved/applied.
 
 This file is the current working handoff. Earlier implementation history and
 superseded observations remain in Git at
@@ -39,7 +41,11 @@ historical context without deleting source evidence or canonical memories.
    Storage settlement is deployed: settled units
    account physical root high-water growth and pending-source occupancy; unknown
    calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
-   capture forecast including the canonical owner's32MiB namespace allowance.
+   capture forecast:267canonical events use4,702,416logical bytes of32MiB.
+   The explicit14,014-call planning scenario projects710,769,778B before omitted
+   work/overhead. RELEASE_RESOURCE_PLAN.md proposes2GiB canonical/4GiB Harness/
+   32GiB whole task including existing recovery; user approval is pending. Keep
+   existing caps. Smaller adapter/host implementation remains unblocked.
    One actual
    pair emitted16events;260pairs alone would need4160events versus the existing
    1024pending-slot job reserve, before ordinary canary traffic/stage/reviewer evidence.
