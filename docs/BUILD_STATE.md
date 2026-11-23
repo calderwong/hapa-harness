@@ -51,12 +51,12 @@ historical context without deleting source evidence or canonical memories.
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:9a55093 deployed on61237, PID80733/session41861. Prior
-78834/session33250 exited0; its tokenizer79005 also exited before replacement.
+Runtime milestone:468df09 deployed on61237, PID85089/session63276. Prior
+80733/session41861 exited0 before replacement.
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
-automatic review exists. Capture epochv21 names9a55093 for future events. Private
-push throughe1c4324 confirmed; model availability publication is the next step.
+automatic review exists. Capture epochv22 names468df09 for future events. Private publication through
+362115f is confirmed; capture reference changes are being published.
 At the priorcd7c3bc milestone,14complete
 procedures measured49079prepared tokens within49152budget (49092total input),
 no inference. Later handoff/source edits are re-pinned; that prior count is not
@@ -92,6 +92,17 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Compact capture intents468df09 deployed; new intents pin immutable source
+  ID/hash instead of duplicating body. Legacy intents/history untouched; mismatch
+  holds.89tests pass22.064s,0skips, including real-owner fixture readback and
+  repeated acknowledgment-loss recovery. Live2pending Red events7916source bytes
+  committed once821ms/readback397ms; each intent558B, exact local hash verified.
+  Capturehead265→267 digest
+  `d5b8d89fcb7e3a78d04fb0bc4fdca5f40376ba40d6e9261a6a1b0b1280506f76`.
+  All14turns/5fixture tasks/artifact preserved;0pending Red source,48unrelated
+  events untouched. Evidence:capture-reference-{live,deployment,source-commitment,
+  runtime-tests}. No old-byte reclamation, Overwind, backup or full-cohort claim.
+
 - NativeEvaluationRunner is source-built with actual paired Mini qualification;
   no production host enabled. Current source/policy/identity/grants/mandatory
   boundary, complete effective input/native I/O capture, exact one-model-call
@@ -107,7 +118,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Reservation released only after canonical verification. Evidence:
   `native-evaluation-{live-pair,source-commitment}.json`, runtime/targeted test files.
   Preserve this private evidence root when retiring the worktree; no recopy/delete
-  is authorized by a routine worktree cleanup. Main supervisor remains9a55093.
+  is authorized by a routine worktree cleanup. This library is source-built; production optimizer host remains absent.
 - Local model availability9a55093 is deployed: explicit bounded owner reads, common
   UI/API/CLI, no automatic probing/loading/inference. Same endpoint requests are
   shared; stale snapshots and missing observations remain explicit. Nano/Mini
@@ -280,7 +291,7 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current79
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current89
   passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
@@ -325,7 +336,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch11 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch12 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 prior epoch retained applicable implementation standards. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

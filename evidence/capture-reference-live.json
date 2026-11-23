@@ -1,0 +1,21 @@
+{
+  "revision": "468df09",
+  "records": [
+    {
+      "event_id": "event-8ca2dc51-5d2a-4f8c-9f71-88001c3ee52b",
+      "source_bytes": 5845,
+      "intent_bytes": 558,
+      "embedded_body": false,
+      "exact_hash_match": true
+    },
+    {
+      "event_id": "event-2e7ac9c7-cc2c-47ed-8267-cdeac71b1668",
+      "source_bytes": 2071,
+      "intent_bytes": 558,
+      "embedded_body": false,
+      "exact_hash_match": true
+    }
+  ],
+  "legacy_intents": "untouched",
+  "reclaimed_bytes": "not claimed"
+}
