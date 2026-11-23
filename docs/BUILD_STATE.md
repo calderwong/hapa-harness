@@ -36,9 +36,13 @@ historical context without deleting source evidence or canonical memories.
    readback); no model was invoked or loaded by availability verification.
 2. Compose the actual optimizer host from NativeOptimizerReviewer,
    FrozenOptimizerEvaluator and the newly qualified NativeEvaluationRunner.
-   First implement feasible full-cohort capture/reservation accounting: one actual
+   Storage settlement is now source-built/tested, not deployed: settled units
+   account physical root high-water growth and pending-source occupancy; unknown
+   calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
+   capture forecast including the canonical owner's32MiB namespace allowance.
+   One actual
    pair emitted16events;260pairs alone would need4160events versus the existing
-   1024-event job reserve, before ordinary canary traffic/stage/reviewer evidence.
+   1024pending-slot job reserve, before ordinary canary traffic/stage/reviewer evidence.
    Existing byte charges likewise need a full forecast under128MiB job/256MiB
    shared ceilings. No silent quota increase. Then freeze a substantive independent
    release corpus, wire actual host/canary and full resource/amortization accounting.
@@ -92,6 +96,12 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Optimizer policyv2 storage settlement source-built, not deployed.92tests
+  passed22.652s,0skips. Synthetic80units/1600source events retain all history
+  through two restarts; acknowledged occupancy can be reused, unknown calls and
+  pending/physical overflow cannot. No model cost/attempt reset or cap increase.
+  `optimizer-budget-{targeted-tests,runtime-tests}.txt`. Actual full native host,
+  canonical-drain integration and complete workload forecast remain unfinished.
 - Compact capture intents468df09 deployed; new intents pin immutable source
   ID/hash instead of duplicating body. Legacy intents/history untouched; mismatch
   holds.89tests pass22.064s,0skips, including real-owner fixture readback and

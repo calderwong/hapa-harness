@@ -1,9 +1,10 @@
 import {exact,identifier,text,hash,id,fail} from './contract.mjs';
 import {pairedFamilyInterval} from './optimizer-evaluator.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {OptimizerBudget} from './optimizer-budget.mjs';
 
 // These are host acceptance rules, never fields supplied by a reviewer or API.
-export const REVIEW_POLICY=Object.freeze({version:1,candidates:2,proposalMs:20000,
+export const REVIEW_POLICY=Object.freeze({version:2,reservationAccounting:'peak-root-growth-and-pending-source/v1',candidates:2,proposalMs:20000,
  strongerMs:300000,unitMs:30000,offlineMin:200,canaryMin:50,canaryMs:3600000,
  canaryExpiryMs:86400000,trafficPercent:10,reservationBytes:128*1024*1024,reservationEvents:1024});
 const active=new Set(['queued','reviewing','offline','shadow','acceptance','canary']);
@@ -47,7 +48,7 @@ function validateManifest(host){
 export class OptimizerWorkflow {
  constructor(runtime,{host=null,clock=Date.now}={}){
   this.rt=runtime;this.j=runtime.j;this.clock=clock;this.host=host;this.busy=null;this.closed=false;this.controller=null;
-  this.manifest=host?validateManifest(host):null;
+  this.manifest=host?validateManifest(host):null;this.budget=new OptimizerBudget(this.j);
   this.j.transaction(()=>{for(const unit of this.j.all('review-unit-account'))if(unit.state==='intent'){this.j.capacity({bytes:8192,events:0,control:true});this.j.put('review-unit-account',{...unit,state:'unknown',reason:'supervisor_interrupted'});}for(const job of this.j.all('review-job'))if(job.inflight){
    job.state='held';job.reason='interrupted_unit_outcome_unknown';job.interrupted_unit=job.inflight;delete job.inflight;
    this.save(job,'optimizer_recovery_hold',{unit:job.interrupted_unit,automatic_replay:false});
@@ -58,7 +59,7 @@ export class OptimizerWorkflow {
   automatic_reviews:this.controller?.enabled?'host-enabled bounded scheduling':'disabled pending qualified host and explicit schedule',controller:this.controller?.status()??null,runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
   promoted_configurations:this.j.all('review-job').filter(j=>j.state==='promoted').length,measured_release_improvements:null,
   jobs:this.j.all('review-job').map(j=>this.publicJob(j)),busy:this.busy?.jobId??null};}
- publicJob(j){return {...j,source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
+ publicJob(j){return {...j,storage_budget:this.j.get('optimizer-budget',j.id),source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
  require(jobId){identifier(jobId);const job=this.j.get('review-job',jobId);if(!job)fail('optimizer_job_missing',undefined,404);return job;}
  save(job,type,payload={}){
   this.j.capacity({reservationId:job.reservation_id,bytes:131072,events:1,control:true});
@@ -107,6 +108,7 @@ export class OptimizerWorkflow {
     model_calls:0,review_ms:0,evaluation_ms:0,usage:[],trigger_depth:0,integration:this.manifest.integration};
    if(Buffer.byteLength(JSON.stringify(job))>16384)fail('optimizer_evidence_bound');
    job.reservation_id=job.id;this.j.reserve(job.id,{bytes:REVIEW_POLICY.reservationBytes,events:REVIEW_POLICY.reservationEvents});
+   this.budget.admit(job);
    this.save(job,'optimizer_admitted',{manifest_digest:job.manifest_digest,reviewer:job.reviewer,parent_job_id:job.parent_job_id});return this.publicJob(job);
   }));
  }
@@ -114,6 +116,7 @@ export class OptimizerWorkflow {
   exact(input,['job_id']);const job=this.require(input.job_id);
   if(terminal.has(job.state)||this.closed)return this.publicJob(job);
   if(this.busy)fail('optimizer_busy',undefined,409);
+  this.j.transaction(()=>this.budget.reconcile(job));
   try{const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
   catch(e){return this.j.transaction(()=>this.closeState(job,'held',e.code??'optimizer_dependency_unavailable'));}
   if(job.state==='canary'){
@@ -211,6 +214,7 @@ export class OptimizerWorkflow {
   const job=this.require(jobId);if(!this.canaryLane(jobId,taskId))return {sampled:false};
   return this.j.transaction(()=>{
    const key=hash({job_id:jobId,task_id:taskId}),prior=this.j.get('review-canary',key);if(prior)return prior;
+   this.budget.reconcile(job);
    try{this.current(job);}catch(e){this.closeState(job,'rolled-back',e.code);return {sampled:true,rollback:true};}
    const r=this.host.canaryReceipt(taskId,job);assertSecretFree(r);
    exact(r,['id','task_id','job_id','candidate_id','evaluator_digest','invariants','quality_delta','objective_gain','completed_at','configuration_digest','case_id','family_id','cost_baseline','cost_candidate']);

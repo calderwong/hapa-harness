@@ -1,0 +1,22 @@
+✔ storage credits follow retained occupancy and acknowledged sources; repeated restart keeps lifetime accounting (134.257ms)
+✔ pending events cannot be refunded; unknown units and interrupted work retain their allocation (8.291125ms)
+✔ concurrent root growth and events count conservatively; physical overflow cannot manufacture free capacity (6.519917ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (8.430959ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (5.21525ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (19.827834ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (568.381958ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (450.692541ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (8.413125ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (455.694292ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.538709ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (6.005917ms)
+(node:85969) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1696.650625

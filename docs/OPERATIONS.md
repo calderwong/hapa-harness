@@ -309,12 +309,23 @@ tests, not a new live preemption claim.87tests passed20.390s,0skips.
 readback verified, head249→265; no Overwind or independent-backup claim. Probe
 reservation released after commitment. Native evidence remains retained.
 
-Full F06 host/corpus remain absent: even260paired cases at the observed16events
-per pair would require4160native events before stage/reviewer/ordinary canary
-traffic, exceeding the existing1024-event job reservation. Existing conservative
-byte charges also need a complete workload forecast. Do not enable the host,
-silently raise limits or treat this pair as the release cohort. Reuse exact source
-objects/receipts and qualify accounting within the shared256MiB/10000pending cap.
+Optimizer policyv2 now source-builds storage settlement at quiescent unit
+boundaries.128MiB remains the peak additional root-growth allowance;1024slots
+cover pending sources. All root growth/events since admission, including other
+producers, count conservatively. Immutable source/history remain retained.
+Only existing capture acknowledgments free pending slots. Physical high-water
+growth plus64KiB checkpoint overhead replaces conservative pre-write estimates;
+shared256MiB/10000pending ceilings remain checked. Durable checkpoint keys make
+repeated settlement read-only; intent/unknown/interrupted units cannot refund.
+Lifetime reservation debit counters, model usage and attempts remain separate
+and never reset. Existing unmetered jobs retain prior semantics; policy digest
+changes require host requalification. No host, capture loop or schedule enabled.
+92tests passed22.652s,0skips. Synthetic80units/1600retained events cross the initial
+event allocation with simulated acknowledgment and two restarts; unknown holds,
+pending exhaustion and concurrent physical overflow refuse. This is accounting
+qualification, not a real full-cohort run. Full F06 host/corpus/forecast remain
+absent; include canonical owner's32MiB namespace allowance, ordinary canary
+traffic, receipts and full retained evidence before admitting the workload.
 
 
 Procedure manifest refresh: each new skill mount/inventory reads the existing
