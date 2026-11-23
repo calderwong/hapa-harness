@@ -21,6 +21,8 @@ export class NativePi {
  }
  async run(input){
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
+  const executionTimeout=input.timeoutMs??this.timeoutMs;
+  if(!Number.isSafeInteger(executionTimeout)||executionTimeout<100||executionTimeout>900000)fail('native_timeout_invalid');
   const root=join(this.root,input.runId);privateRoot(root);
   const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json'),captureHoldPath=join(root,'capture-hold.json');
   const withCaptureHold=value=>{
@@ -120,7 +122,7 @@ export class NativePi {
      }
     }catch{stop('native_capture_failed');}
    });
-   timer=setTimeout(()=>stop('native_timeout'),this.timeoutMs);
+   timer=setTimeout(()=>stop('native_timeout'),executionTimeout);
    await guard('prompt');await session.prompt(input.context.messages[1].content,{expandPromptTemplates:false});
    const last=session.messages.filter(m=>m.role==='assistant').at(-1);
    const body=last?.content?.filter(c=>c.type==='text').map(c=>c.text).join('')??'';
@@ -136,7 +138,7 @@ export class NativePi {
    const allowed=await this.authorize(input.runId,'presentation');
    result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
     state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,
-    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started};
+    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped?'unverified; SDK transport ended only':'response completed'};
    if(session.sessionFile){const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
    durable(resultPath,result);
   }catch(error){

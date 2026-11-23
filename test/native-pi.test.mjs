@@ -18,7 +18,9 @@ function tool(event,name,args,id){event({role:'assistant',tool_calls:[{index:0,i
 test('actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools',{skip:!available},async t=>{
  const f=await fixture(t,({calls,event,finish})=>{if(calls===1)tool(event,'write_result',{text:'qualified\n'},'call-write');else if(calls===2)tool(event,'read_result',{},'call-read');else {event({role:'assistant',content:'Created and read result.txt.'});event({},'stop');}finish();});
  const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
+ await assert.rejects(w.run({...f.input,timeoutMs:900001}),{code:'native_timeout_invalid'});
  const result=await w.run(f.input);assert.equal(result.state,'worker-finished',JSON.stringify(result));assert.equal(result.verification.status,'passed');assert.equal(result.tool_calls,2);assert.equal(f.calls,3);
+ assert.equal(result.execution_timeout_ms,60000);assert.equal(result.backend_quiescence,'response completed');
  assert.deepEqual(f.payloads[0].tools.map(t=>t.function.name).sort(),['read_result','write_result']);assert.equal(f.payloads[0].chat_template_kwargs.enable_thinking,false);
  assert.equal(readFileSync(join(f.root,f.input.runId,'result.txt'),'utf8'),'qualified\n');assert(existsSync(result.native_checkpoint));
  assert(events.findIndex(e=>e.type==='tool_intent')<events.findIndex(e=>e.type==='tool_receipt'));

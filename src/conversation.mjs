@@ -14,8 +14,8 @@ export class Conversation {
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
    if(!source||pid!==p.id||p.modelId!==source.served_id||p.contextWindow!==source.context_window||!Number.isSafeInteger(p.maxTokens)||p.maxTokens<1||p.maxTokens>source.output_reserve)fail('native_profile_binding_mismatch');
   }
-  if(this.config.worker){exact(this.config.worker,['profile_id','skill_ids','source']);if(!this.config.profiles[this.config.worker.profile_id]||!Array.isArray(this.config.worker.skill_ids)||!this.config.worker.skill_ids.length)fail('native_worker_binding');exact(this.config.worker.source,['id','path','sha256']);}
-  this.worker=new NativePi(join(runtime.j.root,'native'),{authorize:(run,action)=>this.authorize(run,action),emit:(run,type,payload)=>this.capture(run,type,payload),measureWire:args=>this.compiler.measure(args),timeoutMs:120000});
+  if(this.config.worker){exact(this.config.worker,['profile_id','skill_ids','source','timeout_ms']);if(!this.config.profiles[this.config.worker.profile_id]||!Array.isArray(this.config.worker.skill_ids)||!this.config.worker.skill_ids.length)fail('native_worker_binding');exact(this.config.worker.source,['id','path','sha256']);if(this.config.worker.timeout_ms!==undefined&&(!Number.isSafeInteger(this.config.worker.timeout_ms)||this.config.worker.timeout_ms<100||this.config.worker.timeout_ms>900000))fail('native_timeout_invalid');}
+  this.worker=new NativePi(join(runtime.j.root,'native'),{authorize:(run,action)=>this.authorize(run,action),emit:(run,type,payload)=>this.capture(run,type,payload),measureWire:args=>this.compiler.measure(args)});
   this.rt.j.transaction(()=>{for(const turn of this.rt.j.all('chat-turn'))if(['compiling','running','stopping'].includes(turn.state)){turn.state='outcome-unknown';turn.reason='supervisor_interrupted; native checkpoint retained, no blind replay';this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_recovery_hold',{reason:turn.reason});}});
  }
  event(turn,type,payload,native=null){const mount=this.rt.mount(turn.mount_id);return this.rt.event(type,payload,{mount,turn,authority:`owner-policy:${mount.policy_revision}`,native});}
@@ -74,7 +74,7 @@ export class Conversation {
    // a digest alone would not preserve the actual model input for audit.
    this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:12,bytes:1048576});captureInput((type,payload)=>this.event(current,type,payload),'conversation_context_compiled',context);});
    this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.policy_digest=context.policy_digest;this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:toolGrants});});
-   const result=await this.worker.run({runId:current.run_id,context,profile:this.config.profiles[current.profile_id],fileTools,...(fileTools?{source:this.config.worker.source}:{})});
+   const result=await this.worker.run({runId:current.run_id,context,profile:this.config.profiles[current.profile_id],fileTools,...(fileTools?{source:this.config.worker.source,timeoutMs:this.config.worker.timeout_ms??120000}:{})});
    this.finish(this.inspect(turn.id),result);
   }catch(e){this.finish(this.inspect(turn.id),{state:e.code==='native_outcome_unknown'?'outcome-unknown':'failed',reason:e.code??'conversation_failed'});}
   finally{this.active=null;}
@@ -86,6 +86,7 @@ export class Conversation {
    turn.state=turn.stop_requested?'stopped':result.state==='worker-finished'&&turn.kind==='worker'?'worker-finished':result.state==='worker-finished'&&result.body?'answered':result.state==='worker-finished'?'failed':result.state;
    turn.reason=result.reason??null;turn.native_session_id=result.native_session_id??null;turn.native_checkpoint=result.native_checkpoint??null;turn.finished_at=Date.now();turn.usage=result.usage??null;turn.verification=result.verification??null;
    turn.native_capture=result.capture??null;
+   turn.backend_quiescence=result.backend_quiescence??'unverified';turn.execution_timeout_ms=result.execution_timeout_ms??null;
    if(['answered','worker-finished'].includes(turn.state))turn.response=result.body;
    this.rt.j.put('chat-turn',turn);
    this.event(turn,turn.state==='answered'?'conversation_answered':'conversation_settled',{turn_id:turn.id,conversation_id:turn.conversation_id,state:turn.state,body:turn.response??null,reason:turn.reason,content_acceptance:'not independently evaluated',canonical_sync:'pending'},{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:turn.native_session_id,author_kind:turn.state==='answered'?'model':'host'});

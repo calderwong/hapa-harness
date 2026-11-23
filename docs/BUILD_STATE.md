@@ -531,3 +531,14 @@ source, compare host/runtime tokens and inspect actual result. Then finish
 steer/resume/confinement and the remaining benchmarks/optimizer/Versus/recovery/
 packaging/release outcomes. Board/goal stay open;41tests are supporting evidence,
 not full completion. Private GitHub push is authorized for Harness only.
+
+Native full-context attempt1 stopped at its120s lease with no source read or
+artifact. Exact native request measured48,353tokens; LM Studio progress reached
+80.4% before disconnect. Server explicitly finishes current prefill before honoring
+disconnect, so SDK stopped is not server quiescence. The exact profile was then
+observed idle/queued0. Failure remains in native-worker-live.json and progress
+in native-worker-prefill-timeout.json. Repair: worker-only900s lease, retaining
+4turns/8tools/512outputtokens; conservative four-cold-call forecast650–850s
+including tokenization/owner/decoding/cleanup. Fast conversations remain60s.
+This is a deliberate new qualification after measured feasibility repair, not
+an automatic retry or a completed benchmark. Earlier run/evidence remain intact.

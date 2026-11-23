@@ -1,0 +1,32 @@
+{
+  "scope": "LM Studio progress for first full-context worker qualification; transport cancelled at120s",
+  "log_source": "LM Studio local server log, 2026-11-23",
+  "progress": [
+    "[2026-11-23 02:34:33][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 0.0%",
+    "[2026-11-23 02:34:38][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 4.2%",
+    "[2026-11-23 02:34:43][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 8.5%",
+    "[2026-11-23 02:34:48][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 12.7%",
+    "[2026-11-23 02:34:54][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 16.9%",
+    "[2026-11-23 02:34:59][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 21.2%",
+    "[2026-11-23 02:35:05][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 25.4%",
+    "[2026-11-23 02:35:10][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 29.6%",
+    "[2026-11-23 02:35:16][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 33.9%",
+    "[2026-11-23 02:35:22][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 38.1%",
+    "[2026-11-23 02:35:28][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 42.3%",
+    "[2026-11-23 02:35:34][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 46.6%",
+    "[2026-11-23 02:35:40][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 50.8%",
+    "[2026-11-23 02:35:46][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 55.0%",
+    "[2026-11-23 02:35:52][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 59.3%",
+    "[2026-11-23 02:35:59][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 63.5%",
+    "[2026-11-23 02:36:05][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 67.7%",
+    "[2026-11-23 02:36:12][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 72.0%",
+    "[2026-11-23 02:36:19][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 76.2%",
+    "[2026-11-23 02:36:26][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 80.4%",
+    "[2026-11-23 02:36:33][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 84.7%"
+  ],
+  "host_input_tokens": 48353,
+  "artifact_created": false,
+  "source_read": false,
+  "repair_forecast": "Approximately150s cold prefill at observed rate; four cold model calls plus decoding/tokenizer/owner/cleanup forecast650-850s.900s worker lease,4turns,8tools,512generationtokens. No automatic retry. Existing stopped result retained.",
+  "backend_cancellation": "Client disconnect does not interrupt current prefill; wait for exact profile idle before new admission."
+}
