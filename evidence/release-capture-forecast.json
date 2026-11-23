@@ -1,0 +1,72 @@
+{
+  "schema": "hapa.release-capture-forecast/v1",
+  "status": "planning scenario; not admitted and not a measured full-workload maximum",
+  "canonical": {
+    "head": {
+      "digest": "d5b8d89fcb7e3a78d04fb0bc4fdca5f40376ba40d6e9261a6a1b0b1280506f76",
+      "sequence": 267
+    },
+    "events_verified_from_retained_receipts": 267,
+    "logical_bytes_reconstructed": 4702416,
+    "configured_limit_bytes": 33554432,
+    "remaining_bytes": 28852016,
+    "owner_schema_max_bytes": 67108864
+  },
+  "sample": {
+    "actual_calls": 2,
+    "raw_source_bytes": 138944,
+    "projected_compressed_source_bytes": 66958,
+    "events": 16,
+    "source_per_call": 33479,
+    "maximum_observed_receipt_overhead_per_event": 2113,
+    "projected_canonical_bytes_per_call": 50383
+  },
+  "workloads": [
+    {
+      "id": "F01",
+      "model_calls_assumed": 6000,
+      "basis": "three runs of2000 requests; one call/request assumption, escalations add calls"
+    },
+    {
+      "id": "F02",
+      "model_calls_assumed": 1800,
+      "basis": "upper inventory scenario:3profiles x4contexts x5cache/residency modes x30; unsupported cells excluded only with proof; not all supported"
+    },
+    {
+      "id": "F03",
+      "model_calls_assumed": 2000,
+      "basis": "4profiles x500 foreground; background coding/embedding/specialist/game/voice work additional and not estimated"
+    },
+    {
+      "id": "F05",
+      "model_calls_assumed": 400,
+      "basis": "100pairs x(1adaptive+3serial); zero-call/adaptive multi-call tasks change this assumption"
+    },
+    {
+      "id": "persona",
+      "model_calls_assumed": 30,
+      "basis": "3profiles x10scenarios; additional setup/corrections not estimated"
+    },
+    {
+      "id": "two_optimizer_experiments",
+      "model_calls_assumed": 3784,
+      "basis": "each:2candidates x210paired cases x2calls +1000 bounded traffic calls +50paired controls +2review calls. 210=200offline+5shadow+5acceptance; exact independent release corpus not frozen; canary success not guaranteed."
+    }
+  ],
+  "total_model_calls_scenario": 14014,
+  "projected_canonical_new_bytes": 706067362,
+  "projected_canonical_total_bytes": 710769778,
+  "comparison": "Sample-based scenario exceeds current namespace allowance; actual full bound is unresolved. Large contexts, retries, background calls, stage/control events, linked optimizer quality/cost work, owner SQLite/WAL and local native/checkpoint growth remain additional.",
+  "timing": {
+    "sample_two_calls_ms": [
+      8119,
+      5501
+    ],
+    "scenario_serial_model_seconds": [
+      77091.01400000001,
+      113779.666
+    ],
+    "limitations": "Only the observed Mini identity pair; not representative worst-case Qwen/cold/large-context runtime. Four contention hours and two canary hours can overlap only when qualified; no ETA claim."
+  },
+  "admission": "held pending frozen workload and finite whole-task resource grant; no quotas changed"
+}
