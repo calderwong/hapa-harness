@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Current handoff and all14 complete pinned procedures fit the exact worker budget with Red owner context; no inference",
+  "input_tokens": 49092,
+  "context_tokens": 49079,
+  "context_budget": 49152,
+  "mandatory": 6,
+  "selected": 12,
+  "messages_digest": "d396abcd65801665f24f2de9f587acf685f83df7dd3e6bc2e0baf3ed9946ce22",
+  "skill_mount_digest": "9e8f96d4b2430e8a7f8482c9fa986bc3dd5664fd0d3255db8445645ed5a7b4a3",
+  "owner_revision": {
+    "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+    "sequence": 1086
+  },
+  "source_bytes": [
+    {
+      "id": "hapa-protocol",
+      "purpose": "Operate within Hapa grounding, process, durability and storage boundaries for the authorized Harness task; no new effect grants.",
+      "status": "available_text; not an execution grant",
+      "document_ids": [
+        "hapa-protocol",
+        "hapa_shared_grounding",
+        "agent_start",
+        "protocol_awareness",
+        "agent_onboarding",
+        "hapa_protocol_standards",
+        "process_boundary_safety",
+        "durable_work",
+        "storage_placement",
+        "durable-canonical",
+        "storage-canonical",
+        "readme",
+        "agents",
+        "docs-build_state"
+      ]
+    }
+  ],
+  "arbitrary_secrets": "unqualified"
+}

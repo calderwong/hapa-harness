@@ -35,15 +35,16 @@ historical context without deleting source evidence or canonical memories.
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:9bd5c01 deployed on61237, PID60965/session21592. All12prior turns,
+Runtime milestone:cd7c3bc deployed on61237, PID64793/session57607. All12prior turns,
 5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
 optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push through9bd5c01 confirmed. The14complete procedure/current-handoff
-pack measured49149prepared tokens within49152budget (49162total input), no inference.
+Private push through9bd5c01 confirmed; cd7c3bc publication pending. The14complete
+procedure/current-handoff pack measured49079prepared tokens within49152budget
+(49092total input), no inference.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
-task is active. This refresh behavior needs deployment after its current checks. See deployment/context evidence rather than assuming that
+task is active. This refresh is deployed; all61tests passed in29.667s with0skips. See deployment/context evidence rather than assuming that
 an older PID or documentation revision is current after later service changes.
 
 Routing delta:36events/436620source bytes committed in14.877s, oneattempt, exact
@@ -132,7 +133,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
   missing local license files. No weights/runtime binaries or new Hapa public
-  license are bundled. Full fleet registration/indexing remains open.
+  license are bundled. Native private registration and scoped indexing are delivered; full packaging remains open.
 
 ## Remaining release outcomes and honest blockers
 
@@ -211,7 +212,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch9 freshly read Shared Grounding→Agent Start, applicable standards,
-process/durable/storage protocols and boardkeeper skill. Awareness persistence
+Context epoch10 freshly read Shared Grounding→Agent Start and boardkeeper skill;
+prior epoch retained applicable standards/process/durable/storage evidence. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
