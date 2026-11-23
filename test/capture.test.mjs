@@ -93,3 +93,12 @@ test('real owner retains event build across delayed capture under a newer bindin
  assert.deepEqual(event.provenance.harness_source_manifest,original.provenance.harness_source_manifest);
  assert.equal(stored.receipt.authenticated_origin.harness_revision,'newer-ingestion-build');
 });
+
+
+test('legacy credential-bearing outbox holds before any owner transport',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});
+ const secret='ghp_'+'CAPTURECANARY'.repeat(4);j.transaction(()=>j.append({id:'legacy-credential',type:'legacy',payload:{text:secret},provenance:{owner_namespace:'fixture-namespace-red'}}));
+ const original=owner.call.bind(owner);let calls=0;owner.call=async(...args)=>{calls++;return original(...args);};
+ const result=await new CaptureSync(j,owner).step();assert.equal(result.status,'held');assert.equal(result.error,'credential_content_excluded');assert.equal(calls,0);assert(!JSON.stringify(result).includes(secret));
+ assert.equal((await original('head',{})).head.sequence,0);assert.equal(j.pending(),1);assert.equal(j.events()[0].payload.text,secret);
+});

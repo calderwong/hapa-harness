@@ -1,3 +1,4 @@
+import {assertSecretFree} from './secret-boundary.mjs';
 import {hash,fail} from './contract.mjs';
 
 // One explicit sync request admits one event. No timers, recursive capture or
@@ -19,6 +20,9 @@ export class CaptureSync {
     return {status:'committed',event_id:row.event_id,receipt,pending:this.j.pending(),integration:this.owner.config.integration,subscriber_acknowledgment:receipt.subscriber_acknowledgment};
    };
    try{
+    // Existing pre-boundary outboxes also cross the current credential gate.
+    // Hold the immutable source for explicit reconciliation; never silently edit.
+    assertSecretFree(JSON.parse(row.body));
     // Reconcile before any append, including after a supervisor crash.
     const found=await this.owner.call('lookup',{operation_id:row.event_id});
     if(found.status==='committed')return acknowledge(found.receipt);
@@ -38,7 +42,7 @@ export class CaptureSync {
     this.fault('after_owner_commit');
     return acknowledge(result.receipt);
    }catch(error){
-    const held=['revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
+    const held=['credential_content_excluded','revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
     this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare('UPDATE outbox SET state=?,receipt=? WHERE event_id=?').run(held?'held':row.attempts||prepared?'outcome-unknown':'pending',JSON.stringify({error:error.code??'capture_interrupted'}),row.event_id);});
     return {status:held?'held':'pending_reconciliation',event_id:row.event_id,error:error.code??'capture_interrupted',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
    }

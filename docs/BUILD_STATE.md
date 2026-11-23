@@ -725,3 +725,30 @@ write scope, revocation, and API parity. Targeted4tests passed2.477s. Full52-tes
 suite passed24.066s. Next deploy, inspect actual namespaceUI, then continue
 adaptive conversation/profile/optimizer outcomes. hh009 remainsopen for complete
 live owned/shared qualification; gameowner clarification stillpending.
+
+## Live shared discovery and pending native capture — 2026-11-23
+
+e5ee1c4 deployedPID51780/session49600 and pushed privately. Full52tests passed
+24.066s; same9turns/5tasks and exactartifact preserved. ExistingUI reloaded, then
+Discover namespaces visibly returned onlyred-reaper/avatar:red-reaper and disabled
+unavailable shared selections. This is a live discovery proof, not realcrossAvatar
+acceptance. Two additional read/mount metadata events were appended locally.
+
+Pending Red source batch preflight:158events,3,326,672source bytes; canonical
+capture head33; existing32MiB namespace cap;48unrelated fixture/unassigned events
+remain untouched. Recognized credential scan passed before transport. The new
+capture gate also holds any legacy credential-bearing source before owner calls;
+immutable original remains for explicit reconciliation, no silent rewrite.
+Full53-test suite passed (see capture-credential-runtime-suite.txt).
+
+Finite commit helper reuses the existing supervisor/owner, max256frozen IDs,
+serial requests, no model/GUI/fleet/retry loop;3lifetime manual resume attempts.
+Each50s request retains current owner15s+750ms child bounds.180s total lease with
+50s finalunit/cleanup reserve; original IDs/digests and receipts fsync eachunit.
+Existing local rollout recovery point remains; no owner DB/media copies. Expected
+new source/intent/receipt growth<10MiB inside256MiB runtime and existing owner32MiB
+capture/2GiB WAL allowances; compact private batchmanifest≤1MiB. Earlier owner
+fixtures show~0.2–0.6s/event; forecast35–100s for158 plus finalreadback. Stop on any
+hold/ambiguous response, preserve completed receipts and resume this inventory.
+Next deploy capturegate and commit the frozen realRed batch, verifying owner
+readback and leaving subscriber acknowledgment distinct.
