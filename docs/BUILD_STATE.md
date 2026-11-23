@@ -103,6 +103,17 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Independent corpus preparation: one actual owner inventory read1075current
+  records in270four-record pages/36.394s, unchanged Avatar head1086. One private
+  ≤1MiB short-field draft lives in source worktree`work/release-corpus-candidates.json`.
+  Its1500-field cap biased it toward song/Tarot data; this is NOT the frozen
+  200-case independent workload. Preserve lore classification and source hashes.
+  Initial20-record page hit512KiB owner output bound; smaller pages plus durable
+  cursor resolved transport without raising limits. No model/canonical write.
+  Next inspect semantic entity/family grouping and correct prefix-selection bias
+  before selecting independent cohorts; do not rename field counts as tasks.
+  Evidence:`corpus-candidate-inventory.json`. Helper`prepare-corpus-candidates.mjs`
+  returns the retained complete inventory; don't blindly rerun it.
 - Native host composition is source-built, not deployed. Exact local reviewer
   qualification and canonically committed ordinary evidence must match the frozen
   proposal partition. Complete reviewer/evaluator capture and reservation IDs
@@ -247,7 +258,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   substantive-turn/off-peak scheduling with unknown holds, actual Nano rejected
   draft and valid Mini50→20proposal, frozen independent oracles and paired-family
   median bootstrap. Production schedule/host remains disabled. See
-  `optimizer-controller-{runtime-tests,lifecycle,deployment}.json`,
+  `optimizer-controller-runtime-tests.txt`, controller lifecycle/deployment JSON,
   `local-reviewer-{mini-,}probe.json`, `reviewer-source-commitment.json`, and
   `optimizer-evaluator-*`. The actual reviewer source delta22events/159848B is
   committed/read back; no accepted improvement. Existing source-size validation

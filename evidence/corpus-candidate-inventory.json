@@ -1,0 +1,39 @@
+{
+  "schema": "hapa.corpus-candidate-inventory/v1",
+  "integration": "actual owner read only",
+  "source": {
+    "scope": "short structured lore fields; candidate inventory only, not independent accepted/frozen corpus",
+    "complete": true,
+    "records": 1075,
+    "pages": 270,
+    "elapsed_ms": 36394,
+    "fields": 1500,
+    "families": {
+      "mind:personaAnchor": 4,
+      "mind:soulSeed": 5,
+      "mind:soulSeedContext": 10,
+      "mind:blackHorizonContext": 3,
+      "mind:consciousnessContext": 9,
+      "mind:dearPapaSongContext": 724,
+      "mind:gardenNodeAssignment": 7,
+      "mind:shipCrewAssignment": 4,
+      "mind:protocolCardLoadout": 21,
+      "mind:skillCardLoadout": 18,
+      "mind:tarotCardDeck": 695
+    },
+    "watermark": {
+      "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+      "sequence": 1086
+    },
+    "reason": "inventory_complete",
+    "candidate_limit_reached": true,
+    "omitted_field_count": null,
+    "candidate_coverage": "Bounded prefix only; song/deck-heavy and not independent corpus coverage"
+  },
+  "private_draft_bytes": 868323,
+  "retention": "one private bounded short-field draft; source bodies remain with owner",
+  "initial_failure": "20-record page exceeded512KiB owner response limit; finite process exited; changed to4-record pages and durable cursor",
+  "acceptance": "not a frozen independent release corpus; 1500-field cap biased the draft toward songs and Tarot; no coverage or improvement claim",
+  "model_calls": 0,
+  "canonical_writes": 0
+}
