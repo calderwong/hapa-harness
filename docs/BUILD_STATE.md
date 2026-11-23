@@ -32,8 +32,8 @@ historical context without deleting source evidence or canonical memories.
    deployed resident tokenizer. Live owner+context preparation now measures594ms
    warm versus1693ms cold for one7671token Nano pack. This is not full response
    latency/F01, and independent performance/quality acceptance remains open.
-   Model availability UI/API/CLI source is now qualified (84tests, actual4GET
-   readback); deploy it from`codex/profile-status` while preserving runtime state.
+   Model availability UI/API/CLI is deployed and inspected (84tests, actual4GET
+   readback); no model was invoked or loaded by availability verification.
 2. Compose the actual optimizer host from the built NativeOptimizerReviewer and
    FrozenOptimizerEvaluator, with a substantive immutable corpus frozen before
    the release experiment. The Mini probe is syntax/transport evidence only;
@@ -47,12 +47,13 @@ historical context without deleting source evidence or canonical memories.
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:3bec1c4 deployed on61237, PID78834/session33250; one resident
-tokenizer PID79005. Prior74544/session23768 exited0 before source replacement.
+Runtime milestone:9a55093 deployed on61237, PID80733/session41861. Prior
+78834/session33250 exited0; its tokenizer79005 also exited before replacement.
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
-resident context preparation; no qualified optimizer host/automatic review exists.
-Capture epochv20 names3bec1c4 for future events. Private push throughbf4e4b8
-confirmed; resident tokenizer publication is the next metadata step. At the priorcd7c3bc milestone,14complete
+model availability and resident-preparation support; no qualified optimizer host/
+automatic review exists. Capture epochv21 names9a55093 for future events. Private
+push throughe1c4324 confirmed; model availability publication is the next step.
+At the priorcd7c3bc milestone,14complete
 procedures measured49079prepared tokens within49152budget (49092total input),
 no inference. Later handoff/source edits are re-pinned; that prior count is not
 a fresh measurement of the current pack.
@@ -87,7 +88,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
-- Local model availability is source-built: explicit bounded owner reads, common
+- Local model availability9a55093 is deployed: explicit bounded owner reads, common
   UI/API/CLI, no automatic probing/loading/inference. Same endpoint requests are
   shared; stale snapshots and missing observations remain explicit. Nano/Mini
   observed loaded, configured Qwen instance unloaded. Actual Mini allocation
@@ -95,7 +96,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   is a different metric. No total-RAM or latency-isolation claim.84tests pass
  20.079s,0skips. Source-key mismatch, unknown/error/oversized response, expiry and
   owned abort tested. `model-status-live.json` and`model-status-runtime-tests.txt`.
-  Deployment/rendered inspection pending; R27 and full R43 remain open.
+  Actual browser reload and Check local models rendered Nano/Mini loaded and both
+  Qwen profiles not loaded; CLI readback uses that same snapshot. All14turns,
+ 5fixture tasks/exact artifact preserved (`model-status-deployment.json`). No extra
+  inference/automatic probing; R27 and full R43 remain open.
 - Resident tokenizer3bec1c4 is deployed with all prior turns/artifact preserved.
   One lazy owned Python child, one evicting cache slot, complete entrypoint/
   artifact rehash per request, bounded frames/deadlines and latched failure with
