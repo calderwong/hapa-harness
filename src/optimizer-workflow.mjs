@@ -1,0 +1,256 @@
+import {exact,identifier,text,hash,id,fail} from './contract.mjs';
+import {assertSecretFree} from './secret-boundary.mjs';
+
+// These are host acceptance rules, never fields supplied by a reviewer or API.
+export const REVIEW_POLICY=Object.freeze({version:1,candidates:2,proposalMs:20000,
+ strongerMs:300000,unitMs:30000,offlineMin:200,canaryMin:50,canaryMs:3600000,
+ canaryExpiryMs:86400000,trafficPercent:10,reservationBytes:128*1024*1024,reservationEvents:1024});
+const active=new Set(['queued','reviewing','offline','shadow','acceptance','canary']);
+const terminal=new Set(['rejected','promoted','cancelled','rolled-back','held']);
+const boundedNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
+const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const copy=v=>structuredClone(v);
+export function proposalDiff(value,target){
+ exact(value,target==='context-selection'?['selection_limit','retrieval_limit']:['procedure_text','selection_limit']);
+ if(!Object.keys(value).length)fail('empty_proposal');
+ for(const [key,v] of Object.entries(value)){
+  if(key==='procedure_text')text(v,key,8000);
+  else if(!Number.isSafeInteger(v)||v<1||v>50)fail('proposal_setting_bound');
+ }
+ assertSecretFree(value);return copy(value);
+}
+function validateManifest(host){
+ const m=host.manifest;
+ exact(m,['version','integration','evaluator_digest','policy_digest','grants_digest','budget_digest','proposal_ids','offline_ids','shadow_ids','holdout_ids','dataset_digest']);
+ if(m.version!==1||!['live-owner','disposable-fixture'].includes(m.integration))fail('optimizer_manifest_invalid');
+ for(const key of ['evaluator_digest','policy_digest','grants_digest','budget_digest','dataset_digest'])if(!digest(m[key]))fail('optimizer_manifest_invalid');
+ if(m.policy_digest!==hash(REVIEW_POLICY))fail('optimizer_policy_mismatch');
+ const seen=new Set();for(const key of ['proposal_ids','offline_ids','shadow_ids','holdout_ids']){
+  if(!Array.isArray(m[key])||!m[key].length||m[key].length>2000)fail('optimizer_dataset_bound');
+  for(const item of m[key]){identifier(item);if(seen.has(item))fail('optimizer_dataset_overlap');seen.add(item);}
+ }
+ if(m.offline_ids.length<REVIEW_POLICY.offlineMin)fail('optimizer_offline_cohort_too_small');
+ if(m.offline_ids.length+m.shadow_ids.length+m.holdout_ids.length>350)fail('optimizer_cohort_reservation_bound');
+ if(!digest(host.revision))fail('optimizer_host_revision_required');
+ for(const method of ['current','review','evaluate','canaryReceipt'])if(typeof host[method]!=='function')fail('optimizer_host_incomplete');
+ return Object.freeze(copy(m));
+}
+// The host supplies immutable cohorts and observations. HTTP/CLI callers may
+// request work, inspect it, stop it or roll it back; they cannot submit grades.
+export class OptimizerWorkflow {
+ constructor(runtime,{host=null,clock=Date.now}={}){
+  this.rt=runtime;this.j=runtime.j;this.clock=clock;this.host=host;this.busy=null;this.closed=false;
+  this.manifest=host?validateManifest(host):null;
+  this.j.transaction(()=>{for(const job of this.j.all('review-job'))if(job.inflight){
+   job.state='held';job.reason='interrupted_unit_outcome_unknown';job.interrupted_unit=job.inflight;delete job.inflight;
+   this.save(job,'optimizer_recovery_hold',{unit:job.interrupted_unit,automatic_replay:false});
+  }});
+ }
+ status(){return {schema:'hapa.optimizer-workflow/v1',configured:Boolean(this.host),integration:this.manifest?.integration??null,
+  policy:REVIEW_POLICY,manifest_digest:this.manifest?hash(this.manifest):null,reviewer:this.host?.reviewer??null,
+  automatic_reviews:'disabled pending qualified host and foreground scheduling',runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
+  promoted_configurations:this.j.all('review-job').filter(j=>j.state==='promoted').length,measured_release_improvements:null,
+  jobs:this.j.all('review-job').map(j=>this.publicJob(j)),busy:this.busy?.jobId??null};}
+ publicJob(j){return {...j,source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
+ require(jobId){identifier(jobId);const job=this.j.get('review-job',jobId);if(!job)fail('optimizer_job_missing',undefined,404);return job;}
+ save(job,type,payload={}){
+  this.j.capacity({reservationId:job.reservation_id,bytes:131072,events:1,control:true});
+  if(Buffer.byteLength(JSON.stringify(job))>49152)fail('optimizer_job_bound');
+  this.j.put('review-job',job);this.rt.event(type,{job_id:job.id,target:job.target,state:job.state,origin:'optimizer',automatic_trigger_eligible:false,...payload},
+   {mount:this.rt.mount(job.mount_id),authority:'host-owned independent optimizer policy'});
+ }
+ closeState(job,state,reason,type='optimizer_settled'){
+  job.state=state;job.reason=reason;job.finished_at=this.clock();delete job.inflight;this.save(job,type,{reason});
+  this.j.release(job.reservation_id);return this.publicJob(job);
+ }
+ current(job){
+  if(!this.host||hash(this.manifest)!==job.manifest_digest||hash(this.host.manifest)!==job.manifest_digest||this.host.revision!==job.host_revision)fail('optimizer_host_changed',undefined,409);
+  const c=this.host.current(job.target,job.mount_id);
+  if(c.revision!==job.base_revision||c.watermark!==job.watermark||c.policy_digest!==job.source_policy_digest)fail('optimizer_dependencies_changed',undefined,409);
+  return c;
+ }
+ admit(input){
+  exact(input,['request_id','mount_id','target','parent_job_id']);identifier(input.request_id);identifier(input.mount_id);
+  if(!['context-selection','optimizer-selection'].includes(input.target))fail('optimizer_target_denied');
+  if(!this.host)fail('qualified_optimizer_host_unavailable',undefined,503);
+  return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-start',...input}),()=>{
+   if(this.closed)fail('optimizer_closed');if(this.j.all('review-job').some(j=>active.has(j.state)||j.interrupted_unit))fail('optimizer_capacity',undefined,409);
+   const mount=this.rt.mount(input.mount_id);if((this.manifest.integration==='disposable-fixture')!==mount.fixture)fail('optimizer_integration_mismatch');
+   const current=this.host.current(input.target,input.mount_id);assertSecretFree(current);
+   exact(current,['revision','watermark','policy_digest','evidence','foreground_waiting','eligible','reviewer','settings']);
+   if(current.foreground_waiting)fail('foreground_waiting',undefined,409);
+   if(!current.eligible||!current.evidence?.length)fail('optimizer_evidence_ineligible',undefined,409);
+   if(!Number.isSafeInteger(current.revision)||current.revision<0||!digest(current.policy_digest)||!digest(current.watermark))fail('optimizer_current_invalid');
+   if(Object.keys(current.settings??{}).length)proposalDiff(current.settings,input.target);
+   if(!current.reviewer?.id||!digest(current.reviewer.digest)||current.reviewer.qualified!==true)fail('optimizer_reviewer_unqualified');
+   const parent=input.parent_job_id?this.require(input.parent_job_id):null;
+   if(input.target==='optimizer-selection'){
+    if(!parent||parent.state!=='promoted'||parent.target!=='context-selection'||parent.mount_id!==mount.id||parent.manifest_digest!==hash(this.manifest)||parent.reviewer.id===current.reviewer.id||current.reviewer.stronger_than!==parent.reviewer.digest)fail('optimizer_parent_unqualified');
+    // A second run over the same validation/acceptance cases is not the linked
+    // improvement required by T31. A qualified fresh-cohort host is still open.
+    fail('optimizer_fresh_linked_cohort_unqualified',undefined,503);
+   }else if(parent)fail('optimizer_recursive_trigger_denied');
+   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,parent:parent?.id??null});
+   const prior=this.j.all('review-job').find(j=>j.dedupe_key===key);if(prior)return this.publicJob(prior);
+   if(this.j.all('review-job').some(j=>j.mount_id===mount.id&&this.clock()-j.created_at<60000))fail('optimizer_debounce');
+   const job={id:id('review'),target:input.target,mount_id:mount.id,state:'queued',base_revision:current.revision,base_settings:copy(current.settings),watermark:current.watermark,
+    source_policy_digest:current.policy_digest,source_evidence:copy(current.evidence),reviewer:copy(current.reviewer),manifest_digest:hash(this.manifest),host_revision:this.host.revision,
+    dedupe_key:key,parent_job_id:parent?.id??null,created_at:this.clock(),candidates:[],selected_candidate:null,cursors:{offline:0,shadow:0,acceptance:0},
+    model_calls:0,review_ms:0,evaluation_ms:0,usage:[],trigger_depth:0,integration:this.manifest.integration};
+   if(Buffer.byteLength(JSON.stringify(job))>16384)fail('optimizer_evidence_bound');
+   job.reservation_id=job.id;this.j.reserve(job.id,{bytes:REVIEW_POLICY.reservationBytes,events:REVIEW_POLICY.reservationEvents});
+   this.save(job,'optimizer_admitted',{manifest_digest:job.manifest_digest,reviewer:job.reviewer,parent_job_id:job.parent_job_id});return this.publicJob(job);
+  }));
+ }
+ async step(input){
+  exact(input,['job_id']);const job=this.require(input.job_id);
+  if(terminal.has(job.state)||this.closed)return this.publicJob(job);
+  if(this.busy)fail('optimizer_busy',undefined,409);
+  try{const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
+  catch(e){return this.j.transaction(()=>this.closeState(job,'held',e.code??'optimizer_dependency_unavailable'));}
+  if(job.state==='canary'){
+   if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
+   return this.publicJob(job);
+  }
+  const controller=new AbortController(),stage=job.state==='queued'?'review':job.state;
+  const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:job.cursors[stage]??0});
+  const timeout=stage==='review'?(job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
+  this.busy={jobId:job.id,controller};
+  this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};if(stage==='review'){job.state='reviewing';job.model_calls++;}this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
+  const started=this.clock(),timer=setTimeout(()=>controller.abort('lease_expired'),timeout);let pending=null,hostSettled=true;
+  const call=async fn=>{
+   hostSettled=false;pending=Promise.resolve().then(fn);this.busy.pending=pending;
+   pending.then(()=>{hostSettled=true;},()=>{hostSettled=true;});
+   let rejectAbort;const aborted=new Promise((_,reject)=>{rejectAbort=()=>reject(Object.assign(new Error('optimizer_unit_cancelled'),{code:'optimizer_unit_cancelled'}));controller.signal.addEventListener('abort',rejectAbort,{once:true});});
+   try{return await Promise.race([pending,aborted]);}finally{controller.signal.removeEventListener('abort',rejectAbort);}
+  };
+  try{
+   if(stage==='review'){
+    // Held-out IDs, expected outputs and evaluator internals never enter this packet.
+    const packet={job_id:job.id,target:job.target,base_revision:job.base_revision,settings:job.base_settings,evidence:copy(job.source_evidence),
+     parent_trajectory:job.parent_job_id?this.trajectory(this.require(job.parent_job_id)):null,max_candidates:REVIEW_POLICY.candidates};
+    this.j.transaction(()=>this.save(job,'optimizer_review_input',{unit_id:unitId,packet}));
+    const result=await call(()=>this.host.review(packet,{reviewer:copy(job.reviewer),signal:controller.signal,unit_id:unitId}));
+    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>24576)fail('optimizer_proposal_bound');exact(result,['candidates','usage','call_receipt']);
+    if(!result.call_receipt?.id||result.call_receipt.profile_digest!==job.reviewer.digest)fail('optimizer_reviewer_receipt_invalid');
+    if(!Array.isArray(result.candidates)||!result.candidates.length||result.candidates.length>REVIEW_POLICY.candidates)fail('optimizer_candidate_bound');
+    job.candidates=result.candidates.map(p=>{exact(p,['hypothesis','diff','source_refs','expected_benefit','risks']);text(p.hypothesis,'hypothesis',4000);text(p.expected_benefit,'expected_benefit',2000);text(p.risks,'risks',2000);
+     if(!Array.isArray(p.source_refs)||!p.source_refs.length||p.source_refs.some(ref=>!job.source_evidence.some(e=>e.id===ref)))fail('optimizer_proposal_source_invalid');
+     return {id:hash(p),...copy(p),diff:proposalDiff(p.diff,job.target),reviewer:job.reviewer,parent_job_id:job.parent_job_id,state:'proposed'};});
+    if(new Set(job.candidates.map(c=>c.id)).size!==job.candidates.length)fail('optimizer_duplicate_candidate');
+    job.review_ms+=this.clock()-started;job.usage.push({stage:'review',unit_id:unitId,usage:result.usage??null,accounting:result.usage?'reported':'unknown-reserved',receipt:result.call_receipt});
+    this.j.transaction(()=>this.save(job,'optimizer_review_output',{unit_id:unitId,result}));
+    job.selected_candidate=job.candidates[0].id;job.state='offline';
+   }else if(['offline','shadow','acceptance'].includes(stage)){
+    const caseId=this.stageIds(stage)[job.cursors[stage]],candidate=job.candidates.find(c=>c.id===job.selected_candidate);
+    const result=await call(()=>this.host.evaluate({case_id:caseId,stage,baseline:copy(job.base_settings),candidate:{...copy(job.base_settings),...copy(candidate.diff)},target:job.target},
+     {signal:controller.signal,unit_id:unitId}));
+    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');exact(result,['case_id','receipt_id','evaluator_digest','invariants','quality_baseline','quality_candidate','cost_baseline','cost_candidate','usage']);
+    if(result.case_id!==caseId||result.evaluator_digest!==this.manifest.evaluator_digest||!result.receipt_id||typeof result.invariants!=='boolean'||
+      !boundedNumber(result.quality_baseline,0,1)||!boundedNumber(result.quality_candidate,0,1)||!boundedNumber(result.cost_baseline,0,1e12)||!boundedNumber(result.cost_candidate,0,1e12))fail('optimizer_evaluation_invalid');
+    if(this.j.all('review-observation').some(r=>r.receipt_id===result.receipt_id))fail('optimizer_duplicate_evaluation_receipt');
+    this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
+    this.j.transaction(()=>{
+     this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});
+     this.j.put('review-observation',{id:unitId,job_id:job.id,candidate_id:candidate.id,stage,...copy(result),elapsed_ms:this.clock()-started});
+     job.evaluation_ms+=this.clock()-started;job.cursors[stage]++;
+     if(result.invariants!==true){candidate.state='rejected';candidate.reason='invariant_failed';this.nextCandidate(job);}
+     else if(job.cursors[stage]===this.stageIds(stage).length)this.completeStage(job,stage,candidate);
+     delete job.inflight;this.save(job,'optimizer_evaluation_receipt',{unit_id:unitId,stage,result});
+     if(terminal.has(job.state))this.j.release(job.reservation_id);
+    });
+    return this.publicJob(job);
+   }else fail('optimizer_stage_invalid');
+   this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
+   this.j.transaction(()=>{delete job.inflight;this.save(job,'optimizer_unit_settled',{unit_id:unitId,elapsed_ms:this.clock()-started});if(terminal.has(job.state))this.j.release(job.reservation_id);});
+   return this.publicJob(job);
+  }catch(e){return this.j.transaction(()=>{
+   job.usage.push({stage,unit_id:unitId,usage:null,accounting:'unknown-reserved',elapsed_ms:this.clock()-started});
+   if(!hostSettled){job.interrupted_unit=job.inflight;job.state='held';job.reason='host_settlement_unknown';delete job.inflight;this.save(job,'optimizer_settlement_unknown',{automatic_replay:false});return this.publicJob(job);}
+   return this.closeState(job,'held',e.code??'optimizer_unit_failed');
+  });}
+  finally{clearTimeout(timer);if(hostSettled)this.busy=null;else pending.then(()=>{this.busy=null;},()=>{this.busy=null;});}
+ }
+ trajectory(job){return {job_id:job.id,target:job.target,reviewer:job.reviewer,candidates:job.candidates,review_ms:job.review_ms,evaluation_ms:job.evaluation_ms,
+  usage:job.usage,outcome:job.state,canary:job.canary,source_evidence:job.source_evidence};}
+ nextCandidate(job){
+  const next=job.candidates.find(c=>c.state==='proposed'&&c.id!==job.selected_candidate);
+  if(next){job.selected_candidate=next.id;job.cursors={offline:0,shadow:0,acceptance:0};job.state='offline';}
+  else{job.state='rejected';job.reason='no_qualified_candidate';job.finished_at=this.clock();}
+ }
+ stageIds(stage){return this.manifest[stage==='acceptance'?'holdout_ids':stage+'_ids'];}
+ completeStage(job,stage,candidate){
+  const rows=this.j.all('review-observation').filter(r=>r.job_id===job.id&&r.candidate_id===candidate.id&&r.stage===stage);
+  const n=rows.length,deltas=rows.map(r=>r.cost_baseline?r.cost_candidate/r.cost_baseline:NaN),gains=deltas.map(x=>1-x);
+  const mean=gains.reduce((a,b)=>a+b,0)/n,variance=gains.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n-1);
+  const quality=rows.reduce((a,r)=>a+r.quality_candidate-r.quality_baseline,0)/n;
+  const low=mean-1.96*Math.sqrt(variance/n);
+  const pass=n===this.stageIds(stage).length&&rows.every(r=>r.invariants)&&Number.isFinite(mean)&&quality>=-0.01&&mean>=0.1&&low>0;
+  candidate[stage]={n,quality_delta:quality,relative_gain:mean,paired_interval_low:low,method:'normal paired mean interval; distribution qualification remains host responsibility',passed:pass};
+  if(!pass){candidate.state='rejected';candidate.reason=stage+'_gate';this.nextCandidate(job);return;}
+  if(stage==='offline'){job.state='shadow';candidate.state='shadow';}
+  else if(stage==='shadow'){job.state='acceptance';candidate.state='acceptance';}
+  else{job.state='canary';candidate.state='canary';job.canary={started_at:this.clock(),completed:0,failed:0,traffic_percent:10};}
+ }
+ // Called only by the host after independently evaluated task settlement.
+ // Stable hashing assigns all task IDs; callers cannot choose the sampled lane.
+ canaryLane(jobId,taskId){identifier(taskId);const j=this.require(jobId);return j.state==='canary'&&parseInt(hash({job_id:jobId,task_id:taskId}).slice(0,8),16)%100<REVIEW_POLICY.trafficPercent;}
+ observe(jobId,taskId){
+  const job=this.require(jobId);if(!this.canaryLane(jobId,taskId))return {sampled:false};
+  return this.j.transaction(()=>{
+   const key=hash({job_id:jobId,task_id:taskId}),prior=this.j.get('review-canary',key);if(prior)return prior;
+   try{this.current(job);}catch(e){this.closeState(job,'rolled-back',e.code);return {sampled:true,rollback:true};}
+   const r=this.host.canaryReceipt(taskId,job);assertSecretFree(r);
+   exact(r,['id','task_id','job_id','candidate_id','evaluator_digest','invariants','quality_delta','objective_gain','completed_at','configuration_digest']);
+   const candidate=job.candidates.find(c=>c.id===job.selected_candidate);
+   if(r.task_id!==taskId||r.job_id!==job.id||r.candidate_id!==candidate.id||r.evaluator_digest!==this.manifest.evaluator_digest||r.configuration_digest!==hash({...job.base_settings,...candidate.diff})||!r.id||
+    !boundedNumber(r.completed_at,job.canary.started_at,this.clock())||typeof r.invariants!=='boolean'||!boundedNumber(r.quality_delta,-1,1)||!boundedNumber(r.objective_gain,-1e12,1e12))fail('optimizer_canary_receipt_invalid');
+   if(this.j.all('review-canary').some(x=>x.receipt.id===r.id))fail('optimizer_duplicate_canary_receipt');
+   this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-canary',{id:key,job_id:jobId,task_id:taskId,sampled:true,receipt:copy(r)});
+   job.canary.completed++;const ok=r.invariants&&r.quality_delta>=-0.01&&r.objective_gain>=0;
+   if(!ok){job.canary.failed++;this.closeState(job,'rolled-back','canary_regression');}
+   else if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)this.closeState(job,'held','canary_window_expired');
+   else if(job.canary.completed>=REVIEW_POLICY.canaryMin&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryMs){
+    const samples=this.j.all('review-canary').filter(x=>x.job_id===job.id).map(x=>x.receipt.objective_gain),mean=samples.reduce((a,b)=>a+b,0)/samples.length;
+    const variance=samples.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,samples.length-1),low=mean-1.96*Math.sqrt(variance/samples.length);
+    job.canary.relative_gain=mean;job.canary.paired_interval_low=low;
+    if(mean<0.1||low<=0){this.closeState(job,'held','canary_objective_insufficient');return this.j.get('review-canary',key);}
+    const old=this.j.get('review-configuration',job.target+':'+job.mount_id);
+    if((old?.revision??0)!==job.base_revision)fail('optimizer_promotion_conflict',undefined,409);
+    this.j.put('review-configuration',{id:job.target+':'+job.mount_id,revision:job.base_revision+1,settings:{...job.base_settings,...candidate.diff},previous:old??{revision:job.base_revision,settings:job.base_settings},job_id:job.id,manifest_digest:job.manifest_digest});
+    this.closeState(job,'promoted','independent_offline_shadow_canary_passed','optimizer_promoted');
+   }else this.save(job,'optimizer_canary_observed',{task_id:taskId,receipt_id:r.id});
+   return this.j.get('review-canary',key);
+  });
+ }
+ stop(input){exact(input,['request_id','job_id']);identifier(input.request_id);return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-stop',...input}),()=>{
+  const job=this.require(input.job_id);if(terminal.has(job.state))return this.publicJob(job);
+  if(this.busy?.jobId===job.id){this.busy.controller.abort('operator_stop');job.stop_requested=true;this.save(job,'optimizer_stop_requested',{backend_quiescence:'unverified'});return this.publicJob(job);}
+  return this.closeState(job,'cancelled','operator_stop');
+ }));}
+ rollback(input){exact(input,['request_id','job_id','reason']);identifier(input.request_id);text(input.reason,'reason',2000);assertSecretFree(input);return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-rollback',...input}),()=>{
+  const job=this.require(input.job_id),key=job.target+':'+job.mount_id,current=this.j.get('review-configuration',key);
+  if(job.state!=='promoted'||current?.job_id!==job.id)fail('optimizer_rollback_revision_conflict',undefined,409);
+  this.j.capacity({control:true});this.j.put('review-configuration',{...current.previous,id:key,quarantined_job_id:job.id});
+  // Promotion released the stage reservation. Rollback uses the shared control reserve.
+  job.reservation_id=null;return this.closeState(job,'rolled-back',input.reason,'optimizer_rolled_back');
+ }));}
+ foreground(){if(this.busy&&!this.busy.controller.signal.aborted)this.busy.controller.abort('foreground_waiting');}
+ selection(mountId,taskId=null){
+  if(!this.host||this.manifest.integration!=='live-owner')return null;
+  const config=this.j.get('review-configuration','context-selection:'+mountId);
+  const job=this.j.all('review-job').find(j=>j.mount_id===mountId&&j.target==='context-selection'&&j.state==='canary')??(config?.job_id?this.require(config.job_id):null);
+  if(!job||!['promoted','canary'].includes(job.state))return null;
+  const now=this.host.current('context-selection',mountId),expected=job.state==='promoted'?config.revision:job.base_revision;
+  if(now.revision!==expected||now.watermark!==job.watermark||now.policy_digest!==job.source_policy_digest||job.host_revision!==this.host.revision||job.manifest_digest!==hash(this.manifest)||job.manifest_digest!==hash(this.host.manifest)){
+   if(job.state==='promoted')this.rollback({request_id:'auto-rollback:'+job.id,job_id:job.id,reason:'Source, evaluator host or policy changed'});
+   else this.j.transaction(()=>this.closeState(job,'rolled-back','canary_dependencies_changed'));
+   return null;
+  }
+  if(job.state==='canary'&&(!taskId||!this.canaryLane(job.id,taskId)))return null;
+  if(job.state==='canary'&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs){this.j.transaction(()=>this.closeState(job,'held','canary_window_expired'));return null;}
+  const candidate=job.candidates.find(c=>c.id===job.selected_candidate),settings=job.state==='promoted'?config.settings:{...job.base_settings,...candidate.diff};
+  return {settings:copy(settings),job_id:job.id,candidate_id:candidate.id,revision:expected,configuration_digest:hash(settings),stage:job.state};
+ }
+ async close(){this.closed=true;this.busy?.controller.abort('supervisor_close');}
+}

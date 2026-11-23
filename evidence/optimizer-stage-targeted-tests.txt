@@ -1,0 +1,19 @@
+(node:59603) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (12729.483125ms)
+✔ LM Studio normalization matches independently observed runtime and server tool-token count (1121.376959ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (9.471167ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (6.927542ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (19.805417ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (303.547125ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (226.020083ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (6.732458ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (229.68575ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14668.343875

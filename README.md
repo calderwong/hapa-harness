@@ -79,7 +79,7 @@ all child handles are awaited and temporary directories removed. Read
 [evidence](evidence/RESULTS.json), [build state](docs/BUILD_STATE.md),
 [operations](docs/OPERATIONS.md), and [source decisions](docs/DECISIONS.md).
 
-The semantic context compiler and bounded optimizer controller have independent
+The semantic context compiler and the original optimizer fixture library have independent
 fixture tests for visibility, correction retention, revision conflicts, trigger
 deduplication, protected evaluator boundaries, canary requirements and rollback.
 They are not wired to qualified reviewers or production context. No measured
@@ -257,3 +257,27 @@ The file worker retains its separate49,152-token procedure budget. Required
 context over either limit refuses; optional source selection is budgeted. Answers
 remain experimental.
 Routing adds no permissions, remote export, live-state tools, or quality claims.
+
+## Independent optimizer workflow
+
+The UI **Optimizer reviews** panel and API/CLI operations `optimizer-status`,
+`optimizer-start`, `optimizer-step`, `optimizer-stop`, and `optimizer-rollback`
+share a durable stage engine. A step admits one bounded review or evaluation
+unit. HTTP callers cannot submit a score, evaluator, candidate, or canary verdict.
+A qualified host must supply the reviewer, immutable independent datasets, and
+actual task receipts. The shipped server has no qualified host configured, so
+review/model dispatch and automatic promotion remain disabled.
+
+The engine separates proposal, at least200 offline cases, disjoint shadow and
+acceptance cases, then deterministic10% canary traffic with50 unique completed
+tasks and at least one hour. It retains immutable input/result receipts, rejects
+stale dependencies and duplicate evaluations, and restores prior configuration
+on rollback. An interrupted or unsettled host call stays held without replay.
+A host-bound live selection can affect optional retrieval/selection only; required
+persona, history, corrections, skills and authority remain mandatory.
+
+Tests qualify the stage engine with synthetic receipts and simulated time, not
+F06, real model improvements, or a one-hour live canary. The fresh linked second
+experiment, qualified production reviewer/evaluator, automatic scheduling, and
+model/resource accounting remain unfinished. `measured_release_improvements`
+therefore remains unknown.

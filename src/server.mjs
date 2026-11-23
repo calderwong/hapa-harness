@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OptimizerWorkflow } from './optimizer-workflow.mjs';
 import { Application } from './application.mjs';
 import { CharacterOwner } from './owner.mjs';
 import { CaptureOwner } from './capture-owner.mjs';
@@ -14,7 +15,7 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,optimizerHost=null}={}) {
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
  const captureOwner=captureConfig?new CaptureOwner(captureConfig):null;
@@ -30,9 +31,11 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  }
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
+ const optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});application.optimizer=optimizer;if(conversation)conversation.selectionProvider=(mountId,turnId)=>optimizer.selection(mountId,turnId);
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
  const routes={
+  '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',
   '/v1/harness/memory-namespaces':'memory-namespaces','/v1/harness/shared-memory':'shared-memory','/v1/harness/native-resume':'native-resume','/v1/harness/native-steer':'native-steer','/v1/harness/native-artifact':'native-artifact','/v1/harness/native-task':'native-task','/v1/harness/chat':'chat','/v1/harness/chat-stop':'chat-stop','/v1/harness/avatar-memory':'avatar-memory','/v1/harness/compile-context':'compile-context',
@@ -82,8 +85,8 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  authority=`${host}:${server.address().port}`;
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
- let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
- const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
+ const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await optimizer.close();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

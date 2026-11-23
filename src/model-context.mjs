@@ -23,7 +23,7 @@ export class ModelContext {
   this.active=null;
  }
  profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
- async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[]}){
+ async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null}){
   if(this.active)fail('context_busy',undefined,503);
   text(request,'request',8000);if(correction!==null)text(correction,'correction',8000);
   if(mount.fixture||owner.namespace?.owner_avatar_id!==mount.avatar_id||owner.namespace?.namespace_id!==mount.namespace_id)fail('context_owner_mismatch');
@@ -46,13 +46,19 @@ export class ModelContext {
    ...(sharedSources.length?{shared_sources:sharedSources}:{}),correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:skills?.metadata??[],tools:toolGrants,external_source_freshness:owner.external_source_freshness};
   const policy=toolGrants.length?CONTEXT_POLICY.replace('No tools or remote export are granted by this context.','Only the explicitly enumerated host tools are granted for this task. No shell, arbitrary path, network, plugin or remote export authority is granted.'):CONTEXT_POLICY;
   assertSecretFree({envelope,candidates,request,policy,instructions:skills?.documents??[]});
-  const input=JSON.stringify({profile,artifact_directory:binding.artifactDirectory,envelope,candidates,request,policy,instructions:skills?.documents??[]});
+  if(selection){
+   exact(selection,['settings','job_id','candidate_id','revision','configuration_digest','stage']);exact(selection.settings,['selection_limit','retrieval_limit']);
+   if(selection.configuration_digest!==hash(selection.settings)||!['canary','promoted'].includes(selection.stage))fail('context_selection_invalid');
+   for(const n of Object.values(selection.settings))if(!Number.isSafeInteger(n)||n<1||n>50)fail('context_selection_invalid');
+  }
+  const eligible=selection?.settings.selection_limit?candidates.slice(0,selection.settings.selection_limit):candidates;
+  const input=JSON.stringify({profile,artifact_directory:binding.artifactDirectory,envelope,candidates:eligible,request,policy,instructions:skills?.documents??[]});
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
   const result=await this.invoke(input);const selected=new Set(result.selected_ids);const records=[...mandatory,...candidates.filter(r=>selected.has(r.id))];
-  return {...result,namespace_id:mount.namespace_id,owner_revision:owner.owner_revision,source_watermark:owner.source_watermark,policy_digest:owner.access_policy.digest,
+  return {...result,...(selection?{selection_configuration:selection,omitted_for_selection:candidates.length-eligible.length}:{}),namespace_id:mount.namespace_id,owner_revision:owner.owner_revision,source_watermark:owner.source_watermark,policy_digest:owner.access_policy.digest,
      ...(sharedSources.length?{shared_sources:sharedSources}:{}),retrieval_query:owner.retrieval_query??null,owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
      dependencies:records.map(r=>({id:r.id,revision:r.revision,digest:r.digest,...(r.namespace_id?{namespace_id:r.namespace_id,record_id:r.record_id,owner_avatar_id:r.owner_avatar_id}:{})})),
-     cache_fingerprint:hash({profile:hash(profile),policy:owner.access_policy.digest,watermark:owner.source_watermark,request:hash(request),correction,context:result.messages_digest}),
+     cache_fingerprint:hash({profile:hash(profile),policy:owner.access_policy.digest,watermark:owner.source_watermark,request:hash(request),correction,context:result.messages_digest,...(selection?{selection:selection.configuration_digest}:{})}),
      execution:'not authorized by context compilation',skills_status:skills?'complete pinned text mounted; execution qualification separate':'none selected',skill_mount_digest:skills?.digest??null};
 
  }

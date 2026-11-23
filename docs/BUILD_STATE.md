@@ -809,3 +809,41 @@ Retain thepassingMiniresult andoriginalQwenfailure; do notrerununaffectedcases.
 Correctedprofile54-test suite passed26.980s, including requiredcontext retention,
 mandatoryoverflow refusal and optionalmemory budget. Next idle deployment and
 one correctedQwen turn; no repeat ofpassingMini.
+
+
+## Corrected routing qualification and optimizer stages — 2026-11-23
+
+3ab8809 deployed on the same61237 supervisor (PID57362/session80182). All11 prior
+turns,5fixture tasks and resumed artifact digest preserved. Corrected Qwen turn
+chat-turn-cdd17360-48df-4434-a063-4ae56631094c answered Copper Finch/unfinished in
+24.259s,7959input/18output tokens,7ms admission, identical retry receipt and one
+captured model request. Evidence:direct-routing-live-v2.json. Original Qwen timeout
+and passing Mini retained. This closes the bounded routing repair, not F01/F05
+or full persona qualification. New routing source events await a frozen delta
+commit; the prior158-event canonical cohort remains valid and must not be rerun.
+
+hh013 now active. Source-built independent optimizer workflow separates proposal,
+200+offline cases, disjoint shadow/acceptance sets, and10%canary with50unique tasks
+and≥1hour. Public surfaces cannot submit grades. Host receipts bind evaluator,
+profile, candidate configuration, source/policy revisions and stable task IDs.
+Interrupted/aborted unsettled calls hold without replay; foreground work fences
+review and waits for its host settlement. Per-unit receipts/cursors persist;
+promotion and rollback preserve prior settings and evidence. Optional context
+selection is connected to live host configuration with stale-source rollback;
+mandatory records and authority are unchanged.
+
+Default production host remains absent: no model calls, automatic scheduling or
+promotion launched. Current verification is synthetic stage-engine proof plus
+actual offline tokenizer retention, not F06/model improvement. A second linked
+experiment explicitly refuses until a fresh independent cohort is qualified;
+reusing the first acceptance set cannot close T31. Next coherent suite, deploy
+truthful UI/API/CLI status, then implement/qualify the actual reviewer/evaluator
+host, scheduling and accounting. No full-release or human acceptance claim.
+
+Context epoch9 refreshed mandatory shared grounding/Agent Start and applicable
+standards/process/durable/storage sources. Owner awareness receipt persistence
+remains pending; no internalization claim. Goal remains active.
+
+Optimizer stage coherent suite:61tests passed28.515s,0skips. Targeted9tests
+passed14.668s, including the installed tokenizer. Synthetic clock/case receipts
+remain distinct from real F06 qualification. No model dispatch was made by tests.

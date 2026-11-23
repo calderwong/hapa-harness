@@ -1,0 +1,65 @@
+{
+  "schema": "hapa.direct-routing-live/v1",
+  "pid": 57362,
+  "turns": [
+    {
+      "request_id": "routing-live-qwen-chat-v2-20261123",
+      "turn_id": "chat-turn-cdd17360-48df-4434-a063-4ae56631094c",
+      "route": {
+        "schema": "hapa.direct-route/v1",
+        "policy_digest": "a652e92ceefb8343068da0fce626cb4cee280d5598624c0a29d2db231c0ecde1",
+        "mode": "automatic",
+        "intent": "deep_reasoning",
+        "profile_id": "qwen27-conversation-64k",
+        "reason": "direct deeper reasoning; no preliminary model chain",
+        "router_model_calls": 0,
+        "maximum_profile_dispatches": 1,
+        "fast_final_eligible": false,
+        "qualification": "experimental; F01/F05 and quality calibration not passed",
+        "authority": "unchanged host grants; route adds no tools or export"
+      },
+      "admission_ms": 7,
+      "idempotent_admission": true,
+      "state": "answered",
+      "reason": null,
+      "body": "The unfinished demo plan is named **Copper Finch**, and it remains marked unfinished.",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 7959,
+        "output": 18,
+        "totalTokens": 7977
+      },
+      "native_session_id": "01a20835-9e98-73ac-a66e-e38d74c4e339",
+      "source_capture": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 11,
+        "counts": {
+          "pending": 11
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      },
+      "elapsed_ms": 24259,
+      "name_retained": true,
+      "unfinished_retained": true,
+      "captured_model_requests": 1
+    }
+  ],
+  "qualification": "bounded real local integration; not F01/F05 or full persona rubric",
+  "started_at": "2026-11-23T11:40:58.812Z",
+  "prior_evidence": "evidence/direct-routing-live.json",
+  "scope": "Corrected Qwen conversation only; prior passing Mini retained, prior failure retained",
+  "conversation_id": "red-conversation-9d22b916-6baf-4548-b5f2-3e8afd12e49a",
+  "existing_turns": 11,
+  "complete": true,
+  "captured_model_requests": 1,
+  "acceptance": "Only exact named-plan continuity and route/idempotency checked; no general semantic/human acceptance"
+}

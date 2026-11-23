@@ -101,13 +101,13 @@ export class Conversation {
   this.active={turnId:turn.id,context:null};
   try{
    this.rt.j.transaction(()=>{turn.state='compiling';turn.attempts++;this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_context_started',{profile:turn.profile_id});});
-   const mount=this.rt.mount(turn.mount_id),owner=await this.owner.context(turn.input,50,turn.shared_namespace_ids??[]);
+   const mount=this.rt.mount(turn.mount_id),selection=this.selectionProvider?.(mount.id,turn.id)??null,owner=await this.owner.context(turn.input,selection?.settings.retrieval_limit??50,turn.shared_namespace_ids??[]);
    const previous=this.rt.j.all('chat-turn').filter(t=>t.conversation_id===turn.conversation_id&&t.id!==turn.id&&t.state==='answered');
    // Retain the complete current conversation or refuse its mandatory budget.
    // A semantic compactor must be separately qualified; never silently crop it.
    const history=previous.map(t=>({turn_id:t.id,user:t.input,assistant:t.response,producer_profile:t.profile_id,correction:t.correction,verification:'model-generated; not independently fact-checked'}));
    const fileTools=turn.kind==='worker',toolGrants=fileTools?['read_source: exactly the host-pinned source','write_result: create result.txt once, at most 16384 bytes, in this isolated run','read_result: read that run artifact']:[];
-   const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history,skillIds:fileTools?this.config.worker.skill_ids:[],toolGrants});this.active.context=context;
+   const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history,selection,skillIds:fileTools?this.config.worker.skill_ids:[],toolGrants});this.active.context=context;
    if(turn.resume_parent){const parent=this.inspect(turn.resume_parent);if(parent.policy_digest!==context.policy_digest||hash(parent.owner_revision)!==hash(context.owner_revision)||parent.context_digest!==context.messages_digest)fail('native_resume_context_changed',undefined,409);}
    let current=this.inspect(turn.id);if(current.stop_requested){this.finish(current,{state:'stopped',reason:'stopped_before_dispatch'});return;}
    // Keep the exact effective context once, including source dependencies and

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {ModelContext} from '../src/model-context.mjs';
+import {ModelContext} from '../src/model-context.mjs';import {hash} from '../src/contract.mjs';
 const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url);
 test('pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy',{skip:!existsSync(config)},async t=>{
  const compiler=new ModelContext(config);t.after(()=>compiler.close());
@@ -12,6 +12,12 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  assert(result.input_tokens+result.output_reserve<=result.context_window);assert(result.context_tokens<=8192);
  assert(result.messages[0].content.includes(args.correction));assert(result.messages[0].content.includes('Unfinished task remains unfinished.'));
  assert.deepEqual(result.selected_ids,['small']);assert.equal(result.omitted_for_budget,1);assert.equal(result.inference_performed,false);
+ const selection={settings:{selection_limit:1},job_id:'review-fixture',candidate_id:'candidate-fixture',revision:0,configuration_digest:hash({selection_limit:1}),stage:'canary'};
+ const selected=await compiler.compile({...args,selection});
+ assert.deepEqual(selected.selected_ids,[]);assert.equal(selected.omitted_for_selection,1);
+ assert(selected.messages[0].content.includes(args.correction));assert(selected.messages[0].content.includes('Unfinished task remains unfinished.'));
+ assert(selected.dependencies.some(r=>r.id==='promise'));assert.notEqual(selected.cache_fingerprint,result.cache_fingerprint);
+ await assert.rejects(compiler.compile({...args,selection:{...selection,settings:{selection_limit:0}}}),{code:'context_selection_invalid'});
  assert(result.dependencies.some(r=>r.id==='promise'));assert(!result.dependencies.some(r=>r.id==='large'));
  await assert.rejects(compiler.compile({...args,owner:{...owner,access_policy:{...owner.access_policy,digest:'revoked'}}}),{code:'policy_changed'});
  await assert.rejects(compiler.compile({...args,owner:{...owner,access_policy:{...owner.access_policy,view:{mode:'participant'}}}}),{code:'participant_context_unqualified'});

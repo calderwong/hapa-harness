@@ -212,3 +212,32 @@ and existing exact-token limits still apply. Namespace and record pages are20
 by default and at most50 per owner call; subsequent pages require an explicit
 request. Source bodies are not copied into inspection events. Compiled native
 input uses the existing reserved capture allocation; no media/owner backup copies.
+
+
+Independent optimizer stage engine (2026-11-23): no new child process, timer,
+GUI window, model service or scheduled job. One explicit API step owns one host
+call; the default host is absent and fails closed. Internal host composition is
+not a user-supplied executable module or HTTP grading endpoint. Cheap review is
+20s, stronger review300s, evaluation unit30s. An AbortSignal fences application
+of results at timeout/foreground demand/Stop; an ignoring host remains held and
+occupies the one reviewer slot until settlement. Unknown settlement is never
+replayed, and its persisted reservation survives restart. Backend quiescence is
+not inferred from abort. Qualified native host lifecycle/accounting remains open.
+
+Each job reserves128MiB and1024event slots against the same256MiB operational
+ceiling, with at most2candidates and350cases per candidate across offline/shadow/
+acceptance. Each persisted step consumes128KiB allowance plus8KiB per observation;
+source packet≤16KiB, reviewer output≤24KiB, job≤48KiB, observation≤8KiB. No corpus,
+model, media or owner snapshot is copied. Completed unit receipts are durable
+with the cursor/event in one transaction; interrupted units hold, preserving
+accepted prior units and consumed capacity. One frozen cohort is reused; no
+automatic retry/reset. Canary task identity and exact evaluated configuration
+are deduplicated. No-canary-progress expires after24h when observed; the shipped
+server starts no observer or background optimizer. A qualified host must wire
+actual independent settled-task receipts before enabling this path.
+
+Synthetic stage tests run in-process, no network/model/children, finite≤210steps
+per scenario, bounded32MiB scratch. They use controlled time explicitly, not an
+elapsed-hour claim. Actual tokenizer selection proof reuses the existing single
+finite Python tokenizer transport. Whole coherent suite forecast<35s based on
+previous27s suite. Production F06 workload forecast and cohorts remain unqualified.
