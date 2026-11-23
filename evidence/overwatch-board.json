@@ -1,0 +1,23 @@
+{
+  "projectId": "hapa-app-hapa-harness",
+  "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
+  "recordOwner": "hapa-overwatch-kanban",
+  "verifiedAt": "2026-11-23T08:47:45.527Z",
+  "counts": {
+    "backlog": 8,
+    "ready": 2,
+    "blocked": 1,
+    "done": 7
+  },
+  "taskCount": 18,
+  "eventCount": 23,
+  "intention": "Deliver the complete v0.2 Hapa Harness around persistent Red: durable, inspectable work; canonical memory through Second Brain; qualified native workers and model profiles; measured context and optimizer improvements; user control and recovery. Fixture success is a partial milestone, not release acceptance.",
+  "nextTaskId": "hh-007",
+  "releaseComplete": false,
+  "verification": [
+    "Owner smoke:8/8passed",
+    "Browser:project title,intention,18cards,dependencies,evidence and source hierarchy rendered"
+  ],
+  "scope": "This project only; no fleet audit",
+  "sharedWidgetCaveat": "Generic authority/control-plane widgets are historical shared scaffolding, not Harness authority or fresh runtime evidence."
+}

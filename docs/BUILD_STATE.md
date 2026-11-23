@@ -16,7 +16,9 @@ specifications. Acceptance JSON and three Markdown editions are absent. The
 v0.1 research remains historical rationale. Hashes: `evidence/inventory.json`.
 Scope and decisions: `docs/DECISIONS.md`. Authorized by the user's pasted
 implementation assignment; no further plan approval is required for ordinary
-local implementation. No paid use, publication, fleet launch or paused-work
+local implementation. The user subsequently authorized private GitHub publication:
+https://github.com/calderwong/hapa-harness (initial main commit `20acb6d`, private
+visibility and remote revision verified). No paid use, fleet launch or paused-work
 resumption has occurred. Sandbox auto-review allowed narrowly scoped loopback
 tests/server, local CLI and read-only hardware discovery. Confirmed tool prefix
 mechanisms are recorded in the chat; their lifetime is not asserted beyond the
@@ -96,3 +98,28 @@ namespace migration. Wire an outbox sender that reconciles receipt lookup after
 an ambiguous acknowledgment and reports source commitment separately from
 Overwind projection acknowledgment. Then apply the same recovery suite to that
 real owner path. Preserve the working fixture and real-read evidence.
+
+## Overwatch intention and progress — 2026-11-23
+
+User requested an Overwatch Hapa Kanban board tracking progress and intention.
+Canonical project: `hapa-app-hapa-harness`.
+Open http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
+The owner is the existing `hapa-overwatch-kanban` checkout under
+`/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/`.
+Its config and seed register this board; its append-only
+`data/hapa-app-hapa-harness/events.ndjson` owns coordination history.
+
+The board contains 18 scoped cards, source links, explicit intention, dependencies,
+acceptance criteria, the Bionic contract blocker and the complete remaining
+release scope. Retrospective Done cards represent bounded technical outcomes;
+board percentage is not a measured release-completion percentage. Next actual
+implementation is `hh-007`, canonical Second Brain captured-event append and
+idempotent receipt lookup. No implementation worker is running in the background.
+AGENTS.md defines milestone writeback; no recurring watcher or fleet audit added.
+
+Overwatch launch review: the exact owner had no listener/process on port5181.
+Its existing server starts one loopback HTTP listener, no workers, automatic
+sync, model calls, GUI launches or restart timer; no server pause control exists
+in the reviewed launcher. It uses the tool's managed process handle, not an OS
+autostart service. Stop that owned handle with Ctrl-C; do not start duplicates.
+Runtime board state is private and excluded from Git; only config/seed are source.

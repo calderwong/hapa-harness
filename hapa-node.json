@@ -1,1 +1,32 @@
-{"schema":"hapa.node.manifest.v1","id":"hapa-harness","display_name":"Hapa Harness","status":"fixture-prototype","intention":"Coordinate persistent Avatar work with durable, inspectable task and effect state","runtime":{"entrypoint":"src/server.mjs","language":"javascript","minimum_node":"24"},"interfaces":{"health":"GET /health","capabilities":"GET /capabilities","cli":"node src/cli.mjs","ui":"printed loopback URL"},"owners":{"canonical_memory":"hapa-second-brain","visual_identity":"hapa-avatar-builder","subscriber_history":"hapa-overwind-node","operational_tasks":"hapa-harness"},"registration":"local-manifest-only; fleet registration pending","docs":"README.md"}
+{
+  "schema": "hapa.node.manifest.v1",
+  "id": "hapa-harness",
+  "display_name": "Hapa Harness",
+  "status": "fixture-prototype",
+  "intention": "Coordinate persistent Avatar work with durable, inspectable task and effect state",
+  "runtime": {
+    "entrypoint": "src/server.mjs",
+    "language": "javascript",
+    "minimum_node": "24"
+  },
+  "interfaces": {
+    "health": "GET /health",
+    "capabilities": "GET /capabilities",
+    "cli": "node src/cli.mjs",
+    "ui": "printed loopback URL"
+  },
+  "owners": {
+    "canonical_memory": "hapa-second-brain",
+    "visual_identity": "hapa-avatar-builder",
+    "subscriber_history": "hapa-overwind-node",
+    "operational_tasks": "hapa-harness"
+  },
+  "registration": "Overwatch project registered; broader fleet registration pending",
+  "docs": "README.md",
+  "kanban": {
+    "project_id": "hapa-app-hapa-harness",
+    "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
+    "record_owner": "hapa-overwatch-kanban",
+    "writeback": "Append intention, progress, evidence, blockers and next action at meaningful outcomes through owner API/CLI."
+  }
+}

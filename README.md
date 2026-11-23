@@ -5,6 +5,11 @@ explicit deterministic fixture worker. It accepts tasks durably, presents progre
 handles status/steering/Stop, verifies artifacts, and recovers interrupted work.
 It is **not the complete Red release** and does not run Bionic or a model.
 
+Track intention, delivered evidence, blockers and next steps on the
+[Hapa Harness Overwatch board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness).
+The board's completed-card percentage is not release acceptance. See
+[current build state](docs/BUILD_STATE.md) for the full remaining scope.
+
 ## Run
 
 Requires Node 24+ with `node:sqlite` (tested on 25.2.1). No packages to install.
