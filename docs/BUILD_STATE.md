@@ -28,11 +28,10 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Deploy the qualified resident tokenizer change from the isolated worktree,
-   preserving all14turns/5fixture tasks/exact resumed artifact. Stop the exact idle
-   old supervisor before replacing its pinned Python entrypoint; re-pin the final
-   procedure manifest and future capture binding. Verify live resident preparation
-   without inference, then resume actual profile/benchmark and optimizer work.
+1. Resume actual profile/readiness and useful-answer qualification with the
+   deployed resident tokenizer. Live owner+context preparation now measures594ms
+   warm versus1693ms cold for one7671token Nano pack. This is not full response
+   latency/F01, and independent performance/quality acceptance remains open.
 2. Compose the actual optimizer host from the built NativeOptimizerReviewer and
    FrozenOptimizerEvaluator, with a substantive immutable corpus frozen before
    the release experiment. The Mini probe is syntax/transport evidence only;
@@ -46,10 +45,12 @@ historical context without deleting source evidence or canonical memories.
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:29d2ac2 deployed on61237, PID74544/session23768. All14prior turns,
-5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
-optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push throughbf4e4b8 confirmed. At the priorcd7c3bc milestone,14complete
+Runtime milestone:3bec1c4 deployed on61237, PID78834/session33250; one resident
+tokenizer PID79005. Prior74544/session23768 exited0 before source replacement.
+All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
+resident context preparation; no qualified optimizer host/automatic review exists.
+Capture epochv20 names3bec1c4 for future events. Private push throughbf4e4b8
+confirmed; resident tokenizer publication is the next metadata step. At the priorcd7c3bc milestone,14complete
 procedures measured49079prepared tokens within49152budget (49092total input),
 no inference. Later handoff/source edits are re-pinned; that prior count is not
 a fresh measurement of the current pack.
@@ -84,8 +85,8 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
-- Resident tokenizer is source-built in`codex/tokenizer-residency`; deployment
-  pending. One lazy owned Python child, one evicting cache slot, complete entrypoint/
+- Resident tokenizer3bec1c4 is deployed with all prior turns/artifact preserved.
+  One lazy owned Python child, one evicting cache slot, complete entrypoint/
   artifact rehash per request, bounded frames/deadlines and latched failure with
   no automatic replacement. Actual close/source-change/SIGKILL tests observe exit.
   Full coherent suite81passed20.034s,0skips. One frozen real owner pack compared
@@ -95,7 +96,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Comparison used one candidate child plus at most one baseline child; baseline
   RSS unknown. No model inference, weight/corpus copy or F01 claim. Evidence:
   `tokenizer-process-{lifecycle,targeted-tests,runtime-tests}` and
-  `tokenizer-pack-equivalence.json`. Whole-response latency remains unqualified.
+  `tokenizer-pack-equivalence.json`. Live owner+compile cold1693ms/warm594ms,
+  same7671tokens/exact digest/samePID; peakRSS327483392B. This adds owner retrieval
+  but no model call. `tokenizer-process-deployment.json` records readback.
+  Whole-response latency remains unqualified.
 - Durable fixture supervisor: common authenticated UI/API/CLI, idempotent intents,
   generations, steering/Stop, replay, independent artifact verification, bounded
   spool and100actual SIGKILL cases at six fixture boundaries. Fixture results do

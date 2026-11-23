@@ -1,0 +1,49 @@
+{
+  "revision": "3bec1c4",
+  "supervisor_pid": 78834,
+  "prior_supervisor_exit_code": 0,
+  "preserved_turns": 14,
+  "preserved_fixture_tasks": 5,
+  "resumed_artifact_digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+  "scope": "live owner retrieval and offline context preparation; no model inference or F01 claim",
+  "before": {
+    "state": "cold",
+    "reason": null,
+    "worker_pid": null,
+    "requests_started": 0,
+    "cache_slots": 1,
+    "automatic_retry": false,
+    "peak_rss_bytes": null
+  },
+  "rows": [
+    {
+      "duration_ms": 1693,
+      "messages_digest": "c77f8977596b8595bfec910a7d98e994df9046e6f7f50017c72a7a3663c00c29",
+      "input_tokens": 7671,
+      "cache_hit": false,
+      "cache_slots": 1,
+      "peak_rss_bytes": 326729728,
+      "pid": 79005,
+      "rss_guard_bytes": 805306368
+    },
+    {
+      "duration_ms": 594,
+      "messages_digest": "c77f8977596b8595bfec910a7d98e994df9046e6f7f50017c72a7a3663c00c29",
+      "input_tokens": 7671,
+      "cache_hit": true,
+      "cache_slots": 1,
+      "peak_rss_bytes": 327483392,
+      "pid": 79005,
+      "rss_guard_bytes": 805306368
+    }
+  ],
+  "after": {
+    "state": "resident",
+    "reason": null,
+    "worker_pid": 79005,
+    "requests_started": 2,
+    "cache_slots": 1,
+    "automatic_retry": false,
+    "peak_rss_bytes": 327483392
+  }
+}
