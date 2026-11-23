@@ -1,0 +1,9 @@
+{
+  "contract": "hapa.protocol-index/v1",
+  "owner": "hapa-harness",
+  "documents": [
+    {"slug":"hapa-harness-discovery-v1","title":"Hapa Harness discovery and ownership","path":"docs/DISCOVERY.md"},
+    {"slug":"hapa-harness-operations-v1","title":"Hapa Harness runtime boundaries and recovery","path":"docs/OPERATIONS.md"},
+    {"slug":"hapa-harness-build-state-v1","title":"Hapa Harness current implementation handoff","path":"docs/BUILD_STATE.md"}
+  ]
+}

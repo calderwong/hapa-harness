@@ -1,0 +1,55 @@
+{
+  "schema": "hapa.harness-discovery/v1",
+  "scope": "exact Harness row, native registration and three scoped article projections; no fleet activation",
+  "native": {
+    "node_id": "hapa-harness",
+    "derived_node_id": "hapa_node:bf2e3c04b279ddec",
+    "item_id": "hapa_wiki:40c9fc5cac27220e",
+    "head": {
+      "digest": "a5cc592ea16dc6b8417ad1f639894d6e00015ef4e394a3b68090453fcd567e09",
+      "revision": 2
+    },
+    "projection_current": false,
+    "native_projection_revision": 1,
+    "source_revision": 2,
+    "projection_boundary": "Native owner retains immutable genesis projection; current source revision2 corrects only an unresolved link",
+    "source_files_checked": true
+  },
+  "manifest_sha256": "e1c0f6b93d30cd73b1abcb7d1b8b7fa4143e923aa20d954062ef361939f6999d",
+  "wiki_source_sha256": "b1559984c6f8efa18a7c198c1059581d443685b5e595d976cc4c80dec8f2479f",
+  "front_door": {
+    "discoveryId": "node-map:151f691fb95b03ba2e1ff763",
+    "name": "Hapa Harness (`hapa-harness`)",
+    "path": "$HAPA_CODEX_ROOT/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness",
+    "group": "Experimental local integration; v0.2 incomplete",
+    "role": "Durable Avatar task and conversation supervisor",
+    "resolvedPath": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness",
+    "resolution": "resolved",
+    "exists": true,
+    "errorCode": null,
+    "runtime": {
+      "status": "unknown",
+      "observedAt": null,
+      "reason": "not_probed"
+    }
+  },
+  "catalog": [
+    {
+      "slug": "hapa-harness-discovery-v1",
+      "body_sha256": "4f6c99fe069fb8052c9bc978317b3aaf6995e159393d5c0e17e044dd7cefbb58",
+      "revision": "c5386dd85dfad657fa011d2dd7e6efdb25ee9462332eb18a037aafd970321318"
+    },
+    {
+      "slug": "hapa-harness-operations-v1",
+      "body_sha256": "901d593f14bd471e5ccee212bcd3871626999f1aa3f8a5e3209161bebdeea027",
+      "revision": "4845b1a7e48f0c1e5380a4d00a05ef55d8d8bab0a8a2f48f8a1e32dcbfb51428"
+    },
+    {
+      "slug": "hapa-harness-build-state-v1",
+      "body_sha256": "a42d1119ff9a6720b0b0da7364aec7ec44fa0fb9adb711f4524a61627dab274c",
+      "revision": "59988e3f2472bf3210d19e762f83bc676ec53963dd9677b2db7c9294c1207688"
+    }
+  ],
+  "activation": "no launcher/autostart/model load",
+  "publication": "local registry and private Harness repository only"
+}

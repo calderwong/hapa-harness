@@ -1,0 +1,4 @@
+
+> hapa-node-space@0.1.0 check
+> node --check electron/main.js && node --check electron/preload.js && node --check electron/hapa-local.js && node --check bin/hapa-node-space.js && node --check bin/sync-node-icon-consumers.js && node --check scripts/validate-krea-front-door.js && node --check site/app.js && node --check --input-type=module < site/node-space.js
+

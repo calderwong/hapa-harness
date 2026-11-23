@@ -27,19 +27,43 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Finish deploying the optimizer stage engine. Commit18ae8dd passed61tests in
-   28.515s,0skips. The prior idle supervisor PID57362/session80182 was stopped
-   intentionally and its exit143 observed. No replacement has yet been started
-   at this handoff revision. Re-pin the14complete skill documents after this
-   current-handoff change; measure the full worker context offline; deploy on the
-   same61237 port and preserved `.runtime`, then verify old turns/artifact and UI.
-2. Implement/qualify the actual optimizer reviewer/evaluator host, substantive
+1. Implement/qualify the actual optimizer reviewer/evaluator host, substantive
    trigger scheduling, call/resource accounting and fresh linked second cohort.
-   The new stage engine is implemented; its default production host is absent.
+   The independent stage engine is deployed; its default production host is absent.
    Do not mistake synthetic stage receipts or a second summary for T31.
-3. Continue real profile/benchmark, native hard-kill, ownership/restore and
-   registration outcomes below. Publish coherent authorized changes privately.
+2. Continue real profile/benchmark, native hard-kill, ownership/restore and
+   complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
+
+Runtime milestone:9bd5c01 deployed on61237, PID60965/session21592. All12prior turns,
+5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
+optimizer UI and CLI both show no qualified host and disabled automatic reviews.
+Private push through9bd5c01 confirmed. The14complete procedure/current-handoff
+pack measured49149prepared tokens within49152budget (49162total input), no inference.
+Changed handoffs require explicit host re-pinning before the next file task.
+The source now refreshes a re-pinned private manifest at a new task boundary;
+source edits alone still refuse, and active contexts remain unchanged. No file
+task is active. This refresh behavior needs deployment after its current checks. See deployment/context evidence rather than assuming that
+an older PID or documentation revision is current after later service changes.
+
+Routing delta:36events/436620source bytes committed in14.877s, oneattempt, exact
+canonical body readback4.820s. Capturehead191→227; all12turns have0pending source
+at this milestone,48unrelated fixture/unassigned events untouched. Evidence:
+`routing-source-commitment.json`. No Overwind dispatch or independent-backup claim.
+
+Native manifest and Wiki source are registered through the existing Second Brain
+owner. Exact native check and3document catalog readback passed. Node identity is
+`hapa_node:bf2e3c04b279ddec`; current source revision2 corrects an unresolved Wiki
+link. The owner intentionally retains native projection revision1 separately;
+its original row still matches genesis. See `registration-discovery.json`.
+Front-door Node Map resolves the exact Harness root. Local-only front-door
+commitabf19e7 and Wiki commit1abf5cb preserve unrelated edits; neither was pushed.
+Front-door syntax, CLI smoke and desktop feature-spine smoke passed. No GUI or
+services were launched by those bounded checks. The owner routes
+have no service start, model call, grant or broad import side effects. Combined
+source metadata<48KiB; registration/catalog growth forecast<2MiB inside existing
+owner2GiB WAL/control allowances. One finite Python CLI per operation, no children,
+3s lock/15s query deadline, no automatic retry; source/operation IDs stay stable.
 
 Runtime/qualification helpers are in repo`work/`; board helpers are in the chat's
 `work/`, one level above`outputs/`. Reuse exact helpers/process handles, no new
@@ -73,8 +97,8 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 - `native-source-commitment.json`: frozen158Red events/3,326,672source bytes
   committed in64.578s and all158exact bodies read back in20.709s; capture head
   33→191. At that milestone all9native/chat turns had0pending source events;
-  48unrelated fixture/unassigned events remained pending. New routing events now
-  need a distinct frozen delta, not replay of the completed inventory.
+  48unrelated fixture/unassigned events remained pending. The later36-event routing delta is also committed/read back separately; do not
+  replay either completed inventory.
 - Source-build declarations pin startup source metadata; original event producer
   and later ingestion binding remain separate. Local observation is not signed
   build attestation. `build-provenance-*` evidence preserves that boundary.
@@ -139,8 +163,9 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh015: arbitrary-secret boundary, production retention/confinement, real native
   hard-kill, and independent backup/restore remain. Same-volume rollback is not
   independent disaster protection. No full backup recopy or deletion authorized.
-- hh016: source packaging is partial; native manifest/discovery routes and scoped
-  Second Brain handoff indexing/readback are unfinished.
+- hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
+  Second Brain indexing/readback are delivered. Complete installation/migration/
+  rollback packaging and linked owner/recovery acceptance remain unfinished.
 - hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current61
   passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.

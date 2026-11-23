@@ -14,7 +14,8 @@ function bounded(path,max,privateFile=false){
 // a model-selected file path, a memory assertion or an execution grant.
 export class SkillMount {
  constructor(configPath){
-  this.config=JSON.parse(bounded(configPath,32768,true));exact(this.config,['contract','avatar_id','skills','documents']);
+  const raw=bounded(configPath,32768,true);this.configPath=configPath;this.bindingDigest=hash(raw);
+  this.config=JSON.parse(raw);exact(this.config,['contract','avatar_id','skills','documents']);
   if(this.config.contract!=='hapa.skill-mount/v1')fail('skill_mount_contract');identifier(this.config.avatar_id);
   if(!Array.isArray(this.config.skills)||this.config.skills.length>16||!Array.isArray(this.config.documents)||this.config.documents.length>32)fail('skill_mount_bound');
   const docs=new Set();for(const d of this.config.documents){exact(d,['id','owner','path','sha256','max_bytes']);identifier(d.id);identifier(d.owner);
@@ -22,8 +23,18 @@ export class SkillMount {
   const skills=new Set();for(const s of this.config.skills){exact(s,['id','entrypoint','document_ids','purpose']);identifier(s.id);text(s.purpose,'skill_purpose',2000);
    if(skills.has(s.id)||!Array.isArray(s.document_ids)||s.document_ids.length>32||new Set(s.document_ids).size!==s.document_ids.length||!s.document_ids.includes(s.entrypoint)||s.document_ids.some(id=>!docs.has(id)))fail('skill_binding');skills.add(s.id);}
  }
- inventory(){return this.config.skills.map(s=>({id:s.id,purpose:s.purpose,status:'available_text; not an execution grant',document_ids:s.document_ids}));}
+ refresh(){
+  // Only an explicit owner rewrite of the private hash-pinned manifest can
+  // admit changed text. A source edit alone still refuses. Each mount takes
+  // one fully validated snapshot; active task contexts remain immutable.
+  const raw=bounded(this.configPath,32768,true);if(hash(raw)===this.bindingDigest)return;
+  const next=new SkillMount(this.configPath);
+  if(next.config.avatar_id!==this.config.avatar_id)fail('skill_avatar_binding_changed');
+  this.config=next.config;this.bindingDigest=next.bindingDigest;
+ }
+ inventory(){this.refresh();return this.config.skills.map(s=>({id:s.id,purpose:s.purpose,status:'available_text; not an execution grant',document_ids:s.document_ids}));}
  mount(avatarId,ids){
+  this.refresh();
   if(avatarId!==this.config.avatar_id)fail('skill_avatar_mismatch');
   if(!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length)fail('skill_selection_bound');
   const selected=ids.map(id=>{const s=this.config.skills.find(v=>v.id===id);if(!s)fail('skill_not_granted');return s;});

@@ -1,0 +1,87 @@
+{
+  "schema": "hapa.live-native-source-commitment/v1",
+  "namespace_id": "avatar:red-reaper",
+  "frozen_events": 36,
+  "canonical_readback_verified": 36,
+  "source_bytes": 436620,
+  "owner_head_before": {
+    "digest": "cb665e7ec64d348d8d761c0ef85e9bea8b7fe5f8042d7f88433dcc25c9ace3fa",
+    "sequence": 191
+  },
+  "owner_head_after": {
+    "digest": "85d445c7fa9a0e1dac54dde39a6e559e6d69cfdde8946f8b9849b232264b9a9d",
+    "sequence": 227
+  },
+  "first_sequence": 192,
+  "last_sequence": 227,
+  "source_pending": 0,
+  "unrelated_pending_untouched": 48,
+  "turns": [
+    {
+      "turn_id": "chat-turn-0895fdd5-f9f6-462b-b80c-bebd4637c933",
+      "state": "worker-finished",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-26b9d19d-0dda-4f42-9073-9765680c95b3",
+      "state": "worker-finished",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-49095fd5-d505-4e2c-8934-67b582d68f13",
+      "state": "failed",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-712e0212-fb1e-4a1b-a274-29f25ef649e2",
+      "state": "answered",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-7a571307-5f8c-4bd8-b9c4-ed395459bb66",
+      "state": "stopped",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-7cc68673-419d-4a4b-aaf1-90f87bc31005",
+      "state": "answered",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-9975c27a-0766-44a3-8ce6-797068211082",
+      "state": "stopped",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-afe8f78a-6996-4ec1-8886-1eeedfa1641a",
+      "state": "stopped",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-b2b3d412-31e9-4504-b529-a1e0226b9184",
+      "state": "answered",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-cbbc0aad-935e-43a8-9d89-926178a25e47",
+      "state": "stopped",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-cdd17360-48df-4434-a063-4ae56631094c",
+      "state": "answered",
+      "pending": 0
+    },
+    {
+      "turn_id": "chat-turn-ee065fc8-7e08-472d-ab4d-6e22157a56d3",
+      "state": "failed",
+      "pending": 0
+    }
+  ],
+  "attempts": 1,
+  "commit_duration_ms": 14877,
+  "readback_duration_ms": 4820,
+  "subscriber_acknowledgment": "not_dispatched",
+  "independent_backup": "not_proven; same-machine canonical owner",
+  "acceptance": "source commitment only; semantic and human acceptance separate"
+}

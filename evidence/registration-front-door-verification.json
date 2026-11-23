@@ -1,0 +1,21 @@
+{
+  "scope": "One Harness discovery row; no service activation",
+  "checks": [
+    {
+      "command": "npm run check",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run smoke:cli",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run smoke:desktop",
+      "exit_code": 0
+    }
+  ],
+  "gui_launched": false,
+  "front_door_local_commit": "abf19e7",
+  "wiki_local_commit": "1abf5cb",
+  "other_repositories_pushed": false
+}

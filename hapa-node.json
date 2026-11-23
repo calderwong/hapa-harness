@@ -2,7 +2,7 @@
   "schema": "hapa.node.manifest.v1",
   "id": "hapa-harness",
   "display_name": "Hapa Harness",
-  "status": "fixture-prototype",
+  "status": "experimental-local-integration",
   "intention": "Coordinate persistent Avatar work with durable, inspectable task and effect state",
   "runtime": {
     "entrypoint": "src/server.mjs",
@@ -21,9 +21,80 @@
     "subscriber_history": "hapa-overwind-node",
     "operational_tasks": "hapa-harness"
   },
-  "registration": "Overwatch project registered; broader fleet registration pending",
-  "docs": "README.md",
+  "registration": {
+    "owner": "hapa-second-brain",
+    "contract": "hapa.node-registration/v1",
+    "wiki_source": "Nodes/Existing/hapa-harness.md",
+    "document_index": "docs/second-brain-index.json",
+    "status_evidence": "evidence/registration-*.json"
+  },
+  "docs": [
+    "README.md",
+    "AGENTS.md",
+    "docs/BUILD_STATE.md",
+    "docs/DISCOVERY.md",
+    "docs/OPERATIONS.md",
+    "docs/UPSTREAM_PROVENANCE.md",
+    "docs/PACKAGING.md"
+  ],
   "kanban": {
+    "project_id": "hapa-app-hapa-harness",
+    "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
+    "record_owner": "hapa-overwatch-kanban",
+    "writeback": "Append intention, progress, evidence, blockers and next action at meaningful outcomes through owner API/CLI."
+  },
+  "name": "Hapa Harness",
+  "owner_id": "hapa-harness",
+  "kind": "node",
+  "stage": "experimental-local-integration",
+  "use_cases": [
+    "Inspect durable Avatar task state and exact artifacts",
+    "Read current owner-backed memory with original attribution",
+    "Run bounded local Pi conversations and file tasks with explicit controls"
+  ],
+  "non_goals": [
+    "Complete v0.2 release or human acceptance",
+    "Automatic model loading, paid providers or fleet startup",
+    "Replacement canonical memory store"
+  ],
+  "source_ref": {
+    "repository": "https://github.com/calderwong/hapa-harness",
+    "implementation_revision": "9bd5c01",
+    "visibility": "private"
+  },
+  "dependencies": [
+    "hapa-second-brain: canonical memory and capture",
+    "hapa-avatar-builder: identity and memory write-through",
+    "installed Pi0.80.2",
+    "explicit local model/tokenizer bindings"
+  ],
+  "write_owner": {
+    "operational_journal": "hapa-harness",
+    "canonical_memory_and_capture": "hapa-second-brain",
+    "task_board": "hapa-overwatch-kanban"
+  },
+  "privacy": {
+    "network": "literal loopback only",
+    "data": "private runtime and owner corpus excluded from Git",
+    "providers": "remote dispatch disabled"
+  },
+  "launch_eligibility": {
+    "automatic": false,
+    "scope": "Existing authorized Harness supervisor only; no fleet launcher installation"
+  },
+  "verification": {
+    "date": "2026-11-23",
+    "scope": "61 automated tests, bounded real local integration and UI checks",
+    "result": "partial; full acceptance unpassed"
+  },
+  "limitations": [
+    "No qualified automatic optimizer host or two measured improvements",
+    "Real shared namespace and Hapa Versus owner unresolved",
+    "Full model performance and persona benchmarks unpassed",
+    "Native hard-kill and independent restore unqualified"
+  ],
+  "supersedes": null,
+  "board_ref": {
     "project_id": "hapa-app-hapa-harness",
     "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
     "record_owner": "hapa-overwatch-kanban",

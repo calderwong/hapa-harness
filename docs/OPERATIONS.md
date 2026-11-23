@@ -1,8 +1,9 @@
 # Runtime boundaries and recovery
 
 Authorization: the user's November 23 pasted implementation assignment permits
-ordinary reversible local implementation. No paid dispatch, worker upgrade,
-private publication, fleet startup, or paused-worker resumption has occurred.
+ordinary reversible local implementation. Subsequent explicit instructions
+authorize private Harness source publication; no unrelated repository push, paid
+dispatch, worker upgrade, fleet startup or paused-worker resumption is implied.
 
 Placement: this repository contains source and compact evidence. `.runtime/`
 contains operational journals, fixture-only tiny JSON artifacts, token and lock.
@@ -241,3 +242,11 @@ per scenario, bounded32MiB scratch. They use controlled time explicitly, not an
 elapsed-hour claim. Actual tokenizer selection proof reuses the existing single
 finite Python tokenizer transport. Whole coherent suite forecast<35s based on
 previous27s suite. Production F06 workload forecast and cohorts remain unqualified.
+
+
+Procedure manifest refresh: each new skill mount/inventory reads the existing
+private≤32KiB manifest. An explicit host re-pin can replace its validated hashes
+without restarting the supervisor; an ordinary source edit still refuses. The
+Avatar binding cannot change in-place. Active compiled contexts retain their
+original full documents/digests; a resumed task still requires unchanged context.
+This adds no child, timer, automatic pinning, grant or file mutation at runtime.

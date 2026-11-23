@@ -10,4 +10,8 @@ test('skill mount preserves pinned complete documents, shares dependencies and g
  const r=mount.mount('red',['one','two']);assert.equal(r.documents.length,1);assert.equal(r.documents[0].body,body);assert.deepEqual(r.metadata.map(x=>x.execution_grants),[[],[]]);
  assert.throws(()=>mount.mount('blue',['one']),{code:'skill_avatar_mismatch'});assert.throws(()=>mount.mount('red',['unknown']),{code:'skill_not_granted'});
  writeFileSync(path,body+' changed');assert.throws(()=>mount.mount('red',['one']),{code:'skill_source_changed'});
+ c.documents[0].sha256=hash(body+' changed');writeFileSync(config,JSON.stringify(c));
+ const next=mount.mount('red',['one']);assert.equal(next.documents[0].body,body+' changed');assert.notEqual(next.digest,r.digest);
+ assert.equal(r.documents[0].body,body);assert.deepEqual(next.metadata[0].execution_grants,[]);
+ c.avatar_id='blue';writeFileSync(config,JSON.stringify(c));assert.throws(()=>mount.mount('red',['one']),{code:'skill_avatar_binding_changed'});
 });
