@@ -3,11 +3,12 @@
 ## Resume here
 
 Active user goal: drain the complete v0.2 Overwatch board and check back when
-complete. Capture and outbox cards are done; hh-009 namespace/mount remains active.
-Owned/shared namespace and exact mount source page are implemented and qualified
-against disposable owner databases. Next: scoped live owner backup/binding and
-Red migration, then qualified local native worker and production context. No live
-namespace write, new grant, model dispatch or runtime replacement has occurred.
+complete. Capture/outbox cards are done. Red's complete normalized Builder mind
+has now migrated into its exact Second Brain namespace, and live mount/capture
+are deployed and verified. hh-009 remains active for the full token/skill mount
+and Builder write-through; hh-011 local profile qualification is the next
+execution dependency. Bionic remains unsupported at its installed version;
+the specification permits an explicitly qualified local native alternative.
 
 Actual repository:
 `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`
@@ -189,3 +190,52 @@ Current board counts:9done,1ready,1in_progress,6backlog,1blocked. An earlier che
 miscount is corrected by an appended board event. No release gates or human
 acceptance closed. Awareness epoch after compaction:hh-goal-namespace-epoch3;
 shared grounding and Agent Start freshly read; owner awareness persistence pending.
+
+## Live Red migration and deployed mount — 2026-11-23
+
+User-authorized persistent-Red implementation now includes the complete Builder
+normalized mind:1,080 source records,1,085 append operations including5 tombstones,
+1,075 current records. Readback compares every original value/source/class/policy;
+no sample substitutes for migration coverage. Red's ID staysred-reaper. Blue's
+exact Builder IDavatar-2 reads486 shared records;589 private current records are
+hidden and its write attempt is denied. Original author/model/occurrence remain
+explicitly unknown for imported assertions. Three existing hard-canon source
+assertions retain their class; temporary import/canon write grants were removed
+after verification. Existing Builder source is unchanged; write-through/cutover
+still needs implementation before calling R02 complete.
+
+One coherent private rollback point resides in chat work/harness-owner-recovery:
+complete15,351,787,520-byte Second Brain SQLite online backup, verified quick_check
+and SHA256; both Harness operational DBs and4 fixture artifacts. Existing external
+source references are unchanged, not copied.16GiB checkpoint/20GiB aggregate task
+cap; no media/model copies. macOS preflight reported35,513,872,384 strict free bytes
+and840,651,850,417 managed available bytes. This is same-volume change rollback,
+not independent disk-failure protection. No predecessor generation was deleted.
+
+Migration helper validates complete JSON-pointer coverage, private source hashes,
+source IDs and classification/visibility. Durable compact request intents precede
+owner append. A focused test proves two simulated lost acknowledgments resume
+without duplicate source and retain tombstones; this is distinct from process-kill
+capture tests. Live import took9.509s and every record was independently read back.
+
+The same URL/state supervisor is now session88477,PID16788 at127.0.0.1:61237.
+Private read/capture configs are `.runtime/private/*-service.json`. Browser and
+CLI both mounted the real owner at sequence1085; prior5 fixture tasks survived.
+The first real mount capture committed source sequence1; Overwind remains
+not_dispatched.48 historical fixture/unassigned events stay pending, never routed
+into Red's real namespace. Browser verification added a second real mount event
+that can be committed with one explicit Sync next event.
+
+Replacement incident: system Python SQLite refused to open Harness's operational
+journal during checkpointing; the prematurely started replacement was stopped
+before new use. Node's existing SQLite interface successfully backed up and
+verified both journals. The cause of Python's refusal is unresolved; use the
+owning Node interface for Harness backups. No duplicate supervisor/GUI windows or
+restart loop was created. The final replacement started only after backup passed.
+
+30 Harness tests pass in9.868s;17 namespace+12capture owner tests and1 import-recovery
+test pass. `evidence/live-namespace-results.json` contains source-safe counts and
+receipts; raw mind, plan, bindings, recovery DB and private mount packs stay out of
+Git. Current source page is not a production model-token context pack. Full
+G0–G4/M01–M25 and human acceptance remain open. Next: qualify exact installed model
+profile and native local worker, then integrate complete mount/context/execution.

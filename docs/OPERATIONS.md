@@ -76,3 +76,23 @@ The crash seam occurs only after the Python child has closed; two actual SIGKILL
 exercise successive commit-before-ack interruptions. Parent awaits every child;
 20s child deadline plus750ms grace, no retry. Temporary roots are cleaned after
 handles close. Existing100 crash proofs retain their separate scope/evidence.
+
+
+Live migration milestone (2026-11-23): one owner rollback point and Harness
+journals are retained privately under the chat work/harness-owner-recovery root.
+16GiB owner checkpoint ceiling,20GiB aggregate migration footprint allowance,
+including rollback DB, live owner table growth/WAL allowance2GiB, operational256MiB
+and compact source/plan/intent artifacts≤32MiB. Measured checkpoint15.35GB; source
+mind3.85MB and plan4.32MB. No media/model duplication or prior backup deletion.
+Checkpoint uses read-only SQLite online backup,180s deadline, one process/no
+children or retry;46.365s measured. Harness journal backups use its Node SQLite
+owner runtime. Same-volume rollback is not independent disk protection.
+
+Importer: one foreground Python process, no children, network, model, retry or
+GUI;≤2,000 records/180s,≤2MiB durable compact intents,32MiB namespace cap. Each
+owner append is a bounded transaction, exact operations reconcile prior commits.
+Legacy private or unspecified visibility stays private, explicit shared remains
+shared, original IDs are preserved, tombstones remain unreadable. Imported source
+is data, never execution authority. Temporary write/canon grants were revoked
+after complete readback; live runtime has read-only Avatar binding and separate
+exact-Red capture grant. Live capture refuses unassigned/fixture namespaces.

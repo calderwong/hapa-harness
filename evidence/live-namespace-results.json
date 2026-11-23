@@ -1,0 +1,45 @@
+{
+  "status": "verified",
+  "source_records": 1080,
+  "current_records": 1075,
+  "retained_tombstones": 5,
+  "shared_readable": 486,
+  "private_hidden_from_peer": 589,
+  "exact_peer_identity": {
+    "offset": 1,
+    "id": "avatar-2",
+    "primaryName": "Blue",
+    "revision": "2026-07-27T03:53:34.476Z"
+  },
+  "unauthorized_peer_write": "denied",
+  "namespace_exclusion": "denied",
+  "head": {
+    "sequence": 1085,
+    "digest": "f55c3c25873b6246059515c4a86680d554ae8b8b9eac3b73ccf11f5742780bae"
+  },
+  "original_authorship": "unknown retained; no fabricated model",
+  "live_model_dispatch": false,
+  "date": "2026-11-23",
+  "coverage": "Entire normalized Red Builder mind; duplicate summary excluded; visual assets stay with Builder",
+  "capture": {
+    "status": "committed",
+    "sequence": 1,
+    "digest": "d9b20e9e27c434e952a3ab3e0be393bb8cc47e00895eaf8ed90f6f9e2e7ca6f1",
+    "subscriber_acknowledgment": "not_dispatched",
+    "fixture_events_left_pending": 48
+  },
+  "rollback": {
+    "bytes": 15351787520,
+    "sha256": "01afb32b7cb035307f2465534ad5d08643cd93ffccb1f5c156a05609cb0e14f4",
+    "quick_check": "ok",
+    "protection": "same-volume reversible owner checkpoint, not disk-failure protection",
+    "retained_generations": 1
+  },
+  "migration_recovery_test": "two simulated commit-before-ack interruptions, same owner operations and tombstone replay; 1 test passed",
+  "ui": {
+    "url": "http://127.0.0.1:61237",
+    "mount": "observed memory_status available, exact red-reaper, sequence1085",
+    "previous_tasks_retained": 5
+  },
+  "full_release_complete": false
+}

@@ -72,3 +72,10 @@ test('namespace binding skips unrelated pending events without acknowledging the
  assert.equal(j.db.prepare('SELECT state FROM outbox WHERE event_id=?').get('other-avatar').state,'pending');
  assert.equal((await owner.call('head',{})).head.sequence,1);
 });
+
+
+test('live capture binding leaves unassigned legacy events pending instead of claiming an Avatar',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});
+ owner.config.integration='live-owner';j.transaction(()=>j.append({id:'legacy-unassigned',type:'mounted',payload:{fixture:true},provenance:{owner_namespace:null}}));
+ const result=await new CaptureSync(j,owner).step();assert.equal(result.status,'binding_caught_up');assert.equal(j.pending(),1);assert.equal((await owner.call('head',{})).head.sequence,0);
+});

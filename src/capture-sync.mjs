@@ -8,7 +8,7 @@ export class CaptureSync {
   if(this.busy)fail('capture_busy',undefined,503);
   this.busy=true;
   try{
-   const row=this.j.db.prepare("SELECT o.*,e.body FROM outbox o JOIN events e ON e.id=o.event_id WHERE o.state!='acknowledged' AND (json_extract(e.body,'$.provenance.owner_namespace')=? OR json_extract(e.body,'$.provenance.owner_namespace') IS NULL) ORDER BY e.seq LIMIT 1").get(this.owner.config.namespaceId);
+   const row=this.j.db.prepare("SELECT o.*,e.body FROM outbox o JOIN events e ON e.id=o.event_id WHERE o.state!='acknowledged' AND (json_extract(e.body,'$.provenance.owner_namespace')=? OR (?=1 AND json_extract(e.body,'$.provenance.owner_namespace') IS NULL)) ORDER BY e.seq LIMIT 1").get(this.owner.config.namespaceId,this.owner.config.integration==='disposable-owner'?1:0);
    if(!row)return {status:this.j.pending()?'binding_caught_up':'caught_up',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
    if(row.state==='held')return {status:'held',event_id:row.event_id,reason:JSON.parse(row.receipt??'{}').error??'manual_reconciliation_required'};
    let prepared=this.j.get('capture-request',row.event_id);
