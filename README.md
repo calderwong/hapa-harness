@@ -252,5 +252,8 @@ its existing tools. Missing routes refuse without substituting a provider.
 
 Automatic fast finals remain disabled pending independent calibration and F01.
 The current conservative route uses Mini; deeper reasoning uses the configured
-Qwen worker profile without file tools in chat. Answers remain experimental.
+Qwen conversation profile (8,192 prepared-token budget) without file tools.
+The file worker retains its separate49,152-token procedure budget. Required
+context over either limit refuses; optional source selection is budgeted. Answers
+remain experimental.
 Routing adds no permissions, remote export, live-state tools, or quality claims.

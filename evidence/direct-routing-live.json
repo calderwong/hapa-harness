@@ -1,0 +1,108 @@
+{
+  "schema": "hapa.direct-routing-live/v1",
+  "pid": 55344,
+  "turns": [
+    {
+      "request_id": "routing-live-mini-20261123",
+      "turn_id": "chat-turn-b2b3d412-31e9-4504-b529-a1e0226b9184",
+      "route": {
+        "schema": "hapa.direct-route/v1",
+        "policy_digest": "a652e92ceefb8343068da0fce626cb4cee280d5598624c0a29d2db231c0ecde1",
+        "mode": "automatic",
+        "intent": "conversation",
+        "profile_id": "raon-mini",
+        "reason": "conservative conversation route; fast-final calibration unavailable",
+        "router_model_calls": 0,
+        "maximum_profile_dispatches": 1,
+        "fast_final_eligible": false,
+        "qualification": "experimental; F01/F05 and quality calibration not passed",
+        "authority": "unchanged host grants; route adds no tools or export"
+      },
+      "admission_ms": 8,
+      "idempotent_admission": true,
+      "state": "answered",
+      "reason": null,
+      "body": "You called the unfinished demo plan **Copper Finch**, and it remains marked unfinished.",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 8208,
+        "output": 14,
+        "totalTokens": 8222
+      },
+      "native_session_id": "01a20830-25fd-7b74-afeb-da08e02db2c2",
+      "source_capture": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 11,
+        "counts": {
+          "pending": 11
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      },
+      "elapsed_ms": 8399,
+      "name_retained": true,
+      "unfinished_retained": true
+    },
+    {
+      "request_id": "routing-live-qwen-20261123",
+      "turn_id": "chat-turn-afe8f78a-6996-4ec1-8886-1eeedfa1641a",
+      "route": {
+        "schema": "hapa.direct-route/v1",
+        "policy_digest": "a652e92ceefb8343068da0fce626cb4cee280d5598624c0a29d2db231c0ecde1",
+        "mode": "automatic",
+        "intent": "deep_reasoning",
+        "profile_id": "qwen27-worker-64k",
+        "reason": "direct deeper reasoning; no preliminary model chain",
+        "router_model_calls": 0,
+        "maximum_profile_dispatches": 1,
+        "fast_final_eligible": false,
+        "qualification": "experimental; F01/F05 and quality calibration not passed",
+        "authority": "unchanged host grants; route adds no tools or export"
+      },
+      "admission_ms": 4,
+      "idempotent_admission": true,
+      "state": "stopped",
+      "reason": "native_timeout",
+      "body": null,
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      },
+      "native_session_id": "01a20830-4a90-7208-a114-2bc06d315dfc",
+      "source_capture": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 14,
+        "counts": {
+          "pending": 14
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      },
+      "elapsed_ms": 63941,
+      "name_retained": false,
+      "unfinished_retained": false
+    }
+  ],
+  "qualification": "bounded real local integration; not F01/F05 or full persona rubric",
+  "started_at": "2026-11-23T11:35:00.380Z",
+  "conversation_id": "red-conversation-9d22b916-6baf-4548-b5f2-3e8afd12e49a",
+  "existing_turns": 9
+}

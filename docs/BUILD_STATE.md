@@ -786,3 +786,26 @@ No new childprocess, recursive modelrouter, backgroundpoller or permission added
 Targeted4tests passed669.9ms; full54-test suite passed24.347s. Next deploy with existing
 Mini/Qwenbindings, qualify bounded live conversation continuity and keep full
 F01/F02/F03/F05, three-profile persona rubric and optimizer gates open.
+
+
+## Correct the deep conversation context budget — 2026-11-23
+
+8f7ba02 deployedPID55344/session76937;54tests passed24.347s andprivatepushverified.
+Routing liveattempt1 retained:evidence/direct-routing-live.json. AutoMini answered
+CopperFinch correctly, unfinishedstatuspreserved,8.399s/8208input/14outputtokens;
+admission8ms andidempotent. This is notsubsecond/F01 qualification. AutoQwen used
+48,387inputtokens because deepchat reused thefileworker49,152budget; itstopped
+after63.941s withnative_timeout, withouttools. The explicitStop observedalreadysettled. No claimedfailureofother
+completedturns. ExistingtaskownedQweninstance wasunloaded withconfirmedreceipt before corrected
+qualification; no unrelatedmodel/service touched.
+
+Sourcefix adds qwen27-conversation-64k using the same installedderivedmodel/tokenizer
+and64Kbackend, but8,192preparedcontext/512user-token limits. Requiredpersona/history
+remainmandatory orrefuse; onlyoptional sourcepacking changes. Fileworker49,152
+procedurebudget remainsunchanged. Next exacttokenizer/coherenttests, redeploysame
+idleHarness, reloadsameownedQwenprofile once andqualify thefaileddeepturn alone.
+Retain thepassingMiniresult andoriginalQwenfailure; do notrerununaffectedcases.
+
+Correctedprofile54-test suite passed26.980s, including requiredcontext retention,
+mandatoryoverflow refusal and optionalmemory budget. Next idle deployment and
+one correctedQwen turn; no repeat ofpassingMini.

@@ -18,6 +18,9 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  await assert.rejects(compiler.compile({...args,owner:{...owner,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
  const changed=await compiler.compile({...args,owner:{...owner,records:[],owner_revision:{sequence:2,digest:'head2'},source_watermark:{sequence:2,digest:'head2'}}});
  assert.notEqual(changed.cache_fingerprint,result.cache_fingerprint);
+ const deepChat=await compiler.compile({...args,profileId:'qwen27-conversation-64k'});
+ assert(deepChat.context_tokens<=8192);assert(deepChat.messages[0].content.includes(args.correction));assert(deepChat.messages[0].content.includes('Unfinished task remains unfinished.'));assert(deepChat.omitted_for_budget>=1);
+ await assert.rejects(compiler.compile({...args,profileId:'qwen27-conversation-64k',owner:{...owner,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
  const sharedRecord={...record('small','Blue’s cobalt comet observation.'),namespace_id:'fixture:blue',owner_avatar_id:'fixture-blue',authored_by:{kind:'avatar',id:'fixture-blue'}};
  const sharedPage={...owner,namespace:{owner_avatar_id:'fixture-blue',namespace_id:'fixture:blue'},mandatory_records:[],records:[sharedRecord],owner_revision:{sequence:5,digest:'blue5'},source_watermark:{sequence:5,digest:'blue5'}};
  const sharedResult=await compiler.compile({...args,owner:{...owner,shared_contexts:[sharedPage]}});
