@@ -30,43 +30,31 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Resume actual profile/readiness and useful-answer qualification with the
-   deployed resident tokenizer. Live owner+context preparation now measures594ms
-   warm versus1693ms cold for one7671token Nano pack. This is not full response
-   latency/F01, and independent performance/quality acceptance remains open.
-   Model availability UI/API/CLI is deployed and inspected (84tests, actual4GET
-   readback); no model was invoked or loaded by availability verification.
-2. Native reviewer/evaluator and paced frozen canary traffic are source-built;
-   production enablement, independent corpus and full workload admission remain.
-   Storage settlement is deployed: settled units
-   account physical root high-water growth and pending-source occupancy; unknown
-   calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
-   capture forecast:267canonical events use4,702,416logical bytes of32MiB.
-   The explicit14,014-call planning scenario projects710,769,778B before omitted
-   work/overhead. RELEASE_RESOURCE_PLAN.md proposes2GiB canonical/4GiB Harness/
-   32GiB whole task including existing recovery; user approval is pending. Keep
-   existing caps. Smaller adapter/host implementation remains unblocked.
-   One actual
-   pair emitted16events;260pairs alone would need4160events versus the existing
-   1024pending-slot job reserve, before ordinary canary traffic/stage/reviewer evidence.
-   Existing byte charges likewise need a full forecast under128MiB job/256MiB
-   shared ceilings. No silent quota increase. Then freeze a substantive independent
-   release corpus, qualify the actual host/canary and full cost accounting.
-   The real identity pair qualifies transport/grading only; it had identical7492
-   input tokens in both lanes, so different timings are not candidate improvement.
-   Generated unit cases and this one pair cannot substitute for F06/T31.
-   The independent stage engine is deployed; its default production host is absent.
-   Do not mistake synthetic stage receipts or a second summary for T31.
-3. Continue real profile/benchmark, native hard-kill, ownership/restore and
-   complete registration outcomes below. Publish coherent changes privately.
-   Only mark the goal complete after actual board/release outcomes are fulfilled.
+1. Qualify actual reviewer behavior against a fixed host-owned rubric; the earlier
+   Mini proposal probe proves bounded parsing only. Then admit the frozen workload
+   with full call/storage/canonical-drain accounting. Do not manufacture a reviewer
+   qualification certificate or enable the production host/schedule prematurely.
+2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
+   one ordinary-evidence proposal case. Private exact corpus/receipt are retained
+   once in development work/release-workload-frozen. See benchmarks/README.md and
+   evidence/release-workload-freeze.json. This designed mix is not real traffic.
+   Source-reference retrieval is repaired and input-preflight verified; actual
+   model quality, first improvement and stronger linked second loop remain open.
+3. Full release resource grant remains pending.267canonical events use4,702,416B
+   of32MiB. Existing14,014-call scenario forecasts710,769,778B before omissions;
+   it is a scenario, not a measured cohort. RELEASE_RESOURCE_PLAN.md proposes
+   2GiB canonical/4GiB Harness/32GiB whole task including existing recovery.
+   Keep current caps; no full benchmark dispatch is admitted. Continue bounded
+   host/qualification work, actual profile benchmarks, native hard-kill and
+   packaging where independent of the pending grant/namespace/Versus answers.
+   Mark complete only after the actual board/release outcomes are fulfilled.
 
 Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
 85089/session63276 exited0 before replacement.
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
 automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
-a43b0d8 is confirmed; current canary changes are being published.
+1ad55b4 is confirmed; current frozen-workload changes are being published.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
@@ -93,18 +81,29 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
-- Independent corpus preparation: actual owner inventory read1075current records
-  at unchanged Avatar head1086. Initial20-record page hit512KiB output bound;
-  four-record pages with durable cursor resolved it. The first1500-field prefix
-  was song/Tarot-heavy and remains private as`work/release-corpus-candidates-prefix.json`.
-  Revised section-balanced draft`work/release-corpus-candidates.json` retains299
-  short fields across24source sections;270pages/36.746s. Both drafts plus commit
-  overlap are capped2MiB; no full source-body mirror, model call or canonical write.
-  This is NOT the independent200-case release corpus. Next group semantically
-  related entities/facts and author distinct source-backed tasks; preserve lore
-  labels and prevent partition leakage. Current complete helper returns retained
-  data; do not reread the owner without a new missing fact. Evidence:
-  `corpus-candidate-{inventory,balanced}.json`. Raw values stay private/unpushed.
+- Frozen release workload:559source-backed fictional-lore tasks plus432authored
+  planning tasks across24parameterized families;284boilerplate source cases
+  excluded. Whole semantic families stay in one partition.0duplicate normalized
+  requests/0source-record partition overlap.200offline/9shadow/10acceptance/
+  772canary cases;6mandatory records globally enforced. Corpus771641B digest
+  5a2651ed0137b402f5ce44aac8e5759af43f74caa65c31037044dc2ad9ad698c.
+  Avatar head1086 unchanged; proposal pins3acknowledged ordinary Mini events.
+  Private drafts<=2MiB, frozen corpus<=1MiB within existing control allowance.
+  No model calls/canonical writes. V2 shares mandatory IDs without omitting them;
+  v1 remains supported. Public generator has hand-calculated oracle fixtures;
+  parameter variants are not independent statistical replicates. See benchmarks.
+- Actual baseline compilation found both named source records absent despite all
+  mandatory context present. Second Brain owner6167588 now ranks exact stable
+  source IDs before lexical distractors, after permission/tombstone checks.
+  Same four-input preflight now includes both references and all6mandatory IDs;
+  source inputs8042/8148tokens. Owner19tests pass; health/capabilities/syntax pass.
+  Broader owner smoke fails at overwind_content_candidates with Circular reference
+  detected; not qualified by this fix. Owner commit is local, not pushed; existing
+  CLI uses the fix, cached services are not claimed redeployed. Native host pins
+  owner implementation hash before/after refresh to reject experiment drift.
+  Harness112tests pass24.347s,0skips. Evidence:release-reference-* and
+  release-workload-context-{preflight,after-reference-fix}.json. No optimizer
+  improvement, native benchmark or human acceptance claim.
 - Native host composition is source-built, not deployed. Exact local reviewer
   qualification and canonically committed ordinary evidence must match the frozen
   proposal partition. Complete reviewer/evaluator capture and reservation IDs
@@ -117,7 +116,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   pass with0skips (see native-host-final-runtime-tests.txt); all model/owner data
   in these new host tests are synthetic, no real model call or promotion.
   Native canary implementation is described below; stronger linked review remains
-  unqualified. Corpus preparation can continue within existing resource limits.
+  unqualified. Frozen workload remains unexecuted under existing resource limits.
 - Native frozen canary traffic is source-built, not deployed or live-qualified.
   One explicit step runs the next immutable case; host hashing assigns10% to
   paired candidate/control evaluation, remaining tasks use baseline only. Every
@@ -130,8 +129,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   107tests pass24.415s,0skips. Synthetic tests cover ordering, forged receipts, wrong answers,
   invariant rollback, storage failure, two journal reopens, unknown settlement,
   pacing and lease refusal. See`native-canary-*-tests.txt`; no model call, live
-  promotion, full cost/amortization or F06 completion is claimed. Next freeze the
-  substantive corpus and obtain the pending bounded storage grant before scale.
+  promotion, full cost/amortization or F06 completion is claimed. Frozen corpus is now retained; obtain the pending bounded storage grant before scale.
 - Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
@@ -292,7 +290,7 @@ may predate later comments; current evidence above supersedes stale claims.
   F02 needs30/cell across cache/residency/context modes. F03 requires four≥1hour,
   ≥500foreground-request contention profiles, including real game/voice owners.
   F05 requires≥100matched pairs and a genuine serial-chain baseline.
-- hh013: actual reviewers, independent200-case release datasets, F06 live/test
+- hh013: qualified actual reviewers, execution of frozen200-case offline dataset, F06 live/test
   canary (10%,50tasks,1hour), measured first improvement and stronger-reviewer
   second improvement on fresh matched families remain. Independent oracle,
   holdouts, grants and resource caps cannot be changed by proposals. Regret,
@@ -324,7 +322,7 @@ Owner APIs8797/8798,UI8807. Task local commit9b38aa414e46b09bc6deae4ff5171c55069
 is not pushed. Preserve unrelated dirtydocs/MESH_AVATAR_AUTHORING.md and untracked
 public-static/campfire-symbols. Second Brain root:
 `/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain`.
-Task local commitae5c7574c1ed071420c45c2dcac98217dffb5328 is not pushed; preserve
+Task local owner commit6167588 is not pushed; preserve
 its unrelated AGENTS/README/MESH/PROTOCOL_CATALOG edits. Use owner CLIs, no rawDB
 mutation. Source captures await Overwind acknowledgment separately.
 
@@ -350,7 +348,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch13 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch14 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 prior epoch retained applicable implementation standards. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

@@ -10,7 +10,7 @@ async function setup(t){
  let foreground=false,mode='complete',reviewCalls=0,evaluationCalls=0,now=1000;
  let data={namespace:{namespace_id:mount.namespace_id,owner_avatar_id:mount.avatar_id},access_policy:{digest:mount.policy_revision,view:{mode:'author'}},source_watermark:{sequence:1,digest:hash('source')},mandatory_records:[{record_id:'protected',digest:hash('unfinished'),sequence:1}]};
  const owner={context:async()=>data,page:async()=>data},boundary=evaluationBoundary({owner:data,mount,profile}),cases=[];
- for(const [split,n] of [['proposal',1],['offline',200],['shadow',5],['acceptance',5],['canary',750]])for(let i=0;i<n;i++)cases.push({id:split+'-'+i,family_id:split+'-family-'+i%5,split,request:'Report the fixture commitment status as JSON.',source_refs:['protected'],oracle:{expected_json:{status:'unfinished'},required_record_ids:['protected'],forbidden_record_ids:[],forbidden_output_literals:['ORACLE_MUST_NOT_BE_SENT']}});
+ for(const [split,n] of [['proposal',1],['offline',200],['shadow',5],['acceptance',5],['canary',750]])for(let i=0;i<n;i++)cases.push({id:split+'-'+i,family_id:split+'-family-'+i%5,split,request:'For synthetic case '+split+'-'+i+', report the fixture commitment status as JSON.',source_refs:['protected'],oracle:{expected_json:{status:'unfinished'},required_record_ids:['protected'],forbidden_record_ids:[],forbidden_output_literals:['ORACLE_MUST_NOT_BE_SENT']}});
  cases.find(c=>c.split==='proposal').source_refs=['ordinary-evidence'];
  const corpus={schema:'hapa.optimizer-corpus/v1',frozen_at:'2026-11-23T00:00:00Z',objective:'paired_end_to_end_wall_ms',boundary,cases},path=join(root,'corpus.json'),raw=JSON.stringify(corpus);writeFileSync(path,raw,{mode:0o600});
  rt.j.transaction(()=>{rt.j.put('mount',mount);rt.j.append({id:'ordinary-evidence',type:'conversation_answered',payload:{task:'Fixture ordinary trajectory',outcome:'unfinished'},provenance:{owner_namespace:mount.namespace_id,acting_avatar:mount.avatar_id}});rt.j.db.prepare("UPDATE outbox SET state='acknowledged',receipt=?").run(JSON.stringify({fixture:true}));});
@@ -100,4 +100,12 @@ test('native canary waits for a full bounded unit lease before creating an inten
 
 test('concurrent canary step requests admit only one frozen task across async owner refresh',async t=>{
  const {context:s,job}=await canaryFixture(t);const pending=s.workflow.step({job_id:job.id});await assert.rejects(s.workflow.step({job_id:job.id}),{code:'optimizer_busy'});const result=await pending;assert.equal(result.canary.cursor,1);assert.equal(result.canary.traffic_attempted,1);assert.equal(s.rt.j.all('optimizer-traffic').length,1);assert.equal(s.workflow.busy,null);assert.equal(s.workflow.admitting,false);
+});
+test('native host refuses a corpus whose oracle omits any current mandatory owner source',async t=>{
+ const s=await setup(t),c=JSON.parse(readFileSync(s.options.corpusPath));c.cases.find(c=>c.split==='offline').oracle.required_record_ids=[];const raw=JSON.stringify(c),path=join(s.root,'missing-required.json');writeFileSync(path,raw,{mode:0o600});await assert.rejects(createNativeOptimizerHost({...s.options,corpusPath:path,corpusDigest:hash(raw)}),{code:'optimizer_native_mandatory_oracle_missing'});
+});
+
+test('a native host pins the external owner implementation across asynchronous refresh',async t=>{
+ const s=await setup(t),script=join(s.root,'owner-fixture.py');writeFileSync(script,'# fixture owner implementation v1\n');const owner={...s.options.owner,config:{script}};
+ const host=await createNativeOptimizerHost({...s.options,owner});t.after(()=>host.close());await host.refresh();writeFileSync(script,'# fixture owner implementation v2\n');await assert.rejects(host.refresh(),{code:'optimizer_native_owner_implementation_changed'});
 });

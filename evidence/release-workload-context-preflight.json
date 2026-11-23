@@ -1,0 +1,63 @@
+{
+  "scope": "four offline input-feasibility cases, baseline only; no model output or acceptance-set use",
+  "corpus_digest": "5a2651ed0137b402f5ce44aac8e5759af43f74caa65c31037044dc2ad9ad698c",
+  "rows": [
+    {
+      "case_id": "source-36fe2337cd7a0e0d8905171c",
+      "kind": "source-backed",
+      "elapsed_compile_ms": 1837,
+      "input_tokens": 8179,
+      "context_tokens": 8117,
+      "expected_output_utf8_bytes": 183,
+      "mandatory_present": true,
+      "case_source_present": false,
+      "missing_required_count": 1,
+      "selected_records": 5,
+      "context_digest": "8a107872ec7241bccb67fc83113b6fef844581d8128079cf688e4887a260c114"
+    },
+    {
+      "case_id": "source-9af6442d8f8d8d6cb7ef91af",
+      "kind": "source-backed",
+      "elapsed_compile_ms": 730,
+      "input_tokens": 8116,
+      "context_tokens": 8061,
+      "expected_output_utf8_bytes": 38,
+      "mandatory_present": true,
+      "case_source_present": false,
+      "missing_required_count": 1,
+      "selected_records": 5,
+      "context_digest": "693996e4a7fdeecd09366ed7a8eaab220564cec508cfa44a9f782cb61a64e81e"
+    },
+    {
+      "case_id": "scenario-outbox-capacity-0",
+      "kind": "constructed",
+      "elapsed_compile_ms": 539,
+      "input_tokens": 7583,
+      "context_tokens": 7448,
+      "expected_output_utf8_bytes": 55,
+      "mandatory_present": true,
+      "case_source_present": true,
+      "missing_required_count": 0,
+      "selected_records": 3,
+      "context_digest": "47fef4f1df84d0db1f28ea23005f4e287f2d79ebea72e5571f24fb728b8f4e53"
+    },
+    {
+      "case_id": "scenario-cursor-pagination-17",
+      "kind": "constructed",
+      "elapsed_compile_ms": 473,
+      "input_tokens": 5160,
+      "context_tokens": 5096,
+      "expected_output_utf8_bytes": 38,
+      "mandatory_present": true,
+      "case_source_present": true,
+      "missing_required_count": 0,
+      "selected_records": 1,
+      "context_digest": "e8f7f331fd2b219ccc71e78a02df1701a342ffa2c30f8ae4c22c50eb7d2e794e"
+    }
+  ],
+  "model_calls": 0,
+  "canonical_writes": 0,
+  "tokenizer_exit_observed": true,
+  "elapsed_ms": 3585,
+  "qualified_native_workload": false
+}

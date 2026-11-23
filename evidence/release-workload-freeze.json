@@ -1,0 +1,39 @@
+{
+  "schema": "hapa.release-workload-freeze-evidence/v1",
+  "corpus_digest": "5a2651ed0137b402f5ce44aac8e5759af43f74caa65c31037044dc2ad9ad698c",
+  "evaluator_digest": "bf30366d6193244e4fd1ac9e7817f641a727ec44372583649aa21cb89768341b",
+  "plan_digest": "fbccb5d2de11c28b0d13b5ec096958401a8fbb6dd3f8a8a2d326663b800df013",
+  "frozen_at": "2026-11-23T14:11:42.481Z",
+  "bytes": 771641,
+  "counts": {
+    "proposal": 1,
+    "offline": 200,
+    "shadow": 9,
+    "acceptance": 10,
+    "canary": 772
+  },
+  "family_counts": {
+    "offline": 40,
+    "shadow": 5,
+    "acceptance": 5,
+    "canary": 28
+  },
+  "source_backed_cases": 559,
+  "constructed_cases": 432,
+  "excluded_boilerplate": 284,
+  "source_record_partition_overlap": 0,
+  "duplicate_requests": 0,
+  "source_watermark": {
+    "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+    "sequence": 1086
+  },
+  "mandatory_record_count": 6,
+  "proposal_evidence_count": 3,
+  "oracle_review": "source assertions retained exactly; constructed planning checked against hand-calculated fixtures; family mapping conservatively groups repeated lore topics and actor references, not an identity assertion",
+  "qualification": "frozen workload only; no native benchmark dispatch, accepted improvement or claim of observed traffic representativeness",
+  "runtime_enabled": false,
+  "model_calls": 0,
+  "canonical_writes": 0,
+  "private_source_bodies_published": false,
+  "storage_scope": "one <=1MiB frozen corpus plus compact receipt within existing32MiB control; <=2MiB private authoring drafts"
+}

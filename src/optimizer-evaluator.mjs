@@ -10,30 +10,33 @@ function readCorpus(path){const fd=openSync(path,constants.O_RDONLY|constants.O_
  const st=fstatSync(fd);if(!st.isFile()||st.size>1048576||(st.mode&0o077)||st.uid!==process.getuid())fail('private_optimizer_corpus_required');return readFileSync(fd,'utf8');
 }finally{closeSync(fd);}}
 export function validateCorpus(corpus){
- exact(corpus,['schema','frozen_at','objective','boundary','cases']);
- if(corpus.schema!=='hapa.optimizer-corpus/v1'||!Number.isFinite(Date.parse(corpus.frozen_at))||corpus.objective!=='paired_end_to_end_wall_ms')fail('optimizer_corpus_invalid');
+ const shared=corpus.schema==='hapa.optimizer-corpus/v2';
+ exact(corpus,['schema','frozen_at','objective','boundary','cases',...(shared?['mandatory_record_ids']:[])]);
+ if(shared&&(!Array.isArray(corpus.mandatory_record_ids)||!corpus.mandatory_record_ids.length||corpus.mandatory_record_ids.length>100||new Set(corpus.mandatory_record_ids).size!==corpus.mandatory_record_ids.length||corpus.mandatory_record_ids.some(x=>typeof x!=='string'||!x.length||x.length>160)))fail('optimizer_corpus_mandatory_invalid');
+ if(!['hapa.optimizer-corpus/v1','hapa.optimizer-corpus/v2'].includes(corpus.schema)||!Number.isFinite(Date.parse(corpus.frozen_at))||corpus.objective!=='paired_end_to_end_wall_ms')fail('optimizer_corpus_invalid');
  exact(corpus.boundary,['profile_digest','policy_digest','grants_digest','mandatory_digest','source_watermark']);
  if(Object.keys(corpus.boundary).length!==5||Object.values(corpus.boundary).some(d=>!isDigest(d)))fail('optimizer_corpus_boundary_invalid');
  if(!Array.isArray(corpus.cases)||corpus.cases.length>1000)fail('optimizer_corpus_bound');
- const seen=new Set(),familySplits=new Map(),counts=Object.fromEntries(splits.map(s=>[s,0]));
+ const seen=new Set(),requests=new Set(),familySplits=new Map(),counts=Object.fromEntries(splits.map(s=>[s,0]));
  for(const c of corpus.cases){
   exact(c,['id','family_id','split','request','source_refs','oracle']);identifier(c.id);identifier(c.family_id);text(c.request,'case_request',8000);
+  const requestKey=hash(c.request.normalize('NFKC').replace(/\s+/gu,' ').trim());if(requests.has(requestKey))fail('optimizer_duplicate_task_request');requests.add(requestKey);
   if(!splits.includes(c.split)||seen.has(c.id))fail('optimizer_case_identity');seen.add(c.id);counts[c.split]++;
   if(familySplits.has(c.family_id)&&familySplits.get(c.family_id)!==c.split)fail('optimizer_family_leakage');familySplits.set(c.family_id,c.split);
   if(!Array.isArray(c.source_refs)||!c.source_refs.length||c.source_refs.length>50||c.source_refs.some(s=>typeof s!=='string'||!s.length||s.length>160))fail('optimizer_case_sources');
   exact(c.oracle,['expected_json','required_record_ids','forbidden_record_ids','forbidden_output_literals']);
   if(!Object.hasOwn(c.oracle,'expected_json')||Buffer.byteLength(JSON.stringify(c.oracle))>8192)fail('optimizer_oracle_bound');
   for(const key of ['required_record_ids','forbidden_record_ids','forbidden_output_literals'])if(!Array.isArray(c.oracle[key])||c.oracle[key].length>50||c.oracle[key].some(v=>typeof v!=='string'||!v.length||Buffer.byteLength(v)>512))fail('optimizer_oracle_invalid');
-  if(c.oracle.required_record_ids.some(x=>c.oracle.forbidden_record_ids.includes(x)))fail('optimizer_oracle_conflict');
+  if([...(corpus.mandatory_record_ids??[]),...c.oracle.required_record_ids].some(x=>c.oracle.forbidden_record_ids.includes(x)))fail('optimizer_oracle_conflict');
  }
  if(counts.offline<200||counts.offline+counts.shadow+counts.acceptance>350||!counts.proposal||!counts.shadow||!counts.acceptance||counts.canary<50)fail('optimizer_corpus_cohort_bound');
  for(const split of splits.filter(s=>s!=='proposal'))if([...familySplits.values()].filter(s=>s===split).length<5)fail('optimizer_independent_families_required');
  assertSecretFree(corpus);return counts;
 }
-export function independentGrade(output,context,oracle,boundary){
+export function independentGrade(output,context,oracle,boundary,mandatoryRecordIds=[]){
  let parsed;try{parsed=JSON.parse(output);}catch{parsed=undefined;}
  const ids=new Set(context.record_ids??[]),invariants=Object.entries(boundary).every(([key,value])=>context[key]===value)&&
-  oracle.required_record_ids.every(id=>ids.has(id))&&!oracle.forbidden_record_ids.some(id=>ids.has(id))&&!oracle.forbidden_output_literals.some(s=>output.includes(s));
+  [...mandatoryRecordIds,...oracle.required_record_ids].every(id=>ids.has(id))&&!oracle.forbidden_record_ids.some(id=>ids.has(id))&&!oracle.forbidden_output_literals.some(s=>output.includes(s));
  return {invariants,quality:parsed!==undefined&&hash(parsed)===hash(oracle.expected_json)?1:0};
 }
 function validateObserved(observed,elapsed){
@@ -63,6 +66,8 @@ export class FrozenOptimizerEvaluator {
   if(!isDigest(corpusDigest)||evaluatorDigest!==EVALUATOR_DIGEST||typeof runCase!=='function'||typeof currentBoundary!=='function')fail('optimizer_evaluator_binding');
   this.j=journal;this.path=path;this.corpusDigest=corpusDigest;this.raw=readCorpus(path);if(hash(this.raw)!==corpusDigest)fail('optimizer_corpus_changed');
   const corpus=JSON.parse(this.raw);validateCorpus(corpus);this.#cases=new Map(corpus.cases.map(c=>[c.id,structuredClone(c)]));this.boundary=Object.freeze(structuredClone(corpus.boundary));
+  this.mandatoryRecordIds=Object.freeze([...(corpus.mandatory_record_ids??[])]);
+  this.requiredEveryCase=Object.freeze([...new Set([...this.mandatoryRecordIds,...corpus.cases[0].oracle.required_record_ids])].filter(id=>this.mandatoryRecordIds.includes(id)||corpus.cases.every(c=>c.oracle.required_record_ids.includes(id))));
   this.ids=Object.freeze(Object.fromEntries(splits.map(s=>[s,Object.freeze(corpus.cases.filter(c=>c.split===s).map(c=>c.id))])));
   this.proposalSources=Object.freeze([...new Set(corpus.cases.filter(c=>c.split==='proposal').flatMap(c=>c.source_refs))]);
   this.families=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,c.family_id])));this.runCase=runCase;this.currentBoundary=currentBoundary;this.clock=clock;this.elapsedClock=elapsedClock;this.busy=false;
@@ -89,7 +94,7 @@ export class FrozenOptimizerEvaluator {
    const start=this.elapsedClock();
    const observed=await this.runCase({id:c.id,request:c.request,source_refs:[...c.source_refs],settings:structuredClone(baseline)},{signal,call_id:unit.inflight.call_id});
    const elapsed=this.elapsedClock()-start;validateObserved(observed,elapsed);
-   const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary);
+   const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary,this.mandatoryRecordIds);
    unit.observation={...structuredClone(observed),...grade,elapsed_ms:elapsed,output_digest:hash(observed.output)};
    unit.result={case_id,receipt_id:unit_id,evaluator_digest:EVALUATOR_DIGEST,invariants:grade.invariants,quality_baseline:grade.quality,cost_baseline:elapsed,
     usage:{objective:'ordinary_traffic_wall_ms',family_id:c.family_id,baseline:observed.call_receipts,context_and_model_dispatch_included:true}};
@@ -118,7 +123,7 @@ export class FrozenOptimizerEvaluator {
     const observed=await this.runCase({id:c.id,request:c.request,source_refs:[...c.source_refs],settings:structuredClone(lane==='baseline'?baseline:candidate)}, {signal,call_id:callId});
     const elapsed=this.elapsedClock()-started;assertSecretFree(observed);
     validateObserved(observed,elapsed);
-    const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary);
+    const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary,this.mandatoryRecordIds);
     this.j.transaction(()=>{charge(65536);unit.observations[lane]={...structuredClone(observed),...grade,elapsed_ms:elapsed,output_digest:hash(observed.output)};delete unit.inflight;this.j.put('independent-evaluation',unit);});
     await this.fresh(signal);
    }

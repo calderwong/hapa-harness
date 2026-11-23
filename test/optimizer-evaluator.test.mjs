@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {Journal} from '../src/journal.mjs';import {hash} from '../src/contract.mjs';import {FrozenOptimizerEvaluator,EVALUATOR_DIGEST,validateCorpus,independentGrade,pairedFamilyInterval} from '../src/optimizer-evaluator.mjs';
 const boundary={profile_digest:hash('profile'),policy_digest:hash('policy'),grants_digest:hash('grants'),mandatory_digest:hash('required'),source_watermark:hash('source')};
-function corpus(){return {schema:'hapa.optimizer-corpus/v1',frozen_at:'2026-11-23T00:00:00Z',objective:'paired_end_to_end_wall_ms',boundary:{...boundary},cases:Object.entries({proposal:3,offline:200,shadow:25,acceptance:25,canary:50}).flatMap(([split,n])=>Array.from({length:n},(_,i)=>({id:split+'-'+i,family_id:split+'-family-'+Math.floor(i/5),split,request:'Read the assigned fixture source '+i,source_refs:['fixture-source-'+i],oracle:{expected_json:{answer:split+'-'+i},required_record_ids:['required'],forbidden_record_ids:['hidden'],forbidden_output_literals:['PRIVATE_FIXTURE_VALUE']}})))};}
+function corpus(){return {schema:'hapa.optimizer-corpus/v1',frozen_at:'2026-11-23T00:00:00Z',objective:'paired_end_to_end_wall_ms',boundary:{...boundary},cases:Object.entries({proposal:3,offline:200,shadow:25,acceptance:25,canary:50}).flatMap(([split,n])=>Array.from({length:n},(_,i)=>({id:split+'-'+i,family_id:split+'-family-'+Math.floor(i/5),split,request:'Read the assigned fixture source '+split+'-'+i,source_refs:['fixture-source-'+i],oracle:{expected_json:{answer:split+'-'+i},required_record_ids:['required'],forbidden_record_ids:['hidden'],forbidden_output_literals:['PRIVATE_FIXTURE_VALUE']}})))};}
 function setup(t){const root=mkdtempSync(join(tmpdir(),'hapa-independent-eval-')),path=join(root,'corpus.json'),raw=JSON.stringify(corpus()),j=new Journal(root);writeFileSync(path,raw,{mode:0o600});t.after(()=>{j.close();rmSync(root,{recursive:true,force:true});});let elapsed=0,calls=0,now=1000,current={...boundary};const seen=[];
  const runner=async(input,{call_id})=>{calls++;seen.push(input);elapsed+=input.settings.selection_limit;return {output:JSON.stringify({answer:input.id}),context:{...boundary,record_ids:['required','optional']},model_calls:1,backend_quiescence:'response completed',call_receipts:[{id:call_id,input_tokens:100,output_tokens:20,cached_tokens:0,usage_status:'reported'}]};};
  const options={journal:j,path,corpusDigest:hash(raw),evaluatorDigest:EVALUATOR_DIGEST,runCase:runner,currentBoundary:async()=>current,clock:()=>now,elapsedClock:()=>elapsed};
@@ -48,4 +48,15 @@ test('ordinary canary result survives two journal reopens without replay; incomp
  for(let i=0;i<2;i++){j.close();j=new Journal(root);assert.deepEqual(await make().traffic(input,options),result);}assert.equal(calls,1);
  const unit=j.get('independent-traffic',options.unit_id);unit.inflight={call_id:'unknown'};delete unit.result;j.put('independent-traffic',unit);
  for(let i=0;i<2;i++){j.close();j=new Journal(root);await assert.rejects(make().traffic(input,options),{code:'optimizer_evaluation_outcome_unknown'});}assert.equal(calls,1);
+});
+
+test('renamed cases and whitespace changes cannot turn repeated prompts into independent tasks',()=>{
+ const c=corpus();c.cases[4].request=c.cases[3].request.replaceAll(' ','  ');assert.throws(()=>validateCorpus(c),{code:'optimizer_duplicate_task_request'});
+});
+test('shared v2 mandatory sources remain required for every paired and ordinary traffic task',async t=>{
+ const s=setup(t),c=corpus();c.schema='hapa.optimizer-corpus/v2';c.mandatory_record_ids=['required'];for(const item of c.cases)item.oracle.required_record_ids=[];
+ const raw=JSON.stringify(c);writeFileSync(s.path,raw,{mode:0o600});const e=s.make({corpusDigest:hash(raw),runCase:async(...args)=>{const out=await s.options.runCase(...args);out.context.record_ids=['optional'];return out;}});
+ assert.deepEqual(e.requiredEveryCase,['required']);assert.equal((await e.evaluate(input,control())).invariants,false);
+ const ordinary={case_id:'canary-1',baseline:{selection_limit:20,retrieval_limit:20},candidate:{selection_limit:10,retrieval_limit:10},target:'context-selection',sampled:false};assert.equal((await e.traffic(ordinary,{...control(),unit_id:'ordinary-v2'})).invariants,false);
+ c.cases[4].oracle.forbidden_record_ids=['required'];assert.throws(()=>validateCorpus(c),{code:'optimizer_oracle_conflict'});c.cases[4].oracle.forbidden_record_ids=[];c.mandatory_record_ids.push('required');assert.throws(()=>validateCorpus(c),{code:'optimizer_corpus_mandatory_invalid'});
 });

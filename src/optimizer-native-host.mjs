@@ -14,6 +14,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  corpusPath,corpusDigest,qualification,evidenceIds,foreground,clock=Date.now,
  reviewerFactory=options=>new NativeOptimizerReviewer(options),runnerFactory=options=>new NativeEvaluationRunner(options)}){
  const j=runtime.j;
+ const ownerRevision=()=>owner.config?.script?hash(readFileSync(owner.config.script)):null,ownerDigest=ownerRevision();
  if(mount.fixture||typeof foreground!=='function')fail('optimizer_native_host_binding');
  exact(qualification,['profile_digest','evidence_digest','passed']);
  const reviewerSource=registry.find(p=>p.id===reviewerProfile.id);
@@ -28,7 +29,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  const initial=await owner.context('Read current identity, corrections and commitments for frozen optimizer boundaries.'),boundary=evaluationBoundary({owner:initial,mount,profile:evaluationProfile});
  let fresh={policy:initial.access_policy.digest,watermark:hash(initial.source_watermark),at:clock()},active=null,closed=false,reviewerAdapter;
  const reviewer={id:reviewerProfile.id,digest:qualification.profile_digest,qualified:true,qualification_evidence:qualification.evidence_digest,tier:'ordinary'};
- const refresh=async()=>{if(closed)fail('optimizer_native_host_closed');const page=await owner.page(0,1);if(page.namespace?.namespace_id!==mount.namespace_id||page.namespace?.owner_avatar_id!==mount.avatar_id)fail('optimizer_native_owner_changed');fresh={policy:page.access_policy.digest,watermark:hash(page.source_watermark),at:clock()};return {...boundary,policy_digest:fresh.policy,source_watermark:fresh.watermark};};
+ const refresh=async()=>{if(closed)fail('optimizer_native_host_closed');if(ownerRevision()!==ownerDigest)fail('optimizer_native_owner_implementation_changed');const page=await owner.page(0,1);if(ownerRevision()!==ownerDigest)fail('optimizer_native_owner_implementation_changed');if(page.namespace?.namespace_id!==mount.namespace_id||page.namespace?.owner_avatar_id!==mount.avatar_id)fail('optimizer_native_owner_changed');fresh={policy:page.access_policy.digest,watermark:hash(page.source_watermark),at:clock()};return {...boundary,policy_digest:fresh.policy,source_watermark:fresh.watermark};};
  const allowed=()=>!closed&&!foreground()&&fresh.policy===boundary.policy_digest&&fresh.watermark===boundary.source_watermark;
  const unit=unitId=>{
   identifier(unitId);const account=j.get('review-unit-account',unitId),job=account&&j.get('review-job',account.job_id);
@@ -44,6 +45,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  const evaluator=new FrozenOptimizerEvaluator({journal:j,path:corpusPath,corpusDigest,evaluatorDigest:EVALUATOR_DIGEST,
   currentBoundary:refresh,runCase:(input,options)=>{if(!active||!['evaluate','traffic'].includes(active.kind))fail('optimizer_native_evaluation_boundary');return active.runner.runCase(input,options);}});
  if(hash(evaluator.boundary)!==hash(boundary))fail('optimizer_native_corpus_boundary_changed');
+ if(initial.mandatory_records.some(r=>!evaluator.requiredEveryCase.includes(r.record_id)))fail('optimizer_native_mandatory_oracle_missing');
  if(evidenceIds.some(id=>!evaluator.proposalSources.includes(id)))fail('optimizer_native_proposal_source_not_frozen');
  reviewerAdapter=reviewerFactory({root:j.root,owner,compiler,profile:reviewerProfile,emit,authorize:async()=>{await refresh();return Boolean(active&&!active.signal.aborted&&allowed());}});
  const manifest={version:1,integration:'live-owner',evaluator_digest:EVALUATOR_DIGEST,policy_digest:hash(REVIEW_POLICY),grants_digest:boundary.grants_digest,
@@ -57,7 +59,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
   catch(error){const unknown=['baseline','candidate'].some(lane=>{const record=j.get('native-evaluation-call',options.unit_id+':'+lane);return record?.dispatch_started&&record.backend_quiescence!=='response completed';});if(unknown)fail('optimizer_native_settlement_unknown',error.code??'Native evaluation settlement remains unknown.',409);throw error;}
   finally{try{await runner.close();}catch{fail('optimizer_native_settlement_unknown','Native runner close did not confirm settlement.',409);}finally{active=null;}}
  };
- const host={manifest,reviewer,revision:hash({build:SOURCE_BUILD.digest,manifest,mount,boundary,qualification,evidence:evidence.map(e=>({id:e.id,sha256:e.source_sha256}))}),refresh,
+ const host={manifest,reviewer,revision:hash({build:SOURCE_BUILD.digest,owner_implementation:ownerDigest,manifest,mount,boundary,qualification,evidence:evidence.map(e=>({id:e.id,sha256:e.source_sha256}))}),refresh,
   minimumUnitMs:({stage,sampled})=>stage==='review'?20000:stage==='canary'&&!sampled?15000:29000,
   current(target,mountId,{review_kind='cheap'}={}){
    if(closed||mountId!==mount.id||target!=='context-selection'||review_kind==='stronger')fail('optimizer_native_scope_unqualified');

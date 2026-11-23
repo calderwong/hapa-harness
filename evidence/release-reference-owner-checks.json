@@ -1,0 +1,21 @@
+{
+  "schema": "hapa.owner-reference-checks/v1",
+  "owner_commit": "6167588",
+  "owner_script_sha256": "e134935e3216a693d7d38e855633243551902e8e865a953fd7b04f6879b78753",
+  "owner_tests": {
+    "passed": 19,
+    "failed": 0
+  },
+  "health": true,
+  "capabilities": true,
+  "syntax": true,
+  "syntax_initial_failure": "default Python cache outside writable roots; corrected with task-local PYTHONPYCACHEPREFIX",
+  "broader_smoke": {
+    "passed": false,
+    "passing_steps": 7,
+    "failed_step": "overwind_content_candidates",
+    "error": "Circular reference detected"
+  },
+  "scope": "exact permitted source-reference retrieval; no full owner smoke or cached-service deployment claim",
+  "owner_pushed": false
+}
