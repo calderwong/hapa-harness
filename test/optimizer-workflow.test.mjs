@@ -73,3 +73,8 @@ test('restart converts persisted inflight work to held without replay; foregroun
  const recovered=new OptimizerWorkflow(s.rt,{host:s.host,clock:s.clock});assert.equal(recovered.require(job.id).reason,'interrupted_unit_outcome_unknown');assert.equal(s.calls.length,0);
  const s2=setup(t),j2=await toCanary(s2);s2.advance(86400000);assert.equal((await s2.workflow.step({job_id:j2.id})).reason,'insufficient_canary_evidence');
 });
+
+test('reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate',async t=>{
+ const s=setup(t);s.host.review=async()=>({candidates:[],usage:{input:10,output:5},call_receipt:{id:'abstention',profile_digest:s.host.reviewer.digest}});const job=s.start();const settled=await s.workflow.step({job_id:job.id});assert.equal(settled.state,'rejected');assert.equal(settled.reason,'reviewer_abstained');assert.equal(settled.model_calls,1);assert.equal(s.rt.j.all('review-unit-account')[0].state,'settled');assert.equal(s.rt.j.reservations().bytes,0);
+ assert.throws(()=>proposalDiff({selection_limit:10},'context-selection',{selection_limit:10}),{code:'optimizer_noop_proposal'});
+});

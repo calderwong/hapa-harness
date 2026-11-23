@@ -27,8 +27,10 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Implement/qualify the actual optimizer reviewer/evaluator host, complete model/resource
-   accounting and fresh linked second cohort.
+1. Compose the actual optimizer host using the bounded local reviewer and an
+   immutable independent evaluator/dataset frozen before any release experiment.
+   The Mini probe is syntax/transport evidence only; no release corpus exists yet.
+   Complete model/resource accounting and fresh linked second cohort remain.
    The independent stage engine is deployed; its default production host is absent.
    Do not mistake synthetic stage receipts or a second summary for T31.
 2. Continue real profile/benchmark, native hard-kill, ownership/restore and
@@ -38,7 +40,7 @@ historical context without deleting source evidence or canonical memories.
 Runtime milestone:c085f36 deployed on61237, PID66591/session26451. All12prior turns,
 5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
 optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push through29a20f2 confirmed; c085f36 publication pending. The14complete
+Private push through8d94ec7 confirmed. The14complete
 procedure/current-handoff pack measured49079prepared tokens within49152budget
 (49092total input), no inference.
 Changed handoffs require explicit host re-pinning before the next file task.
@@ -145,6 +147,21 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   host; real model costs, F06/T31 and accepted-task amortization remain unproved.
   Evidence:`optimizer-controller-runtime-tests.txt`, `optimizer-controller-lifecycle.json`,
   `optimizer-controller-deployment.json`. All prior turns/tasks/artifact preserved.
+- Native proposal reviewer wrapper/parser is source-built and tested; it is not
+  yet composed into a production evaluator host. It reuses exact owner/tokenizer
+  context, tools-disabled installedPi, current policy/watermark checks and bounded
+  capture/leases. No-op settings now refuse; empty proposals become counted
+  abstentions, never fabricated improvements.72tests pass29.979s,0skips.
+  Two actual proposals used existing deployed conversation/Pi API: Nano7.118s,
+  8592in/192out failed invalid source/no-op; Mini8.807s,5935in/168out produced one
+  valid50→20optional retrieval/selection proposal with all3source references.
+  Mini turn`chat-turn-7fd29a59-06c9-42e3-a38f-c801bfbadcd1`; Nano turn
+  `chat-turn-8daeab6a-d655-4ae4-a7d7-f622c39ba211`. Neither is independently quality
+  accepted or promoted. Source-built wrapper tests and existing transport live
+  qualification are distinct. Raw drafts/plans are private under repo`work/`;
+  safe evidence is`local-reviewer-{mini-,}probe.json`. Source delta22events/
+  159848bytes committed once9.288s; canonical exact readback is in
+  `reviewer-source-commitment.json`. No Overwind or independent-backup claim.
 - Source packaging includes provenance, Hapa/upstream links and5exact notices,
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
@@ -183,7 +200,7 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current68
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current72
   passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 

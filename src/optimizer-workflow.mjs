@@ -10,13 +10,14 @@ const terminal=new Set(['rejected','promoted','cancelled','rolled-back','held'])
 const boundedNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
 const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const copy=v=>structuredClone(v);
-export function proposalDiff(value,target){
+export function proposalDiff(value,target,baseline=null){
  exact(value,target==='context-selection'?['selection_limit','retrieval_limit']:['procedure_text','selection_limit']);
  if(!Object.keys(value).length)fail('empty_proposal');
  for(const [key,v] of Object.entries(value)){
   if(key==='procedure_text')text(v,key,8000);
   else if(!Number.isSafeInteger(v)||v<1||v>50)fail('proposal_setting_bound');
  }
+ if(baseline&&Object.entries(value).every(([key,v])=>baseline[key]===v))fail('optimizer_noop_proposal');
  assertSecretFree(value);return copy(value);
 }
 function validateManifest(host){
@@ -139,13 +140,14 @@ export class OptimizerWorkflow {
     const result=await call(()=>this.host.review(packet,{reviewer:copy(job.reviewer),signal:controller.signal,unit_id:unitId}));
     assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>24576)fail('optimizer_proposal_bound');exact(result,['candidates','usage','call_receipt']);unitUsage=result.usage??null;
     if(!result.call_receipt?.id||result.call_receipt.profile_digest!==job.reviewer.digest)fail('optimizer_reviewer_receipt_invalid');
-    if(!Array.isArray(result.candidates)||!result.candidates.length||result.candidates.length>REVIEW_POLICY.candidates)fail('optimizer_candidate_bound');
+    if(!Array.isArray(result.candidates)||result.candidates.length>REVIEW_POLICY.candidates)fail('optimizer_candidate_bound');
     job.candidates=result.candidates.map(p=>{exact(p,['hypothesis','diff','source_refs','expected_benefit','risks']);text(p.hypothesis,'hypothesis',4000);text(p.expected_benefit,'expected_benefit',2000);text(p.risks,'risks',2000);
      if(!Array.isArray(p.source_refs)||!p.source_refs.length||p.source_refs.some(ref=>!job.source_evidence.some(e=>e.id===ref)))fail('optimizer_proposal_source_invalid');
-     return {id:hash(p),...copy(p),diff:proposalDiff(p.diff,job.target),reviewer:job.reviewer,parent_job_id:job.parent_job_id,state:'proposed'};});
+     return {id:hash(p),...copy(p),diff:proposalDiff(p.diff,job.target,job.base_settings),reviewer:job.reviewer,parent_job_id:job.parent_job_id,state:'proposed'};});
     if(new Set(job.candidates.map(c=>c.id)).size!==job.candidates.length)fail('optimizer_duplicate_candidate');
     job.review_ms+=this.clock()-started;job.usage.push({stage:'review',unit_id:unitId,usage:result.usage??null,accounting:result.usage?'reported':'unknown-reserved',receipt:result.call_receipt});
     this.j.transaction(()=>this.save(job,'optimizer_review_output',{unit_id:unitId,result}));
+    if(!job.candidates.length)return this.j.transaction(()=>this.closeState(job,'rejected','reviewer_abstained'));
     job.selected_candidate=job.candidates[0].id;job.state='offline';
    }else if(['offline','shadow','acceptance'].includes(stage)){
     const caseId=this.stageIds(stage)[job.cursors[stage]],candidate=job.candidates.find(c=>c.id===job.selected_candidate);

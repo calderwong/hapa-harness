@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "contract": "hapa.protocol-index/v1",
+  "applied": false,
+  "changed": 0,
+  "documents": [
+    {
+      "slug": "hapa-harness-discovery-v1",
+      "article_id": "article:162a041dd7aa8b2b",
+      "article_type": "protocol",
+      "revision": "c5386dd85dfad657fa011d2dd7e6efdb25ee9462332eb18a037aafd970321318",
+      "body_sha256": "4f6c99fe069fb8052c9bc978317b3aaf6995e159393d5c0e17e044dd7cefbb58",
+      "bytes": 3591,
+      "changed": false
+    },
+    {
+      "slug": "hapa-harness-operations-v1",
+      "article_id": "article:779fa2fc7d14e596",
+      "article_type": "protocol",
+      "revision": "1f02e3aceb8a83a5166d09c76655282933ccefa8e8ba5398ed022dfd774a3cf2",
+      "body_sha256": "a548bf41aa845f9d4910ad0782679fb9bb0d6ee698020946fc645dbe80643e83",
+      "bytes": 22627,
+      "changed": false
+    },
+    {
+      "slug": "hapa-harness-build-state-v1",
+      "article_id": "article:72ff447b2bfe350d",
+      "article_type": "protocol",
+      "revision": "52bb82bbe0f2c11fd266166e9ca24c1ea03d6c483226ac854feeab216c102f6e",
+      "body_sha256": "2148b08b877a3434b4bc5b7cb3549430fa1a8755605981133a613d4e1fa90511",
+      "bytes": 17899,
+      "changed": false
+    }
+  ],
+  "fresh": true
+}

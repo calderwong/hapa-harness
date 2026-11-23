@@ -1,0 +1,45 @@
+{
+  "status": "bounded-proposal-passed",
+  "profile_id": "raon-mini",
+  "turn_id": "chat-turn-7fd29a59-06c9-42e3-a38f-c801bfbadcd1",
+  "conversation_id": "red-conversation-d42d8ede-fdbc-4d48-83b2-0e11c7cd52f2",
+  "attempts": 1,
+  "elapsed_ms": 8807,
+  "stop_requested": false,
+  "final_state": "answered",
+  "parse_error": null,
+  "candidates": 1,
+  "output_digest": "7156c7784697ad8ca48e0cee999a771ddd0baeca67f19da4a527521d6feea521",
+  "input_digest": "c0df7aa805168fc80544485bb3a7117140f17a88071bd0f7ec7580fae294c4fd",
+  "preflight_input_tokens": 5935,
+  "usage": {
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "cost": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "input": 5935,
+    "output": 168,
+    "totalTokens": 6103
+  },
+  "source_turns": [
+    "chat-turn-0895fdd5-f9f6-462b-b80c-bebd4637c933",
+    "chat-turn-b2b3d412-31e9-4504-b529-a1e0226b9184",
+    "chat-turn-cdd17360-48df-4434-a063-4ae56631094c"
+  ],
+  "source_history": "prior three turns canonically committed; new probe remains pending",
+  "semantic_acceptance": false,
+  "reviewer_quality_qualification": false,
+  "improvement_accepted": false,
+  "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+  "native_session_id": null,
+  "concurrency": {
+    "disposable_runtime_tests": false,
+    "performance_benchmark": false
+  },
+  "nominal_zero_price": "Installed local SDK price table is zero; GPU/resource cost is not inferred free"
+}

@@ -1,0 +1,11 @@
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (1.595875ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (3.375583ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.328083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.145333

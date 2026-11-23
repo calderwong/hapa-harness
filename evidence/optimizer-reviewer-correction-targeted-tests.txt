@@ -1,0 +1,21 @@
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (2.083584ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (4.075459ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.71425ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (9.713792ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (5.50225ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (20.399875ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (467.89175ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (300.82275ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.723958ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (312.164416ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.974834ms)
+(node:68899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1156.951

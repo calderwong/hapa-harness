@@ -297,3 +297,33 @@ retain exact receipts and are not repeated. Unexpected controller faults latch
 in the existing journal instead of retrying each timer tick. Stop/close aborts
 the owned unit and prevents more admission. Default-disabled lifecycle plus
 synthetic scheduling/accounting tests are distinct from live F03/F06/T31.
+
+## Native proposal reviewer boundary
+
+`NativeOptimizerReviewer` composes the installed Pi0.80.2 adapter and exact
+owner/tokenizer context for a tools-disabled local proposal. Host profile identity,
+loopback endpoint, current owner policy/watermark, signal and20/300second lease
+remain mandatory. Owner access and tokenizer work use their existing finite
+process paths; Pi adds no child, shell, tool, extension or new timer service.
+Complete compiled input and native responses use the caller's existing reserved
+capture route. The adapter does not create an evaluator, qualify a reviewer,
+start inference on construction, or enable the production optimizer host.
+
+Parsing admits only bounded settings diffs and exact supplied source references;
+model-supplied scores/oracles and unchanged settings refuse. Explicit empty
+candidates are a counted reviewer abstention, settling a stage as rejected rather
+than creating a fabricated improvement. Native failed-call usage is captured
+before parsing; unreported usage remains unknown. Required owner context stays
+complete, and changed authority fences proposal presentation.
+
+Two finite qualification calls used the existing conversation API/native Pi
+path, rather than the still-unconfigured production optimizer host. Nano returned
+in7.118s (8592input/192output), but an invalid source reference and no-op draft
+failed qualification. Mini, with an explicit abstention/no-op instruction, returned
+one valid settings proposal in8.807s (5935input/168output):50→20 optional retrieval/
+selection. The actual source-linked proposal is retained privately with native
+capture. It is unapplied and has no independent quality/improvement acceptance.
+Nano's window overlapped disposable runtime tests; Mini's did not. Neither is an
+F01 benchmark. The SDK's nominal local zero-price table does not measure GPU,
+energy or amortized resource cost. Tests qualify the new wrapper/parser, while
+these two live calls qualify the existing native proposal transport separately.
