@@ -52,9 +52,26 @@ test('real owner CLI: outage retains source; revoked grant refuses then original
 test('real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase',{skip:!existsSync(ownerScript)},async t=>{
  const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});add(j,'capture-held');
  const sync=new CaptureSync(j,owner,{fault:point=>{if(point==='before_owner_append')throw Error('simulated interruption');}});await sync.step();
- const prepared=j.get('capture-request','capture-held');const foreign=JSON.parse(prepared.request.event_json);foreign.id='other';
+ const prepared=j.get('capture-request','capture-held');const foreign=JSON.parse(j.db.prepare('SELECT body FROM events WHERE id=?').get('capture-held').body);foreign.id='other';
  const raw=JSON.stringify(foreign);const {hash}=await import('../src/contract.mjs');await owner.call('append',{...prepared.request,operation_id:'other',event_json:raw,event_sha256:hash(raw)});
  const resumed=new CaptureSync(j,owner);assert.equal((await resumed.step()).status,'held');assert.equal((await resumed.step()).reason,'revision_conflict');assert.equal((await owner.call('head',{})).head.sequence,1);
+});
+
+test('capture intent references one immutable source body and supports legacy prepared bodies without migration',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});
+ j.transaction(()=>j.append({id:'capture-large-ref',type:'admitted',payload:{text:'source-data '.repeat(5000)},provenance:{owner_namespace:'fixture-namespace-red',acting_avatar:'fixture-avatar-red'}}));
+ const body=j.db.prepare('SELECT body FROM events WHERE id=?').get('capture-large-ref').body;
+ const interrupted=new CaptureSync(j,owner,{fault:point=>{if(point==='before_owner_append')throw Error('interrupted');}});await interrupted.step();const prepared=j.get('capture-request','capture-large-ref');
+ assert.equal(prepared.source.kind,'immutable-operational-event');assert.equal(prepared.request.event_json,undefined);assert(Buffer.byteLength(JSON.stringify(prepared))<1024);
+ assert.equal((await new CaptureSync(j,owner).step()).status,'committed');assert.equal((await owner.call('read',{operation_id:'capture-large-ref'})).event_json,body);
+ add(j,'capture-legacy-body');await interrupted.step();const legacy=j.get('capture-request','capture-legacy-body');delete legacy.source;legacy.request.event_json=j.db.prepare('SELECT body FROM events WHERE id=?').get(legacy.id).body;j.transaction(()=>j.put('capture-request',legacy));
+ assert.equal((await new CaptureSync(j,owner).step()).status,'committed');assert.deepEqual(j.get('capture-request',legacy.id),legacy);
+});
+
+test('a corrupted capture source reference holds before append and never silently rewrites its intent',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});add(j,'capture-corrupt-ref');
+ await new CaptureSync(j,owner,{fault:point=>{if(point==='before_owner_append')throw Error('interrupted');}}).step();const intent=j.get('capture-request','capture-corrupt-ref');intent.source.id='another-source';j.transaction(()=>j.put('capture-request',intent));
+ const sync=new CaptureSync(j,owner),held=await sync.step();assert.equal(held.status,'held');assert.equal(held.error,'capture_source_reference_mismatch');assert.equal((await owner.call('head',{})).head.sequence,0);assert.equal((await sync.step()).reason,'capture_source_reference_mismatch');assert.deepEqual(j.get('capture-request',intent.id),intent);
 });
 
 test('application exposes pending/committed source state without recursively capturing sync receipts',{skip:!existsSync(ownerScript)},async t=>{

@@ -1,0 +1,84 @@
+{
+  "context_manifests": [
+    {
+      "bytes": 35973,
+      "chunks": 1
+    },
+    {
+      "bytes": 35972,
+      "chunks": 1
+    }
+  ],
+  "events": [
+    {
+      "type": "optimizer_native_context_compiled_chunk",
+      "bytes": 54025
+    },
+    {
+      "type": "optimizer_native_context_compiled",
+      "bytes": 2098
+    },
+    {
+      "type": "optimizer_native_native_session",
+      "bytes": 2279
+    },
+    {
+      "type": "optimizer_native_message_end",
+      "bytes": 2225
+    },
+    {
+      "type": "optimizer_native_model_request",
+      "bytes": 2462
+    },
+    {
+      "type": "optimizer_native_message_end",
+      "bytes": 2436
+    },
+    {
+      "type": "optimizer_native_native_result",
+      "bytes": 3713
+    },
+    {
+      "type": "optimizer_native_evaluation_receipt",
+      "bytes": 2242
+    },
+    {
+      "type": "optimizer_native_context_compiled_chunk",
+      "bytes": 49995
+    },
+    {
+      "type": "optimizer_native_context_compiled",
+      "bytes": 2100
+    },
+    {
+      "type": "optimizer_native_native_session",
+      "bytes": 2281
+    },
+    {
+      "type": "optimizer_native_message_end",
+      "bytes": 2227
+    },
+    {
+      "type": "optimizer_native_model_request",
+      "bytes": 2464
+    },
+    {
+      "type": "optimizer_native_message_end",
+      "bytes": 2438
+    },
+    {
+      "type": "optimizer_native_native_result",
+      "bytes": 3715
+    },
+    {
+      "type": "optimizer_native_evaluation_receipt",
+      "bytes": 2244
+    }
+  ],
+  "files_by_group": {
+    "native": 8372,
+    "journal": 446464,
+    "control": 20556
+  },
+  "scope": "one completed two-call sample after canonical commitment; not full-cohort worst case"
+}

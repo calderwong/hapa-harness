@@ -31,18 +31,25 @@ export class CaptureSync {
      const state=await this.owner.call('head',{});
      if(state.namespace_id!==expected.namespace_id||!Number.isSafeInteger(state.head?.sequence)||state.head.sequence<0)fail('capture_head_mismatch');
      prepared={id:row.event_id,owner_namespace:expected.namespace_id,owner_principal:expected.recorded_by,
-      request:{operation_id:row.event_id,expected_sequence:state.head.sequence,expected_digest:state.head.digest,event_json:row.body,event_sha256:expected.event_sha256}};
+      source:{kind:'immutable-operational-event',id:row.event_id,sha256:expected.event_sha256},
+      request:{operation_id:row.event_id,expected_sequence:state.head.sequence,expected_digest:state.head.digest,event_sha256:expected.event_sha256}};
      this.j.transaction(()=>{this.j.capacity({events:0,bytes:Buffer.byteLength(JSON.stringify(prepared))+16384,control:true});this.j.put('capture-request',prepared);});
     }
     if(prepared.owner_namespace!==expected.namespace_id||prepared.owner_principal!==expected.recorded_by||prepared.request.event_sha256!==expected.event_sha256)fail('capture_binding_changed',undefined,409);
+    // Keep one immutable local source body. Prepared capture intent pins its
+    // identity/hash and original CAS head; reconstruct only the transport object.
+    // Existing embedded-body intents stay readable and are never migrated/deleted.
+    if(prepared.source){if(prepared.source.kind!=='immutable-operational-event'||prepared.source.id!==row.event_id||prepared.source.sha256!==expected.event_sha256)fail('capture_source_reference_mismatch',undefined,409);}
+    else if(prepared.request.event_json!==row.body)fail('capture_source_reference_mismatch',undefined,409);
+    if(Object.hasOwn(prepared.request,'event_json')&&prepared.request.event_json!==row.body)fail('capture_source_reference_mismatch',undefined,409);
     if(row.attempts>=3)fail('capture_attempt_limit',undefined,409);
     this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare("UPDATE outbox SET state='outcome-unknown',attempts=attempts+1 WHERE event_id=?").run(row.event_id);});
     this.fault('before_owner_append');
-    const result=await this.owner.call('append',prepared.request);
+    const result=await this.owner.call('append',{...prepared.request,event_json:row.body});
     this.fault('after_owner_commit');
     return acknowledge(result.receipt);
    }catch(error){
-    const held=['credential_content_excluded','revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
+    const held=['credential_content_excluded','revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_source_reference_mismatch','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
     this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare('UPDATE outbox SET state=?,receipt=? WHERE event_id=?').run(held?'held':row.attempts||prepared?'outcome-unknown':'pending',JSON.stringify({error:error.code??'capture_interrupted'}),row.event_id);});
     return {status:held?'held':'pending_reconciliation',event_id:row.event_id,error:error.code??'capture_interrupted',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
    }

@@ -75,6 +75,15 @@ Owner receipts do not generate more capture events. Reads/errors do not erase
 pending source. Existing256MiB journal/control boundaries still apply; source
 copy retention and whole-owner reservations remain pending release work.
 
+New capture intents pin the immutable local event ID and SHA256 instead of
+embedding its body again. Dispatch reconstructs exact bytes from that source;
+original CAS head, lookup-before-append and attempt limits remain unchanged.
+Legacy embedded intents stay readable and are not migrated. Reference/body
+mismatch holds before append.89tests passed22.064s with0skips, including exact
+large-body readback, legacy retry and corrupt-reference hold; existing repeated
+SIGKILL acknowledgment-loss coverage also passed. This avoids future duplication,
+not old-data reclamation or proof that the full optimizer cohort fits its caps.
+
 Integration proof uses the actual owner CLI with disposable owner-schema DBs,
 not the live corpus or a fake owner response. Four serial tests; peak scratch
 32MiB including journal/WAL/DB/config, forecast<20s total. Parent Node -> one
