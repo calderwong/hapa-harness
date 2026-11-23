@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-23",
+  "worker": "installed Pi 0.80.2 SDK; native loop retained",
+  "probes": [
+    {
+      "schema": "hapa.native-worker-qualification/v1",
+      "worker": "pi",
+      "version": "0.80.2",
+      "native_session_id": "01a207b9-8422-78c5-a4c1-da090d8cf38d",
+      "native_session_file": "private local qualification evidence, not bundled",
+      "model": "hapa-harness-qwen27-4bit",
+      "status": "passed",
+      "turns": 3,
+      "tool_calls": 2,
+      "artifact_sha256": "022996ae44942a004198d6ce3b085bcad7f2cff077a5600c04926f50aa444930",
+      "artifact_bytes": 30,
+      "independent_verifier": "host-exact-file-content-and-native-tool-event/v1",
+      "duration_ms": 12675,
+      "capture_bytes": 332392,
+      "scope": "Native Pi tool protocol and exact-file probe only; not full worker lifecycle",
+      "events_sha256": "6ff434844ab85e3c3da68bf72b99d79772133007df02a09c53eb6b2f53c7b3a2",
+      "source_capture": "initial exploratory probe; exact source snapshot not captured"
+    },
+    {
+      "schema": "hapa.native-worker-qualification/v1",
+      "worker": "pi",
+      "version": "0.80.2",
+      "native_session_id": "01a207bc-7357-7e27-81ce-d57502ca4b45",
+      "native_session_file": "private local qualification evidence, not bundled",
+      "model": "KRAFTON/Raon-1-nano-mlx",
+      "status": "failed",
+      "turns": 3,
+      "tool_calls": 2,
+      "artifact_sha256": "c59d694dbd9bd3ebcdb2f2f129c3212c596e1119d3d35922ccd68ab795f6c762",
+      "artifact_bytes": 29,
+      "independent_verifier": "host-exact-file-content-and-native-tool-event/v1",
+      "duration_ms": 815,
+      "capture_bytes": 20923,
+      "scope": "Native Pi tool protocol and exact-file probe only; not full worker lifecycle",
+      "events_sha256": "1dfa9c8ede27d0be3fb346a0767c6cf3dc99250cd468b854aa04bfdbee31f646",
+      "source_capture": "initial exploratory probe; exact source snapshot not captured"
+    },
+    {
+      "schema": "hapa.native-worker-qualification/v1",
+      "worker": "pi",
+      "version": "0.80.2",
+      "qualifier_source_sha256": "405c081de74426ca41b959cd33ad4d91dbf58935582281599127d5599b273a37",
+      "native_session_id": "01a207bd-0ea6-7989-9ba2-df78820e49c9",
+      "native_session_file": "private local qualification evidence, not bundled",
+      "model": "Raon-1-mini-preview-mlx",
+      "status": "failed",
+      "turns": 3,
+      "tool_calls": 2,
+      "artifact_sha256": "c59d694dbd9bd3ebcdb2f2f129c3212c596e1119d3d35922ccd68ab795f6c762",
+      "artifact_bytes": 29,
+      "independent_verifier": "host-exact-file-content-and-native-tool-event/v1",
+      "duration_ms": 6749,
+      "capture_bytes": 16574,
+      "scope": "Native Pi tool protocol and exact-file probe only; not full worker lifecycle",
+      "events_sha256": "056d4bde26c295d69a01da09d030ef09cc2fb8ee761acc8c3ce459e8fd18c941",
+      "source_capture": "pinned qualifier source"
+    }
+  ],
+  "interpretation": "Qwen artifact exact; Nano/Mini completed native tool cycles but omitted required final newline and correctly failed independent verification. Do not relabel those as successful tasks.",
+  "full_lifecycle_qualified": false,
+  "foreground_profile_qualified": false,
+  "paid_dispatches": 0,
+  "models_downloaded": 0,
+  "qwen": {
+    "artifact_directory": "/Users/calderwong/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-4bit",
+    "files": {
+      "chat_template.jinja": {
+        "bytes": 8952,
+        "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+      },
+      "config.json": {
+        "bytes": 4932,
+        "sha256": "14b65a0ee06517060a6bbd979bb1a8ff54e7b304b1a1f01d54344b88b8285e85"
+      },
+      "generation_config.json": {
+        "bytes": 202,
+        "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+      },
+      "model-00001-of-00003.safetensors": {
+        "bytes": 5343268752,
+        "sha256": "471a9a81b54dddbfef43e8a71960ca24ad3c727891c6b0750a9db9a214aab504"
+      },
+      "model-00002-of-00003.safetensors": {
+        "bytes": 5354185100,
+        "sha256": "e7474b8f968f4078dfd4889925961c5b0da9939219b614dba08eb63c46590de7"
+      },
+      "model-00003-of-00003.safetensors": {
+        "bytes": 5357087747,
+        "sha256": "1038989bed1346ecdb541a45c078df2aae99a9509f35bfd51e7a04802a5d8402"
+      },
+      "model.safetensors.index.json": {
+        "bytes": 218281,
+        "sha256": "13b840162b4cb35c66fef7df072f7dbb4717908204364f5e5d9f9655a2758fa8"
+      },
+      "preprocessor_config.json": {
+        "bytes": 390,
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+      },
+      "processor_config.json": {
+        "bytes": 991,
+        "sha256": "45fc17c8dd2474af6b493b52483c26c0584b0082d368c480f9fa611e73070040"
+      },
+      "tokenizer.json": {
+        "bytes": 19989325,
+        "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+      },
+      "tokenizer_config.json": {
+        "bytes": 10404,
+        "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+      },
+      "video_preprocessor_config.json": {
+        "bytes": 385,
+        "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+      },
+      "vocab.json": {
+        "bytes": 6722759,
+        "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      }
+    },
+    "bytes": 16081498220,
+    "duration_seconds": 8.231512542,
+    "copied_weights": false,
+    "repository": "lmstudio-community/Qwen3.8-27B-MLX-4bit",
+    "license_metadata": "Apache-2.0",
+    "license_source": "https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-4bit",
+    "runtime": {
+      "application": "LM Studio 0.4.13+1",
+      "engine": "mlx-llm-mac-arm64-apple-metal-advsimd@1.10.1",
+      "effective_backend_observed": true
+    },
+    "registry_variant": "qwen/qwen3.8-27b@lmstudio-community/Qwen3.8-27B-MLX-4bit",
+    "load": {
+      "identifier": "hapa-harness-qwen27-4bit",
+      "context_length": 8192,
+      "parallel": 1,
+      "ttl_seconds": 900,
+      "load_seconds": 10.27,
+      "estimated_gpu_gib": 20.97,
+      "estimate_confidence": "LOW",
+      "unloaded_after_qualification": true
+    }
+  },
+  "existing_raon_owner": "/Users/calderwong/Documents/Codex/2026-06-29/can/work/raon-nexus",
+  "remaining": [
+    "Native Stop/reconnect/steer confinement and supervisor integration",
+    "Exact live profile registry and tokenizer/context integration",
+    "Real conversational calibration and release acceptance"
+  ]
+}

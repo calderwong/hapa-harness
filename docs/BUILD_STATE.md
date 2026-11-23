@@ -239,3 +239,46 @@ receipts; raw mind, plan, bindings, recovery DB and private mount packs stay out
 Git. Current source page is not a production model-token context pack. Full
 G0–G4/M01–M25 and human acceptance remain open. Next: qualify exact installed model
 profile and native local worker, then integrate complete mount/context/execution.
+
+## Native worker and existing model discovery — 2026-11-23
+
+First real Pi0.80.2 SDK probe retained its native agent loop with only two confined
+custom tools, no built-in shell/filesystem tools, extensions, global context,
+packages, paid credentials or retries. Qwen3.8 27B4bit passed:3turns,2tool calls,
+exact30-byte artifact independently read/hashed,12.675s. Nano and Mini each
+completed3turns/2tools but wrote29bytes (omitted newline); independent verifier
+correctly failed them. Their0.815s/6.749s durations are exploratory task timings,
+not conversation or M01 measurements. Earlier Qwen/Nano probes lack source-code
+snapshots; Mini and future probes pin the exact qualifier source. Full native
+lifecycle and production authority remain unqualified; no Red inference yet.
+
+Exact LM Studio registry variant maps to the hashed installed
+lmstudio-community/Qwen3.8-27B-MLX-4bit artifacts (13files,16,081,498,220bytes).
+Publisher metadata Apache2.0. Application0.4.13+1, actual opened MLX backend1.10.1.
+One task model loaded10.27s with context8192/concurrency1/TTL900s, then unloaded
+explicitly; `lms ps --json` returned[]. No existing model was unloaded. The CLI's
+model@4bit selector was unsupported for load; its exact base key selected the
+recorded4bit variant, confirmed by resident metadata and variant inventory.
+
+Reuse substantial existing Raon work instead of another server/installation:
+owner `/Users/calderwong/Documents/Codex/2026-06-29/can/work/raon-nexus` (README,
+ancestor AGENTS and current HANDOFF section read). Exact Nano service8012,
+modelKRAFTON/Raon-1-nano-mlx, revision81e25155d3332c261ba503c0ae63eb65ad868398,
+official MLX-LM0.32.2/MLX0.32.4; existingPID51478, healthy/loaded/cache1GB2entries.
+Mini service8011, modelRaon-1-mini-preview-mlx, revision
+c65b3bc2a14d7ff9c46d8d47d7483322d50ed1b7, oMLX0.7.3. Owner manifest pins hashes,
+parser/runtime/license and previous genuine conversation/tool benchmarks. Artifacts
+are present at the recorded sizes; previous checksums retained, not asserted
+freshly rehashed. Preserve service pauses/settings/defaults; no restart/upgrade.
+Text-fast8013 rejects tools and is not a worker candidate. Their known context
+quality limitations remain; reuse valid old evidence but qualify Harness's actual
+Red flow separately. No external/private user memory was sent during probes.
+
+Next executable work: add exact local profile/tokenizer binding, owner-backed
+purpose retrieval and token-budgeted mount, then integrate native Pi supervision
+with Stop/steer/recovery. Inspect existing Raon owner sources for tokenizer and
+transport contracts rather than rebuilding inference. hh-011 nowin_progress;
+hh-009 stillin_progress;9done,2active,6backlog,1blocked. Source-safe probe evidence:
+`evidence/local-worker-qualification.json`. Private sessions/artifacts remain in
+chat work/pi-*-qualification-1. No probe remains running; existing Raon services
+remain running under their own supervisors. Harness remainsPID16788/session88477.
