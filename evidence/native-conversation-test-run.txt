@@ -1,0 +1,14 @@
+(node:23921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (517.288875ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (64.498917ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (38.28525ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (53.710083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 693.118542

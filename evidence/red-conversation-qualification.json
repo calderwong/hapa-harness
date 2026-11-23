@@ -1,0 +1,46 @@
+{
+  "run_id": "red-introduction-1",
+  "adapter_digest": "a8526623057b20e63d2b7008f12063a8ab97baefd5baeb965a69f38a6e1cd3ab",
+  "native_session_id": "01a207cf-d16c-7d42-ac81-88f211c8db29",
+  "worker": "pi:0.80.2",
+  "profile": "raon-nano",
+  "context_digest": "2348002b389c9f4c53dae56ec301c27db620e7cefe4c3b8f2bb7b377a3c3f6f5",
+  "state": "worker-finished",
+  "body": "Red is the Core Protocol fire-control lead who turns verified truth into scoped, repair-ready protective action. That is a fictional avatar role, not real-world authority; no pending work is complete here.",
+  "verification": {
+    "status": "not_evaluated",
+    "reason": "Model response needs independent content evaluation"
+  },
+  "reason": null,
+  "turns": 1,
+  "tool_calls": 0,
+  "usage": {
+    "input": 8065,
+    "output": 38,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "totalTokens": 8103,
+    "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    }
+  },
+  "duration_ms": 3012,
+  "scope": "single live Red introduction using native Pi; not persona rubric, F01 or human acceptance",
+  "independent_observation": {
+    "role_boundary": "preserved in this reply",
+    "pending_work_completion_claim": false,
+    "host_input_tokens": 8065,
+    "server_input_tokens": 8065
+  },
+  "failed_attempt": {
+    "directory": "private chat work/red-native-conversation-1",
+    "status": "refused before inference",
+    "reason": "SDK date/cwd and user-content representation changed exact message shape",
+    "retained": true
+  },
+  "transport_adapter": "lossless single text-block normalization; pinned SDK date/cwd footer omitted for exact host tokenized prompt; no native loop replacement"
+}

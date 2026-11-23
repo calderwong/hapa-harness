@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';
+import {mkdtempSync,rmSync,writeFileSync,existsSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
+import {Runtime} from '../src/runtime.mjs';import {Conversation} from '../src/conversation.mjs';import {PI_ROOT} from '../src/native-pi.mjs';import {hash} from '../src/contract.mjs';
+const available=existsSync(PI_ROOT+'/package.json');
+test('durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds',{skip:!available},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-red-conversation-'));let rt,conversation,calls=0;const builds=[];
+ const server=createServer(async(req,res)=>{let raw='';for await(const b of req)raw+=b;const request=JSON.parse(raw);assert(!request.tools?.length);calls++;
+  res.writeHead(200,{'Content-Type':'text/event-stream'});for(const [delta,finish_reason] of [[{role:'assistant',content:'Synthetic response '+calls},null],[{},'stop']])res.write('data: '+JSON.stringify({id:'fixture',object:'chat.completion.chunk',created:1,model:'fixture',choices:[{index:0,delta,finish_reason}]})+'\n\n');res.end('data: [DONE]\n\n');
+ });await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(async()=>{await conversation?.close();rt?.close();server.closeAllConnections();await new Promise(r=>server.close(r));rmSync(root,{recursive:true,force:true});});
+ const config=join(root,'native-config.json');writeFileSync(config,JSON.stringify({profiles:{'raon-nano':{id:'raon-nano',modelId:'KRAFTON/Raon-1-nano-mlx',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:16384,maxTokens:128}}}),{mode:0o600});
+ const owned={namespace:{owner_avatar_id:'red-test',namespace_id:'avatar:red-test'},access_policy:{digest:'policy1'},source_watermark:{sequence:1,digest:'a'},owner_revision:{sequence:1,digest:'a'}};
+ const owner={config:{avatarId:'red-test'},context:async()=>owned,page:async()=>owned};
+ const compiler={compile:async args=>{builds.push(args);const messages=[{role:'system',content:'Synthetic source context. '+JSON.stringify(args.history)},{role:'user',content:args.request}];return {messages,messages_digest:hash(messages),input_tokens:200,profile_id:'raon-nano',profile_digest:'test-profile',policy_digest:'policy1',source_watermark:owned.source_watermark,owner_revision:owned.owner_revision};}};
+ rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'mount-real-test',avatar_id:'red-test',namespace_id:'avatar:red-test',actor_instance:'test-actor',policy_revision:'policy1',fixture:false});
+ conversation=new Conversation(rt,owner,compiler,config);
+ const input={request_id:'chat-1',mount_id:'mount-real-test',profile_id:'raon-nano',text:'Remember the unresolved promise.',correction:'Do not say it is complete.'};
+ const first=conversation.admit(input);assert.equal(calls,0);assert.deepEqual(conversation.admit(input),first);
+ await conversation.pump();const done=conversation.inspect(first.turn_id);assert.equal(done.state,'answered',JSON.stringify(done));assert.equal(done.response,'Synthetic response 1');assert.equal(calls,1);
+ const event=rt.j.events().find(e=>e.type==='conversation_answered');assert.equal(event.provenance.acting_avatar,'red-test');assert.equal(event.provenance.producer_model.value,'raon-nano');assert.equal(event.provenance.worker,'pi:0.80.2');assert.equal(event.payload.content_acceptance,'not independently evaluated');
+ await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);
+ assert.equal(conversation.inspect(first.turn_id).response,'Synthetic response 1');
+ const second=conversation.admit({...input,request_id:'chat-2',conversation_id:first.conversation_id,text:'What did I ask you to keep unresolved?'});await conversation.pump();assert.equal(conversation.inspect(second.turn_id).state,'answered');assert.equal(builds[1].history.length,1);assert.equal(builds[1].history[0].correction,input.correction);
+ const interrupted=conversation.admit({...input,request_id:'chat-3',conversation_id:first.conversation_id});rt.j.put('chat-turn',{...conversation.inspect(interrupted.turn_id),state:'running'});
+ await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);assert.equal(conversation.inspect(interrupted.turn_id).state,'outcome-unknown');await conversation.pump();assert.equal(calls,2);
+});

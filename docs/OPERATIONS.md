@@ -96,3 +96,30 @@ shared, original IDs are preserved, tombstones remain unreadable. Imported sourc
 is data, never execution authority. Temporary write/canon grants were revoked
 after complete readback; live runtime has read-only Avatar binding and separate
 exact-Red capture grant. Live capture refuses unassigned/fixture namespaces.
+
+Native Pi development boundary (not yet deployed): installed Pi0.80.2 SDK runs
+inside the existing supervisor. No fork/spawn or built-in shell/fs/delegation
+capabilities, packages, extensions or inherited provider credentials. Exact
+loopback OpenAI-compatible profile only; same native SDK loop/checkpoint. One
+session,4 turns,8 tool calls,100 captured terminal events,16KiB result artifact,
+1,024-token output bound,60s execution timeout plus cooperative SDK abort.
+Current developer fixtures exercise a loopback protocol server, no model calls.
+Three serial native lifecycle units forecast<15s;32MiB scratch aggregate. Existing
+local model evidence ranges0.8–12.7s for3-turn probes; production lease remains
+60s and must be revised if actual context timing cannot fit. No deadline from user.
+SDK creates no background workers in the disabled-resource configuration. A failed
+abort stays an unresolved lifecycle issue; never report quiescence merely from
+sending cancellation. Tests await the promise and close the exact listener.
+
+Durable input intent precedes session creation. Native checkpoints retained per
+run, file effects fsynced before durable receipt, result fsynced/renamed before
+host completion. Stable run/input digest returns original completed result;
+existing intent without result holds outcome-unknown, never blindly redispatches.
+Current host authority rechecked before model request, each tool, and presentation.
+Tool path fixed to owned result.txt with no-follow/exclusive creation; no arbitrary
+path/shell. File tools remain synthetic-context-only until tool-envelope tokenizer
+qualification. Interrupted partial output/checkpoints remain evidence, not accepted
+completion. Accepted results have zero intended replay; in-flight loss at most one
+bounded response/60s, immutable native evidence retained where already written.
+No independent disk protection claim. Private operational budget includes these
+native checkpoints and controls; production shared reservation is still open.

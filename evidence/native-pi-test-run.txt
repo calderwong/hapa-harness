@@ -1,0 +1,11 @@
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (484.614875ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (42.806833ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (57.12875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 601.261958

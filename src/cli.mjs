@@ -3,10 +3,10 @@ import { resolve, join } from 'node:path';
 const operation=process.argv[2]??'health';
 const root=resolve(process.env.HAPA_HARNESS_STATE??'.runtime');
 try{
- if(process.argv.includes('--help')){console.log('node src/cli.mjs <health|capabilities|snapshot|mount|turn|inspect|steer|stop|events|context|memory|owner-memory|avatar-memory|compile-context|sync|sync-status> [JSON]\nReads endpoint/token privately from HAPA_HARNESS_STATE (default .runtime).');process.exit(0);}
+ if(process.argv.includes('--help')){console.log('node src/cli.mjs <health|capabilities|snapshot|mount|turn|inspect|steer|stop|events|context|memory|owner-memory|avatar-memory|compile-context|chat|chat-stop|sync|sync-status> [JSON]\nReads endpoint/token privately from HAPA_HARNESS_STATE (default .runtime).');process.exit(0);}
  const input=process.argv[3]?JSON.parse(process.argv[3]):{};
  const routes={'owner-memory':'/v1/harness/owner-memory',health:'/health',capabilities:'/capabilities',snapshot:'/v1/harness/snapshot',mount:'/v1/harness/mounts',turn:'/v1/harness/turns',context:'/v1/harness/context',memory:'/v1/harness/memory',events:`/v1/harness/events?after=${input.after??0}`,inspect:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}`,steer:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}/steer`,stop:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}/stop`};
- routes['compile-context']='/v1/harness/compile-context';routes['avatar-memory']='/v1/harness/avatar-memory';routes.sync='/v1/harness/sync';routes['sync-status']='/v1/harness/sync-status';
+ routes.chat='/v1/harness/chat';routes['chat-stop']='/v1/harness/chat-stop';routes['compile-context']='/v1/harness/compile-context';routes['avatar-memory']='/v1/harness/avatar-memory';routes.sync='/v1/harness/sync';routes['sync-status']='/v1/harness/sync-status';
  if(!routes[operation])throw new Error('Unknown operation');
  const {url}=JSON.parse(readFileSync(join(root,'endpoint.json'),'utf8'));const token=readFileSync(join(root,'operator.token'),'utf8');
  const method=['health','capabilities','snapshot','inspect','events'].includes(operation)?'GET':'POST';

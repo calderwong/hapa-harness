@@ -1,9 +1,10 @@
 # Hapa Harness
 
-First-pass local supervisor for Red. The executable Phase 1 runtime uses an
-explicit deterministic fixture worker. It accepts tasks durably, presents progress,
-handles status/steering/Stop, verifies artifacts, and recovers interrupted work.
-It is **not the complete Red release** and does not run Bionic or a model.
+Local supervisor for Red with owner-backed memory and experimental local Pi
+conversation. It also retains a deterministic fixture workspace for task
+admission, steering, Stop, artifact verification and crash recovery. This is
+**not the complete v0.2 release**; native file work, game integration, model
+benchmarks, optimizer improvements and human acceptance remain open.
 
 Track intention, delivered evidence, blockers and next steps on the
 [Hapa Harness Overwatch board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness).
@@ -144,3 +145,27 @@ policy and mandatory sources; remount after a policy change. Output carries exac
 chat-template token totals, selected dependencies, omissions and cache digest.
 Unavailable skills and execution qualification stay explicit. Context preparation
 is not a qualified conversation, task execution or F01 benchmark.
+
+
+## Experimental native Red conversation
+
+The installed Pi0.80.2 SDK retains its own agent loop/checkpoints. Configure
+`HAPA_HARNESS_NATIVE_CONFIG` alongside Avatar and context bindings. This private
+JSON maps `profiles` to exact `{id, baseUrl, modelId, contextWindow, maxTokens}`
+entries matching the pinned local registry. Only loopback servers are admitted;
+no provider credentials, installs or model loading occur. File tools are disabled
+for real conversation; answers are model-generated, not verified work outcomes.
+
+The UI **Talk with Red**, API `/v1/harness/chat`, and CLI use the same durable
+admission contract. Use `/v1/harness/chat-stop` or **Stop reply** for cancellation.
+
+```sh
+node src/cli.mjs chat '{"request_id":"red-hello-1","mount_id":"MOUNT_ID","profile_id":"raon-nano","text":"Hello, Red."}'
+node src/cli.mjs chat-stop '{"request_id":"stop-red-1","turn_id":"TURN_ID"}'
+```
+
+Reuse returned `conversation_id` on later turns or model switches. Complete
+conversation history and explicit corrections remain mandatory until the context
+budget refuses; there is no silent truncation. Restart preserves answered turns
+and holds interrupted runs with native checkpoint references. It does not blindly
+repeat a model/tool dispatch. Source capture stays pending until owner sync.

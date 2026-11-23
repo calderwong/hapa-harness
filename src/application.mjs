@@ -2,6 +2,11 @@ import {exact,identifier,fail,CAPABILITIES,id,hash} from './contract.mjs';
 export class Application {
  constructor(runtime,owner=null,capture=null,avatarOwner=null,modelContext=null){this.runtime=runtime;this.owner=owner;this.capture=capture;this.avatarOwner=avatarOwner;this.modelContext=modelContext;this.ownerBusy=false;}
  async execute(operation,input={}){
+  if(operation==='chat'||operation==='chat-stop'){
+   if(!this.conversation)fail('native_conversation_unavailable',undefined,503);
+   return operation==='chat'?this.conversation.admit(input):this.conversation.stop(input);
+  }
+  if(this.conversation?.active&&['compile-context','mount','avatar-memory','owner-memory','sync'].includes(operation))fail('owner_busy','The current conversation owns the memory read boundary.',503);
   if(operation==='compile-context'){
    exact(input,['mount_id','profile_id','request','correction']);
    if(!this.avatarOwner||!this.modelContext)fail('model_context_unavailable',undefined,503);
@@ -57,7 +62,7 @@ export class Application {
    this.runtime.j.transaction(()=>{this.runtime.j.capacity();this.runtime.event('owner_read_intent',{subject_avatar_id:input.avatar_id,owner:'second-brain',read_only:true});});
    try{const result=await this.owner.read(input.avatar_id);this.runtime.j.transaction(()=>this.runtime.event('owner_read_receipt',{subject_avatar_id:input.avatar_id,owner:'second-brain',revision:result.character.revision,digest:result.character.digest,content_copied:false}));return result;}catch(error){this.runtime.j.transaction(()=>this.runtime.event('owner_read_failed',{subject_avatar_id:input.avatar_id,error:error.code??'owner_unavailable'}));throw error;}
   }
-  if(operation==='capabilities')return {...this.runtime.dispatch(operation,input),character_owner:{status:this.owner?'configured-read-only':'unavailable',avatar_id:'red-reaper',full_avatar_namespace_contract:'separate avatar_namespace_owner route'},capture_owner:{configured:Boolean(this.capture),integration:this.capture?.owner.config.integration??null,contract:'hapa.harness-capture/v1',dispatch:'explicit-one-event-sync',subscriber_delivery:false},avatar_namespace_owner:{configured:Boolean(this.avatarOwner),contract:'hapa.avatar-memory/v1',integration:this.avatarOwner?.config.integration??null,execution:'read-only until profile qualification'},model_context:{configured:Boolean(this.modelContext),profiles:this.modelContext?.profiles()??[],inference:false},operations:[...CAPABILITIES.operations,'compile-context','owner-memory','avatar-memory','sync','sync-status'],optimizer:{infrastructure:'fixture-tested',qualified_reviewer:null,automatic_reviews:'disabled-no-qualified-profile',measured_improvements:null}};
+  if(operation==='capabilities')return {...this.runtime.dispatch(operation,input),character_owner:{status:this.owner?'configured-read-only':'unavailable',avatar_id:'red-reaper',full_avatar_namespace_contract:'separate avatar_namespace_owner route'},capture_owner:{configured:Boolean(this.capture),integration:this.capture?.owner.config.integration??null,contract:'hapa.harness-capture/v1',dispatch:'explicit-one-event-sync',subscriber_delivery:false},avatar_namespace_owner:{configured:Boolean(this.avatarOwner),contract:'hapa.avatar-memory/v1',integration:this.avatarOwner?.config.integration??null,execution:'read-only until profile qualification'},native_conversation:{configured:Boolean(this.conversation),worker:'pi:0.80.2',content_acceptance:'experimental; not independently evaluated',tools:[]},model_context:{configured:Boolean(this.modelContext),profiles:this.modelContext?.profiles()??[],inference:false},operations:[...CAPABILITIES.operations,'chat','chat-stop','compile-context','owner-memory','avatar-memory','sync','sync-status'],optimizer:{infrastructure:'fixture-tested',qualified_reviewer:null,automatic_reviews:'disabled-no-qualified-profile',measured_improvements:null}};
   return this.runtime.dispatch(operation,input);
  }
 }

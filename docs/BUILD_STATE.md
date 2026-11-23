@@ -315,3 +315,56 @@ closed by this partial composite-mount milestone. Next: native Pi durable
 supervision and real Red conversation, then remaining release acceptance.
 Fresh awareness epoch:hh-goal-context-epoch4; Shared Grounding and Agent Start
 read after compaction. Owner awareness receipt persistence remains pending.
+
+
+## Native Pi and persistent Red conversation — 2026-11-23
+
+Pi0.80.2 native SDK adapter now owns a bounded real session loop/checkpoint with
+no built-in shell/filesystem/extensions/packages or remote credentials. Host file
+broker (qualification-only) confines result.txt, journals intent before effect,
+fsyncs artifact/receipt, checks current authority before actions, independently
+verifies exact content, and never blindly replays an ambiguous intent. Three real
+SDK/protocol-fixture tests pass for tools/idempotency, Stop, and revocation; no
+claim that these synthetic responses establish model reliability. File tools are
+still disabled for real Red until tool-envelope qualification and lifecycle proof.
+
+Persistent Red conversation is wired through one application/UI/API/CLI contract.
+Durable admission precedes context/inference; full conversation history and exact
+corrections remain mandatory, with overflow refusal rather than silent cropping.
+The same Avatar may change configured local reasoner. Answered turns survive
+restart; interrupted compiling/running turns hold outcome-unknown with native
+checkpoint pointers. Stop fences before acknowledgment; model output is labeled
+unverified, never equivalent to accepted external work. Current owner policy/head
+is checked before dispatch/model requests and presentation. Source sync remains
+explicit, independent of response delivery.
+
+One real Nano/Pi Red introduction completed in3.012s,38 output tokens. Offline
+8,065-token count exactly matched server usage. Reply preserved fictional role
+versus real authority and did not claim pending work complete. This is one narrow
+integration observation, not F01, persona rubric, full native lifecycle, or human
+acceptance. Evidence:red-conversation-qualification.json; private native sessions
+in chat work/red-native-conversation-2. Existing Raon services/settings unchanged.
+
+First live attempt was refused before inference by exact-message guard. Pi's
+pinned prompt builder adds date/cwd and represents user text as one typed block.
+The adapter now verifies that exact known footer, omits it for the host's counted
+tool-free profile, normalizes one text block losslessly, then requires exact
+message digest. Other differences still refuse. Failed attempt retained in
+red-native-conversation-1. This transport adaptation does not replace Pi's loop.
+
+Incident: a fixture awaited a request that the guard had refused, so its promise
+wait lacked a deadline. Exact testPID23544 stopped once; no child fan-out or GUI.
+Bounded dispatch deadline now rejects both early settlement and4s timeout; no
+unbounded fixture wait remains. Corrected4 SDK/controller cases pass in693ms.
+Full Harness35 tests pass in13.941s, including existing100+2 crash proofs. A
+separate controller test proves history/corrections after restart, attribution,
+original admission replay, and no dispatch from an interrupted native hold.
+
+Context deployment was verified in the existing browser atPID21791/session88898,
+URL61237,5 prior fixture tasks intact; real context preparation showed7,845 tokens
+without the separate qualification correction. Conversation deployment is next.
+No completed card changed. hh-012 nowin_progress:9done,3active,5backlog,1blocked.
+Remaining: deployed conversation acceptance/Stop; real native file-tool context,
+steering and reconnect; Builder write-through, skill mounting, three-profile
+qualification/benchmarks, optimizer, games, storage/privacy, packaging and human
+release gates. Continue authorized implementation; goal remains active.

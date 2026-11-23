@@ -9,11 +9,12 @@ import { CaptureOwner } from './capture-owner.mjs';
 import { CaptureSync } from './capture-sync.mjs';
 import { AvatarOwner } from './avatar-owner.mjs';
 import { ModelContext } from './model-context.mjs';
+import { Conversation } from './conversation.mjs';
 import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null}={}) {
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
  const captureOwner=captureConfig?new CaptureOwner(captureConfig):null;
@@ -28,12 +29,13 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
  }
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
+ const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
  const routes={
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',
-  '/v1/harness/avatar-memory':'avatar-memory','/v1/harness/compile-context':'compile-context',
+  '/v1/harness/chat':'chat','/v1/harness/chat-stop':'chat-stop','/v1/harness/avatar-memory':'avatar-memory','/v1/harness/compile-context':'compile-context',
  };
  const send=(res,status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  const firstParty=req=>req.headers.host===authority&&req.headers.origin===`http://${authority}`&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['x-hapa-intent']==='first-party';
@@ -61,7 +63,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if((browser&&!api)&&req.method!=='GET'&&!firstParty(req))fail('csrf_rejected',undefined,403);
    if(req.headers.origin&&req.headers.origin!==`http://${authority}`)fail('origin_rejected',undefined,403);
    if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
-   if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
+   if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn'),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
    if(req.method==='GET'&&u.pathname==='/v1/harness/events'){
     const after=Number(u.searchParams.get('after')??req.headers['last-event-id']??0);const result=rt.dispatch('events',{after});
     if(req.headers.accept?.includes('text/event-stream')){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});for(const e of result.events)res.write(`id: ${e.sequence}\nevent: harness\ndata: ${JSON.stringify(e)}\n\n`);res.end(': bounded replay complete\n\n');return;}
@@ -80,12 +82,12 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  authority=`${host}:${server.address().port}`;
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
- let reportedError=null;timer=setInterval(()=>{try{rt.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
- const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ let reportedError=null;timer=setInterval(()=>{try{rt.tick();conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
+ const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null});
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }

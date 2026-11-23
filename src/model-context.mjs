@@ -19,7 +19,7 @@ export class ModelContext {
   this.active=null;
  }
  profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
- async compile({mount,owner,request,profileId,correction=null,tasks=[]}){
+ async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[]}){
   if(this.active)fail('context_busy',undefined,503);
   text(request,'request',8000);if(correction!==null)text(correction,'correction',8000);
   if(mount.fixture||owner.namespace?.owner_avatar_id!==mount.avatar_id||owner.namespace?.namespace_id!==mount.namespace_id)fail('context_owner_mismatch');
@@ -30,7 +30,7 @@ export class ModelContext {
   const mandatory=owner.mandatory_records.map(sourceRecord),candidates=owner.records.map(sourceRecord);
   const envelope={avatar_id:mount.avatar_id,identity:mount.identity,namespace:mount.namespace_id,actor_instance:mount.actor_instance,
    owner_revision:owner.owner_revision,policy_digest:owner.access_policy.digest,source_watermark:owner.source_watermark,
-   correction,active_tasks:tasks,mandatory_records:mandatory,skills:[],tools:[],external_source_freshness:owner.external_source_freshness};
+   correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:[],tools:[],external_source_freshness:owner.external_source_freshness};
   const input=JSON.stringify({profile,artifact_directory:binding.artifactDirectory,envelope,candidates,request,policy:CONTEXT_POLICY});
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
   let timer,killTimer,failure;const chunks=[];let n=0,diagnostics=0;

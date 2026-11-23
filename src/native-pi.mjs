@@ -1,0 +1,123 @@
+import {mkdirSync,readFileSync,writeFileSync,openSync,closeSync,fsyncSync,fstatSync,lstatSync,existsSync,constants,renameSync} from 'node:fs';
+import {join,resolve} from 'node:path';import {createRequire} from 'node:module';
+import {hash,identifier,fail,canonical} from './contract.mjs';
+
+export const PI_VERSION='0.80.2';
+export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
+const expectedFile='result.txt';
+function durable(path,value){const next=path+'.pending';writeFileSync(next,canonical(value),{mode:0o600});const fd=openSync(next,'r');try{fsyncSync(fd);}finally{closeSync(fd);}renameSync(next,path);const dir=openSync(resolve(path,'..'),'r');try{fsyncSync(dir);}finally{closeSync(dir);}}
+function privateRoot(path){mkdirSync(path,{recursive:true,mode:0o700});const st=lstatSync(path);if(!st.isDirectory()||st.isSymbolicLink()||(st.mode&0o077)||st.uid!==process.getuid())fail('private_native_root_required');}
+function artifact(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const st=fstatSync(fd);if(!st.isFile()||st.size>16384)fail('native_artifact_bound');return readFileSync(fd,'utf8');}finally{closeSync(fd);}}
+
+// One SDK session, no child processes and no built-in shell, filesystem,
+// package, extension, delegation or discovery tools. Native Pi owns its loop.
+export class NativePi {
+ constructor(root,{sdkRoot=PI_ROOT,authorize,emit,timeoutMs=60000}={}){
+  this.root=resolve(root);privateRoot(this.root);this.sdkRoot=sdkRoot;
+  if(typeof authorize!=='function'||typeof emit!=='function')fail('native_host_callbacks_required');
+  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>120000)fail('native_timeout_invalid');
+  this.authorize=authorize;this.emit=emit;this.timeoutMs=timeoutMs;this.active=null;
+ }
+ async run(input){
+  if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
+  const root=join(this.root,input.runId);privateRoot(root);
+  const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json');
+  const intent={run_id:input.runId,input_digest:hash(input),profile:input.profile,context_digest:input.context.messages_digest,worker:`pi:${PI_VERSION}`};
+  if(!await this.authorize(input.runId,'inspect'))fail('native_authority_revoked',undefined,403);
+  if(existsSync(intentPath)){
+   const old=JSON.parse(readFileSync(intentPath,'utf8'));if(old.input_digest!==intent.input_digest)fail('native_run_conflict',undefined,409);
+   if(existsSync(resultPath))return JSON.parse(readFileSync(resultPath,'utf8'));
+   fail('native_outcome_unknown','Existing intent has no durable completion. Inspect its native checkpoint before explicit recovery.',409);
+  }
+  if(JSON.parse(readFileSync(join(this.sdkRoot,'package.json'),'utf8')).version!==PI_VERSION)fail('native_sdk_changed');
+  const url=new URL(input.profile.baseUrl);if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.pathname!=='/v1'||url.search||url.hash)fail('native_loopback_profile_required');
+  if(input.context.messages?.length!==2||input.context.messages[0].role!=='system'||input.context.messages[1].role!=='user')fail('native_context_shape');
+  if(hash(input.context.messages)!==input.context.messages_digest)fail('native_context_digest_mismatch');
+  if(input.fileTools&&!input.context.fixture)fail('native_tool_context_unqualified');
+  if(!Number.isSafeInteger(input.context.input_tokens)||input.context.input_tokens+input.profile.maxTokens>input.profile.contextWindow)fail('native_context_budget');
+  if(Buffer.byteLength(canonical(input))>131072)fail('native_input_bound');
+  if(!Number.isSafeInteger(input.profile.maxTokens)||input.profile.maxTokens<1||input.profile.maxTokens>1024)fail('native_output_bound');
+  if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
+  durable(intentPath,intent);
+  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0};this.active=active;
+  let timer;let result;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
+  const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
+  const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
+  const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
+  try{
+   const {AuthStorage,ModelRegistry,SessionManager,SettingsManager,DefaultResourceLoader,createAgentSession,defineTool}=await import(join(this.sdkRoot,'dist/index.js'));
+   const require=createRequire(join(this.sdkRoot,'package.json'));const {Type}=require('typebox');
+   const auth=AuthStorage.inMemory();auth.setRuntimeApiKey('hapa-local','local-no-secret');
+   const registry=ModelRegistry.inMemory(auth);registry.registerProvider('hapa-local',{api:'openai-completions',apiKey:'local-no-secret',baseUrl:url.toString().replace(/\/$/,''),authHeader:false,models:[{id:input.profile.modelId,name:input.profile.id,reasoning:false,input:['text'],contextWindow:input.profile.contextWindow,maxTokens:input.profile.maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0},compat:{supportsStore:false,supportsDeveloperRole:false,supportsReasoningEffort:false,maxTokensField:'max_tokens'}}]});
+   const model=registry.find('hapa-local',input.profile.modelId);
+   const settings=SettingsManager.inMemory({compaction:{enabled:false},retry:{enabled:false,maxRetries:0},enableInstallTelemetry:false,enableAnalytics:false,packages:[],extensions:[],skills:[],prompts:[],themes:[]});
+   const loader=new DefaultResourceLoader({cwd:root,agentDir:join(root,'agent'),settingsManager:settings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPrompt:input.context.messages[0].content});await loader.reload();
+   const toolGuard=async action=>{await guard(action);if(++active.tools>8)throw Error('native_tool_budget');};
+   const customTools=input.fileTools?[
+    defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
+     await toolGuard('write_result');if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
+     const operation=hash({run:input.runId,call:callId}),path=join(root,expectedFile),receiptPath=join(root,operation+'.json');
+     if(existsSync(receiptPath)){const receipt=JSON.parse(readFileSync(receiptPath,'utf8'));if(receipt.content_digest!==hash(args.text))throw Error('native_effect_conflict');return {content:[{type:'text',text:canonical(receipt)}],details:receipt};}
+     send('tool_intent',{operation_id:operation,tool:'write_result',content_digest:hash(args.text)});
+     const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{writeFileSync(fd,args.text);fsyncSync(fd);}finally{closeSync(fd);}
+     const receipt={operation_id:operation,artifact:expectedFile,content_digest:hash(artifact(path)),bytes:Buffer.byteLength(args.text)};durable(receiptPath,receipt);send('tool_receipt',receipt);
+     return {content:[{type:'text',text:canonical(receipt)}],details:receipt};
+    }}),
+    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(root,expectedFile));return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
+   ]:[];
+   const {session}=await createAgentSession({cwd:root,agentDir:join(root,'agent'),authStorage:auth,modelRegistry:registry,model,thinkingLevel:'off',scopedModels:[{model,thinkingLevel:'off'}],tools:customTools.map(t=>t.name),customTools,resourceLoader:loader,settingsManager:settings,sessionManager:SessionManager.create(root,join(root,'sessions'))});active.session=session;
+   const sdkSystem=session.systemPrompt;
+   if(!input.fileTools){
+    const suffix=sdkSystem.slice(input.context.messages[0].content.length);
+    if(!sdkSystem.startsWith(input.context.messages[0].content)||!/^\nCurrent date: \d{4}-\d{2}-\d{2}\nCurrent working directory: /.test(suffix)||suffix.split('\nCurrent working directory: ')[1]!==root.replaceAll('\\','/'))throw Error('native_system_envelope_changed');
+   }
+   send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
+   const nativeStream=session.agent.streamFn;
+   session.agent.streamFn=(m,c,o)=>nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
+    if(!input.fileTools){
+     // Pi represents a user text message as one typed text block. Normalize
+     // that losslessly to the exact string measured by the pinned tokenizer.
+     const messages=payload.messages.map(v=>({role:v.role,content:Array.isArray(v.content)&&v.content.length===1&&v.content[0].type==='text'?v.content[0].text:v.content}));
+     // Pi's pinned prompt builder adds only date/cwd here. This tool-free
+     // transport profile deliberately uses the already measured host envelope.
+     if(messages[0]?.role==='system'&&messages[0].content===sdkSystem)messages[0].content=input.context.messages[0].content;
+     if(hash(messages)!==input.context.messages_digest)throw Error('native_wire_context_mismatch');
+     payload={...payload,messages};
+    }
+    payload={...payload,chat_template_kwargs:{enable_thinking:false,truncate_history_thinking:false}};
+    await guard('model_request');send('model_request',{profile:input.profile.id,payload_digest:hash(payload),message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
+    return payload;
+   }});
+   session.subscribe(event=>{
+    try{
+     if(event.type==='turn_start'&&++active.turns>4){stop('native_turn_budget');return;}
+     if(['message_end','tool_execution_start','tool_execution_end'].includes(event.type)){
+      if(Buffer.byteLength(canonical(event))>65536){stop('native_event_payload_bound');return;}
+      send(event.type,event);
+     }
+    }catch{stop('native_capture_failed');}
+   });
+   timer=setTimeout(()=>stop('native_timeout'),this.timeoutMs);
+   await guard('prompt');await session.prompt(input.context.messages[1].content,{expandPromptTemplates:false});
+   const last=session.messages.filter(m=>m.role==='assistant').at(-1);
+   const body=last?.content?.filter(c=>c.type==='text').map(c=>c.text).join('')??'';
+   const bad=last?.stopReason==='error'||last?.stopReason==='aborted'||last?.stopReason==='length';
+   let verification={status:'not_evaluated',reason:'Model response needs independent content evaluation'};
+   if(input.fileTools&&typeof input.expectedText==='string'){
+    const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
+    verification={status:actual===input.expectedText?'passed':'failed',method:'independent-exact-artifact/v1',actual_digest:actual===null?null:hash(actual),expected_digest:hash(input.expectedText)};
+   }
+   const allowed=await this.authorize(input.runId,'presentation');
+   result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
+    state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,
+    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started};
+   if(session.sessionFile){const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
+   durable(resultPath,result);send('native_result',result);return result;
+  }catch(error){
+   result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?error.message.slice(0,300):'unknown',duration_ms:Date.now()-started};
+   durable(resultPath,result);send('native_result',result);return result;
+  }finally{clearTimeout(timer);await active.session?.abort();active.session?.dispose();this.active=null;}
+ }
+ stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
+ async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
+}
