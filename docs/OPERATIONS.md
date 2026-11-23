@@ -175,3 +175,18 @@ Actual SDK-render/server canary qualifies that setting only; full task remains
 pending. Tokenization normalizes only the measured LM Studio strict:false removal, tool-schema key ordering
 and OpenAI JSON arguments, retaining the original wire digest. At most3native
 steering controls share the same4turn/8tool/runtime budget; no new lease/retry.
+
+
+Native admission reservations (source-built2026-11-23): each new conversation or
+file-task attempt transactionally reserves32MiB and160event slots in the existing
+journal. All admissions/control paths count other active reservations as occupied;
+context/native capture consumes its own persisted allocation before writing.
+The allocation covers bounded wire/context chunks, up to100native events,
+checkpoint/effect/control overhead and SQLite/WAL amplification. Used physical
+bytes remain counted after release. Completion or queued cancellation releases
+only unused reservation; interrupted unknown runs retain allocation for explicit
+reconciliation. Limits never grow automatically. Snapshot/UI report actual and
+reserved bytes separately. Two journal connections plus restart tests verify
+shared pressure, persistent consumption and conflict behavior. This is a native
+admission implementation, not independent backup, eviction or full external
+producer confinement; those release outcomes remain open.

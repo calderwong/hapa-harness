@@ -610,3 +610,36 @@ or identity adopted. Next: deploy resume to the same idle supervisor, verify
 preserved successful artifact/UI, then qualify native lifecycle and continue
 remaining model benchmarks, optimizer, Versus, privacy/storage/recovery and
 packaging/release gates. Full board and goal remain open.
+
+
+## Real checkpoint resume and capture-space admission — 2026-11-23
+
+Deployed4b9059a atPID43636/session93082. Resume attempt1 refused before inference
+because owner search disallows newlines; preserved evidence:native-resume-live.json.
+The adapter now normalizes onlyCR/LF/tab to spaces for retrieval; original task
+text remains exact in context/history. Query transformation/digests are captured.
+46coherent tests passed20.594s, including actualowner multiline retrieval.
+
+Corrected real qualification passed:native-resume-live-v2.json. Stop after the
+original durable write, explicit resume in the same native session, read existing
+103-byte artifact, finish. One write receipt total; original checkpoint16,085bytes
+unchanged; twoattempts/5modelturns/3tools/96,421ms cumulative. Exact independent
+artifact oracle passed. Source captures remain pending; backend quiescence after
+Stop remains unverified. No full native lifecycle/hard-kill or human claim.
+Deployed prior artifact was also read successfully in the existing browser;
+all prior6turns/5fixturetasks preserved at the5bcee31 cutover. Later queryfailed
+turn and new stopped/resumed pair are additional retained history. Private
+Harness pushes confirmed through4b9059a; otherowner remotes untouched.
+
+Next source slice: durable native capture-space reservations32MiB/160events per
+attempt within256MiB/10,000event shared limits. Actual bytes+unconsumed allocations
+constrain admission. Capture consumes its own durable reservation; settlement
+releasesunused only; interrupted unknown work keeps its hold. UI/API expose
+actual/reserved bytes. Targeted5controller/journal tests passed712ms including
+two journal connections and restart. Coherent suite passed47tests in20.832s; deployment next. hh015 is
+now active implementation; independent restore/redaction/full confinement remain.
+Goal and completev0.2 gates remain open. Next executable action: coherent storage
+checks/deploy, complete missing lifecycle/privacy gates, and continue true profile
+benchmarks, optimizer and authoritative Versus integration. The discovered Game
+Generation launcher is an unrelated generationservice, not a Versus authority;
+no substitute game or launcher was started. NodeMap does not resolve Versus.

@@ -1,0 +1,42 @@
+{
+  "scope": "One actual local Qwen/Pi interruption after durable write and explicit native checkpoint resume; not full release/human acceptance",
+  "supervisor_pid": 43636,
+  "original_turn": "chat-turn-7a571307-5f8c-4bd8-b9c4-ed395459bb66",
+  "original_state": "stopped",
+  "original_reason": "operator_stop",
+  "resumed_turn": "chat-turn-0895fdd5-f9f6-462b-b80c-bebd4637c933",
+  "resumed_state": "worker-finished",
+  "resumed_reason": null,
+  "same_native_session": true,
+  "resume_receipt": {
+    "checkpoint_bytes": 16085,
+    "checkpoint_digest": "d1668c53b81bf2f397b3476309d4ba15c208d3e36acfe98c062f22bef13cd900",
+    "original_preserved": true,
+    "parent_run_id": "pi-run-856ce86d-7412-4365-8e17-20416c0bac48"
+  },
+  "consumption": {
+    "attempts": 2,
+    "duration_ms": 96421,
+    "tools": 3,
+    "turns": 5
+  },
+  "write_receipts": 1,
+  "artifact": {
+    "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+    "bytes": 103,
+    "exact_oracle": true,
+    "original_digest_matches": true
+  },
+  "original_checkpoint_preserved": true,
+  "source_capture": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 27,
+    "counts": {
+      "pending": 27
+    },
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "backend_quiescence_after_stop": "unverified; SDK transport ended only",
+  "human_accepted": false
+}

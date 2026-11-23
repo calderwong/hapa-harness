@@ -3,7 +3,7 @@
   "integration": "fixture",
   "scope": "supervisor/fixture boundaries only; canonical owner and backup gates not covered",
   "crashes": 100,
-  "duration_ms": 4777.847,
+  "duration_ms": 4902.5394590000005,
   "results": [
     {
       "iteration": 0,

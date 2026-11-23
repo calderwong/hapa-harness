@@ -39,13 +39,13 @@ export class Conversation {
    this.rt.j.capacity({events:100,bytes:2097152});
    conversation??={id:cid,kind,mount_id:mount.id,avatar_id:mount.avatar_id,created_at:Date.now()};if((conversation.kind??'chat')!==kind)fail('conversation_kind_conflict');this.rt.j.put('red-conversation',conversation);
    const turn={id:id('chat-turn'),run_id:id('pi-run'),kind,generation:1,conversation_id:cid,mount_id:mount.id,profile_id:input.profile_id,input:input.text,correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
-   this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,durable:true,canonical_sync:'pending'});
+   this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,durable:true,canonical_sync:'pending'});
    return {turn_id:turn.id,conversation_id:cid,state:'queued',admission_sequence:seq,canonical_sync:'pending',fixture:false,qualification:'experimental; not F01 or human accepted'};
   }));
  }
  stop(input){exact(input,['turn_id','request_id']);identifier(input.request_id);return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'chat-stop',...input}),()=>{
   const turn=this.inspect(input.turn_id);if(settled.has(turn.state))return {turn_id:turn.id,state:turn.state};
-  this.rt.j.capacity({control:true});turn.stop_requested=true;turn.state=this.active?.turnId===turn.id?'stopping':'stopped';this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_stop_fence',{state:turn.state});this.worker.stop(turn.run_id);return {turn_id:turn.id,state:turn.state,dispatch_fenced:true};
+  this.rt.j.capacity({control:true});turn.stop_requested=true;turn.state=this.active?.turnId===turn.id?'stopping':'stopped';this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_stop_fence',{state:turn.state});this.worker.stop(turn.run_id);if(turn.state==='stopped'&&turn.reservation_id)this.rt.j.release(turn.reservation_id);return {turn_id:turn.id,state:turn.state,dispatch_fenced:true};
  }));}
  resume(input){
   exact(input,['request_id','turn_id','text']);identifier(input.request_id);text(input.text,'text',8000);
@@ -57,7 +57,7 @@ export class Conversation {
    if(this.rt.j.all('chat-turn').filter(t=>!settled.has(t.state)).length>=8)fail('conversation_queue_full',undefined,503);
    this.rt.j.capacity({events:100,bytes:2097152});
    const turn={id:id('chat-turn'),run_id:id('pi-run'),kind:'worker',generation:(parent.generation??1)+1,conversation_id:parent.conversation_id,mount_id:parent.mount_id,profile_id:parent.profile_id,input:parent.input,correction:parent.correction,state:'queued',created_at:Date.now(),attempts:0,resume_parent:parent.id,resume_instruction:input.text};
-   parent.resume_successor=turn.id;this.rt.j.put('chat-turn',parent);this.rt.j.put('chat-turn',turn);
+   this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;parent.resume_successor=turn.id;this.rt.j.put('chat-turn',parent);this.rt.j.put('chat-turn',turn);
    const seq=this.event(turn,'native_resume_admitted',{parent_turn_id:parent.id,parent_run_id:parent.run_id,instruction:input.text,generation:turn.generation,canonical_sync:'pending'});
    return {turn_id:turn.id,parent_turn_id:parent.id,conversation_id:turn.conversation_id,state:turn.state,admission_sequence:seq,canonical_sync:'pending',fixture:false};
   }));
@@ -85,7 +85,7 @@ export class Conversation {
  }
  capture(runId,type,payload){
   const turn=this.rt.j.all('chat-turn').find(t=>t.run_id===runId);if(!turn)fail('native_turn_missing');
-  this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:1,bytes:131072});this.event(turn,`pi_${type}`,payload,{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:payload.native_session_id??null,author_kind:type==='message_end'&&payload.message?.role==='assistant'?'model':'host'});});
+  this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:1,bytes:131072,reservationId:turn.reservation_id??null});this.event(turn,`pi_${type}`,payload,{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:payload.native_session_id??null,author_kind:type==='message_end'&&payload.message?.role==='assistant'?'model':'host'});});
  }
  async tick(){
   if(this.active||this.closed)return;
@@ -105,7 +105,7 @@ export class Conversation {
    // Keep the exact effective context once, including source dependencies and
    // tokenizer/profile pins. Later wire receipts reference its message digest;
    // a digest alone would not preserve the actual model input for audit.
-   this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:12,bytes:1048576});captureInput((type,payload)=>this.event(current,type,payload),'conversation_context_compiled',context);});
+   this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:12,bytes:1048576,reservationId:current.reservation_id??null});captureInput((type,payload)=>this.event(current,type,payload),'conversation_context_compiled',context);});
    this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.policy_digest=context.policy_digest;this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:toolGrants});});
    const result=await this.worker.run({runId:current.run_id,generation:current.generation??1,...(current.resume_parent?{resumeFrom:this.inspect(current.resume_parent).run_id,resumeInstruction:current.resume_instruction}:{}),context,profile:this.config.profiles[current.profile_id],fileTools,...(fileTools?{source:this.config.worker.source,timeoutMs:this.config.worker.timeout_ms??120000}:{})});
    this.finish(this.inspect(turn.id),result);
@@ -122,6 +122,7 @@ export class Conversation {
    turn.backend_quiescence=result.backend_quiescence??'unverified';turn.execution_timeout_ms=result.execution_timeout_ms??null;
    if(['answered','worker-finished'].includes(turn.state))turn.response=result.body;
    this.rt.j.put('chat-turn',turn);
+   if(turn.reservation_id)this.rt.j.release(turn.reservation_id);
    this.event(turn,turn.state==='answered'?'conversation_answered':'conversation_settled',{turn_id:turn.id,conversation_id:turn.conversation_id,state:turn.state,body:turn.response??null,reason:turn.reason,content_acceptance:'not independently evaluated',canonical_sync:'pending'},{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:turn.native_session_id,author_kind:turn.state==='answered'?'model':'host'});
   });
  }

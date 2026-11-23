@@ -12,6 +12,7 @@ export class Journal {
    CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL,body TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS outbox(event_id TEXT PRIMARY KEY,destination TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,receipt TEXT);
    CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,digest TEXT NOT NULL,response TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL,events INTEGER NOT NULL,initial_bytes INTEGER NOT NULL,initial_events INTEGER NOT NULL,state TEXT NOT NULL);
    CREATE TRIGGER IF NOT EXISTS immutable_events_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'append-only events'); END;
    CREATE TRIGGER IF NOT EXISTS immutable_events_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'append-only events'); END;`);
  }
@@ -29,10 +30,26 @@ export class Journal {
   return {status:counts.held?'held':pending?'pending':total?'committed':'no_events',owner:'second-brain',pending_events:pending,counts,subscriber_acknowledgment:'not_dispatched'};
  }
  bytes(){let n=0; const visit=p=>{for(const e of readdirSync(p,{withFileTypes:true})){const f=join(p,e.name);if(e.isDirectory())visit(f);else if(e.isFile())n+=statSync(f).size;}};visit(this.root);return n;}
- capacity({events=16,bytes=131072,control=false}={}) {
+ reservations(){const r=this.db.prepare("SELECT coalesce(sum(bytes),0) bytes,coalesce(sum(events),0) events FROM reservations WHERE state='active'").get();return {bytes:Number(r.bytes),events:Number(r.events)};}
+ reserve(id,{bytes,events}){
+  if(!Number.isSafeInteger(bytes)||bytes<1||!Number.isSafeInteger(events)||events<1)fail('invalid_reservation');
+  const old=this.db.prepare('SELECT * FROM reservations WHERE id=?').get(id);
+  if(old){if(old.initial_bytes!==bytes||old.initial_events!==events)fail('reservation_conflict');return old;}
+  this.capacity({bytes:bytes+16384,events});
+  this.db.prepare("INSERT INTO reservations VALUES(?,?,?,?,?,'active')").run(id,bytes,events,bytes,events);return {id,bytes,events,state:'active'};
+ }
+ release(id){this.db.prepare("UPDATE reservations SET bytes=0,events=0,state='released' WHERE id=?").run(id);}
+ capacity({events=16,bytes=131072,control=false,reservationId=null}={}) {
   // 1 MiB / 128 events reserved for shutdown/control and reconciliation.
   const eventLimit=this.maxPending+(control?128:0), byteLimit=this.maxBytes+(control?1048576:0);
-  if(this.pending()+events>eventLimit || this.bytes()+bytes>byteLimit) fail('spool_full','Capture capacity exhausted; existing evidence retained.',503);
+  const reserved=this.reservations();
+  if(reservationId){
+   const lease=this.db.prepare("SELECT * FROM reservations WHERE id=? AND state='active'").get(reservationId);
+   if(!lease||lease.bytes<bytes||lease.events<events)fail('reservation_exhausted','The admitted capture allocation is exhausted.',503);
+   if(this.pending()+reserved.events>eventLimit||this.bytes()+reserved.bytes>byteLimit)fail('spool_full','Reserved capture space is unavailable; existing evidence retained.',503);
+   this.db.prepare('UPDATE reservations SET bytes=bytes-?,events=events-? WHERE id=?').run(bytes,events,reservationId);return;
+  }
+  if(this.pending()+reserved.events+events>eventLimit || this.bytes()+reserved.bytes+bytes>byteLimit) fail('spool_full','Capture capacity exhausted; existing evidence retained.',503);
  }
  append(event) {const r=this.db.prepare('INSERT INTO events(id,body) VALUES(?,?)').run(event.id,canonical(event));this.db.prepare("INSERT INTO outbox(event_id,destination) VALUES(?,'second-brain')").run(event.id);return Number(r.lastInsertRowid);}
  events(after=0,limit=200) { if(!Number.isSafeInteger(after)||after<0)fail('invalid_cursor');return this.db.prepare('SELECT seq,body FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(after,Math.min(200,Math.max(1,limit))).map(r=>({sequence:r.seq,...JSON.parse(r.body)})); }
