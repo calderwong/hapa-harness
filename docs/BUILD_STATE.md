@@ -27,18 +27,18 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Implement/qualify the actual optimizer reviewer/evaluator host, substantive
-   trigger scheduling, call/resource accounting and fresh linked second cohort.
+1. Implement/qualify the actual optimizer reviewer/evaluator host, complete model/resource
+   accounting and fresh linked second cohort.
    The independent stage engine is deployed; its default production host is absent.
    Do not mistake synthetic stage receipts or a second summary for T31.
 2. Continue real profile/benchmark, native hard-kill, ownership/restore and
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:cd7c3bc deployed on61237, PID64793/session57607. All12prior turns,
+Runtime milestone:c085f36 deployed on61237, PID66591/session26451. All12prior turns,
 5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
 optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push through9bd5c01 confirmed; cd7c3bc publication pending. The14complete
+Private push through29a20f2 confirmed; c085f36 publication pending. The14complete
 procedure/current-handoff pack measured49079prepared tokens within49152budget
 (49092total input), no inference.
 Changed handoffs require explicit host re-pinning before the next file task.
@@ -129,6 +129,22 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Tests use synthetic receipts and controlled time: no real improvement claimed.
   Production host, automatic reviews and promotion remain disabled; fresh linked
   second-cohort admission explicitly refuses until qualified.
+- Bounded optimizer controller c085f36 uses the existing supervisor timer only.
+  Durable64event scans exclude acknowledgments/optimizer output;3substantive
+  events or120s idle coalesce cheap reviews;60s Avatar debounce. Explicit IANA
+  off-peak window,5new turns/one failure and one global daily attempt govern
+  stronger host-qualified review. Failed/uncertain admission is not replayed.
+  Every dispatched host unit has durable intent/lease/settlement accounting;
+  unknown usage remains unknown. Foreground waits block dispatch; recent activity
+  constrains leases by conservative6s rolling-minute wall occupancy. Unknown
+  settlement holds indefinitely; backend GPU preemption remains unqualified.
+  Faults latch rather than retrying on each tick. API/UI expose controller/accounting.
+ 68tests passed28.762s,0skips; actual disposable supervisor start/read/close
+  qualified one scheduled synthetic call, closed listener and no calls after
+  close. No model/owner write/new window. Live status is disabled/no qualified
+  host; real model costs, F06/T31 and accepted-task amortization remain unproved.
+  Evidence:`optimizer-controller-runtime-tests.txt`, `optimizer-controller-lifecycle.json`,
+  `optimizer-controller-deployment.json`. All prior turns/tasks/artifact preserved.
 - Source packaging includes provenance, Hapa/upstream links and5exact notices,
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
@@ -167,7 +183,7 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current61
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current68
   passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
