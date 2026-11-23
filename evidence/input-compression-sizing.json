@@ -1,0 +1,19 @@
+{
+  "scope": "two retained actual Mini contexts; no model call or source rewrite; not worst-case cohort forecast",
+  "rows": [
+    {
+      "digest": "91d2f79ca2610f1c7fb31bc25dba0e097f6faa00bd938886a6cd403d467108f2",
+      "raw_bytes": 35973,
+      "compressed_bytes": 10614,
+      "base64_bytes": 14152,
+      "lossless": true
+    },
+    {
+      "digest": "1e968624b6caf5cdf4e49d70d4daeca0c7be2aa912656d30c47562b58c441f8b",
+      "raw_bytes": 35972,
+      "compressed_bytes": 10612,
+      "base64_bytes": 14152,
+      "lossless": true
+    }
+  ]
+}

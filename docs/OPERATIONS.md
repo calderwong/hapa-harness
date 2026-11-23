@@ -84,6 +84,17 @@ large-body readback, legacy retry and corrupt-reference hold; existing repeated
 SIGKILL acknowledgment-loss coverage also passed. This avoids future duplication,
 not old-data reclamation or proof that the full optimizer cohort fits its caps.
 
+New effective-input captures use lossless gzip only when it saves at least128B.
+Exact canonical UTF8 length/hash and encoded length/hash accompany bounded chunks;
+restore validates both and limits expansion to the declared≤512KiB input size.
+Credential refusal runs before encoding. Legacy raw base64 remains readable;
+retained sources are not rewritten. No child, model call or dependency is added.
+Two retained real Mini contexts35973/35972B compress to10614/10612B before base64;
+this is a sample, not a workload maximum.94runtime tests passed22.633s,0skips;
+one additional disposable real-owner test passed1.179s for canonical compressed
+readback through compact intents. Initial targeted conversation tests hit sandbox
+loopback EPERM; the permitted full suite passed. Evidence:input-compression-*.
+
 Integration proof uses the actual owner CLI with disposable owner-schema DBs,
 not the live corpus or a fake owner response. Four serial tests; peak scratch
 32MiB including journal/WAL/DB/config, forecast<20s total. Parent Node -> one

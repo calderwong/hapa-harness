@@ -10,6 +10,7 @@ import {CaptureOwner} from '../src/capture-owner.mjs';
 import {CaptureSync} from '../src/capture-sync.mjs';
 import {Application} from '../src/application.mjs';
 import {Runtime} from '../src/runtime.mjs';
+import {captureInput,restoreInput} from '../src/input-capture.mjs';
 const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/harness_capture.py';
 const here=fileURLToPath(new URL('.',import.meta.url));
 async function child(executable,args){
@@ -66,6 +67,14 @@ test('capture intent references one immutable source body and supports legacy pr
  assert.equal((await new CaptureSync(j,owner).step()).status,'committed');assert.equal((await owner.call('read',{operation_id:'capture-large-ref'})).event_json,body);
  add(j,'capture-legacy-body');await interrupted.step();const legacy=j.get('capture-request','capture-legacy-body');delete legacy.source;legacy.request.event_json=j.db.prepare('SELECT body FROM events WHERE id=?').get(legacy.id).body;j.transaction(()=>j.put('capture-request',legacy));
  assert.equal((await new CaptureSync(j,owner).step()).status,'committed');assert.deepEqual(j.get('capture-request',legacy.id),legacy);
+});
+
+test('real owner preserves compressed input bytes through compact intents and canonical readback',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});
+ const value={messages:[{role:'user',content:'Exact required source 🐉 '.repeat(4000)}]},emitted=[];
+ j.transaction(()=>captureInput((type,payload)=>{const event={id:'compressed-'+emitted.length,type,payload,provenance:{owner_namespace:'fixture-namespace-red',acting_avatar:'fixture-avatar-red'}};j.append(event);emitted.push(event);},'context',value));
+ const sync=new CaptureSync(j,owner),read=[];for(const event of emitted){assert.equal((await sync.step()).status,'committed');const source=await owner.call('read',{operation_id:event.id});read.push(JSON.parse(source.event_json));assert.equal(j.get('capture-request',event.id).request.event_json,undefined);}
+ const manifest=read.find(e=>e.type==='context').payload;assert.equal(manifest.compression,'gzip');assert.deepEqual(restoreInput(manifest,read.filter(e=>e.type==='context_chunk').map(e=>e.payload)),value);assert.equal((await sync.step()).status,'caught_up');
 });
 
 test('a corrupted capture source reference holds before append and never silently rewrites its intent',{skip:!existsSync(ownerScript)},async t=>{

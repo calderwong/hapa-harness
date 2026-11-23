@@ -96,6 +96,14 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Lossless bounded effective-input compression is source-built, not deployed.
+  Exact original and encoded hashes/lengths, bounded expansion, old-format read
+  support and credential refusal before encoding. Two retained real Mini inputs
+  ~36KiB each encode as~10.6KiB gzip each.94tests pass22.633s plus one additional
+  real-owner disposable canonical-readback test1.179s; no new model call. This
+  lowers future capture size, not retained history or full-cohort requirements.
+  `input-compression-{sizing,runtime-tests,owner-tests}`. Forecast must still count
+  every ordinary canary call and owner's event/receipt overhead within32MiB.
 - Optimizer policyv2 storage settlement source-built, not deployed.92tests
   passed22.652s,0skips. Synthetic80units/1600source events retain all history
   through two restarts; acknowledged occupancy can be reused, unknown calls and

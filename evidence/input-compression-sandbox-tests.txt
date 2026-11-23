@@ -1,0 +1,44 @@
+(node:86890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (5.598875ms)
+✖ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (2.871625ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (12.613333ms)
+✔ large effective input survives UTF8 chunk boundaries; missing, changed and excessive input refuses (6.026625ms)
+✔ legacy uncompressed multi-chunk source remains readable and compressed high-entropy input preserves every byte (10.727333ms)
+✔ compressed corruption, expansion beyond declared bounds and credentials refuse before use (0.961417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.449958
+
+✖ failing tests:
+
+test at test/conversation.test.mjs:6:1
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (5.598875ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/conversation.test.mjs:32:1
+✖ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (2.871625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
