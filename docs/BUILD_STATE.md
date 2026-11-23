@@ -103,17 +103,18 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
-- Independent corpus preparation: one actual owner inventory read1075current
-  records in270four-record pages/36.394s, unchanged Avatar head1086. One private
-  ≤1MiB short-field draft lives in source worktree`work/release-corpus-candidates.json`.
-  Its1500-field cap biased it toward song/Tarot data; this is NOT the frozen
-  200-case independent workload. Preserve lore classification and source hashes.
-  Initial20-record page hit512KiB owner output bound; smaller pages plus durable
-  cursor resolved transport without raising limits. No model/canonical write.
-  Next inspect semantic entity/family grouping and correct prefix-selection bias
-  before selecting independent cohorts; do not rename field counts as tasks.
-  Evidence:`corpus-candidate-inventory.json`. Helper`prepare-corpus-candidates.mjs`
-  returns the retained complete inventory; don't blindly rerun it.
+- Independent corpus preparation: actual owner inventory read1075current records
+  at unchanged Avatar head1086. Initial20-record page hit512KiB output bound;
+  four-record pages with durable cursor resolved it. The first1500-field prefix
+  was song/Tarot-heavy and remains private as`work/release-corpus-candidates-prefix.json`.
+  Revised section-balanced draft`work/release-corpus-candidates.json` retains299
+  short fields across24source sections;270pages/36.746s. Both drafts plus commit
+  overlap are capped2MiB; no full source-body mirror, model call or canonical write.
+  This is NOT the independent200-case release corpus. Next group semantically
+  related entities/facts and author distinct source-backed tasks; preserve lore
+  labels and prevent partition leakage. Current complete helper returns retained
+  data; do not reread the owner without a new missing fact. Evidence:
+  `corpus-candidate-{inventory,balanced}.json`. Raw values stay private/unpushed.
 - Native host composition is source-built, not deployed. Exact local reviewer
   qualification and canonically committed ordinary evidence must match the frozen
   proposal partition. Complete reviewer/evaluator capture and reservation IDs

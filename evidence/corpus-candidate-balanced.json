@@ -1,0 +1,52 @@
+{
+  "schema": "hapa.corpus-candidate-inventory/v1",
+  "integration": "actual owner read only",
+  "source": {
+    "scope": "short structured lore fields; candidate inventory only, not independent accepted/frozen corpus",
+    "complete": true,
+    "records": 1075,
+    "pages": 270,
+    "elapsed_ms": 36746,
+    "fields": 299,
+    "families": {
+      "mind:personaAnchor": 4,
+      "mind:soulSeed": 5,
+      "mind:soulSeedContext": 10,
+      "mind:blackHorizonContext": 3,
+      "mind:consciousnessContext": 9,
+      "mind:dearPapaSongContext": 20,
+      "mind:gardenNodeAssignment": 7,
+      "mind:shipCrewAssignment": 4,
+      "mind:protocolCardLoadout": 20,
+      "mind:skillCardLoadout": 18,
+      "mind:tarotCardDeck": 20,
+      "mind:placementBackstorySeed": 2,
+      "mind:selfKnowledge": 20,
+      "mind:relationships": 20,
+      "mind:contextMap": 20,
+      "mind:memoryLedger": 20,
+      "mind:phraseCards": 20,
+      "mind:journal": 20,
+      "mind:genesisRuns": 11,
+      "mind:canonicalChoices": 20,
+      "mind:storySpine": 9,
+      "mind:voiceGuide": 6,
+      "mind:weeklyJournalVoiceGuide": 1,
+      "mind:annualSceneBeats": 10
+    },
+    "watermark": {
+      "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+      "sequence": 1086
+    },
+    "reason": "inventory_complete",
+    "selection": "at most20short scalar fields per root source section; inventory only",
+    "parent_draft_sha256": "b73367f6d236967c3723a4a7fa7714545e1c41395dc229d6e0ce3d1b3f42564d",
+    "omitted_field_count": null
+  },
+  "private_draft_bytes": 167118,
+  "retained_parent_bytes": 868323,
+  "aggregate_limit_including_commit_overlap": 2097152,
+  "acceptance": "balanced source inventory only; semantic family grouping and independent task authoring/freeze remain",
+  "model_calls": 0,
+  "canonical_writes": 0
+}
