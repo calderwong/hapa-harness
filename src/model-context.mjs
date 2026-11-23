@@ -34,18 +34,24 @@ export class ModelContext {
   if(!Array.isArray(skillIds)||skillIds.length>4||new Set(skillIds).size!==skillIds.length)fail('skill_selection_bound');
   if(skillIds.length&&!this.skills)fail('skill_mount_unconfigured');
   const skills=skillIds.length?this.skills.mount(mount.avatar_id,skillIds):null;
-  const mandatory=owner.mandatory_records.map(sourceRecord),candidates=owner.records.map(sourceRecord);
+  const shared=owner.shared_contexts??[];
+  if(!Array.isArray(shared)||shared.length>2)fail('shared_context_bound');
+  const namespaces=new Set([mount.namespace_id]);
+  for(const page of shared){if(!page.namespace?.namespace_id||namespaces.has(page.namespace.namespace_id)||page.namespace.trust_domain_id!==owner.namespace.trust_domain_id||page.access_policy.digest!==owner.access_policy.digest||page.access_policy.view.mode!=='author')fail('shared_context_policy_mismatch');namespaces.add(page.namespace.namespace_id);}
+  const sharedRecord=(r,page)=>{if(r.namespace_id!==page.namespace.namespace_id||r.owner_avatar_id!==page.namespace.owner_avatar_id)fail('shared_record_identity_mismatch');return {...sourceRecord(r),id:'shared:'+hash({namespace:r.namespace_id,record:r.record_id}),record_id:r.record_id,namespace_id:r.namespace_id,source_related_records:r.related_records,related_records:(r.related_records??[]).map(record=>'shared:'+hash({namespace:r.namespace_id,record})),relationship:'shared source; not the acting Avatar’s experience or write authority'};};
+  const mandatory=[...owner.mandatory_records.map(sourceRecord),...shared.flatMap(p=>p.mandatory_records.map(r=>sharedRecord(r,p)))],candidates=[...owner.records.map(sourceRecord),...shared.flatMap(p=>p.records.map(r=>sharedRecord(r,p)))];
+  const sharedSources=shared.map(p=>({namespace_id:p.namespace.namespace_id,owner_avatar_id:p.namespace.owner_avatar_id,owner_revision:p.owner_revision,source_watermark:p.source_watermark,policy_digest:p.access_policy.digest,omissions:p.omissions,external_source_freshness:p.external_source_freshness}));
   const envelope={avatar_id:mount.avatar_id,identity:mount.identity,namespace:mount.namespace_id,actor_instance:mount.actor_instance,
    owner_revision:owner.owner_revision,policy_digest:owner.access_policy.digest,source_watermark:owner.source_watermark,
-   correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:skills?.metadata??[],tools:toolGrants,external_source_freshness:owner.external_source_freshness};
+   ...(sharedSources.length?{shared_sources:sharedSources}:{}),correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:skills?.metadata??[],tools:toolGrants,external_source_freshness:owner.external_source_freshness};
   const policy=toolGrants.length?CONTEXT_POLICY.replace('No tools or remote export are granted by this context.','Only the explicitly enumerated host tools are granted for this task. No shell, arbitrary path, network, plugin or remote export authority is granted.'):CONTEXT_POLICY;
   assertSecretFree({envelope,candidates,request,policy,instructions:skills?.documents??[]});
   const input=JSON.stringify({profile,artifact_directory:binding.artifactDirectory,envelope,candidates,request,policy,instructions:skills?.documents??[]});
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
   const result=await this.invoke(input);const selected=new Set(result.selected_ids);const records=[...mandatory,...candidates.filter(r=>selected.has(r.id))];
   return {...result,namespace_id:mount.namespace_id,owner_revision:owner.owner_revision,source_watermark:owner.source_watermark,policy_digest:owner.access_policy.digest,
-     retrieval_query:owner.retrieval_query??null,owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
-     dependencies:records.map(r=>({id:r.id,revision:r.revision,digest:r.digest})),
+     ...(sharedSources.length?{shared_sources:sharedSources}:{}),retrieval_query:owner.retrieval_query??null,owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
+     dependencies:records.map(r=>({id:r.id,revision:r.revision,digest:r.digest,...(r.namespace_id?{namespace_id:r.namespace_id,record_id:r.record_id,owner_avatar_id:r.owner_avatar_id}:{})})),
      cache_fingerprint:hash({profile:hash(profile),policy:owner.access_policy.digest,watermark:owner.source_watermark,request:hash(request),correction,context:result.messages_digest}),
      execution:'not authorized by context compilation',skills_status:skills?'complete pinned text mounted; execution qualification separate':'none selected',skill_mount_digest:skills?.digest??null};
 

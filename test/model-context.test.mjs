@@ -18,6 +18,14 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  await assert.rejects(compiler.compile({...args,owner:{...owner,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
  const changed=await compiler.compile({...args,owner:{...owner,records:[],owner_revision:{sequence:2,digest:'head2'},source_watermark:{sequence:2,digest:'head2'}}});
  assert.notEqual(changed.cache_fingerprint,result.cache_fingerprint);
+ const sharedRecord={...record('small','Blue’s cobalt comet observation.'),namespace_id:'fixture:blue',owner_avatar_id:'fixture-blue',authored_by:{kind:'avatar',id:'fixture-blue'}};
+ const sharedPage={...owner,namespace:{owner_avatar_id:'fixture-blue',namespace_id:'fixture:blue'},mandatory_records:[],records:[sharedRecord],owner_revision:{sequence:5,digest:'blue5'},source_watermark:{sequence:5,digest:'blue5'}};
+ const sharedResult=await compiler.compile({...args,owner:{...owner,shared_contexts:[sharedPage]}});
+ assert(sharedResult.messages[0].content.includes('Blue’s cobalt comet'));assert(sharedResult.messages[0].content.includes('not the acting Avatar'));
+ assert(sharedResult.dependencies.some(r=>r.id==='small'));const foreign=sharedResult.dependencies.find(r=>r.namespace_id==='fixture:blue');assert(foreign);assert.notEqual(foreign.id,'small');assert.equal(foreign.owner_avatar_id,'fixture-blue');
+ assert.equal(sharedResult.shared_sources[0].source_watermark.sequence,5);assert.notEqual(sharedResult.cache_fingerprint,result.cache_fingerprint);
+ await assert.rejects(compiler.compile({...args,owner:{...owner,shared_contexts:[{...sharedPage,access_policy:{...sharedPage.access_policy,digest:'different-policy'}}]}}),{code:'shared_context_policy_mismatch'});
+ await assert.rejects(compiler.compile({...args,owner:{...owner,shared_contexts:[{...sharedPage,records:[{...sharedRecord,owner_avatar_id:'fixture-red'}]}]}}),{code:'shared_record_identity_mismatch'});
  const body='REQUIRED PROCEDURE: keep a changed file reversible and report its verification separately from acceptance.';
  compiler.skills={mount:(avatar,ids)=>{assert.equal(avatar,'fixture-red');assert.deepEqual(ids,['fixture-procedure']);return {metadata:[{id:ids[0],execution_grants:[]}],documents:[{id:ids[0],revision:'fixture-v1',body}],digest:'fixture-mount-v1'};}};
  const skilled=await compiler.compile({...args,skillIds:['fixture-procedure']});

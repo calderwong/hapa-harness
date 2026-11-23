@@ -201,3 +201,14 @@ background process or retry is created. Available token usage and exclusion kind
 survive; raw excluded content and partial token deltas are not forwarded to Pi.
 Secret detection is explicitly incomplete for arbitrary unlabelled values. This
 does not replace access controls, independent restore or the open hard-kill gate.
+
+Shared retrieval remains on the existing owner transport: one owned context plus
+at most two explicitly selected shared contexts, serial child commands, maximum
+one child at a time, each with the existing15s/750ms termination controls. Native
+authority checks revisit at most those three namespace heads; no recursive
+retrieval, fleet launch, background service or grant expansion. Each owner reply
+retains the existing512KiB transport cap; combined compiler input remains1MiB
+and existing exact-token limits still apply. Namespace and record pages are20
+by default and at most50 per owner call; subsequent pages require an explicit
+request. Source bodies are not copied into inspection events. Compiled native
+input uses the existing reserved capture allocation; no media/owner backup copies.

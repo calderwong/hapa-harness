@@ -702,3 +702,26 @@ Legacy events stayunchanged and their missing build evidence staysunknown.
 Realowner disposable test passed across changed capture binding; nine targeted
 tests passed5.124s. Full52-test runtime suite passed21.955s. Next deploy,
 then continue owned/shared context and adaptive conversation/profile outcomes.
+
+## Shared memory through the production feature spine — 2026-11-23
+
+9110c4d deployedPID50379/session98925 and privately pushed; all9turns/5tasks and
+successfulartifact preserved. Source manifest is startup-frozen and older pending
+source staysunchanged. Evidence:build-provenance-deployment.json.
+
+Implemented owner-filtered namespace discovery and paginated reads across UI,
+API and CLI; up to2explicit shared sources now flow into context/chat/nativework.
+Shared owner/author/record IDs and policy/watermarks survive compilation; source
+IDs are namespace-qualified to avoid collisions. Required shared corrections are
+mandatory. Every native authority check and artifact readback fences changes to
+shared policy/source heads. Shared reads grant neither write authority nor personal
+experience. Participant context remains refused pending role/game qualification.
+
+Read-only live discovery found exactlyavatar:red-reaper under the existing grant;
+there is no liveBlue/other namespace to substitute. No binding grant was expanded,
+no namespace provisioned and no owner memory edited. Actualowner disposable fixture
+now verifies sharedBlue source visibility, hiddenprivate exclusion, unchangedRed
+write scope, revocation, and API parity. Targeted4tests passed2.477s. Full52-test coherent
+suite passed24.066s. Next deploy, inspect actual namespaceUI, then continue
+adaptive conversation/profile/optimizer outcomes. hh009 remainsopen for complete
+live owned/shared qualification; gameowner clarification stillpending.

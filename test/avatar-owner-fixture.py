@@ -25,3 +25,12 @@ config={'python':'/usr/bin/python3','script':str(script),'accessFile':str(access
         'namespaceId':'avatar:red-reaper','principalId':'fixture-host','integration':'disposable-owner',
         'avatarId':'red-reaper','builderUrl':url,'builderOffset':0}
 service=root/'service.json';service.write_text(json.dumps(config));service.chmod(0o600)
+
+# A second, disposable namespace owned by its own fixture actor. Red's binding
+# remains unchanged; default shared reads never grant Blue write authority.
+blue=json.loads(json.dumps(binding));blue['acting_avatar_id']='fixture-blue';blue['write_avatar_ids']=['fixture-blue']
+owner.run('provision',{'namespace_id':'avatar:fixture-blue','avatar_id':'fixture-blue','operation_id':'blue-provision','sources':[{'owner':'fixture-builder','id':'fixture-blue','revision':'1'}],'reason':'Disposable cross-Avatar fixture'},blue,db,True)
+head={'sequence':0,'digest':None}
+for rid,shared,body in [('blue-public',True,'Blue observed a cobalt comet.'),('blue-private',False,'PRIVATE BLUE OBSERVATION')]:
+    result=owner.run('append',{'namespace_id':'avatar:fixture-blue','operation_id':'append-'+rid,'expected_sequence':head['sequence'],'expected_digest':head['digest'],'record_id':rid,'change_type':'append','classification':'observation','content':{'text':body},'sources':[{'owner':'fixture','id':rid,'revision':'1'}],'reason':'Fixture shared/private separation','related_records':[],'visibility':{'shared':shared,'excluded_avatar_ids':[],'project_id':None,'match_id':None,'allowed_roles':[]},'occurred_at':None,'task_id':None,'run_id':None,'turn_id':None,'parent_event_ids':[],'about_entity_ids':[],'for_principal_ids':[],'claimed_author':None},blue,db,True)
+    head=result['head']

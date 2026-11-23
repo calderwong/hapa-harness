@@ -1,0 +1,14 @@
+(node:50952) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (1836.565959ms)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (518.639667ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (90.052542ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (7.963666ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2476.68325

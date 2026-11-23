@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';import {createServer} from 'node:http';
-import {mkdtempSync,rmSync,existsSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
+import {mkdtempSync,rmSync,existsSync,readFileSync,writeFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
 import {AvatarOwner} from '../src/avatar-owner.mjs';import {startServer} from '../src/server.mjs';
 const script=process.env.HAPA_AVATAR_MEMORY_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/avatar_memory.py';
 test('exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity',{skip:!existsSync(script)},async t=>{
@@ -23,6 +23,12 @@ test('exact mount: real namespace owner CLI, bounded fixture Builder, API parity
  const first=await call('/v1/harness/mounts',{avatar_id:'red-reaper'});assert.equal(first.status,200);assert.equal(first.body.fixture,false);assert.equal(first.body.pack.owner_revision.sequence,0);assert.deepEqual(first.body.pack.source_records,[]);assert.equal(first.body.pack.identity.avatar_id,'red-reaper');
  const second=await call('/v1/harness/mounts',{avatar_id:'red-reaper'});assert.notEqual(second.body.actor_instance,first.body.actor_instance);
  const memory=await call('/v1/harness/avatar-memory',{mount_id:first.body.id});assert.equal(memory.status,200);assert.equal(memory.body.namespace.namespace_id,'avatar:red-reaper');
+ const namespaces=await call('/v1/harness/memory-namespaces',{mount_id:first.body.id});assert.equal(namespaces.status,200);assert.equal(namespaces.body.namespaces.length,2);assert.equal(namespaces.body.write_authority_granted,false);
+ const shared=await call('/v1/harness/shared-memory',{mount_id:first.body.id,namespace_id:'avatar:fixture-blue'});assert.equal(shared.status,200);assert.equal(shared.body.records.length,1);assert.equal(shared.body.records[0].owner_avatar_id,'fixture-blue');assert.equal(shared.body.records[0].authored_by.id,'fixture-blue');assert(!JSON.stringify(shared.body).includes('PRIVATE BLUE OBSERVATION'));
+ const contextual=await owner.context('cobalt comet',50,['avatar:fixture-blue']);assert.equal(contextual.shared_contexts[0].records.length,1);assert.equal(contextual.shared_contexts[0].records[0].record_id,'blue-public');
+ const access=join(root,'access.json'),original=readFileSync(access,'utf8'),revoked=JSON.parse(original);revoked.excluded_namespace_ids=['avatar:fixture-blue'];writeFileSync(access,JSON.stringify(revoked));
+ await assert.rejects(owner.sharedPage('avatar:fixture-blue'),{code:'namespace_access_denied'});assert.equal((await owner.discover()).namespaces.length,1);
+ const stale=await call('/v1/harness/shared-memory',{mount_id:first.body.id,namespace_id:'avatar:fixture-blue'});assert.equal(stale.body.error,'policy_changed');writeFileSync(access,original);
  const task=await call('/v1/harness/turns',{request_id:'real-no-fixture',mount_id:first.body.id,text:'Do work'});assert.equal(task.body.error,'real_execution_unqualified');assert.equal(app.rt.j.all('task').length,0);
  assert.equal(app.rt.j.events()[0].provenance.acting_avatar,'red-reaper');assert.match(app.rt.j.events()[0].provenance.authority,/owner-policy:/);
  assert(!JSON.stringify(app.rt.j.all('mount')).includes('source_records'));

@@ -212,3 +212,20 @@ messages before Pi persists them or invokes tools; token deltas are not forwarde
 Excluded output leaves metadata and available usage, never the credential body.
 Arbitrary unlabelled secrets remain unqualified. Existing source memories are not
 rewritten by this boundary; a credential-bearing required context refuses.
+
+## Shared memory
+
+Use **Discover namespaces** to list only the namespaces visible through Red's
+current Second Brain policy, then **Read permitted records** to inspect a page.
+Select up to two other namespaces as sources for the next context build, chat,
+or native file task. Shared records retain their owner, author, source IDs and
+revisions; they confer no write authority or personal experience on Red.
+
+API/CLI operations `memory-namespaces` and `shared-memory` take `mount_id` and
+respect the owner's pagination. Context/chat/native-task accept optional
+`shared_namespace_ids`. Policy and each shared source watermark are checked
+again before native effects/presentation and artifact readback. Required shared
+corrections remain mandatory; oversized required context refuses. Participant
+model context remains unqualified, so this does not enable game knowledge access.
+The current live binding exposes only Red's namespace; cross-Avatar qualification
+uses a disposable real-owner fixture until another real namespace is available.

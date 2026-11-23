@@ -28,11 +28,17 @@ export class AvatarOwner extends OwnerCommandTransport {
   return result;
  }
  async mount(avatarId){const identity=await this.identity(avatarId);const memory=await this.page();return {identity,memory};}
- async context(query,limit=50){
+ async discover(after='',limit=20){return this.call('discover',{after,limit});}
+ async sharedPage(namespaceId,after=0,limit=20){identifier(namespaceId);return this.call('query',{namespace_id:namespaceId,after_sequence:after,limit});}
+ async context(query,limit=50,sharedNamespaces=[]){
+  if(!Array.isArray(sharedNamespaces)||sharedNamespaces.length>2||new Set(sharedNamespaces).size!==sharedNamespaces.length||sharedNamespaces.includes(this.config.namespaceId))fail('shared_namespace_selection_invalid');
+  sharedNamespaces.forEach(identifier);
   // Owner retrieval accepts single-line search text. Preserve the complete task
   // independently in the compiler/journal; only whitespace differs for search.
   const search=typeof query==='string'?query.replace(/[\r\n\t]/g,' '):query;
   const result=await this.call('context',{namespace_id:this.config.namespaceId,query:search,limit});
-  return {...result,retrieval_query:{transform:'line-whitespace-to-space/v1',original_digest:hash(query),search_digest:hash(search),truncated:false}};
+  const shared=[];
+  for(const namespaceId of sharedNamespaces){const page=await this.call('context',{namespace_id:namespaceId,query:search,limit});if(page.namespace?.namespace_id!==namespaceId||page.access_policy.digest!==result.access_policy.digest)fail('shared_policy_changed',undefined,409);shared.push(page);}
+  return {...result,...(shared.length?{shared_contexts:shared}:{}),retrieval_query:{transform:'line-whitespace-to-space/v1',original_digest:hash(query),search_digest:hash(search),truncated:false}};
  }
 }
