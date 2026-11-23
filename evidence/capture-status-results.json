@@ -1,0 +1,50 @@
+{
+  "old_pid": 24777,
+  "pid": 31187,
+  "conversation_turns": [
+    {
+      "id": "chat-turn-7cc68673-419d-4a4b-aaf1-90f87bc31005",
+      "state": "answered",
+      "response_digest": "7205556447f16a2c9080e438f3a2259fd9bdef52c130e0d5578f6ad97df92802",
+      "sync": {
+        "status": "committed",
+        "owner": "second-brain",
+        "pending_events": 0,
+        "counts": {
+          "acknowledged": 9
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      }
+    },
+    {
+      "id": "chat-turn-712e0212-fb1e-4a1b-a274-29f25ef649e2",
+      "state": "answered",
+      "response_digest": "88427dedf3d90b635241a0dfb963e016cf1825dde679a39927e626c8e32b452a",
+      "sync": {
+        "status": "committed",
+        "owner": "second-brain",
+        "pending_events": 0,
+        "counts": {
+          "acknowledged": 9
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      }
+    },
+    {
+      "id": "chat-turn-9975c27a-0766-44a3-8ce6-797068211082",
+      "state": "stopped",
+      "response_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sync": {
+        "status": "committed",
+        "owner": "second-brain",
+        "pending_events": 0,
+        "counts": {
+          "acknowledged": 10
+        },
+        "subscriber_acknowledgment": "not_dispatched"
+      }
+    }
+  ],
+  "fixture_tasks_preserved": true,
+  "verification": "real existing turns; no new model calls or recapture"
+}

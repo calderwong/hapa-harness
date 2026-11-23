@@ -10,8 +10,8 @@ CLI and UI show canonical owner head1086, with semantic contents preserved.
 Exact tokenizer envelopes and persistent native Pi conversations work on the
 installed Nano/Mini profiles; model handoff and Stop were verified live. hh-009
 remains active for the full skill/tool mount; hh-011/012 still need full production
-qualification and benchmarks. Next fix the known native terminal-capture failure
-path and turn-scoped Sync display, then qualify the real tool envelope and skills.
+qualification and benchmarks. Native terminal-capture preservation and turn-scoped
+Sync display are now deployed. Next qualify the real tool envelope and skills.
 Bionic remains unsupported at its installed version;
 the specification permits an explicitly qualified local native alternative.
 
@@ -487,3 +487,15 @@ installed SDK tool/Stop/replay behavior, injected terminal-capture and cleanup
 failures, conversation restart history and scoped Sync counts. The intermediate
 sandbox loopback EPERM run is retained separately; the scoped allowed rerun
 passed. No unchanged broad acceptance suite or model benchmark was rerun.
+
+Deployment of native fix e9c82aa: original supervisor24777 was confirmed idle;
+SIGTERM was requested and exec reported143 (not proof of graceful cleanup). The
+same durable state/URL reopened as PID31187, session28617. All three real turns
+(two answered, one stopped), response digests and five fixture tasks matched
+the pre-deployment baseline. All real turn source captures are committed with
+zero pending events; unrelated fixture captures remain pending. Browser reload
+showed “stopped · source capture committed · experimental profile” and five
+retained tasks. No new model call or recapture was used. Capture binding now
+attributes future records to e9c82aa/epochv3; immutable prior receipts remain.
+Evidence: evidence/capture-status-results.json. Existing recovery generation
+was reused; no schema migration or additional full backup.
