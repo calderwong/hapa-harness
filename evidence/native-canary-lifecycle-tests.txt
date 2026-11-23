@@ -1,0 +1,19 @@
+✔ ordinary canary result survives two journal reopens without replay; incomplete input stays held (85.583625ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (184.118166ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (63.074542ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (71.26125ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (62.733666ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (64.260958ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (455.825584ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (430.3465ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (6.467667ms)
+(node:96576) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1455.415792

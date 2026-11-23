@@ -36,9 +36,8 @@ historical context without deleting source evidence or canonical memories.
    latency/F01, and independent performance/quality acceptance remains open.
    Model availability UI/API/CLI is deployed and inspected (84tests, actual4GET
    readback); no model was invoked or loaded by availability verification.
-2. Native reviewer/evaluator host composition is source-built and fixture-tested;
-   production enablement, independent corpus and canary traffic adapter remain.
-   Native canary receipts explicitly refuse until that path is implemented.
+2. Native reviewer/evaluator and paced frozen canary traffic are source-built;
+   production enablement, independent corpus and full workload admission remain.
    Storage settlement is deployed: settled units
    account physical root high-water growth and pending-source occupancy; unknown
    calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
@@ -52,7 +51,7 @@ historical context without deleting source evidence or canonical memories.
    1024pending-slot job reserve, before ordinary canary traffic/stage/reviewer evidence.
    Existing byte charges likewise need a full forecast under128MiB job/256MiB
    shared ceilings. No silent quota increase. Then freeze a substantive independent
-   release corpus, wire actual host/canary and full resource/amortization accounting.
+   release corpus, qualify the actual host/canary and full cost accounting.
    The real identity pair qualifies transport/grading only; it had identical7492
    input tokens in both lanes, so different timings are not candidate improvement.
    Generated unit cases and this one pair cannot substitute for F06/T31.
@@ -67,21 +66,12 @@ Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
 automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
-a10c21b is confirmed; compression/accounting changes are being published.
-At the priorcd7c3bc milestone,14complete
-procedures measured49079prepared tokens within49152budget (49092total input),
-no inference. Later handoff/source edits are re-pinned; that prior count is not
-a fresh measurement of the current pack.
+a43b0d8 is confirmed; current canary changes are being published.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
 task is active. This refresh is deployed; all61tests passed in29.667s with0skips. See deployment/context evidence rather than assuming that
 an older PID or documentation revision is current after later service changes.
-
-Routing delta:36events/436620source bytes committed in14.877s, oneattempt, exact
-canonical body readback4.820s. Capturehead191→227; all12turns have0pending source
-at this milestone,48unrelated fixture/unassigned events untouched. Evidence:
-`routing-source-commitment.json`. No Overwind dispatch or independent-backup claim.
 
 Native manifest and Wiki source are registered through the existing Second Brain
 owner. Exact native check and3document catalog readback passed. Node identity is
@@ -126,8 +116,22 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   against actual source/policy to close the refresh→retrieval race.99final tests
   pass with0skips (see native-host-final-runtime-tests.txt); all model/owner data
   in these new host tests are synthetic, no real model call or promotion.
-  Native canary transport and stronger linked review intentionally remain
+  Native canary implementation is described below; stronger linked review remains
   unqualified. Corpus preparation can continue within existing resource limits.
+- Native frozen canary traffic is source-built, not deployed or live-qualified.
+  One explicit step runs the next immutable case; host hashing assigns10% to
+  paired candidate/control evaluation, remaining tasks use baseline only. Every
+  attempted task stays in the denominator; controls add calls, not accepted tasks.
+  All settled token receipts persist; unknown native calls keep allocation and
+  hold without replay. Cursor/result/account commit atomically; concurrent steps
+  cannot pass async owner refresh together. Pacing spans at least1hour; insufficient
+  frozen samples/lease refuse before dispatch. Native test canary does not change
+  ordinary user settings before promotion. API/UI accepts job ID, never scores.
+  107tests pass24.415s,0skips. Synthetic tests cover ordering, forged receipts, wrong answers,
+  invariant rollback, storage failure, two journal reopens, unknown settlement,
+  pacing and lease refusal. See`native-canary-*-tests.txt`; no model call, live
+  promotion, full cost/amortization or F06 completion is claimed. Next freeze the
+  substantive corpus and obtain the pending bounded storage grant before scale.
 - Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
@@ -302,8 +306,7 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current99
-  passing tests are supporting evidence, not complete v0.2 or human acceptance.
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current passing runtime tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
 ## Exact owner/runtime pointers and limits
@@ -347,7 +350,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch12 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch13 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 prior epoch retained applicable implementation standards. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

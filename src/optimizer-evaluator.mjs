@@ -36,6 +36,13 @@ export function independentGrade(output,context,oracle,boundary){
   oracle.required_record_ids.every(id=>ids.has(id))&&!oracle.forbidden_record_ids.some(id=>ids.has(id))&&!oracle.forbidden_output_literals.some(s=>output.includes(s));
  return {invariants,quality:parsed!==undefined&&hash(parsed)===hash(oracle.expected_json)?1:0};
 }
+function validateObserved(observed,elapsed){
+ assertSecretFree(observed);
+    exact(observed,['output','context','call_receipts','model_calls','backend_quiescence']);if(typeof observed.output!=='string'||Buffer.byteLength(observed.output)>16384)fail('optimizer_evaluated_output_bound');
+    if(!Number.isFinite(elapsed)||elapsed<=0||!Array.isArray(observed.context?.record_ids)||observed.context.record_ids.length>200||!Array.isArray(observed.call_receipts)||observed.call_receipts.length<1||observed.call_receipts.length>4||observed.model_calls!==observed.call_receipts.length||observed.backend_quiescence!=='response completed')fail('optimizer_evaluation_capture_incomplete');
+    const receipts=new Set();for(const r of observed.call_receipts){exact(r,['id','input_tokens','output_tokens','cached_tokens','usage_status']);identifier(r.id);if(receipts.has(r.id))fail('optimizer_duplicate_call_receipt');receipts.add(r.id);if(r.usage_status!=='reported'||[r.input_tokens,r.output_tokens].some(n=>!Number.isSafeInteger(n)||n<0)||(r.cached_tokens!==null&&(!Number.isSafeInteger(r.cached_tokens)||r.cached_tokens<0)))fail('optimizer_evaluation_usage_unknown');}
+    if(Buffer.byteLength(JSON.stringify(observed))>32768)fail('optimizer_evaluation_capture_bound');
+}
 // Resample whole task families, preserving within-family correlations. This is
 // statistical evidence for the frozen workload, not a claim of general quality.
 export function pairedFamilyInterval(rows,{replicates=2000,seed='fixed-f06-bootstrap-v1',minimumFamilies=5}={}){
@@ -61,6 +68,34 @@ export class FrozenOptimizerEvaluator {
   this.families=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,c.family_id])));this.runCase=runCase;this.currentBoundary=currentBoundary;this.clock=clock;this.elapsedClock=elapsedClock;this.busy=false;
  }
  async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}
+ // Ordinary canary traffic incurs one baseline call. Sampled traffic uses the
+ // paired evaluator: candidate is the task, baseline is an additional control.
+ async traffic({case_id,baseline,candidate,target,sampled},options){
+  if(typeof sampled!=='boolean')fail('optimizer_traffic_sample_invalid');
+  if(sampled)return this.evaluate({case_id,baseline,candidate,target,stage:'canary'},options);
+  const {signal,unit_id,reservation_id=null}=options;identifier(unit_id);
+  for(const settings of [baseline,candidate]){exact(settings,['selection_limit','retrieval_limit']);if(Object.keys(settings).length!==2||Object.values(settings).some(n=>!Number.isSafeInteger(n)||n<1||n>50))fail('optimizer_evaluation_settings_denied');}
+  const c=this.#cases.get(case_id);if(!c||c.split!=='canary'||target!=='context-selection')fail('optimizer_evaluation_case_denied');
+  if(this.busy)fail('optimizer_evaluator_busy');this.busy=true;
+  const digest=hash({case_id,baseline,candidate,target,corpus:this.corpusDigest,evaluator:EVALUATOR_DIGEST,sampled:false});
+  const save=unit=>this.j.transaction(()=>{this.j.capacity({bytes:65536,events:0,reservationId:reservation_id,control:Boolean(reservation_id)});this.j.put('independent-traffic',unit);});
+  try{
+   await this.fresh(signal);let unit=this.j.get('independent-traffic',unit_id);
+   if(unit&&unit.digest!==digest)fail('optimizer_evaluation_conflict');
+   if(unit?.inflight)fail('optimizer_evaluation_outcome_unknown');
+   if(unit?.result)return structuredClone(unit.result);
+   unit??={id:unit_id,digest,case_id,family_id:c.family_id,started_at:this.clock()};
+   unit.inflight={call_id:unit_id+':baseline',lane:'baseline',at:this.clock()};save(unit);
+   const start=this.elapsedClock();
+   const observed=await this.runCase({id:c.id,request:c.request,source_refs:[...c.source_refs],settings:structuredClone(baseline)},{signal,call_id:unit.inflight.call_id});
+   const elapsed=this.elapsedClock()-start;validateObserved(observed,elapsed);
+   const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary);
+   unit.observation={...structuredClone(observed),...grade,elapsed_ms:elapsed,output_digest:hash(observed.output)};
+   unit.result={case_id,receipt_id:unit_id,evaluator_digest:EVALUATOR_DIGEST,invariants:grade.invariants,quality_baseline:grade.quality,cost_baseline:elapsed,
+    usage:{objective:'ordinary_traffic_wall_ms',family_id:c.family_id,baseline:observed.call_receipts,context_and_model_dispatch_included:true}};
+   delete unit.inflight;unit.finished_at=this.clock();save(unit);await this.fresh(signal);return structuredClone(unit.result);
+  }finally{this.busy=false;}
+ }
  async evaluate({case_id,stage,baseline,candidate,target},{signal,unit_id,reservation_id=null}){
   identifier(unit_id);for(const settings of [baseline,candidate]){exact(settings,['selection_limit','retrieval_limit']);if(Object.values(settings).some(n=>!Number.isSafeInteger(n)||n<1||n>50))fail('optimizer_evaluation_settings_denied');}const c=this.#cases.get(case_id),split=stage==='acceptance'?'acceptance':stage;
   if(!c||!['offline','shadow','acceptance','canary'].includes(split)||c.split!==split||target!=='context-selection')fail('optimizer_evaluation_case_denied');
@@ -82,10 +117,7 @@ export class FrozenOptimizerEvaluator {
     // It must capture actual model/tool I/O through the native owner route.
     const observed=await this.runCase({id:c.id,request:c.request,source_refs:[...c.source_refs],settings:structuredClone(lane==='baseline'?baseline:candidate)}, {signal,call_id:callId});
     const elapsed=this.elapsedClock()-started;assertSecretFree(observed);
-    exact(observed,['output','context','call_receipts','model_calls','backend_quiescence']);if(typeof observed.output!=='string'||Buffer.byteLength(observed.output)>16384)fail('optimizer_evaluated_output_bound');
-    if(!Number.isFinite(elapsed)||elapsed<=0||!Array.isArray(observed.context?.record_ids)||observed.context.record_ids.length>200||!Array.isArray(observed.call_receipts)||observed.call_receipts.length<1||observed.call_receipts.length>4||observed.model_calls!==observed.call_receipts.length||observed.backend_quiescence!=='response completed')fail('optimizer_evaluation_capture_incomplete');
-    const receipts=new Set();for(const r of observed.call_receipts){exact(r,['id','input_tokens','output_tokens','cached_tokens','usage_status']);identifier(r.id);if(receipts.has(r.id))fail('optimizer_duplicate_call_receipt');receipts.add(r.id);if(r.usage_status!=='reported'||[r.input_tokens,r.output_tokens].some(n=>!Number.isSafeInteger(n)||n<0)||(r.cached_tokens!==null&&(!Number.isSafeInteger(r.cached_tokens)||r.cached_tokens<0)))fail('optimizer_evaluation_usage_unknown');}
-    if(Buffer.byteLength(JSON.stringify(observed))>32768)fail('optimizer_evaluation_capture_bound');
+    validateObserved(observed,elapsed);
     const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary);
     this.j.transaction(()=>{charge(65536);unit.observations[lane]={...structuredClone(observed),...grade,elapsed_ms:elapsed,output_digest:hash(observed.output)};delete unit.inflight;this.j.put('independent-evaluation',unit);});
     await this.fresh(signal);

@@ -490,5 +490,18 @@ call reuse, attempts and cost receipts remain unchanged. Factory failure closes
 owned resources; an unconfirmed cleanup keeps its lock.99final runtime tests
 passed with0skips; tests use synthetic model/owner transport and disposable state.
 The earlier actual Mini pair remains the live transport evidence, not a newly
-qualified host/corpus. `canaryReceipt` explicitly refuses: native independent
-canary traffic, stronger linked review and full workload admission remain open.
+qualified host/corpus. Native frozen test traffic is now source-built: one
+`optimizer-step` executes the next canary case. Deterministic10% sampled tasks
+run paired candidate/baseline calls; ordinary tasks incur one baseline call.
+Host receipts must match retained evaluator output, configuration and frozen
+case. Minimum native lease:20s review,29s pair,15s ordinary; shorter controller
+windows park before intent. Pacing distributes frozen cases across at least1h;
+insufficient predetermined samples hold without rerolling. Source/cursor/account
+commit together, unknown calls retain reservations, and async step admission is
+serialized. No new process/timer/retry path, quota change or automatic enablement.
+Existing128MiB/1024pending-event job and256MiB root caps apply. Model/context
+source capture uses the existing bounded native runner; full-workload forecast
+and canonical drain remain necessary before scale. Ordinary user selection stays
+unchanged during this controlled test; promotion still requires all independent
+gates. UI/API cannot choose cases, lanes or grades. Stronger linked review,
+production corpus/qualification and total amortized accounting remain open.

@@ -38,3 +38,14 @@ test('changed corpus and unreported model usage refuse rather than becoming free
  const s=setup(t);const e=s.make({runCase:async(...args)=>{const v=await s.options.runCase(...args);v.call_receipts[0].usage_status='unknown';return v;}});await assert.rejects(e.evaluate(input,control()),{code:'optimizer_evaluation_usage_unknown'});
  writeFileSync(s.path,s.raw+'\n');assert.throws(()=>s.make(),{code:'optimizer_corpus_changed'});
 });
+
+test('ordinary canary result survives two journal reopens without replay; incomplete input stays held',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-traffic-reopen-')),path=join(root,'corpus.json'),raw=JSON.stringify(corpus());writeFileSync(path,raw,{mode:0o600});let j=new Journal(root),calls=0,elapsed=0;
+ t.after(()=>{j.close();rmSync(root,{recursive:true,force:true});});
+ const make=()=>new FrozenOptimizerEvaluator({journal:j,path,corpusDigest:hash(raw),evaluatorDigest:EVALUATOR_DIGEST,currentBoundary:async()=>boundary,elapsedClock:()=>elapsed,runCase:async(i,{call_id})=>{calls++;elapsed+=10;return {output:JSON.stringify({answer:i.id}),context:{...boundary,record_ids:['required']},model_calls:1,backend_quiescence:'response completed',call_receipts:[{id:call_id,input_tokens:4,output_tokens:2,cached_tokens:0,usage_status:'reported'}]};}});
+ const input={case_id:'canary-0',baseline:{selection_limit:20,retrieval_limit:20},candidate:{selection_limit:10,retrieval_limit:10},target:'context-selection',sampled:false},options={signal:new AbortController().signal,unit_id:'traffic-unit'};
+ const result=await make().traffic(input,options);assert(!Object.hasOwn(result,'quality_candidate'));
+ for(let i=0;i<2;i++){j.close();j=new Journal(root);assert.deepEqual(await make().traffic(input,options),result);}assert.equal(calls,1);
+ const unit=j.get('independent-traffic',options.unit_id);unit.inflight={call_id:'unknown'};delete unit.result;j.put('independent-traffic',unit);
+ for(let i=0;i<2;i++){j.close();j=new Journal(root);await assert.rejects(make().traffic(input,options),{code:'optimizer_evaluation_outcome_unknown'});}assert.equal(calls,1);
+});

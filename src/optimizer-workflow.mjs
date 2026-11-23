@@ -56,10 +56,10 @@ export class OptimizerWorkflow {
  }
  status(){return {schema:'hapa.optimizer-workflow/v1',configured:Boolean(this.host),integration:this.manifest?.integration??null,
   policy:REVIEW_POLICY,manifest_digest:this.manifest?hash(this.manifest):null,reviewer:this.host?.reviewer??null,
-  automatic_reviews:this.controller?.enabled?'host-enabled bounded scheduling':'disabled pending qualified host and explicit schedule',controller:this.controller?.status()??null,runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
+  automatic_reviews:this.controller?.enabled?'host-enabled bounded scheduling':'disabled pending qualified host and explicit schedule',controller:this.controller?.status()??null,native_test_traffic:typeof this.host?.traffic==='function',runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
   promoted_configurations:this.j.all('review-job').filter(j=>j.state==='promoted').length,measured_release_improvements:null,
   jobs:this.j.all('review-job').map(j=>this.publicJob(j)),busy:this.busy?.jobId??null};}
- publicJob(j){return {...j,storage_budget:this.j.get('optimizer-budget',j.id),source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
+ publicJob(j){return {...j,...(j.state==='canary'&&typeof this.host?.traffic==='function'?{native_traffic:{intended_tasks:this.manifest.canary_ids.length,next_traffic_at:j.canary.started_at+Math.ceil((j.canary.cursor??0)*REVIEW_POLICY.canaryMs/(this.manifest.canary_ids.length-1)),denominator:'all attempted frozen traffic tasks; paired controls are extra model calls'}}:{}),storage_budget:this.j.get('optimizer-budget',j.id),source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
  require(jobId){identifier(jobId);const job=this.j.get('review-job',jobId);if(!job)fail('optimizer_job_missing',undefined,404);return job;}
  save(job,type,payload={}){
   this.j.capacity({reservationId:job.reservation_id,bytes:131072,events:1,control:true});
@@ -113,6 +113,10 @@ export class OptimizerWorkflow {
   }));
  }
  async step(input){
+  if(this.admitting)fail('optimizer_busy',undefined,409);this.admitting=true;
+  try{return await this.stepUnit(input);}finally{this.admitting=false;}
+ }
+ async stepUnit(input){
   exact(input,['job_id']);const job=this.require(input.job_id);
   if(terminal.has(job.state)||this.closed)return this.publicJob(job);
   if(this.busy)fail('optimizer_busy',undefined,409);
@@ -121,16 +125,23 @@ export class OptimizerWorkflow {
   catch(e){return this.j.transaction(()=>this.closeState(job,'held',e.code??'optimizer_dependency_unavailable'));}
   if(job.state==='canary'){
    if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
-   return this.publicJob(job);
+   if(typeof this.host.traffic!=='function')return this.publicJob(job);
+   const cursor=job.canary.cursor??0,ids=this.manifest.canary_ids;
+   if(cursor>=ids.length)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
+   if(cursor===0&&ids.filter((_,i)=>parseInt(hash({job_id:job.id,task_id:this.trafficId(job,i)}).slice(0,8),16)%100<REVIEW_POLICY.trafficPercent).length<REVIEW_POLICY.canaryMin)return this.j.transaction(()=>this.closeState(job,'held','insufficient_frozen_canary_samples'));
+   const readyAt=job.canary.started_at+Math.ceil(cursor*REVIEW_POLICY.canaryMs/(ids.length-1));
+   if(this.clock()<readyAt)return {...this.publicJob(job),parked_reason:'canary_pacing',ready_at:readyAt};
   }
   const stage=job.state==='queued'?'review':job.state;
   const requested=stage==='review'?(job.review_kind==='stronger'||job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
   const budget=this.controller?.unitBudget(requested)??{allowed:true,timeout_ms:requested};if(!budget.allowed)return {...this.publicJob(job),parked_reason:budget.reason};
+  const minimum=this.host.minimumUnitMs?.({stage,sampled:stage==='canary'?this.canaryLane(job.id,this.trafficId(job,job.canary.cursor??0)):true})??0;
+  if(budget.timeout_ms<minimum)return {...this.publicJob(job),parked_reason:'insufficient_native_unit_lease'};
   const controller=new AbortController();
-  const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:job.cursors[stage]??0});
+  const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:stage==='canary'?(job.canary.cursor??0):(job.cursors[stage]??0)});
   const timeout=budget.timeout_ms;
+  this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-unit-account',{id:unitId,job_id:job.id,stage,started_at:this.clock(),lease_ms:timeout,state:'intent',usage:null,elapsed_ms:null,finished_at:null});if(stage==='review'){job.state='reviewing';job.model_calls++;}if(stage==='canary')job.canary.traffic_attempted=(job.canary.traffic_attempted??0)+1;this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
   this.busy={jobId:job.id,controller};
-  this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-unit-account',{id:unitId,job_id:job.id,stage,started_at:this.clock(),lease_ms:timeout,state:'intent',usage:null,elapsed_ms:null,finished_at:null});if(stage==='review'){job.state='reviewing';job.model_calls++;}this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
   const started=this.clock(),timer=setTimeout(()=>controller.abort('lease_expired'),timeout);let pending=null,hostSettled=true,unitUsage=null;
   const call=async fn=>{
    hostSettled=false;pending=Promise.resolve().then(fn);this.busy.pending=pending;
@@ -177,16 +188,45 @@ export class OptimizerWorkflow {
      if(terminal.has(job.state))this.j.release(job.reservation_id);
     });
     return this.publicJob(job);
+   }else if(stage==='canary'){
+    const cursor=job.canary.cursor??0,caseId=this.manifest.canary_ids[cursor],taskId=this.trafficId(job,cursor),sampled=this.canaryLane(job.id,taskId),candidate=job.candidates.find(c=>c.id===job.selected_candidate);
+    const settings={...copy(job.base_settings),...copy(candidate.diff)};
+    const result=await call(()=>this.host.traffic({case_id:caseId,task_id:taskId,sampled,baseline:copy(job.base_settings),candidate:settings,target:job.target},{signal:controller.signal,unit_id:unitId}));
+    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');
+    exact(result,['case_id','receipt_id','evaluator_digest','invariants','quality_baseline','cost_baseline','usage',...(sampled?['quality_candidate','cost_candidate']:[])]);unitUsage=result.usage??null;
+    if(result.case_id!==caseId||result.receipt_id!==unitId||result.evaluator_digest!==this.manifest.evaluator_digest||typeof result.invariants!=='boolean'||!boundedNumber(result.quality_baseline,0,1)||!boundedNumber(result.cost_baseline,0.000001,1e12)||(sampled&&(!boundedNumber(result.quality_candidate,0,1)||!boundedNumber(result.cost_candidate,0,1e12))))fail('optimizer_traffic_result_invalid');
+    const receipts=[...(result.usage?.baseline??[]),...(result.usage?.candidate??[])];
+    if(!receipts.length||receipts.length>8||new Set(receipts.map(r=>r.id)).size!==receipts.length||!result.usage.baseline?.length||(sampled&&!result.usage.candidate?.length)||(!sampled&&result.usage.candidate)||receipts.some(r=>r.usage_status!=='reported'||[r.input_tokens,r.output_tokens].some(n=>!Number.isSafeInteger(n)||n<0)))fail('optimizer_traffic_usage_unknown');
+    this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
+    this.j.transaction(()=>{
+     this.j.capacity({reservationId:job.reservation_id,bytes:16384,events:0});
+     if(this.j.get('optimizer-traffic',taskId))fail('optimizer_duplicate_traffic');
+     const record={id:taskId,job_id:job.id,case_id:caseId,cursor,sampled,unit_id:unitId,candidate_id:candidate.id,configuration_digest:hash(settings),result:copy(result),completed_at:this.clock()};
+     this.j.put('optimizer-traffic',record);
+     job.canary.cursor=cursor+1;job.canary.traffic_completed=(job.canary.traffic_completed??0)+1;
+     job.canary.traffic_accepted=(job.canary.traffic_accepted??0)+(result.invariants&&(sampled?result.quality_candidate:result.quality_baseline)===1?1:0);
+     job.canary.model_calls=(job.canary.model_calls??0)+receipts.length;
+     job.canary.input_tokens=(job.canary.input_tokens??0)+receipts.reduce((n,r)=>n+r.input_tokens,0);
+     job.canary.output_tokens=(job.canary.output_tokens??0)+receipts.reduce((n,r)=>n+r.output_tokens,0);
+     job.evaluation_ms+=this.clock()-started;delete job.inflight;
+     const account=this.j.get('review-unit-account',unitId);this.j.put('review-unit-account',{...account,state:'settled',elapsed_ms:this.clock()-started,finished_at:this.clock(),usage:unitUsage,usage_status:'reported'});
+     this.save(job,'optimizer_traffic_settled',{task_id:taskId,case_id:caseId,sampled,result});
+     if(!result.invariants)this.closeState(job,'rolled-back','canary_invariant_failed');
+     else if(sampled)this.observeLocked(job,taskId,{reconcile:false});
+     else this.finishCanary(job);
+    });
+    return this.publicJob(job);
    }else fail('optimizer_stage_invalid');
    this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
    this.j.transaction(()=>{delete job.inflight;this.save(job,'optimizer_unit_settled',{unit_id:unitId,elapsed_ms:this.clock()-started});if(terminal.has(job.state))this.j.release(job.reservation_id);});
    return this.publicJob(job);
-  }catch(e){if(e.code==='optimizer_native_settlement_unknown')hostSettled=false;return this.j.transaction(()=>{
+  }catch(e){if(e.code==='optimizer_native_settlement_unknown')hostSettled=false;const retained=this.require(job.id);for(const key of Object.keys(job))delete job[key];Object.assign(job,retained);return this.j.transaction(()=>{
+   if(stage==='canary'){job.canary.traffic_failed=(job.canary.traffic_failed??0)+1;if(!hostSettled)job.canary.traffic_unknown=(job.canary.traffic_unknown??0)+1;}
    job.usage.push({stage,unit_id:unitId,usage:null,accounting:'unknown-reserved',elapsed_ms:this.clock()-started});
    if(!hostSettled){job.interrupted_unit=job.inflight;job.state='held';job.reason='host_settlement_unknown';delete job.inflight;this.save(job,'optimizer_settlement_unknown',{automatic_replay:false});return this.publicJob(job);}
    return this.closeState(job,'held',e.code??'optimizer_unit_failed');
   });}
-  finally{clearTimeout(timer);const account=this.j.get('review-unit-account',unitId);this.j.transaction(()=>{this.j.capacity({bytes:16384,events:0,control:true});this.j.put('review-unit-account',{...account,state:hostSettled?'settled':'unknown',elapsed_ms:this.clock()-started,finished_at:hostSettled?this.clock():null,usage:unitUsage,usage_status:unitUsage?'reported':'unknown-reserved'});});if(hostSettled)this.busy=null;else pending.then(()=>{this.busy=null;},()=>{this.busy=null;});}
+  finally{clearTimeout(timer);const account=this.j.get('review-unit-account',unitId);if(account.state==='intent')this.j.transaction(()=>{this.j.capacity({bytes:16384,events:0,control:true});this.j.put('review-unit-account',{...account,state:hostSettled?'settled':'unknown',elapsed_ms:this.clock()-started,finished_at:hostSettled?this.clock():null,usage:unitUsage,usage_status:unitUsage?'reported':'unknown-reserved'});});if(hostSettled)this.busy=null;else pending.then(()=>{this.busy=null;},()=>{this.busy=null;});}
  }
  trajectory(job){return {job_id:job.id,target:job.target,reviewer:job.reviewer,candidates:job.candidates,review_ms:job.review_ms,evaluation_ms:job.evaluation_ms,
   usage:job.usage,outcome:job.state,canary:job.canary,source_evidence:job.source_evidence};}
@@ -212,9 +252,11 @@ export class OptimizerWorkflow {
  canaryLane(jobId,taskId){identifier(taskId);const j=this.require(jobId);return j.state==='canary'&&parseInt(hash({job_id:jobId,task_id:taskId}).slice(0,8),16)%100<REVIEW_POLICY.trafficPercent;}
  observe(jobId,taskId){
   const job=this.require(jobId);if(!this.canaryLane(jobId,taskId))return {sampled:false};
-  return this.j.transaction(()=>{
-   const key=hash({job_id:jobId,task_id:taskId}),prior=this.j.get('review-canary',key);if(prior)return prior;
-   this.budget.reconcile(job);
+  return this.j.transaction(()=>this.observeLocked(job,taskId));
+ }
+ observeLocked(job,taskId,{reconcile=true}={}){
+   const jobId=job.id,key=hash({job_id:jobId,task_id:taskId}),prior=this.j.get('review-canary',key);if(prior)return prior;
+   if(reconcile)this.budget.reconcile(job);
    try{this.current(job);}catch(e){this.closeState(job,'rolled-back',e.code);return {sampled:true,rollback:true};}
    const r=this.host.canaryReceipt(taskId,job);assertSecretFree(r);
    exact(r,['id','task_id','job_id','candidate_id','evaluator_digest','invariants','quality_delta','objective_gain','completed_at','configuration_digest','case_id','family_id','cost_baseline','cost_candidate']);
@@ -226,18 +268,21 @@ export class OptimizerWorkflow {
    this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-canary',{id:key,job_id:jobId,task_id:taskId,sampled:true,receipt:copy(r)});
    job.canary.completed++;const ok=r.invariants&&r.quality_delta>=-0.01;
    if(!ok){job.canary.failed++;this.closeState(job,'rolled-back','canary_regression');}
-   else if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)this.closeState(job,'held','canary_window_expired');
-   else if(job.canary.completed>=REVIEW_POLICY.canaryMin&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryMs){
-    const samples=this.j.all('review-canary').filter(x=>x.job_id===job.id).map(x=>({family_id:x.receipt.family_id??x.task_id,baseline:x.receipt.cost_baseline??1,candidate:x.receipt.cost_candidate??(1-x.receipt.objective_gain)}));
-    const stats=pairedFamilyInterval(samples);job.canary.median_relative_gain=stats.median_relative_gain;job.canary.paired_interval_low=stats.low;job.canary.statistics=stats;
-    if(!stats.qualified||stats.median_relative_gain<0.1||stats.low<=0){this.closeState(job,stats.qualified&&stats.high<0?'rolled-back':'held',stats.qualified&&stats.high<0?'canary_median_regression':'canary_objective_insufficient');return this.j.get('review-canary',key);}
-    const old=this.j.get('review-configuration',job.target+':'+job.mount_id);
-    if((old?.revision??0)!==job.base_revision)fail('optimizer_promotion_conflict',undefined,409);
-    this.j.put('review-configuration',{id:job.target+':'+job.mount_id,revision:job.base_revision+1,settings:{...job.base_settings,...candidate.diff},previous:old??{revision:job.base_revision,settings:job.base_settings},job_id:job.id,manifest_digest:job.manifest_digest});
-    this.closeState(job,'promoted','independent_offline_shadow_canary_passed','optimizer_promoted');
-   }else this.save(job,'optimizer_canary_observed',{task_id:taskId,receipt_id:r.id});
+   else if(!this.finishCanary(job))this.save(job,'optimizer_canary_observed',{task_id:taskId,receipt_id:r.id});
    return this.j.get('review-canary',key);
-  });
+ }
+ trafficId(job,cursor){return hash({job_id:job.id,manifest_digest:job.manifest_digest,cursor,case_id:this.manifest.canary_ids[cursor]});}
+ finishCanary(job){
+  if(job.state!=='canary')return true;
+  if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs){this.closeState(job,'held','canary_window_expired');return true;}
+  if(job.canary.completed<REVIEW_POLICY.canaryMin||this.clock()-job.canary.started_at<REVIEW_POLICY.canaryMs)return false;
+  const samples=this.j.all('review-canary').filter(x=>x.job_id===job.id).map(x=>({family_id:x.receipt.family_id??x.task_id,baseline:x.receipt.cost_baseline??1,candidate:x.receipt.cost_candidate??(1-x.receipt.objective_gain)}));
+  const stats=pairedFamilyInterval(samples);job.canary.median_relative_gain=stats.median_relative_gain;job.canary.paired_interval_low=stats.low;job.canary.statistics=stats;
+  if(!stats.qualified||stats.median_relative_gain<0.1||stats.low<=0){this.closeState(job,stats.qualified&&stats.high<0?'rolled-back':'held',stats.qualified&&stats.high<0?'canary_median_regression':'canary_objective_insufficient');return true;}
+  const candidate=job.candidates.find(c=>c.id===job.selected_candidate),old=this.j.get('review-configuration',job.target+':'+job.mount_id);
+  if((old?.revision??0)!==job.base_revision)fail('optimizer_promotion_conflict',undefined,409);
+  this.j.put('review-configuration',{id:job.target+':'+job.mount_id,revision:job.base_revision+1,settings:{...job.base_settings,...candidate.diff},previous:old??{revision:job.base_revision,settings:job.base_settings},job_id:job.id,manifest_digest:job.manifest_digest});
+  this.closeState(job,'promoted','independent_offline_shadow_canary_passed','optimizer_promoted');return true;
  }
  stop(input){exact(input,['request_id','job_id']);identifier(input.request_id);return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-stop',...input}),()=>{
   const job=this.require(input.job_id);if(terminal.has(job.state))return this.publicJob(job);
@@ -263,6 +308,9 @@ export class OptimizerWorkflow {
    else this.j.transaction(()=>this.closeState(job,'rolled-back','canary_dependencies_changed'));
    return null;
   }
+  // Native frozen-test traffic is dispatched only by step(); ordinary user turns
+  // keep their current settings until this experiment passes promotion.
+  if(job.state==='canary'&&typeof this.host.traffic==='function')return null;
   if(job.state==='canary'&&(!taskId||!this.canaryLane(job.id,taskId)))return null;
   if(job.state==='canary'&&this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs){this.j.transaction(()=>this.closeState(job,'held','canary_window_expired'));return null;}
   const candidate=job.candidates.find(c=>c.id===job.selected_candidate),settings=job.state==='promoted'?config.settings:{...job.base_settings,...candidate.diff};

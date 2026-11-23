@@ -1,0 +1,64 @@
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (17.677958ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.487834ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (5.394583ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (38.787125ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (47.954417ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (17.367542ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (81.41675ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (118.666959ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (86.426333ms)
+(node:96143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (61.278625ms)
+✖ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (82.545834ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (60.290583ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (6.195834ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (5.3155ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (17.688208ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (543.498083ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (437.546459ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.211875ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (420.805208ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.51375ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (5.395792ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 19
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2103.890209
+
+✖ failing tests:
+
+test at test/optimizer-native-host.test.mjs:48:1
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (61.278625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/optimizer-native-host.test.mjs:61:1
+✖ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (82.545834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'held' !== 'canary'
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/work/tokenizer-residency/test/optimizer-native-host.test.mjs:64:69)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'held',
+    expected: 'canary',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
