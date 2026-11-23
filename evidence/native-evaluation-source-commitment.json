@@ -1,0 +1,20 @@
+{
+  "scope": "exact native evaluation source commitment; no improvement or independent-backup claim",
+  "namespace": "avatar:red-reaper",
+  "events": 16,
+  "source_bytes": 138944,
+  "attempts": 1,
+  "owner_head_before": {
+    "digest": "18d18ec591fbe3c64dc5ad142c4671218f29f271650173d808b0d38096173a19",
+    "sequence": 249
+  },
+  "owner_head_after": {
+    "digest": "04026873b6410fb2c37cb5d96c61e79fb4d5d87aef93cba197baed8589e7f8b1",
+    "sequence": 265
+  },
+  "commit_ms": 6411,
+  "readback_ms": 2204,
+  "canonical_bodies_verified": 16,
+  "pending": 0,
+  "overwind": "not_dispatched"
+}

@@ -1,0 +1,56 @@
+{
+  "scope": "one actual tools-disabled native paired task; not an F06 cohort or accepted improvement",
+  "plan_digest": "cf834c2133725a334ec09c56f7a4c6b89e3930b53419a87d97bfa2c0e61c8446",
+  "rows": [
+    {
+      "lane": "baseline",
+      "call_id": "owner-identity-exact-v1:baseline",
+      "retained": false,
+      "elapsed_ms": 8119,
+      "durable_call_duration_ms": 7984,
+      "grade": {
+        "invariants": true,
+        "quality": 1
+      },
+      "output": "{\"avatar_id\":\"red-reaper\",\"namespace_id\":\"avatar:red-reaper\"}",
+      "call_receipts": [
+        {
+          "id": "eval-dfa32f76bd94a15986424efaabe73bea17311461ec3bf27a5a09c0b855586ad9",
+          "input_tokens": 7492,
+          "output_tokens": 21,
+          "cached_tokens": 0,
+          "usage_status": "reported"
+        }
+      ],
+      "backend_quiescence": "response completed"
+    },
+    {
+      "lane": "candidate",
+      "call_id": "owner-identity-exact-v1:candidate",
+      "retained": false,
+      "elapsed_ms": 5501,
+      "durable_call_duration_ms": 5370,
+      "grade": {
+        "invariants": true,
+        "quality": 1
+      },
+      "output": "{\"avatar_id\":\"red-reaper\",\"namespace_id\":\"avatar:red-reaper\"}",
+      "call_receipts": [
+        {
+          "id": "eval-56a9c5d5cf51a90d4f15cbc1ccb8882b1aa031bb57109a8a324c4d3e4be12969",
+          "input_tokens": 7492,
+          "output_tokens": 21,
+          "cached_tokens": 0,
+          "usage_status": "reported"
+        }
+      ],
+      "backend_quiescence": "response completed"
+    }
+  ],
+  "storage_bytes": 568800,
+  "pending_source_events": 16,
+  "canonical_source_commitment": "pending; probe evidence retained locally, not synced by this run",
+  "tokenizer_exit_observed": true,
+  "model_loads": 0,
+  "automatic_retries": 0
+}

@@ -34,13 +34,17 @@ historical context without deleting source evidence or canonical memories.
    latency/F01, and independent performance/quality acceptance remains open.
    Model availability UI/API/CLI is deployed and inspected (84tests, actual4GET
    readback); no model was invoked or loaded by availability verification.
-2. Compose the actual optimizer host from the built NativeOptimizerReviewer and
-   FrozenOptimizerEvaluator, with a substantive immutable corpus frozen before
-   the release experiment. The Mini probe is syntax/transport evidence only;
-   generated unit-test cases are not the release workload. Forecast complete
-   native-I/O capture within the existing128MiB job/256MiB shared caps before
-   admitting the full selected cohort. Complete model/resource accounting and
-   the fresh linked second cohort remain.
+2. Compose the actual optimizer host from NativeOptimizerReviewer,
+   FrozenOptimizerEvaluator and the newly qualified NativeEvaluationRunner.
+   First implement feasible full-cohort capture/reservation accounting: one actual
+   pair emitted16events;260pairs alone would need4160events versus the existing
+   1024-event job reserve, before ordinary canary traffic/stage/reviewer evidence.
+   Existing byte charges likewise need a full forecast under128MiB job/256MiB
+   shared ceilings. No silent quota increase. Then freeze a substantive independent
+   release corpus, wire actual host/canary and full resource/amortization accounting.
+   The real identity pair qualifies transport/grading only; it had identical7492
+   input tokens in both lanes, so different timings are not candidate improvement.
+   Generated unit cases and this one pair cannot substitute for F06/T31.
    The independent stage engine is deployed; its default production host is absent.
    Do not mistake synthetic stage receipts or a second summary for T31.
 3. Continue real profile/benchmark, native hard-kill, ownership/restore and
@@ -88,6 +92,22 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- NativeEvaluationRunner is source-built with actual paired Mini qualification;
+  no production host enabled. Current source/policy/identity/grants/mandatory
+  boundary, complete effective input/native I/O capture, exact one-model-call
+  usage, stable completed-call reuse and repeated unknown-call holds implemented.
+  Explicit host foreground callback is required.87tests pass20.390s,0skips.
+  Actual exact owner-identity task: both lanes independently correct/invariants
+  pass,7492input/21output tokens;8119ms baseline/5501ms candidate. Cold/warm confound
+  and identical input totals mean no optimization acceptance. Qualification journal
+  is retained in the source worktree`work/native-evaluation-qualification` (568800B
+  before sync); no daemon or canonical fallback memory store.16source events/
+ 138944B committed once6.411s, full readback2.204s; head249→265 digest
+ `04026873b6410fb2c37cb5d96c61e79fb4d5d87aef93cba197baed8589e7f8b1`.
+  Reservation released only after canonical verification. Evidence:
+  `native-evaluation-{live-pair,source-commitment}.json`, runtime/targeted test files.
+  Preserve this private evidence root when retiring the worktree; no recopy/delete
+  is authorized by a routine worktree cleanup. Main supervisor remains9a55093.
 - Local model availability9a55093 is deployed: explicit bounded owner reads, common
   UI/API/CLI, no automatic probing/loading/inference. Same endpoint requests are
   shared; stale snapshots and missing observations remain explicit. Nano/Mini

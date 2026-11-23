@@ -274,6 +274,39 @@ versus1312ms old one-shot, Qwen resident1015ms versus2130ms. These single observ
 are offline preparation evidence, not F01 or whole-response measurements. Lifecycle
 and source-mutation/failure tests prove observed child exit and no replacement loop.
 
+Native evaluation callback: tools-disabled installedPi, exact profile/current Red
+owner/context, host-only frozen boundary and explicit foreground authorization.
+The callback receives request/source references/settings; it never receives an
+expected answer or oracle. Complete input/native I/O and available usage are
+captured under the supplied reservation. Each call has a durable stable intent;
+completed calls are reused only under current authority, while failed/interrupted
+calls hold through repeated recovery without model replay. Default14s call lease
+includes preparation with250ms dispatch reserve; one model request,24capture
+events,128KiB compiled context and16KiB output maximum. SDK cancellation still
+does not prove backend preemption. No automatic host, schedule or endpoint is
+enabled. Future host revision must pin binding/output limits as well as profile.
+
+The finite actual qualification retained two Mini calls in the existing source
+worktree's`work/native-evaluation-qualification` operational evidence root, with
+16MiB reservation/32MiB aggregate ceiling including SQLite/WAL/checkpoints. This
+is not a canonical memory store or another server. One tokenizer plus at most one
+serial owner child; no model loading, writes/tools, paid calls or auto-retry. Both
+JSON identity answers independently passed;7492input/21output tokens each. The
+8119ms/5501ms observations used identical token totals and different warm state,
+so they prove no candidate improvement. The actual run checked foreground idle
+at admission; the subsequently required per-boundary host callback is covered by
+tests, not a new live preemption claim.87tests passed20.390s,0skips.
+16events/138944source bytes committed once to canonical Red capture, exact full
+readback verified, head249→265; no Overwind or independent-backup claim. Probe
+reservation released after commitment. Native evidence remains retained.
+
+Full F06 host/corpus remain absent: even260paired cases at the observed16events
+per pair would require4160native events before stage/reviewer/ordinary canary
+traffic, exceeding the existing1024-event job reservation. Existing conservative
+byte charges also need a complete workload forecast. Do not enable the host,
+silently raise limits or treat this pair as the release cohort. Reuse exact source
+objects/receipts and qualify accounting within the shared256MiB/10000pending cap.
+
 
 Procedure manifest refresh: each new skill mount/inventory reads the existing
 private≤32KiB manifest. An explicit host re-pin can replace its validated hashes

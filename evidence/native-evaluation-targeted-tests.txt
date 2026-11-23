@@ -1,0 +1,13 @@
+✔ native evaluation retains full input/call evidence and reuses completed calls without invoking the model (15.231875ms)
+✔ failed and interrupted native evaluations preserve consumption and stay held across repeated recovery (9.753ms)
+✔ cancelled, oracle-bearing and changed-policy inputs never dispatch (6.072125ms)
+(node:81783) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.489541
