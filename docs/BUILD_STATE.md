@@ -36,7 +36,7 @@ historical context without deleting source evidence or canonical memories.
    readback); no model was invoked or loaded by availability verification.
 2. Compose the actual optimizer host from NativeOptimizerReviewer,
    FrozenOptimizerEvaluator and the newly qualified NativeEvaluationRunner.
-   Storage settlement is now source-built/tested, not deployed: settled units
+   Storage settlement is deployed: settled units
    account physical root high-water growth and pending-source occupancy; unknown
    calls retain allocation, lifetime usage/attempts unchanged. Next resolve full
    capture forecast including the canonical owner's32MiB namespace allowance.
@@ -55,12 +55,12 @@ historical context without deleting source evidence or canonical memories.
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:468df09 deployed on61237, PID85089/session63276. Prior
-80733/session41861 exited0 before replacement.
+Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
+85089/session63276 exited0 before replacement.
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
-automatic review exists. Capture epochv22 names468df09 for future events. Private publication through
-362115f is confirmed; capture reference changes are being published.
+automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
+a10c21b is confirmed; compression/accounting changes are being published.
 At the priorcd7c3bc milestone,14complete
 procedures measured49079prepared tokens within49152budget (49092total input),
 no inference. Later handoff/source edits are re-pinned; that prior count is not
@@ -96,7 +96,7 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
-- Lossless bounded effective-input compression is source-built, not deployed.
+- Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
   ~36KiB each encode as~10.6KiB gzip each.94tests pass22.633s plus one additional
@@ -104,7 +104,9 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   lowers future capture size, not retained history or full-cohort requirements.
   `input-compression-{sizing,runtime-tests,owner-tests}`. Forecast must still count
   every ordinary canary call and owner's event/receipt overhead within32MiB.
-- Optimizer policyv2 storage settlement source-built, not deployed.92tests
+  Existing14turns/5fixture tasks/artifact preserved; API shows policyv2 and no
+  configured optimizer host. No new inference/source event from deployment.
+- Optimizer policyv2 storage settlement6291d83 is deployed.92tests
   passed22.652s,0skips. Synthetic80units/1600source events retain all history
   through two restarts; acknowledged occupancy can be reused, unknown calls and
   pending/physical overflow cannot. No model cost/attempt reset or cap increase.
@@ -309,8 +311,8 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current89
-  passing tests are supporting evidence, not complete v0.2 or human acceptance.
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current94runtime tests plus one added owner integration check
+  passing are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
 ## Exact owner/runtime pointers and limits
