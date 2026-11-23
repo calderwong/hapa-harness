@@ -79,3 +79,17 @@ test('live capture binding leaves unassigned legacy events pending instead of cl
  owner.config.integration='live-owner';j.transaction(()=>j.append({id:'legacy-unassigned',type:'mounted',payload:{fixture:true},provenance:{owner_namespace:null}}));
  const result=await new CaptureSync(j,owner).step();assert.equal(result.status,'binding_caught_up');assert.equal(j.pending(),1);assert.equal((await owner.call('head',{})).head.sequence,0);
 });
+
+// Ingestion credentials identify the current sender. They must not rewrite the
+// source event's frozen production build when an older outbox is drained.
+test('real owner retains event build across delayed capture under a newer binding',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),rt=new Runtime(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();rt.close();});
+ rt.j.transaction(()=>rt.event('before-upgrade',{},{mount:{avatar_id:'fixture-avatar-red',namespace_id:'fixture-namespace-red'}}));
+ const original=rt.j.events()[0];const access=join(f.root,'access.json'),binding=JSON.parse(readFileSync(access,'utf8'));
+ binding.harness_revision='newer-ingestion-build';binding.epoch='test-upgraded';writeFileSync(access,JSON.stringify(binding));
+ assert.equal((await new CaptureSync(rt.j,owner).step()).status,'committed');
+ const stored=await owner.call('read',{operation_id:original.id});const event=JSON.parse(stored.event_json);
+ assert.equal(event.provenance.harness_build.digest,original.provenance.harness_build.digest);
+ assert.deepEqual(event.provenance.harness_source_manifest,original.provenance.harness_source_manifest);
+ assert.equal(stored.receipt.authenticated_origin.harness_revision,'newer-ingestion-build');
+});

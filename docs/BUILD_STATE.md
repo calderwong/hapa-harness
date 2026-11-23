@@ -679,3 +679,26 @@ SecondBrain public article index and likely app sources did not resolve it.
 GameGeneration/OpenGame and BlackHorizonArena are separate services, not substitute
 proof. Clarification requested asynchronously; independent implementation continues.
 Board9done/4active/3backlog/2blocked. Goal remainsactive; no releasegate closed.
+
+## Emission-time source attribution — 2026-11-23
+
+Credential protections1418227 deployedPID49050/session31586 and pushed privately.
+Nine turns/five fixturetasks and exact resumed artifact survived;204source events
+remain pending. Evidence:credential-boundary-deployment.json. hh015 remainsopen.
+
+New source attribution freezes a bounded startup manifest (at most128files/4MiB
+read; digests only, no source-body copies). Every emitted event references that
+build and its first declaration in the same namespace; the declaration and event
+are captured together. Further events reuse the declaration across restarts.
+Capabilities expose the manifest. Native intent/result retain the same build and
+startup adapter digest; later source edits cannot relabel a loaded adapter.
+The separately spawned context entrypoint must still match its startup pin before
+and after execution. This is local host observation, not signed-build attestation
+or a fingerprint of third-party dependencies, UI, or full owner services.
+
+The owner ingestion receipt continues to identify the authenticated sender at
+commit time; the immutable event identifies its producing build independently.
+Legacy events stayunchanged and their missing build evidence staysunknown.
+Realowner disposable test passed across changed capture binding; nine targeted
+tests passed5.124s. Full52-test runtime suite passed21.955s. Next deploy,
+then continue owned/shared context and adaptive conversation/profile outcomes.

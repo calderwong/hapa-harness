@@ -1,0 +1,19 @@
+✔ source manifests freeze exact bytes and isolate later source edits (1.531375ms)
+✔ each namespace gets one durable build declaration; restart keeps original event links (10.266542ms)
+(node:49735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1340.240167ms)
+✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (987.249333ms)
+✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (864.378958ms)
+✔ application exposes pending/committed source state without recursively capturing sync receipts (482.223917ms)
+✔ namespace binding skips unrelated pending events without acknowledging them (608.918667ms)
+✔ live capture binding leaves unassigned legacy events pending instead of claiming an Avatar (219.087ms)
+✔ real owner retains event build across delayed capture under a newer binding (597.250209ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5124.416875

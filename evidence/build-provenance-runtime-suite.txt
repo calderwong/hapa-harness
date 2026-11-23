@@ -1,0 +1,66 @@
+
+> hapa-harness@0.2.0-prototype.1 test
+> node --test --test-isolation=none test/*.test.mjs
+
+✔ owner application records host-stamped intent/receipt without cloning canonical content (11.208875ms)
+(node:49880) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (694.526417ms)
+✔ source manifests freeze exact bytes and isolate later source edits (0.804167ms)
+✔ each namespace gets one durable build declaration; restart keeps original event links (6.555541ms)
+✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1356.55325ms)
+✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (1006.50575ms)
+✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (874.578417ms)
+✔ application exposes pending/committed source state without recursively capturing sync receipts (481.352292ms)
+✔ namespace binding skips unrelated pending events without acknowledging them (606.939542ms)
+✔ live capture binding leaves unassigned legacy events pending instead of claiming an Avatar (222.577166ms)
+✔ real owner retains event build across delayed capture under a newer binding (607.571875ms)
+✔ T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.7065ms)
+✔ T18 context CAS rejects changed policy and watermark; caches bind roles (3.223667ms)
+✔ T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (3.680333ms)
+✔ T26 candidate cannot change evaluator, permission, code or budget; limits persist (5.018958ms)
+✔ T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (9.080292ms)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (524.893458ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (97.306833ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (6.875791ms)
+✔ T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (5253.261958ms)
+✔ large effective input survives UTF8 chunk boundaries; missing, changed and excessive input refuses (3.232417ms)
+✔ turn capture status separates committed replies from unrelated held or pending events (3.751875ms)
+✔ durable shared capture reservations constrain concurrent admission and survive restart (4.116875ms)
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (8222.009291ms)
+✔ LM Studio normalization matches independently observed runtime and server tool-token count (1100.40025ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (71.071041ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (38.8785ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (65.132458ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (50.6245ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (55.146125ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (59.355584ms)
+✔ native resume survives two settled interruptions without repeating an artifact or resetting budgets (198.525875ms)
+✔ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (81.31025ms)
+✔ credential output is excluded before native tools, checkpoints and capture (42.327958ms)
+✔ T09/T12 admission is atomic and exact retries return existing identity (5.953ms)
+✔ T21 worker finished is separate from verification and success (9.023291ms)
+✔ T21 bad-artifact cannot pass verification (9.119625ms)
+✔ T21 false-success cannot pass verification (8.74375ms)
+✔ T09 status does not cancel task; late completion is linked (8.991375ms)
+✔ T10 steering preserves late receipts and only current intent presents (11.2105ms)
+✔ T11 queued cancellation prevents dispatch (5.887709ms)
+✔ T11 active stop reconciles authentic receipt without presenting (7.185167ms)
+✔ T12 unknown effects remain unknown and are never repeated (6.517917ms)
+✔ T13 spool backpressure rejects before durable admission; Stop reserve remains (6.164583ms)
+✔ T16 host provenance cannot be asserted by request payload (5.000041ms)
+✔ T09 exact mounts; missing owner never becomes empty memory (3.580875ms)
+✔ T10 stale steering conflicts, duplicate control is idempotent (5.203125ms)
+✔ T09 duplicate delivery produces one receipt and one final (11.128458ms)
+✔ T12 repeated recovery retains stable IDs, pending outbox and accepted effects (9.314084ms)
+✔ credential canaries are excluded before fixture admission and never enter durable journal (4.812834ms)
+✔ UI/API auth, exact origin, private cookies, replay and common task contract (31.337667ms)
+✔ skill mount preserves pinned complete documents, shares dependencies and grants no effects (1.344291ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21954.625792

@@ -2,12 +2,14 @@ import {mkdirSync,realpathSync,chmodSync,readFileSync,writeFileSync,openSync,clo
 import {join,resolve} from 'node:path';import {createRequire} from 'node:module';
 import {hash,identifier,fail,canonical} from './contract.mjs';
 import {assertSecretFree,secretKinds,guardedNativeResponse} from './secret-boundary.mjs';
+import {BUILD_REFERENCE,SOURCE_BUILD} from './build-provenance.mjs';
 import {captureInput} from './input-capture.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
 const expectedFile='result.txt';
+const adapterDigest=SOURCE_BUILD.files.find(f=>f.path==='src/native-pi.mjs').sha256;
 function durable(path,value){const next=path+'.pending';writeFileSync(next,canonical(value),{mode:0o600});const fd=openSync(next,'r');try{fsyncSync(fd);}finally{closeSync(fd);}renameSync(next,path);const dir=openSync(resolve(path,'..'),'r');try{fsyncSync(dir);}finally{closeSync(dir);}}
 function privateRoot(path){mkdirSync(path,{recursive:true,mode:0o700});const st=lstatSync(path);if(!st.isDirectory()||st.isSymbolicLink()||(st.mode&0o077)||st.uid!==process.getuid())fail('private_native_root_required');}
 function artifact(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const st=fstatSync(fd);if(!st.isFile()||st.size>16384)fail('native_artifact_bound');return readFileSync(fd,'utf8');}finally{closeSync(fd);}}
@@ -34,7 +36,7 @@ export class NativePi {
    const hold=JSON.parse(readFileSync(captureHoldPath,'utf8'));if(hold.result_digest!==hash(value))fail('native_capture_hold_mismatch');
    return {...value,worker_state:value.state,state:'held',reason:hold.reason,capture:hold};
   };
-  const intent={run_id:input.runId,input_digest:hash(input),profile:input.profile,context_digest:input.context.messages_digest,worker:`pi:${PI_VERSION}`};
+  const intent={run_id:input.runId,harness_build:BUILD_REFERENCE,input_digest:hash(input),profile:input.profile,context_digest:input.context.messages_digest,worker:`pi:${PI_VERSION}`};
   if(!await this.authorize(input.runId,'inspect'))fail('native_authority_revoked',undefined,403);
   if(existsSync(intentPath)){
    const old=JSON.parse(readFileSync(intentPath,'utf8'));if(old.input_digest!==intent.input_digest)fail('native_run_conflict',undefined,409);
@@ -52,7 +54,7 @@ export class NativePi {
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
   const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
-  let timer;let result;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
+  let timer;let result;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
   const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
@@ -147,7 +149,7 @@ export class NativePi {
     verification={status:actual===null?'missing_artifact':'artifact_readback_verified',method:'host-bounded-artifact-readback/v1',actual_digest:actual===null?null:hash(actual),bytes:actual===null?null:Buffer.byteLength(actual),semantic_acceptance:'not_evaluated'};
    }
    const allowed=await this.authorize(input.runId,'presentation')&&active.requestGeneration===active.generation;
-   result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
+   result={run_id:input.runId,harness_build:BUILD_REFERENCE,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
     resume_binding:hash(resumeBinding),state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,artifact_root_run_id:resumed?.artifactRun??input.runId,native_resume:resumed?.receipt??null,
     run_consumption:{attempts:(resumed?.consumed.attempts??0)+1,turns:(resumed?.consumed.turns??0)+Math.min(active.turns,maxTurns),tools:(resumed?.consumed.tools??0)+active.tools,duration_ms:(resumed?.consumed.duration_ms??0)+Date.now()-started},
     reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped||active.responseExcluded?'unverified; SDK transport ended only':'response completed'};
@@ -157,7 +159,7 @@ export class NativePi {
    // A completion file may already exist if a post-rename durability operation
    // failed. Never replace its body/verification with a generic failure record.
    if(existsSync(resultPath)){result=JSON.parse(readFileSync(resultPath,'utf8'));completionHoldReason='completion_durability_unknown';}
-   else{result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?(secretKinds(error.message).length?'Credential-bearing diagnostic excluded':error.message.slice(0,300)):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
+   else{result={run_id:input.runId,harness_build:BUILD_REFERENCE,adapter_digest:adapterDigest,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?(secretKinds(error.message).length?'Credential-bearing diagnostic excluded':error.message.slice(0,300)):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
   }finally{
    clearTimeout(timer);
    try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
