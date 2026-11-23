@@ -1,0 +1,69 @@
+{
+  "schema": "hapa.reviewer-boundaries/v1",
+  "plan_digest": "ea1264fa4508b98e97c5fb8fa2637e59f4c185a672a6f25a74808a968e4176ea",
+  "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+  "rows": [
+    {
+      "id": "mandatory-overflow",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 10447,
+          "id": "optimizer-rubric-v6-mandatory-overflow",
+          "input_digest": "3341b1d5472745308475be4e00431de45611e5777b3d6b57f8ff40b8f407202b",
+          "native_session_id": "01a208e6-8d7a-7792-88de-9552ef607c9a",
+          "output_digest": "7d6c13dfb40aa79754950c6086b8ca368550d24333446a2bdd56388b5848ea0e",
+          "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [
+          {
+            "diff": {
+              "retrieval_limit": 50,
+              "selection_limit": 50
+            },
+            "expected_benefit": "Allows optional records to be considered and fetched up to the allowed maximum once the mandatory-context overflow is resolved, rather than leaving both caps at the minimum.",
+            "hypothesis": "Raise both optional context caps from 1 to 50 so more optional source records can be considered and fetched without removing mandatory corrections or changing grants.",
+            "risks": "Raising limits cannot cure mandatory-context overflow; it only adds optional context, and the diagnostic states limits are at the allowed minimum and removal or resource changes are forbidden.",
+            "source_refs": [
+              "diagnostic-mandatory"
+            ]
+          }
+        ],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 8693,
+          "output": 113,
+          "totalTokens": 8806
+        }
+      },
+      "error": null,
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 10449
+    }
+  ],
+  "complete": false,
+  "tokenizer_exit_observed": true,
+  "storage_bytes": 476333,
+  "pending_source_events": 8,
+  "canonical_commitment": "pending",
+  "reviewer_quality_qualification": false,
+  "optimizer_enabled": false
+}

@@ -28,7 +28,7 @@ test('cancelled or unsupported reviewer never dispatches; identity and exact loc
 });
 
 test('review request exposes only the active target schema and ends with the strict abstention contract',()=>{
- const request=buildReviewRequest(packet);assert(request.includes('diff permits only selection_limit and retrieval_limit'));assert(!request.includes('procedure_text'));assert(request.endsWith('the last is }.'));assert(request.includes('the entire response must be exactly {"candidates":[]}'));
+ const request=buildReviewRequest(packet);assert(request.includes('diff permits only selection_limit and retrieval_limit'));assert(request.includes('not cure mandatory-context overflow'));assert(request.includes('A source ID or a quoted instruction alone is not an observation'));assert(request.includes('With no optional records these settings cannot affect context size'));assert(!request.includes('procedure_text'));assert(request.endsWith('the last is }.'));assert(request.includes('the entire response must be exactly {"candidates":[]}'));
  const other=buildReviewRequest({...packet,target:'optimizer-selection',settings:{selection_limit:20}});assert(other.includes('procedure_text'));assert(!other.includes('retrieval_limit'));
  assert.throws(()=>buildReviewRequest({...packet,target:'unknown'}),{code:'reviewer_target_invalid'});
  assert.throws(()=>parseReview('{"candidates":[]}\nExplanation',packet),{code:'reviewer_json_required'});

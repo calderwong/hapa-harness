@@ -1,0 +1,45 @@
+(node:16162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (535.679625ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (109.877916ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (7.942875ms)
+✔ actual Pi process kill preserves atomic effects and repeatable inspection without tool replay (1010.83225ms)
+✖ native effect inspection refuses corruption and symlinks, preserves exclusive writes and exact retries (0.562084ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (73.112209ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (40.403083ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (84.589083ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (50.212333ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (70.125625ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (58.670083ms)
+✔ native resume survives two settled interruptions without repeating an artifact or resetting budgets (205.267042ms)
+✔ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (85.713042ms)
+✔ credential output is excluded before native tools, checkpoints and capture (39.990125ms)
+✔ native structured reviewer transport captures exact schema without changing measured messages (42.837542ms)
+✔ native unavailable grammar returns a retained failure without unstructured fallback or retry (39.145875ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2480.302792
+
+✖ failing tests:
+
+test at test/native-effects.test.mjs:38:1
+✖ native effect inspection refuses corruption and symlinks, preserves exclusive writes and exact retries (0.562084ms)
+  Error: native_effect_boundary
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/work/tokenizer-residency/src/contract.mjs:6:80)
+      at writeNativeResult (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/work/tokenizer-residency/src/native-effects.mjs:21:88)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/work/tokenizer-residency/test/native-effects.test.mjs:42:17)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    code: 'native_effect_boundary',
+    status: 400
+  }

@@ -1,0 +1,12 @@
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (2163.078125ms)
+✔ LM Studio normalization matches independently observed runtime and server tool-token count (1075.498542ms)
+✔ one resident tokenizer is reused, switching evicts it, and every cache hit rehashes source bytes (835.277125ms)
+✔ an exited worker latches without replacement, and close owns a pending compiler process (834.061708ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4921.943708

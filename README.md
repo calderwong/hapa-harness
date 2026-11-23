@@ -186,8 +186,7 @@ and read it back. They expose no arbitrary path, shell, plugin or network.
 Use `native-artifact {"turn_id":"TURN_ID"}` to read the verified artifact under
 the current owner policy. **Stop file task** uses the same native cancellation
 path as conversation. Artifact readback verifies stored bytes; semantic and
-human acceptance remain separate. Steering/resume remain experimental; hard-kill containment
-is unqualified. No background task is started by configuring this feature.
+human acceptance remain separate. Steering/resume remain experimental; real backend hard-kill containment remains unqualified. No background task is started by configuring this feature.
 
 Context bindings may specify `skillsConfig`, a private `hapa.skill-mount/v1`
 manifest with exact Avatar, skill entrypoint/dependency IDs and SHA256-pinned
@@ -204,7 +203,7 @@ The worker adapts [LM Studio virtual-model configuration](https://lmstudio.ai/do
 Qwen weights/tokenizer and the lmstudio-community4bit conversion remain upstream;
 the original model defaults are unchanged. See [provenance](docs/UPSTREAM_PROVENANCE.md).
 
-Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. Only settled failed/stopped tasks with qualified checkpoints and unchanged source/owner bindings can resume. Completed effects are retained. Three attempts share12model turns,24tool calls and2700seconds. Unknown effects require reconciliation; SDK cancellation does not prove model-server quiescence. See [operations](docs/OPERATIONS.md).
+Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. Only settled failed/stopped tasks with qualified checkpoints and unchanged source/owner bindings can resume. Completed effects are retained. Three attempts share12model turns,24tool calls and2700seconds. Inspect interrupted work (native-reconcile) reads retained effect facts; unknown runs stay held. SDK cancellation does not prove model-server quiescence. See [operations](docs/OPERATIONS.md).
 
 Credential capture remains limited: recognized tokens, keys and labelled secrets
 refuse before transport/persistence, and native responses are checked before

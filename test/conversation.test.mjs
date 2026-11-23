@@ -49,6 +49,16 @@ test('real-identity worker controller mounts skills, measures every native tool 
  assert.equal(turn.state,'worker-finished',JSON.stringify(turn));assert.equal(measured,4);assert.equal(calls,4);assert.deepEqual(builds[0].skillIds,['fixture-skill']);assert.equal(builds[0].toolGrants.length,3);
  assert.equal(turn.verification.status,'artifact_readback_verified');assert.equal((await controller.readArtifact({turn_id:turn.id})).body,'Derived artifact\n');
  sharedChanged=true;await assert.rejects(controller.readArtifact({turn_id:turn.id}),{code:'artifact_authority_changed'});sharedChanged=false;
+ // An interrupted controller can recover authentic effect facts without
+ // converting an unknown worker/backend outcome into success or redispatching.
+ rt.j.put('chat-turn',{...turn,state:'outcome-unknown'});
+ const recovery={request_id:'inspect-interruption',turn_id:turn.id};
+ const recovered=await controller.reconcileEffects(recovery);
+ assert.equal(recovered.effects[0].body,'Derived artifact\n');assert.equal(recovered.effects[0].state,'committed');assert.equal(recovered.backend_quiescence,'unverified');assert.equal(recovered.resume_allowed,false);
+ assert.deepEqual(await controller.reconcileEffects(recovery),recovered);assert.equal(calls,4);
+ assert.equal(rt.j.events().filter(e=>e.type==='native_effects_reconciled').length,1);assert.equal(controller.inspect(turn.id).state,'outcome-unknown');
+ sharedChanged=true;await assert.rejects(controller.reconcileEffects(recovery),{code:'artifact_authority_changed'});sharedChanged=false;
+ rt.j.put('chat-turn',turn);
  writeFileSync(join(root,'state','native',turn.run_id,'result.txt'),'tampered');await assert.rejects(controller.readArtifact({turn_id:turn.id}),{code:'native_artifact_changed'});
  // Controller receipt semantics use a synthetic transport here; the separate
  // native SDK test proves actual queue delivery and stale-effect fencing.

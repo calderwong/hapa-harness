@@ -17,6 +17,7 @@ async function refresh(){if(busy)return;busy=true;try{
  $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
  $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
  $('#worker-steer').disabled=workerTurn?.state!=='running';
+ $('#worker-reconcile').disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
  $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
  const taskSignature=JSON.stringify(snapshot.tasks);
@@ -87,3 +88,5 @@ function renderModelStatus(status){
  for(const row of status.profiles){const card=document.createElement('div'),title=document.createElement('p');title.textContent=`${row.profile_id}: ${row.residency.replaceAll('_',' ')}${row.reason?' · '+row.reason:''}`;card.append(title);if(row.context_compatible===false){const warning=document.createElement('p');warning.textContent='Loaded context is smaller than this profile requires.';card.append(warning);}const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect memory, queue and context';pre.textContent=JSON.stringify(row,null,2);details.append(summary,pre);card.append(details);$('#model-status-rows').append(card);}
 }
 $('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
+
+$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile');b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:workerTurn.id,request_id:crypto.randomUUID()});$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);}catch(e){$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=false;}};

@@ -6,6 +6,7 @@ import {BUILD_REFERENCE,SOURCE_BUILD} from './build-provenance.mjs';
 import {captureInput} from './input-capture.mjs';
 import {structuredOutputParameters} from './structured-output.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
+import {writeNativeResult,inspectNativeEffects} from './native-effects.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
@@ -81,11 +82,7 @@ export class NativePi {
    const customTools=input.fileTools?[
     defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
      await toolGuard('write_result');assertSecretFree(args);if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
-     const operation=hash({run:input.runId,call:callId}),path=join(effectRoot,expectedFile),receiptPath=join(root,operation+'.json');
-     if(existsSync(receiptPath)){const receipt=JSON.parse(readFileSync(receiptPath,'utf8'));if(receipt.content_digest!==hash(args.text))throw Error('native_effect_conflict');return {content:[{type:'text',text:canonical(receipt)}],details:receipt};}
-     send('tool_intent',{operation_id:operation,tool:'write_result',content_digest:hash(args.text)});
-     const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{writeFileSync(fd,args.text);fsyncSync(fd);}finally{closeSync(fd);}
-     const receipt={operation_id:operation,artifact:expectedFile,content_digest:hash(artifact(path)),bytes:Buffer.byteLength(args.text)};durable(receiptPath,receipt);send('tool_receipt',receipt);
+     const receipt=writeNativeResult(root,effectRoot,{runId:input.runId,callId,text:args.text},send);
      return {content:[{type:'text',text:canonical(receipt)}],details:receipt};
     }}),
     defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(effectRoot,expectedFile));assertSecretFree(body);return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
@@ -193,5 +190,6 @@ export class NativePi {
   catch(error){this.stop(runId);throw error;}
  }
  readArtifact(runId){identifier(runId);const result=JSON.parse(readFileSync(join(this.root,runId,'result.json'),'utf8'));const artifactRun=result.artifact_root_run_id??runId;identifier(artifactRun);const body=artifact(join(this.root,artifactRun,expectedFile));assertSecretFree(body);return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
+ inspectEffects(runId){if(this.active)fail('native_busy',undefined,409);return inspectNativeEffects(this.root,runId);}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
 }

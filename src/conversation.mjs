@@ -24,6 +24,23 @@ export class Conversation {
  }
  event(turn,type,payload,native=null){const mount=this.rt.mount(turn.mount_id);return this.rt.event(type,payload,{mount,turn,authority:`owner-policy:${mount.policy_revision}`,native});}
  inspect(turnId){identifier(turnId);const t=this.rt.j.get('chat-turn',turnId);if(!t)fail('conversation_turn_not_found',undefined,404);return t;}
+ async reconcileEffects(input){
+  exact(input,['turn_id','request_id']);identifier(input.request_id);
+  const turn=this.inspect(input.turn_id);
+  if(turn.kind!=='worker'||!['outcome-unknown','held','failed','stopped'].includes(turn.state))fail('native_reconciliation_state',undefined,409);
+  if(this.active||this.rt.j.all('chat-turn').some(t=>!settled.has(t.state)))fail('native_busy',undefined,409);
+  const current=await this.owner.page(0,1);
+  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
+  for(const source of turn.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))fail('artifact_authority_changed',undefined,403);}
+  const effects=this.worker.inspectEffects(turn.run_id),metadata=effects.map(({body,...effect})=>effect);
+  const receipt=this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'native-reconcile',...input}),()=>{
+   this.rt.j.capacity({control:true,events:1,bytes:32768});
+   const observation={turn_id:turn.id,run_id:turn.run_id,effects:metadata,observation_digest:hash(metadata),backend_quiescence:'unverified',resume_allowed:false,state:turn.state,observed_at:Date.now()};
+   turn.effect_reconciliation=observation;this.rt.j.put('chat-turn',turn);this.event(turn,'native_effects_reconciled',observation);return observation;
+  }));
+  if(receipt.observation_digest!==hash(metadata))fail('native_effect_observation_changed',undefined,409);
+  return {...receipt,effects,semantic_acceptance:'not_evaluated',notice:'Artifact facts only. No model dispatch, tool replay, completion or backend-quiescence claim.'};
+ }
  async readArtifact(input){exact(input,['turn_id']);const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='worker-finished')fail('native_artifact_unavailable',undefined,409);
   if(this.active)fail('owner_busy',undefined,503);const current=await this.owner.page(0,1);
   if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);

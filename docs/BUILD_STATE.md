@@ -30,15 +30,17 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Repair reviewer understanding of host target semantics and evidence eligibility.
-   Constrained output is now implemented and actually works, but Mini passed4/6
-   fixed development diagnostics: it incorrectly raised optional limits to solve
-   mandatory overflow and invented a change from unmeasured injected text. Do not
-   grant reviewer quality qualification from structural success. Define the exact
-   selection/retrieval effects in the host prompt/packet, distinguish measured
-   facts from text, and verify affected behavior before fresh qualification.
-   Existing parser, unchanged case oracles and source/evaluator/resource caps stay
-   binding. No unchanged batch replay or further formatting-only tuning.
+1. Continue native interruption/recovery qualification. Source now publishes the
+   isolated artifact atomically after durable effect intent, and UI/API/CLI can
+   inspect retained effects under current owner/shared policy without replay or
+   declaring an unknown backend complete. Two real Pi process SIGKILLs against a
+   synthetic transport pass; actual model-server hard-kill containment and safe
+   checkpoint reconciliation/resume remain open. Next qualify the installed local
+   backend interruption path with exact ownership, bounded calls and no restart.
+   Preserve production state and retained effects; never resume an unknown call.
+   Reviewer v6 still invented an optional-limit change after explicit semantics;
+   stopped after one failed case, five not run. Do not replay prompt-tuning batches
+   or qualify Mini from structural success. Independent host work can continue.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -58,13 +60,10 @@ Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
 85089/session63276 exited0 before replacement.
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
-automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
-6b98217 is confirmed; constrained-reviewer changes are being published.
+automatic review exists. Capture epochv23 names4787156 for future events. Private publication throughc3a0f63 is confirmed; native effect recovery is being published.
 Changed handoffs require explicit host re-pinning before the next file task.
-The source now refreshes a re-pinned private manifest at a new task boundary;
-source edits alone still refuse, and active contexts remain unchanged. No file
-task is active. This refresh is deployed; all61tests passed in29.667s with0skips. See deployment/context evidence rather than assuming that
-an older PID or documentation revision is current after later service changes.
+New file tasks refresh the host-repinned procedure manifest; source-only changes
+refuse and active contexts keep their original pins. No file task is active.
 
 Native manifest and Wiki source are registered through the existing Second Brain
 owner. Exact native check and3document catalog readback passed. Node identity is
@@ -85,6 +84,28 @@ Runtime/qualification helpers are in repo`work/`; board helpers are in the chat'
 Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
+
+- Native effect recovery is source-built: one<=16KiB staged inode, exclusive atomic
+  publication, durable metadata and exact receipt/artifact verification. At most
+  eight intents per attempt, no new process or implicit tool/model retry. Explicit
+  native-reconcile and UI Inspect interrupted work retain effect facts separately
+  from unknown lifecycle/semantic acceptance; current grants and shared watermarks
+  are checked. Exact API retries append one observation. Legacy writes without
+  effect intents remain unattributed; inspection does not retrofit receipts.
+  Installed Pi SDK SIGKILL at pre-publication and post-publication boundaries
+  proves no partial final artifact, preserved published bytes, repeatable readback,
+  no redispatch and observed child exit. Transport is synthetic, not real model
+  containment. Full suite120tests:116pass/4installed-context skips; those four pass separately in4.922s with0skips. See native-effects-* evidence. No new real inference.
+- Reviewer v6 explicit semantics/evidence eligibility failed mandatory-overflow:
+  Mini proposed1->50 while acknowledging it cannot fix the observed problem.
+  One call10447ms,8693input/113output tokens; no acceptance. Batch stopped;
+  original diagnostic oracles and release workload unchanged. Eight events41844B
+  canonically committed/read back, head403 digest
+  2f37f30e83ee74331951f727b172a2f42bb0d2897949759f3809a70a238e3c5c.
+  Seventeen total reviewer attempts136547input/1492output tokens150123ms; energy/
+  currency/amortization remain unqualified. v6live evidence is pre-sync; separate
+  source-commitment receipt proves acknowledgment. No settings or host enabled.
+
 
 - Frozen release workload:559source-backed fictional-lore tasks plus432authored
   planning tasks across24parameterized families;284boilerplate source cases
@@ -146,32 +167,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   cb1c610c89602219da544228c946e306fd8e07080b97021dca36cd3705ae089d.
   See reviewer-rubric[-vN]-source-commitment; Overwind remains separate.
   Production Harness runtime4787156/host/schedule and canonical32MiB cap unchanged.
-- Lossless bounded effective-input compression4787156 is deployed.
-  Exact original and encoded hashes/lengths, bounded expansion, old-format read
-  support and credential refusal before encoding. Two retained real Mini inputs
-  ~36KiB each encode as~10.6KiB gzip each.94tests pass22.633s plus one additional
-  real-owner disposable canonical-readback test1.179s; no new model call. This
-  lowers future capture size, not retained history or full-cohort requirements.
-  `input-compression-{sizing,runtime-tests,owner-tests}`. Forecast must still count
-  every ordinary canary call and owner's event/receipt overhead within32MiB.
-  Existing14turns/5fixture tasks/artifact preserved; API shows policyv2 and no
-  configured optimizer host. No new inference/source event from deployment.
-- Optimizer policyv2 storage settlement6291d83 is deployed.92tests
-  passed22.652s,0skips. Synthetic80units/1600source events retain all history
-  through two restarts; acknowledged occupancy can be reused, unknown calls and
-  pending/physical overflow cannot. No model cost/attempt reset or cap increase.
-  `optimizer-budget-{targeted-tests,runtime-tests}.txt`. Actual full native host,
-  canonical-drain integration and complete workload forecast remain unfinished.
-- Compact capture intents468df09 deployed; new intents pin immutable source
-  ID/hash instead of duplicating body. Legacy intents/history untouched; mismatch
-  holds.89tests pass22.064s,0skips, including real-owner fixture readback and
-  repeated acknowledgment-loss recovery. Live2pending Red events7916source bytes
-  committed once821ms/readback397ms; each intent558B, exact local hash verified.
-  Capturehead265→267 digest
-  `d5b8d89fcb7e3a78d04fb0bc4fdca5f40376ba40d6e9261a6a1b0b1280506f76`.
-  All14turns/5fixture tasks/artifact preserved;0pending Red source,48unrelated
-  events untouched. Evidence:capture-reference-{live,deployment,source-commitment,
-  runtime-tests}. No old-byte reclamation, Overwind, backup or full-cohort claim.
+- Earlier deployed compression, storage settlement and compact capture intents
+  remain valid at4787156. Their immutable evidence is input-compression-*,
+  optimizer-budget-* and capture-reference-*; full detail remains in Git history.
+  No history reclaimed, limits increased, or full-cohort admission qualified.
 
 - NativeEvaluationRunner has actual paired Mini qualification;
   no production host enabled. Current source/policy/identity/grants/mandatory
@@ -193,13 +192,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   CLI, no automatic probes/load/inference. Exact source/model keys, unknown/error/
   expiry and abort verified; actual browser/API saw Nano/Mini loaded and Qwen
   unloaded. Evidence:model-status-*. This is not total-RAM or latency isolation.
-- Resident tokenizer3bec1c4 deployed with prior turns/artifact intact. One owned
-  lazy child, one evicting cache slot, pinned complete inputs, bounded transport
-  and latched failure without automatic replacement. Exact old/new/cache pack
-  equivalence and actual close/change/SIGKILL lifecycle qualified. Nano5491input
- 1312→159ms; Qwen45898input2130→1015ms; candidate peakRSS618070016B. Live
-  owner+compile same7671tokens1693ms cold/594ms warm. These measure context prep,
-  not full response/F01. Evidence:tokenizer-process-* and tokenizer-pack-equivalence.
+- Resident tokenizer3bec1c4 is deployed, with exact cache/message equivalence
+  and owned child lifecycle proven in tokenizer-process-* and pack-equivalence.
+  One lazy child/evicting slot, source rehash per hit, latched failure/no restart.
+  Preparation timings are not useful-answer latency or F01 acceptance.
 - Durable fixture supervisor: common authenticated UI/API/CLI, idempotent intents,
   generations, steering/Stop, replay, independent artifact verification, bounded
   spool and100actual SIGKILL cases at six fixture boundaries. Fixture results do
@@ -214,20 +210,15 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   native effects/presentation; shared records retain original owner/authorship.
   Actual live namespace discovery exposes onlyRed; disposable real-owner Blue
   fixtures qualify the mechanism, not a real cross-Avatar journey.
-- Installed Pi0.80.2 retains its own native agent loop and checkpoints. The host
-  exposes only one pinned source and bounded isolated write/read-result tools;
-  no shell, arbitrary path, plugin/network or delegation authority.
-  `native-worker-live-v3.json` proves an actual Qwen file task. Its103byte JSON
-  artifact digest is`ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5`.
-  It is worker-finished and byte-verified, not human/semantic accepted.
+- Installed Pi0.80.2 owns the native loop; only pinned source read and isolated
+  result write/read tools are exposed. Actual Qwen worker proof and103byte artifact
+  are in native-worker-live-v3.json; human/semantic acceptance remains open.
 - `native-resume-live-v2.json` proves explicit stopped-checkpoint continuation,
   same native session, one write and unchanged artifact. Settled checkpoints only;
   unknown effects never replay. SDK Stop does not prove backend quiescence.
-- `native-source-commitment.json`: frozen158Red events/3,326,672source bytes
-  committed in64.578s and all158exact bodies read back in20.709s; capture head
-  33→191. At that milestone all9native/chat turns had0pending source events;
-  48unrelated fixture/unassigned events remained pending. The later36-event routing delta is also committed/read back separately; do not
-  replay either completed inventory.
+- Original158native Red events and later36routing events remain canonically
+  committed/read back; see native-source-commitment and routing evidence. Never
+  replay completed inventories.48unrelated fixture/unassigned events are untouched.
 - Source-build declarations pin startup source metadata; original event producer
   and later ingestion binding remain separate. Local observation is not signed
   build attestation. `build-provenance-*` evidence preserves that boundary.
@@ -343,7 +334,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch14 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch15 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

@@ -154,10 +154,22 @@ native checkpoints and controls; production shared reservation is still open.
 Native worker extension (source-built 2026-11-23): same supervisor and Pi SDK;
 no new service, GUI, shell or plugin. One worker uses up to4 model turns and8
 fixed tool calls. Its assigned read_source is an exact host-pinned file≤16KiB;
-write_result exclusively creates one≤16KiB result.txt; read_result/readback
-verify that same artifact. No arbitrary user/model path enters a tool. Current
+write_result publishes one≤16KiB result.txt by exclusive hard link only after
+fsync of its bounded staging inode and durable effect intent. Metadata publication
+is atomic; no overwrite, partial final file or implicit interrupted-effect replay.
+Staging and final names share one inode; successful scratch links are removed,
+interrupted evidence retained within the existing32MiB attempt reservation.
+read_result/readback verify that same artifact. No arbitrary user/model path enters a tool. Current
 execution lease120s, no automatic retry; SDK cancellation is cooperative and a
-hard-kill boundary remains unqualified. Whole-task qualification is one bounded
+real backend hard-kill boundary remains unqualified. Two actual Pi process
+SIGKILL cases use synthetic transport and prove atomic artifact retention only.
+UI Inspect interrupted work, API/CLI native-reconcile {request_id,turn_id} inspect
+up to8current-attempt effect intents under current owner/shared watermarks.
+Exact retries append one metadata observation, bodies are read from the retained
+artifact; integrity mismatch refuses. No receipt is invented, no tool/model
+replays, no reservation releases, completion or backend quiescence is inferred.
+Missing/legacy intents mean absent evidence, not proof of absent effects.
+Unknown native checkpoint/tool reconciliation and safe resume remain open. Whole-task qualification is one bounded
 run, not the release benchmark matrix. Foreground permission/head is checked at
 each request/effect/presentation; queued work waits for owner API read boundaries.
 

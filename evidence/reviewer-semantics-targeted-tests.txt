@@ -1,0 +1,14 @@
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (1.644ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (4.432ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.552292ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.111416ms)
+✔ host reviewer schema preserves closed target and evidence bounds without fallback format (1.390416ms)
+✔ context grammar excludes precisely the unchanged pair and requires both settings (0.189709ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.37675
