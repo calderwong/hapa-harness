@@ -1,11 +1,25 @@
-"""One offline tokenizer process. No model weights, inference, writes or downloads."""
+"""Bounded offline tokenizer owner. No model weights, inference, writes or downloads."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import sys
+import gc
+import resource
 
 MAX_BYTES=1048576
+MAX_FRAME=MAX_BYTES+512
+MAX_TOKENIZER_BYTES=32*1024*1024
+MAX_RSS_BYTES=768*1024*1024
+_cached_tokenizer=None
+_cached_key=None
+
+def peak_rss():
+    value=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(value if sys.platform=='darwin' else value*1024)
+
+def memory_guard():
+    if peak_rss()>MAX_RSS_BYTES:raise ValueError('tokenizer_memory_limit')
 
 def stable(value):
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))
@@ -45,16 +59,17 @@ def pack(request, tokenizer):
             'mandatory_count':len(envelope['mandatory_records']),'selected_ids':[r['id'] for r in selected],
             'omitted_for_budget':omitted,'remote_export':False,'inference_performed':False}
 
-def main():
-    raw=sys.stdin.buffer.read(MAX_BYTES+1)
-    if len(raw)>MAX_BYTES:raise ValueError('context_input_limit')
-    request=json.loads(raw);profile=request['profile'];root=Path(request['artifact_directory'])
+def process(request):
+    global _cached_tokenizer,_cached_key
+    memory_guard()
+    profile=request['profile'];root=Path(request['artifact_directory'])
     if not root.is_absolute() or not root.is_dir():raise ValueError('artifact_directory_missing')
     # The three exact tokenizer inputs are rehashed on every build. Loading is
     # deliberately independent of model config/custom Python and weight files.
     required={'tokenizer.json','tokenizer_config.json','chat_template.jinja'}
     pinned={a['file']:a for a in profile['artifacts'] if a['file'] in required}
     if set(pinned)!=required:raise ValueError('tokenizer_pins_missing')
+    if sum(item['bytes'] for item in pinned.values())>MAX_TOKENIZER_BYTES:raise ValueError('tokenizer_artifact_bound')
     for name,item in pinned.items():
         p=root/name
         if p.is_symlink() or p.stat().st_size!=item['bytes']:raise ValueError('tokenizer_artifact_changed')
@@ -62,9 +77,15 @@ def main():
     os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',HF_HUB_DISABLE_TELEMETRY='1')
     import transformers
     if 'transformers=='+transformers.__version__!=profile['tokenizer_runtime']:raise ValueError('tokenizer_runtime_changed')
-    cfg=json.loads((root/'tokenizer_config.json').read_text())
-    token_args={k:cfg[k] for k in ('bos_token','eos_token','pad_token','unk_token','additional_special_tokens') if k in cfg and cfg[k] is not None}
-    tokenizer=transformers.PreTrainedTokenizerFast(tokenizer_file=str(root/'tokenizer.json'),chat_template=(root/'chat_template.jinja').read_text(),**token_args)
+    key=sha(stable({'root':str(root.resolve()),'pins':pinned,'runtime':profile['tokenizer_runtime']}))
+    cache_hit=key==_cached_key and _cached_tokenizer is not None
+    if not cache_hit:
+        _cached_tokenizer=None;_cached_key=None;gc.collect()
+        cfg=json.loads((root/'tokenizer_config.json').read_text())
+        token_args={k:cfg[k] for k in ('bos_token','eos_token','pad_token','unk_token','additional_special_tokens') if k in cfg and cfg[k] is not None}
+        _cached_tokenizer=transformers.PreTrainedTokenizerFast(tokenizer_file=str(root/'tokenizer.json'),chat_template=(root/'chat_template.jinja').read_text(),**token_args)
+        _cached_key=key;memory_guard()
+    tokenizer=_cached_tokenizer
     if request.get('operation')=='measure-wire':
         messages=request['messages'];tools=request['tools']
         if not isinstance(messages,list) or not 2<=len(messages)<=32 or not isinstance(tools,list) or len(tools)>8:raise ValueError('wire_shape')
@@ -99,14 +120,43 @@ def main():
     else:result=pack(request,tokenizer)
     result['profile_id']=profile['id'];result['profile_digest']=sha(stable(profile))
     result['tokenizer_runtime']=profile['tokenizer_runtime'];result['tokenizer_pins']=pinned
+    memory_guard()
+    result['tokenizer_process']={'pid':os.getpid(),'cache_hit':cache_hit,'cache_slots':1,'peak_rss_bytes':peak_rss(),'rss_guard_bytes':MAX_RSS_BYTES}
     encoded=stable({'ok':True,'result':result})
     if len(encoded.encode())>MAX_BYTES:raise ValueError('context_output_limit')
-    print(encoded)
+    return {'ok':True,'result':result}
+
+def error_response(error):
+    # Never echo source text, arbitrary parser errors, paths or credentials.
+    codes={'invalid_request','user_token_limit','mandatory_context_overflow','context_input_limit','context_output_limit','artifact_directory_missing','tokenizer_pins_missing','tokenizer_artifact_changed','tokenizer_runtime_changed','native_context_budget','wire_shape','tokenizer_artifact_bound','tokenizer_memory_limit','context_frame_invalid'}
+    code=str(error) if isinstance(error,ValueError) and str(error) in codes else 'tokenizer_failed'
+    return {'ok':False,'error':code}
+
+def main():
+    if sys.argv[1:]==['--serve']:
+        if os.environ.get('HAPA_CONTEXT_WORKER')!='1':raise ValueError('context_frame_invalid')
+        last=0
+        while True:
+            raw=sys.stdin.buffer.readline(MAX_FRAME+1)
+            if not raw:return 0
+            request_id=None
+            try:
+                if len(raw)>MAX_FRAME or not raw.endswith(b'\n'):raise ValueError('context_frame_invalid')
+                frame=json.loads(raw)
+                if set(frame)!={'request_id','request'} or type(frame['request_id']) is not int or frame['request_id']<=last:raise ValueError('context_frame_invalid')
+                request_id=frame['request_id'];last=request_id
+                reply=process(frame['request'])
+            except Exception as error:reply=error_response(error)
+            encoded=stable({'request_id':request_id,**reply})
+            if len(encoded.encode())>MAX_FRAME:encoded=stable({'request_id':request_id,'ok':False,'error':'context_output_limit'})
+            print(encoded,flush=True)
+            if not reply['ok'] and reply['error'] not in {'invalid_request','user_token_limit','mandatory_context_overflow','native_context_budget','wire_shape'}:return 1
+    if sys.argv[1:]:raise ValueError('context_frame_invalid')
+    raw=sys.stdin.buffer.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:raise ValueError('context_input_limit')
+    reply=process(json.loads(raw));print(stable(reply));return 0
 
 if __name__=='__main__':
-    try:main()
-    except Exception as e:
-        # Never echo source text, arbitrary parser errors, paths or credentials.
-        codes={'invalid_request','user_token_limit','mandatory_context_overflow','context_input_limit','context_output_limit','artifact_directory_missing','tokenizer_pins_missing','tokenizer_artifact_changed','tokenizer_runtime_changed','native_context_budget','wire_shape'}
-        code=str(e) if isinstance(e,ValueError) and str(e) in codes else 'tokenizer_failed'
-        print(json.dumps({'ok':False,'error':code}));sys.exit(1)
+    try:sys.exit(main())
+    except Exception as error:
+        print(stable(error_response(error)),flush=True);sys.exit(1)

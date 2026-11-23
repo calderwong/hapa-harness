@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "scope": "exact paired offline context equivalence with one frozen real owner read; no inference, promotion or benchmark claim",
+  "owner_revision": {
+    "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+    "sequence": 1086
+  },
+  "rows": [
+    {
+      "profile_id": "raon-nano",
+      "prior_one_shot_ms": 1312,
+      "first_profile_use_ms": 1250,
+      "resident_profile_ms": 159,
+      "input_tokens": 5491,
+      "prepared_context_tokens": 5479,
+      "context_budget": 8192,
+      "messages_digest": "9cb6ede97333b1bc5ab0c49a602afd4c8157e7c55ef5b1816dcb9543043dd022",
+      "skill_mount_digest": null,
+      "selected_records": 3,
+      "required_records": 6,
+      "peak_rss_bytes": 314490880,
+      "worker_pid": 77437
+    },
+    {
+      "profile_id": "qwen27-worker-64k",
+      "prior_one_shot_ms": 2130,
+      "first_profile_use_ms": 1299,
+      "resident_profile_ms": 1015,
+      "input_tokens": 45898,
+      "prepared_context_tokens": 45884,
+      "context_budget": 49152,
+      "messages_digest": "168da79d67b333ccc6f869846f9fa7bb5da4f16162c460d43dad87056791749a",
+      "skill_mount_digest": "0904caf25e6c256efdd0f2442e80775c06a6db01a714a7b68a419fb6412a2a5c",
+      "selected_records": 3,
+      "required_records": 6,
+      "peak_rss_bytes": 618070016,
+      "worker_pid": 77437
+    }
+  ],
+  "worker_count": 1,
+  "worker_count_scope": "candidate persistent compiler only",
+  "candidate_process_launches": 1,
+  "baseline_process_launches": 2,
+  "comparison_max_concurrent_processes": 2,
+  "baseline_peak_rss_bytes": null,
+  "cache_slots": 1,
+  "full_weight_reads": false,
+  "child_exit_observed": true,
+  "duplicate_source_bodies_saved": false
+}

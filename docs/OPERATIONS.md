@@ -138,9 +138,9 @@ each request/effect/presentation; queued work waits for owner API read boundarie
 Every native tool request is measured with the exact profile tokenizer/template
 before transport. OpenAI JSON argument strings are decoded only for the template;
 the original request digest is retained. The actual runtime token-count parity
-still needs live qualification. Context/compiler->one finite Python process,
-15s+750ms termination escalation, no recursion or retries. Native calls these
-sequentially, never alongside its owner authorization read. No new descendants
+still needs live qualification. Context/compiler->one lazy resident Python process,
+15s per request+750ms termination escalation, no recursion or retries. Native calls
+are sequential; the idle tokenizer can coexist with one owner-read child. No new descendants
 were observed after the41-test suite and affected controller qualification.
 
 The separate qwen27-worker-64k profile retains the same installed Qwen4bit
@@ -240,8 +240,33 @@ actual independent settled-task receipts before enabling this path.
 Synthetic stage tests run in-process, no network/model/children, finite≤210steps
 per scenario, bounded32MiB scratch. They use controlled time explicitly, not an
 elapsed-hour claim. Actual tokenizer selection proof reuses the existing single
-finite Python tokenizer transport. Whole coherent suite forecast<35s based on
+resident Python tokenizer transport. Whole coherent suite forecast<40s based on
 previous27s suite. Production F06 workload forecast and cohorts remain unqualified.
+
+Resident tokenizer preparation: one compiler owns one lazy child, depth1, executing
+the pinned Python `-I -B scripts/pack-context.py --serve` with shell/detach disabled,
+PATH/LANG/role allowlist and numerical-library thread caps1. It never loads weights,
+downloads, starts children, writes cache files or opens windows. JSONL requests
+are serial with monotonic IDs; input/result each≤1MiB, frame≤1MiB+512B and lifetime
+diagnostics≤64KiB. Source entrypoint and all three tokenizer artifacts are rehashed
+per request. One cache slot evicts before profile replacement. Artifact bytes≤32MiB;
+sampled peak-RSS guard768MiB is checked around loading/packing, not an OS hard cap.
+The existing model processes are unchanged. One idle compiler may coexist with one
+finite owner child; their aggregate RAM is not independently measured. Transport
+failure, changed source or resource excess holds the compiler without auto-respawn.
+Close sends SIGTERM, escalates after750ms and waits at most3s for exact child exit.
+There is no idle timer/restart loop. Cold/resident/held state is exposed in capabilities.
+
+This cache retains no accepted task result: durable conversation/context receipts
+remain in the existing journal. Interrupted preparation has≤15s recompute exposure;
+unknown native effects still hold. Source-only development worktree≤8MiB, evidence
+and test scratch≤32MiB, no runtime/corpus/weight copy. Full-pack paired comparison
+uses one retained candidate child plus at most one prior one-shot baseline child
+(two baseline launches total); baseline RSS is unknown. Exact message/token/skill
+digests matched both profiles. Candidate peakRSS618070016B; Nano resident159ms
+versus1312ms old one-shot, Qwen resident1015ms versus2130ms. These single observations
+are offline preparation evidence, not F01 or whole-response measurements. Lifecycle
+and source-mutation/failure tests prove observed child exit and no replacement loop.
 
 
 Procedure manifest refresh: each new skill mount/inventory reads the existing

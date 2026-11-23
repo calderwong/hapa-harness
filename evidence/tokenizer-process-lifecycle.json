@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "scope": "one exact installed tokenizer process: start/two reads/stop; no owner or model calls",
+  "pid": 76763,
+  "processes_started": 1,
+  "cache_slots": 1,
+  "cold_ms": 1127,
+  "warm_ms": 8,
+  "input_tokens": 30,
+  "peak_rss_bytes": 318390272,
+  "rss_guard_bytes": 805306368,
+  "tokenizer_artifact_cap_bytes": 33554432,
+  "source_worktree_bytes": 1015502,
+  "working_set_ceiling_bytes": 8388608,
+  "child_exit_observed": true,
+  "orphan_children": 0,
+  "new_windows": 0,
+  "inference_calls": 0
+}

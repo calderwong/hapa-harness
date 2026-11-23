@@ -20,8 +20,9 @@ export class ModelContext {
   this.skills=this.config.skillsConfig?new SkillMount(this.config.skillsConfig):null;
   if(typeof this.config.python!=='string'||!this.config.python.startsWith('/'))fail('context_python_required');
   for(const [id,b] of Object.entries(this.config.profiles)){exact(b,['artifactDirectory']);if(!manifest.profiles.some(p=>p.id===id)||!b.artifactDirectory?.startsWith('/'))fail('context_profile_binding_invalid');}
-  this.active=null;
+  this.active=null;this.child=null;this.workerExit=null;this.fault=null;this.closed=false;this.counter=0;this.buffer=Buffer.alloc(0);
  }
+ status(){return {state:this.closed?(this.child?'closing':'closed'):this.fault?'held':this.active?'preparing':this.child?'resident':'cold',reason:this.fault,worker_pid:this.child?.pid??null,requests_started:this.counter,cache_slots:1,automatic_retry:false,peak_rss_bytes:this.lastWorker?.peak_rss_bytes??null};}
  profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
  async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null}){
   if(this.active)fail('context_busy',undefined,503);
@@ -70,25 +71,62 @@ export class ModelContext {
   if(!Number.isSafeInteger(maxTokens)||maxTokens<1||maxTokens>profile.output_reserve)fail('native_output_bound');
   return this.invoke(JSON.stringify({operation:'measure-wire',profile,artifact_directory:binding.artifactDirectory,messages,tools,max_tokens:maxTokens}));
  }
+ // One process owned by this compiler instance. A failed transport is latched;
+ // no retry, replacement child, model load, timer service or GUI launch occurs.
+ ensureWorker(){
+  if(this.child)return;
+  const program=assertContextEntrypoint();let diagnostics=0;
+  const child=spawn(this.config.python,['-I','-B',fileURLToPath(new URL('../scripts/pack-context.py',import.meta.url)),'--serve'],{shell:false,detached:false,
+   env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HAPA_CONTEXT_WORKER:'1',OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1'},stdio:['pipe','pipe','pipe']});
+  this.child=child;this.program=program;this.buffer=Buffer.alloc(0);this.killTimer=null;
+  this.workerExit=new Promise(resolve=>child.once('close',()=>resolve()));
+  child.stdout.on('data',b=>{
+   this.buffer=Buffer.concat([this.buffer,b]);if(this.buffer.length>1049088){this.failWorker('context_output_limit');return;}
+   let newline;while((newline=this.buffer.indexOf(10))>=0){
+    const line=this.buffer.subarray(0,newline);this.buffer=this.buffer.subarray(newline+1);const pending=this.active;
+    let frame;try{frame=JSON.parse(line.toString('utf8'));}catch{this.failWorker('context_response_invalid');return;}
+    if(!pending||frame.request_id!==pending.id||typeof frame.ok!=='boolean'){this.failWorker('context_response_invalid');return;}
+    if(pending.failure||this.fault)return;
+    clearTimeout(pending.timer);
+    try{assertContextEntrypoint();}catch(error){this.failWorker(error.code);return;}
+    if(frame.ok&&(!frame.result||Array.isArray(frame.result)||!Number.isSafeInteger(frame.result.input_tokens)||frame.result.input_tokens<0||frame.result.tokenizer_process?.pid!==child.pid)){this.failWorker('context_response_invalid');return;}
+    this.active=null;if(frame.ok)this.lastWorker=frame.result.tokenizer_process;
+    if(!frame.ok){if(!['invalid_request','user_token_limit','mandatory_context_overflow','native_context_budget','wire_shape'].includes(frame.error))this.failWorker(frame.error??'context_failed');pending.reject(Object.assign(new Error(frame.error??'context_failed'),{code:frame.error??'context_failed',status:422}));}
+    else pending.resolve({...frame.result,compiler_provenance:{harness_build:BUILD_REFERENCE,entrypoint:this.program,scope:'entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer',transport:'persistent-jsonl/v1',worker_pid:child.pid}});
+   }
+  });
+  child.stderr.on('data',b=>{diagnostics+=b.length;if(diagnostics>65536)this.failWorker('context_diagnostic_limit');});
+  child.stdin.on('error',()=>this.failWorker('context_transport_failed'));
+  child.on('error',()=>this.failWorker('context_launch_failed'));
+  child.on('close',()=>{
+   clearTimeout(this.killTimer);this.killTimer=null;
+   if(this.child===child)this.child=null;
+   this.buffer=Buffer.alloc(0);const pending=this.active;this.active=null;
+   if(!this.closed)this.fault??='context_worker_exited';
+   if(pending){clearTimeout(pending.timer);const code=pending.failure??this.fault??'context_closed';pending.reject(Object.assign(new Error(code),{code,status:503}));}
+  });
+ }
+ failWorker(code){
+  this.fault??=code;const pending=this.active;if(pending){pending.failure??=code;clearTimeout(pending.timer);}
+  const child=this.child;if(!child)return;
+  if(!this.killTimer){child.kill('SIGTERM');this.killTimer=setTimeout(()=>{if(this.child===child)child.kill('SIGKILL');},750);}
+ }
  async invoke(input){
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
-  const program=assertContextEntrypoint();
-  let timer,killTimer,failure;const chunks=[];let n=0,diagnostics=0;
-  try{return await new Promise((resolve,reject)=>{
-   const child=spawn(this.config.python,['-I','-B',fileURLToPath(new URL('../scripts/pack-context.py',import.meta.url))],{shell:false,detached:false,env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8'},stdio:['pipe','pipe','pipe']});this.active=child;
-   const stop=code=>{if(failure)return;failure=code;child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),750);};
-   timer=setTimeout(()=>stop('context_timeout'),15000);
-   child.stdout.on('data',b=>{n+=b.length;if(n>1048576)stop('context_output_limit');else chunks.push(b);});
-   child.stderr.on('data',b=>{diagnostics+=b.length;if(diagnostics>65536)stop('context_diagnostic_limit');});
-   child.stdin.on('error',()=>{});child.on('error',()=>{failure='context_launch_failed';});
-   child.on('close',code=>{
-    if(failure)return reject(Object.assign(new Error(failure),{code:failure,status:503}));
-    let value;try{value=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return reject(Object.assign(new Error('context_response_invalid'),{code:'context_response_invalid',status:503}));}
-    if(code!==0||!value.ok)return reject(Object.assign(new Error(value.error??'context_failed'),{code:value.error??'context_failed',status:422}));
-    try{assertContextEntrypoint();}catch(error){return reject(error);}
-    resolve({...value.result,compiler_provenance:{harness_build:BUILD_REFERENCE,entrypoint:program,scope:'entrypoint bytes checked before and after execution; tokenizer pins reported separately'}});
-   });child.stdin.end(input);
-  });}finally{clearTimeout(timer);clearTimeout(killTimer);this.active=null;}
+  if(this.closed)fail('context_closed',undefined,503);if(this.fault)fail(this.fault,'Context worker is held; review the failure before replacing its owner.',503);
+  if(this.active)fail('context_busy',undefined,503);assertContextEntrypoint();
+  return new Promise((resolve,reject)=>{
+   const pending={id:++this.counter,resolve,reject,timer:null,failure:null};this.active=pending;
+   try{
+    this.ensureWorker();pending.timer=setTimeout(()=>this.failWorker('context_timeout'),15000);
+    this.child.stdin.write('{"request_id":'+pending.id+',"request":'+input+'}\n');
+   }catch(error){clearTimeout(pending.timer);this.active=null;this.failWorker(error.code??'context_launch_failed');reject(error);}
+  });
  }
- async close(){const child=this.active;if(child){child.kill('SIGTERM');const timer=setTimeout(()=>child.kill('SIGKILL'),750);try{await new Promise(r=>child.once('close',r));}finally{clearTimeout(timer);}}}
+ async close(){
+  this.closed=true;const child=this.child;if(!child)return;
+  this.failWorker('context_closed');let timeout;
+  try{await Promise.race([this.workerExit,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Object.assign(new Error('context_shutdown_timeout'),{code:'context_shutdown_timeout'})),3000);})]);}
+  finally{clearTimeout(timeout);}
+ }
 }

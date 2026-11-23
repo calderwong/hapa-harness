@@ -28,11 +28,11 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Remove the measured~2s owner/context preparation bottleneck before full F01
-   or freezing release performance experiments. Inspect/reuse the current exact
-   tokenizer compiler; design one bounded persistent worker/cache with explicit
-   source pins, lifecycle/Stop and no child-per-request startup. No performance
-   claim follows from the two retained reviewer probes.
+1. Deploy the qualified resident tokenizer change from the isolated worktree,
+   preserving all14turns/5fixture tasks/exact resumed artifact. Stop the exact idle
+   old supervisor before replacing its pinned Python entrypoint; re-pin the final
+   procedure manifest and future capture binding. Verify live resident preparation
+   without inference, then resume actual profile/benchmark and optimizer work.
 2. Compose the actual optimizer host from the built NativeOptimizerReviewer and
    FrozenOptimizerEvaluator, with a substantive immutable corpus frozen before
    the release experiment. The Mini probe is syntax/transport evidence only;
@@ -49,7 +49,7 @@ historical context without deleting source evidence or canonical memories.
 Runtime milestone:29d2ac2 deployed on61237, PID74544/session23768. All14prior turns,
 5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
 optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push through9649cdc confirmed;29d2ac2 publication pending. At the priorcd7c3bc milestone,14complete
+Private push throughbf4e4b8 confirmed. At the priorcd7c3bc milestone,14complete
 procedures measured49079prepared tokens within49152budget (49092total input),
 no inference. Later handoff/source edits are re-pinned; that prior count is not
 a fresh measurement of the current pack.
@@ -84,6 +84,18 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Current delivered behavior and evidence
 
+- Resident tokenizer is source-built in`codex/tokenizer-residency`; deployment
+  pending. One lazy owned Python child, one evicting cache slot, complete entrypoint/
+  artifact rehash per request, bounded frames/deadlines and latched failure with
+  no automatic replacement. Actual close/source-change/SIGKILL tests observe exit.
+  Full coherent suite81passed20.034s,0skips. One frozen real owner pack compared
+  old/new/cached messages, token totals, selected records and procedure digests:
+  exact match. Nano5491input:1312ms old→159ms resident; Qwen45898input:2130ms→1015ms.
+  Candidate peakRSS618070016B below768MiB sampled guard; not an OS hard limit.
+  Comparison used one candidate child plus at most one baseline child; baseline
+  RSS unknown. No model inference, weight/corpus copy or F01 claim. Evidence:
+  `tokenizer-process-{lifecycle,targeted-tests,runtime-tests}` and
+  `tokenizer-pack-equivalence.json`. Whole-response latency remains unqualified.
 - Durable fixture supervisor: common authenticated UI/API/CLI, idempotent intents,
   generations, steering/Stop, replay, independent artifact verification, bounded
   spool and100actual SIGKILL cases at six fixture boundaries. Fixture results do
@@ -274,7 +286,8 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch10 freshly read Shared Grounding→Agent Start and boardkeeper skill;
-prior epoch retained applicable standards/process/durable/storage evidence. Awareness persistence
+Context epoch11 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+process/storage/durable gates and canonical storage/durable requirements;
+prior epoch retained applicable implementation standards. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
