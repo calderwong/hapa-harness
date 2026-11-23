@@ -752,3 +752,23 @@ fixtures show~0.2–0.6s/event; forecast35–100s for158 plus finalreadback. Sto
 hold/ambiguous response, preserve completed receipts and resume this inventory.
 Next deploy capturegate and commit the frozen realRed batch, verifying owner
 readback and leaving subscriber acknowledgment distinct.
+
+## Canonical native evidence and source packaging — 2026-11-23
+
+d3499d5 deployedPID52660/session99613, privately pushed;53tests passed24.252s.
+Frozen158Red events (3,326,672source bytes) committed in64.578s, oneattempt.
+All158 canonical bodies verified by exactowner readback in20.709s. Owner capture
+head33→191; every9chat/native turn nowhas0pending sourceevents;48unrelated fixture/
+unassigned events preservedpending. Evidence:native-source-commitment.json.
+No modelcalls, grants, media/owner snapshots or subscriber dispatch. This establishes
+canonical source commitment, not independent diskprotection or semantic acceptance.
+
+Added docs/UPSTREAM_PROVENANCE.md, docs/PACKAGING.md and5retained upstreamnotices
+(16,847bytes). PiMIT/package metadata verified againstofficialv0.80.2 tag. Raon
+notices/licenses copied exactly frominstalled revisions; manifest pins eachhash.
+Qwenmodelcard Apache2 attribution remains distinct from missinglocal licensefiles
+and anybinary redistribution. No newlicense assigned toHapa; runtime/modelweights
+remainseparatelyinstalled. README linksHapa publication andupstreambeforeclaims.
+Fullpackaging/fleetregistration/ownerindexing cardremainsopen. Next implement
+adaptive conversation routing and measuredprofile/optimizer paths; keep gameowner,
+realcrossAvatar namespace andindependentrestore gaps explicit. Goal remainsactive.

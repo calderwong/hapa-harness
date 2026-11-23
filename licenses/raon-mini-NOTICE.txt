@@ -1,0 +1,32 @@
+Raon-1 mini (MLX)
+Copyright 2026 KRAFTON Inc.
+
+This repository is licensed under the Apache License, Version 2.0 (see the model card).
+
+raon_mlx_model.py includes code from the following projects:
+
+- MLX and MLX-LM (https://github.com/ml-explore/mlx, https://github.com/ml-explore/mlx-lm)
+  Copyright 2023-2026 Apple Inc. Licensed under the MIT License; the full notice is at the top of raon_mlx_model.py.
+  - Metal kernel source copied from MLX 0.32.4: fp4.h, fp8.h and the quantized matrix-vector implementations of
+    fp_quantized.h (used by the DFlash2 verify kernels).
+  - Metal kernels adapted from MLX 0.32.4: the fp4/fp8 decoders and the qdot / fp_qmv_impl / fp_qmv_quad_impl
+    arithmetic of fp_quantized.h (multi-row DFlash2 verify kernels, routed expert down projection, RDA decode front
+    end); the simdgroup fragment layout of steel/gemm/mma.h and the GEMM dispatch rules of backend/metal/matmul.cpp
+    (MLA decode attention); the f32 gemv tiling of gemv.metal (router logits); sigmoid, log1p and softplus as MLX
+    computes them (RDA and router kernels); the reduction orders of row_reduce / col_reduce, the batched matmul
+    order and depthwise_conv_1d (prompt-processing kernels for mHC, RMS norms, RDA convolution and the MoE combine);
+    the gather_qmm_rhs tiling (routed expert prompt kernel, which includes the steel GEMM loader and BlockMMA headers
+    of the installed MLX package when it is built).
+  - Model code adapted from MLX-LM 0.32, including the gated delta-rule kernels (mlx_lm/models/gated_delta.py; the
+    packed vector-gate layout for prompt rows).
+
+- vLLM (https://github.com/vllm-project/vllm)
+  Copyright contributors to the vLLM project. Licensed under the Apache License, Version 2.0 (a copy of the license is
+  in dflash2/LICENSE).
+  The DFlash2 draft model code in raon_mlx_model.py is a reimplementation for MLX that follows
+  vllm/model_executor/models/qwen3_dflash.py and the DFlash2 speculator (qwen3_dflash2.py, as in
+  https://github.com/krafton-ai/vllm, branch raon-1-mini-preview). The DFlash method is described at
+  https://github.com/z-lab/dflash; no code from that repository is included.
+
+dflash2/ contains the DFlash2 draft model weights (from KRAFTON/Raon-1-mini-preview-dflash2, Apache License 2.0;
+see dflash2/LICENSE), converted to NVFP4, together with an NVFP4 copy of this model's output head.

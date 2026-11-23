@@ -1,5 +1,10 @@
 # Hapa Harness
 
+[Private Hapa source](https://github.com/calderwong/hapa-harness) ·
+[Upstream Pi](https://github.com/earendil-works/pi) by Mario Zechner and contributors.
+Hapa owns the orchestration layer; Pi owns its integrated native agent loop.
+See [provenance](docs/UPSTREAM_PROVENANCE.md) and [packaging](docs/PACKAGING.md).
+
 Local supervisor for Red with owner-backed memory and experimental local Pi
 conversation. It also retains a deterministic fixture workspace for task
 admission, steering, Stop, artifact verification and crash recovery. This is
