@@ -1,0 +1,55 @@
+
+> hapa-harness@0.2.0-prototype.1 test
+> node --test --test-isolation=none test/*.test.mjs
+
+✔ owner application records host-stamped intent/receipt without cloning canonical content (9.823917ms)
+(node:34728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (547.608459ms)
+✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1316.557791ms)
+✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (972.573834ms)
+✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (850.627375ms)
+✔ application exposes pending/committed source state without recursively capturing sync receipts (481.531917ms)
+✔ namespace binding skips unrelated pending events without acknowledging them (616.884583ms)
+✔ live capture binding leaves unassigned legacy events pending instead of claiming an Avatar (221.51125ms)
+✔ T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.623291ms)
+✔ T18 context CAS rejects changed policy and watermark; caches bind roles (3.426209ms)
+✔ T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (3.630917ms)
+✔ T26 candidate cannot change evaluator, permission, code or budget; limits persist (5.465125ms)
+✔ T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (12.458625ms)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (518.211542ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (87.199125ms)
+✔ T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (4808.103875ms)
+✔ large effective input survives UTF8 chunk boundaries; missing, changed and excessive input refuses (2.837375ms)
+✔ turn capture status separates committed replies from unrelated held or pending events (3.652125ms)
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (8150.737667ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (64.781917ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (38.12175ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (48.447792ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (56.858208ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (58.033375ms)
+✔ T09/T12 admission is atomic and exact retries return existing identity (5.005167ms)
+✔ T21 worker finished is separate from verification and success (8.593542ms)
+✔ T21 bad-artifact cannot pass verification (8.225292ms)
+✔ T21 false-success cannot pass verification (8.06075ms)
+✔ T09 status does not cancel task; late completion is linked (8.687917ms)
+✔ T10 steering preserves late receipts and only current intent presents (10.888167ms)
+✔ T11 queued cancellation prevents dispatch (4.598458ms)
+✔ T11 active stop reconciles authentic receipt without presenting (6.58325ms)
+✔ T12 unknown effects remain unknown and are never repeated (6.281209ms)
+✔ T13 spool backpressure rejects before durable admission; Stop reserve remains (5.398792ms)
+✔ T16 host provenance cannot be asserted by request payload (4.483916ms)
+✔ T09 exact mounts; missing owner never becomes empty memory (4.13875ms)
+✔ T10 stale steering conflicts, duplicate control is idempotent (4.214042ms)
+✔ T09 duplicate delivery produces one receipt and one final (9.32675ms)
+✔ T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.010834ms)
+✔ UI/API auth, exact origin, private cookies, replay and common task contract (26.708666ms)
+✔ skill mount preserves pinned complete documents, shares dependencies and grants no effects (1.455291ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19040.671041

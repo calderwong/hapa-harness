@@ -1,0 +1,10 @@
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (5905.784334ms)
+✔ skill mount preserves pinned complete documents, shares dependencies and grants no effects (1.939458ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5917.996583

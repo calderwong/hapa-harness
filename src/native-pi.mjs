@@ -1,6 +1,7 @@
 import {mkdirSync,readFileSync,writeFileSync,openSync,closeSync,fsyncSync,fstatSync,lstatSync,existsSync,constants,renameSync} from 'node:fs';
 import {join,resolve} from 'node:path';import {createRequire} from 'node:module';
 import {hash,identifier,fail,canonical} from './contract.mjs';
+import {captureInput} from './input-capture.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
@@ -12,11 +13,11 @@ function artifact(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NO
 // One SDK session, no child processes and no built-in shell, filesystem,
 // package, extension, delegation or discovery tools. Native Pi owns its loop.
 export class NativePi {
- constructor(root,{sdkRoot=PI_ROOT,authorize,emit,timeoutMs=60000}={}){
+ constructor(root,{sdkRoot=PI_ROOT,authorize,emit,measureWire=null,timeoutMs=60000}={}){
   this.root=resolve(root);privateRoot(this.root);this.sdkRoot=sdkRoot;
   if(typeof authorize!=='function'||typeof emit!=='function')fail('native_host_callbacks_required');
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>120000)fail('native_timeout_invalid');
-  this.authorize=authorize;this.emit=emit;this.timeoutMs=timeoutMs;this.active=null;
+  this.authorize=authorize;this.emit=emit;this.measureWire=measureWire;this.timeoutMs=timeoutMs;this.active=null;
  }
  async run(input){
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
@@ -38,9 +39,9 @@ export class NativePi {
   const url=new URL(input.profile.baseUrl);if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.pathname!=='/v1'||url.search||url.hash)fail('native_loopback_profile_required');
   if(input.context.messages?.length!==2||input.context.messages[0].role!=='system'||input.context.messages[1].role!=='user')fail('native_context_shape');
   if(hash(input.context.messages)!==input.context.messages_digest)fail('native_context_digest_mismatch');
-  if(input.fileTools&&!input.context.fixture)fail('native_tool_context_unqualified');
+  if(input.fileTools&&!input.context.fixture&&typeof this.measureWire!=='function')fail('native_tool_context_unqualified');
   if(!Number.isSafeInteger(input.context.input_tokens)||input.context.input_tokens+input.profile.maxTokens>input.profile.contextWindow)fail('native_context_budget');
-  if(Buffer.byteLength(canonical(input))>131072)fail('native_input_bound');
+  if(Buffer.byteLength(canonical(input))>524288)fail('native_input_bound');
   if(!Number.isSafeInteger(input.profile.maxTokens)||input.profile.maxTokens<1||input.profile.maxTokens>1024)fail('native_output_bound');
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
@@ -70,6 +71,13 @@ export class NativePi {
     }}),
     defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(root,expectedFile));return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
    ]:[];
+   if(input.fileTools&&input.source){
+    const source=input.source;if(typeof source.path!=='string'||!source.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(source.sha256))fail('native_source_binding');identifier(source.id);
+    customTools.push(defineTool({name:'read_source',label:'Read assigned source',description:'Read the single host-assigned, hash-pinned source. No path or network access is exposed.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{
+     await toolGuard('read_source');const body=artifact(source.path);if(hash(body)!==source.sha256)throw Error('native_source_changed');
+     const receipt={source_id:source.id,digest:source.sha256,bytes:Buffer.byteLength(body)};send('source_read',receipt);return {content:[{type:'text',text:body}],details:receipt};
+    }}));
+   }
    const {session}=await createAgentSession({cwd:root,agentDir:join(root,'agent'),authStorage:auth,modelRegistry:registry,model,thinkingLevel:'off',scopedModels:[{model,thinkingLevel:'off'}],tools:customTools.map(t=>t.name),customTools,resourceLoader:loader,settingsManager:settings,sessionManager:SessionManager.create(root,join(root,'sessions'))});active.session=session;
    const sdkSystem=session.systemPrompt;
    if(!input.fileTools){
@@ -77,7 +85,7 @@ export class NativePi {
     if(!sdkSystem.startsWith(input.context.messages[0].content)||!/^\nCurrent date: \d{4}-\d{2}-\d{2}\nCurrent working directory: /.test(suffix)||suffix.split('\nCurrent working directory: ')[1]!==root.replaceAll('\\','/'))throw Error('native_system_envelope_changed');
    }
    send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
-   const nativeStream=session.agent.streamFn;
+   const nativeStream=session.agent.streamFn;let wireBase=null;
    session.agent.streamFn=(m,c,o)=>nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
     if(!input.fileTools){
      // Pi represents a user text message as one typed text block. Normalize
@@ -90,7 +98,17 @@ export class NativePi {
      payload={...payload,messages};
     }
     payload={...payload,chat_template_kwargs:{enable_thinking:false,truncate_history_thinking:false}};
-    await guard('model_request');send('model_request',{profile:input.profile.id,payload_digest:hash(payload),message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
+    let measurement=null;
+    if(input.fileTools&&this.measureWire){
+     measurement=await this.measureWire({profileId:input.profile.id,messages:payload.messages,tools:payload.tools??[],maxTokens:input.profile.maxTokens});
+     if(measurement.wire_context_digest!==hash({messages:payload.messages,tools:payload.tools??[]})||measurement.input_tokens+input.profile.maxTokens>input.profile.contextWindow)throw Error('native_wire_measurement_mismatch');
+    }
+    const {messages:wireMessages,...wireParameters}=payload;
+    if(input.fileTools&&!wireBase){wireBase={messages:wireMessages.slice(0,2)};wireBase.manifest=captureInput(send,'wire_base',wireBase.messages);}
+    if(input.fileTools&&hash(wireMessages.slice(0,2))!==hash(wireBase.messages))throw Error('native_wire_base_changed');
+    const wire={parameters:wireParameters,messages:input.fileTools?{captured_base:wireBase.manifest,tail:wireMessages.slice(2)}:{base_digest:input.context.messages_digest,tail:wireMessages.slice(2)}};
+    if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
+    await guard('model_request');send('model_request',{profile:input.profile.id,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
     return payload;
    }});
    session.subscribe(event=>{
@@ -111,6 +129,9 @@ export class NativePi {
    if(input.fileTools&&typeof input.expectedText==='string'){
     const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
     verification={status:actual===input.expectedText?'passed':'failed',method:'independent-exact-artifact/v1',actual_digest:actual===null?null:hash(actual),expected_digest:hash(input.expectedText)};
+   }else if(input.fileTools){
+    const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
+    verification={status:actual===null?'missing_artifact':'artifact_readback_verified',method:'host-bounded-artifact-readback/v1',actual_digest:actual===null?null:hash(actual),bytes:actual===null?null:Buffer.byteLength(actual),semantic_acceptance:'not_evaluated'};
    }
    const allowed=await this.authorize(input.runId,'presentation');
    result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
@@ -139,5 +160,6 @@ export class NativePi {
   return result;
  }
  stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
+ readArtifact(runId){identifier(runId);const body=artifact(join(this.root,runId,expectedFile));return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
 }

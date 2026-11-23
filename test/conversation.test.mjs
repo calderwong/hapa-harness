@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';
 import {mkdtempSync,rmSync,writeFileSync,existsSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {Runtime} from '../src/runtime.mjs';import {Conversation} from '../src/conversation.mjs';import {PI_ROOT} from '../src/native-pi.mjs';import {hash} from '../src/contract.mjs';
+import {restoreInput} from '../src/input-capture.mjs';
 const available=existsSync(PI_ROOT+'/package.json');
 test('durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds',{skip:!available},async t=>{
  const root=mkdtempSync(join(tmpdir(),'hapa-red-conversation-'));let rt,conversation,calls=0;const builds=[];
@@ -17,10 +18,33 @@ test('durable real-identity conversation preserves history across restart, attri
  const input={request_id:'chat-1',mount_id:'mount-real-test',profile_id:'raon-nano',text:'Remember the unresolved promise.',correction:'Do not say it is complete.'};
  const first=conversation.admit(input);assert.equal(calls,0);assert.deepEqual(conversation.admit(input),first);
  await conversation.pump();const done=conversation.inspect(first.turn_id);assert.equal(done.state,'answered',JSON.stringify(done));assert.equal(done.response,'Synthetic response 1');assert.equal(calls,1);
+ const compiled=restoreInput(rt.j.events().find(e=>e.type==='conversation_context_compiled').payload,rt.j.events().filter(e=>e.type==='conversation_context_compiled_chunk').map(e=>e.payload));
+ const wire=rt.j.events().find(e=>e.type==='pi_model_request').payload;
+ assert.equal(compiled.messages_digest,wire.wire.messages.base_digest);
+ assert.equal(hash({...wire.wire.parameters,messages:[...compiled.messages,...wire.wire.messages.tail]}),wire.payload_digest);
  const event=rt.j.events().find(e=>e.type==='conversation_answered');assert.equal(event.provenance.acting_avatar,'red-test');assert.equal(event.provenance.producer_model.value,'raon-nano');assert.equal(event.provenance.worker,'pi:0.80.2');assert.equal(event.provenance.run_id,done.run_id);assert.equal(event.payload.content_acceptance,'not independently evaluated');
  await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);
  assert.equal(conversation.inspect(first.turn_id).response,'Synthetic response 1');
  const second=conversation.admit({...input,request_id:'chat-2',conversation_id:first.conversation_id,text:'What did I ask you to keep unresolved?'});await conversation.pump();assert.equal(conversation.inspect(second.turn_id).state,'answered');assert.equal(builds[1].history.length,1);assert.equal(builds[1].history[0].correction,input.correction);
  const interrupted=conversation.admit({...input,request_id:'chat-3',conversation_id:first.conversation_id});rt.j.put('chat-turn',{...conversation.inspect(interrupted.turn_id),state:'running'});
  await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);assert.equal(conversation.inspect(interrupted.turn_id).state,'outcome-unknown');await conversation.pump();assert.equal(calls,2);
+});
+test('real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact',{skip:!available},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-worker-controller-'));let rt,controller,calls=0,measured=0;const builds=[];
+ const server=createServer(async(req,res)=>{let raw='';for await(const b of req)raw+=b;const request=JSON.parse(raw);calls++;
+  assert.deepEqual(request.tools.map(t=>t.function.name).sort(),['read_result','read_source','write_result']);
+  const fn=calls===1?'read_source':calls===2?'write_result':calls===3?'read_result':null;
+  const delta=fn?{role:'assistant',tool_calls:[{index:0,id:'call-'+calls,type:'function',function:{name:fn,arguments:JSON.stringify(fn==='write_result'?{text:'Derived artifact\n'}:{})}}]}:{role:'assistant',content:'Artifact created; semantic acceptance is open.'};
+  res.writeHead(200,{'Content-Type':'text/event-stream'});for(const [d,finish_reason] of [[delta,null],[{},fn?'tool_calls':'stop']])res.write('data: '+JSON.stringify({id:'fixture',object:'chat.completion.chunk',created:1,model:'fixture',choices:[{index:0,delta:d,finish_reason}]})+'\n\n');res.end('data: [DONE]\n\n');
+ });await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(async()=>{await controller?.close();rt?.close();server.closeAllConnections();await new Promise(r=>server.close(r));rmSync(root,{recursive:true,force:true});});
+ const source=join(root,'source.txt');writeFileSync(source,'Assigned source\n');const config=join(root,'native.json');
+ writeFileSync(config,JSON.stringify({profiles:{'raon-nano':{id:'raon-nano',modelId:'KRAFTON/Raon-1-nano-mlx',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:16384,maxTokens:128}},worker:{profile_id:'raon-nano',skill_ids:['fixture-skill'],source:{id:'assigned',path:source,sha256:hash('Assigned source\n')}}}),{mode:0o600});
+ const watermark={sequence:1,digest:'head'},owner={config:{avatarId:'red-test'},context:async()=>({}),page:async()=>({access_policy:{digest:'policy'},source_watermark:watermark})};
+ const compiler={compile:async args=>{builds.push(args);const messages=[{role:'system',content:'Synthetic full procedure'},{role:'user',content:args.request}];return {messages,messages_digest:hash(messages),input_tokens:100,profile_id:'raon-nano',profile_digest:'fixture',policy_digest:'policy',source_watermark:watermark,owner_revision:watermark};},measure:async args=>{measured++;return {wire_context_digest:hash({messages:args.messages,tools:args.tools}),input_tokens:200};}};
+ rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'real',avatar_id:'red-test',namespace_id:'avatar:red-test',actor_instance:'test',policy_revision:'policy',fixture:false});controller=new Conversation(rt,owner,compiler,config);
+ const accepted=controller.admit({request_id:'worker-one',mount_id:'real',text:'Read source, create result, read it and report.'},'worker');await controller.pump();const turn=controller.inspect(accepted.turn_id);
+ assert.equal(turn.state,'worker-finished',JSON.stringify(turn));assert.equal(measured,4);assert.equal(calls,4);assert.deepEqual(builds[0].skillIds,['fixture-skill']);assert.equal(builds[0].toolGrants.length,3);
+ assert.equal(turn.verification.status,'artifact_readback_verified');assert.equal((await controller.readArtifact({turn_id:turn.id})).body,'Derived artifact\n');
+ writeFileSync(join(root,'state','native',turn.run_id,'result.txt'),'tampered');await assert.rejects(controller.readArtifact({turn_id:turn.id}),{code:'native_artifact_changed'});
 });

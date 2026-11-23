@@ -35,7 +35,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',
-  '/v1/harness/chat':'chat','/v1/harness/chat-stop':'chat-stop','/v1/harness/avatar-memory':'avatar-memory','/v1/harness/compile-context':'compile-context',
+  '/v1/harness/native-artifact':'native-artifact','/v1/harness/native-task':'native-task','/v1/harness/chat':'chat','/v1/harness/chat-stop':'chat-stop','/v1/harness/avatar-memory':'avatar-memory','/v1/harness/compile-context':'compile-context',
  };
  const send=(res,status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  const firstParty=req=>req.headers.host===authority&&req.headers.origin===`http://${authority}`&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['x-hapa-intent']==='first-party';
@@ -82,7 +82,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  authority=`${host}:${server.address().port}`;
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
- let reportedError=null;timer=setInterval(()=>{try{rt.tick();conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
+ let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
  const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }

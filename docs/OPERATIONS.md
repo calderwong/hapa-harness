@@ -123,3 +123,38 @@ completion. Accepted results have zero intended replay; in-flight loss at most o
 bounded response/60s, immutable native evidence retained where already written.
 No independent disk protection claim. Private operational budget includes these
 native checkpoints and controls; production shared reservation is still open.
+
+Native worker extension (source-built 2026-11-23): same supervisor and Pi SDK;
+no new service, GUI, shell or plugin. One worker uses up to4 model turns and8
+fixed tool calls. Its assigned read_source is an exact host-pinned file≤16KiB;
+write_result exclusively creates one≤16KiB result.txt; read_result/readback
+verify that same artifact. No arbitrary user/model path enters a tool. Current
+execution lease120s, no automatic retry; SDK cancellation is cooperative and a
+hard-kill boundary remains unqualified. Whole-task qualification is one bounded
+run, not the release benchmark matrix. Foreground permission/head is checked at
+each request/effect/presentation; queued work waits for owner API read boundaries.
+
+Every native tool request is measured with the exact profile tokenizer/template
+before transport. OpenAI JSON argument strings are decoded only for the template;
+the original request digest is retained. The actual runtime token-count parity
+still needs live qualification. Context/compiler->one finite Python process,
+15s+750ms termination escalation, no recursion or retries. Native calls these
+sequentially, never alongside its owner authorization read. No new descendants
+were observed after the41-test suite and affected controller qualification.
+
+The separate qwen27-worker-64k profile retains the same installed Qwen4bit
+artifacts and requests65,536 context/49,152 prepared budget/1,024 output reserve;
+configured generation512. No fast-profile budget changed. Complete14-document
+Hapa procedure pack174,859bytes plus live Red mandatory memory measured48,864
+input tokens; preparing context does not qualify execution. LM Studio estimated
+20.97GiB total RAM with LOW confidence. A single local qualification may load
+that existing model at parallel1/idleTTL900s; no weights/download/cache copy.
+
+Effective input capture is bounded524,288bytes, split into≤11 canonical JSON
+chunks with a manifest only after all chunks. The run's native wire base and
+request tails are captured separately, preserving actual input and tool envelopes.
+Private context qualification output≤512KiB, operational context/checkpoints
+remain inside the existing256MiB shared ceiling; same20GiB task/16GiB recovery
+generation is reused. No new full backup. Fixture source/SDK tests passed; human
+acceptance, model benchmarks, hard-kill/resume/steer and independent protection
+remain separate and open.

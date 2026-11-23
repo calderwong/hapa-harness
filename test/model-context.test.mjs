@@ -18,4 +18,16 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  await assert.rejects(compiler.compile({...args,owner:{...owner,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
  const changed=await compiler.compile({...args,owner:{...owner,records:[],owner_revision:{sequence:2,digest:'head2'},source_watermark:{sequence:2,digest:'head2'}}});
  assert.notEqual(changed.cache_fingerprint,result.cache_fingerprint);
+ const body='REQUIRED PROCEDURE: keep a changed file reversible and report its verification separately from acceptance.';
+ compiler.skills={mount:(avatar,ids)=>{assert.equal(avatar,'fixture-red');assert.deepEqual(ids,['fixture-procedure']);return {metadata:[{id:ids[0],execution_grants:[]}],documents:[{id:ids[0],revision:'fixture-v1',body}],digest:'fixture-mount-v1'};}};
+ const skilled=await compiler.compile({...args,skillIds:['fixture-procedure']});
+ assert(skilled.messages[0].content.includes(body));assert(skilled.messages[0].content.indexOf(body)<skilled.messages[0].content.indexOf('SOURCE DATA'));
+ assert.equal(skilled.skill_mount_digest,'fixture-mount-v1');assert(skilled.input_tokens>result.input_tokens);
+ assert.notEqual(skilled.cache_fingerprint,result.cache_fingerprint);
+ const tools=[{type:'function',function:{name:'read_result',description:'Read the one authorized artifact',parameters:{type:'object',properties:{},additionalProperties:false}}}];
+ const measurement=await compiler.measure({profileId:'raon-nano',messages:skilled.messages,tools,maxTokens:128});
+ assert(measurement.input_tokens>skilled.input_tokens);assert.equal(measurement.output_reserve,128);
+ await assert.rejects(compiler.measure({profileId:'raon-nano',messages:[{role:'system',content:'Oversized '.repeat(30000)},{role:'user',content:'Read'}],tools,maxTokens:128}),{code:'native_context_budget'});
+ compiler.skills={mount:()=>({metadata:[],documents:[{body:'Mandatory procedure '.repeat(16000)}],digest:'oversize'})};
+ await assert.rejects(compiler.compile({...args,skillIds:['fixture-procedure']}),{code:'mandatory_context_overflow'});
 });

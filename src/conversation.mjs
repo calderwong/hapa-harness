@@ -1,26 +1,34 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
 import {NativePi} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
-const settled=new Set(['answered','failed','stopped','outcome-unknown','held']);
+import {captureInput} from './input-capture.mjs';
+const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
 
 export class Conversation {
  constructor(runtime,avatarOwner,modelContext,configPath){
   this.rt=runtime;this.owner=avatarOwner;this.compiler=modelContext;this.active=null;this.closed=false;
   const fd=openSync(configPath,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
   try{const st=fstatSync(fd);if(!st.isFile()||st.size>8192||(st.mode&0o077)||st.uid!==process.getuid())fail('private_native_config_required');this.config=JSON.parse(readFileSync(fd,'utf8'));}finally{closeSync(fd);}
-  exact(this.config,['profiles']);
+  exact(this.config,['profiles','worker']);
   const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
   for(const [pid,p] of Object.entries(this.config.profiles)){
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
    if(!source||pid!==p.id||p.modelId!==source.served_id||p.contextWindow!==source.context_window||!Number.isSafeInteger(p.maxTokens)||p.maxTokens<1||p.maxTokens>source.output_reserve)fail('native_profile_binding_mismatch');
   }
-  this.worker=new NativePi(join(runtime.j.root,'native'),{authorize:(run,action)=>this.authorize(run,action),emit:(run,type,payload)=>this.capture(run,type,payload)});
+  if(this.config.worker){exact(this.config.worker,['profile_id','skill_ids','source']);if(!this.config.profiles[this.config.worker.profile_id]||!Array.isArray(this.config.worker.skill_ids)||!this.config.worker.skill_ids.length)fail('native_worker_binding');exact(this.config.worker.source,['id','path','sha256']);}
+  this.worker=new NativePi(join(runtime.j.root,'native'),{authorize:(run,action)=>this.authorize(run,action),emit:(run,type,payload)=>this.capture(run,type,payload),measureWire:args=>this.compiler.measure(args),timeoutMs:120000});
   this.rt.j.transaction(()=>{for(const turn of this.rt.j.all('chat-turn'))if(['compiling','running','stopping'].includes(turn.state)){turn.state='outcome-unknown';turn.reason='supervisor_interrupted; native checkpoint retained, no blind replay';this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_recovery_hold',{reason:turn.reason});}});
  }
  event(turn,type,payload,native=null){const mount=this.rt.mount(turn.mount_id);return this.rt.event(type,payload,{mount,turn,authority:`owner-policy:${mount.policy_revision}`,native});}
  inspect(turnId){identifier(turnId);const t=this.rt.j.get('chat-turn',turnId);if(!t)fail('conversation_turn_not_found',undefined,404);return t;}
- admit(input){
+ async readArtifact(input){exact(input,['turn_id']);const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='worker-finished')fail('native_artifact_unavailable',undefined,409);
+  if(this.active)fail('owner_busy',undefined,503);const current=await this.owner.page(0,1);
+  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
+  const result=this.worker.readArtifact(turn.run_id);if(result.digest!==turn.verification?.actual_digest)fail('native_artifact_changed',undefined,409);return {...result,semantic_acceptance:'not_evaluated'};
+ }
+ admit(input,kind='chat'){
   exact(input,['request_id','mount_id','conversation_id','profile_id','text','correction']);identifier(input.request_id);text(input.text,'text',8000);if(input.correction!==undefined)text(input.correction,'correction',8000);
-  return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'chat',...input}),()=>{
+  if(kind==='worker'){if(!this.config.worker)fail('native_worker_unavailable',undefined,503);if(input.conversation_id)fail('worker_conversation_not_supported');input={...input,profile_id:this.config.worker.profile_id};}
+  return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:kind,...input}),()=>{
    if(!this.config.profiles[input.profile_id])fail('native_profile_unavailable',undefined,503);
    const mount=this.rt.mount(input.mount_id);if(mount.fixture||mount.avatar_id!==this.owner.config.avatarId)fail('real_owner_mount_required');
    const cid=input.conversation_id??id('red-conversation');identifier(cid);let conversation=this.rt.j.get('red-conversation',cid);
@@ -28,8 +36,8 @@ export class Conversation {
    if(this.rt.j.all('chat-turn').some(t=>t.conversation_id===cid&&!settled.has(t.state)))fail('conversation_busy',undefined,409);
    if(this.rt.j.all('chat-turn').filter(t=>!settled.has(t.state)).length>=8)fail('conversation_queue_full',undefined,503);
    this.rt.j.capacity({events:100,bytes:2097152});
-   conversation??={id:cid,mount_id:mount.id,avatar_id:mount.avatar_id,created_at:Date.now()};this.rt.j.put('red-conversation',conversation);
-   const turn={id:id('chat-turn'),run_id:id('pi-run'),conversation_id:cid,mount_id:mount.id,profile_id:input.profile_id,input:input.text,correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
+   conversation??={id:cid,kind,mount_id:mount.id,avatar_id:mount.avatar_id,created_at:Date.now()};if((conversation.kind??'chat')!==kind)fail('conversation_kind_conflict');this.rt.j.put('red-conversation',conversation);
+   const turn={id:id('chat-turn'),run_id:id('pi-run'),kind,conversation_id:cid,mount_id:mount.id,profile_id:input.profile_id,input:input.text,correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
    this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,durable:true,canonical_sync:'pending'});
    return {turn_id:turn.id,conversation_id:cid,state:'queued',admission_sequence:seq,canonical_sync:'pending',fixture:false,qualification:'experimental; not F01 or human accepted'};
   }));
@@ -58,10 +66,15 @@ export class Conversation {
    // Retain the complete current conversation or refuse its mandatory budget.
    // A semantic compactor must be separately qualified; never silently crop it.
    const history=previous.map(t=>({turn_id:t.id,user:t.input,assistant:t.response,producer_profile:t.profile_id,correction:t.correction,verification:'model-generated; not independently fact-checked'}));
-   const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history});this.active.context=context;
+   const fileTools=turn.kind==='worker',toolGrants=fileTools?['read_source: exactly the host-pinned source','write_result: create result.txt once, at most 16384 bytes, in this isolated run','read_result: read that run artifact']:[];
+   const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history,skillIds:fileTools?this.config.worker.skill_ids:[],toolGrants});this.active.context=context;
    let current=this.inspect(turn.id);if(current.stop_requested){this.finish(current,{state:'stopped',reason:'stopped_before_dispatch'});return;}
-   this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.policy_digest=context.policy_digest;this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:[]});});
-   const result=await this.worker.run({runId:current.run_id,context,profile:this.config.profiles[current.profile_id],fileTools:false});
+   // Keep the exact effective context once, including source dependencies and
+   // tokenizer/profile pins. Later wire receipts reference its message digest;
+   // a digest alone would not preserve the actual model input for audit.
+   this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:12,bytes:1048576});captureInput((type,payload)=>this.event(current,type,payload),'conversation_context_compiled',context);});
+   this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.policy_digest=context.policy_digest;this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:toolGrants});});
+   const result=await this.worker.run({runId:current.run_id,context,profile:this.config.profiles[current.profile_id],fileTools,...(fileTools?{source:this.config.worker.source}:{})});
    this.finish(this.inspect(turn.id),result);
   }catch(e){this.finish(this.inspect(turn.id),{state:e.code==='native_outcome_unknown'?'outcome-unknown':'failed',reason:e.code??'conversation_failed'});}
   finally{this.active=null;}
@@ -70,10 +83,10 @@ export class Conversation {
  finish(turn,result){
   this.rt.j.transaction(()=>{
    this.rt.j.capacity({control:true});
-   turn.state=turn.stop_requested?'stopped':result.state==='worker-finished'&&result.body?'answered':result.state==='worker-finished'?'failed':result.state;
+   turn.state=turn.stop_requested?'stopped':result.state==='worker-finished'&&turn.kind==='worker'?'worker-finished':result.state==='worker-finished'&&result.body?'answered':result.state==='worker-finished'?'failed':result.state;
    turn.reason=result.reason??null;turn.native_session_id=result.native_session_id??null;turn.native_checkpoint=result.native_checkpoint??null;turn.finished_at=Date.now();turn.usage=result.usage??null;turn.verification=result.verification??null;
    turn.native_capture=result.capture??null;
-   if(turn.state==='answered')turn.response=result.body;
+   if(['answered','worker-finished'].includes(turn.state))turn.response=result.body;
    this.rt.j.put('chat-turn',turn);
    this.event(turn,turn.state==='answered'?'conversation_answered':'conversation_settled',{turn_id:turn.id,conversation_id:turn.conversation_id,state:turn.state,body:turn.response??null,reason:turn.reason,content_acceptance:'not independently evaluated',canonical_sync:'pending'},{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:turn.native_session_id,author_kind:turn.state==='answered'?'model':'host'});
   });

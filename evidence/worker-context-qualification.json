@@ -1,0 +1,112 @@
+{
+  "scope": "Real Red canonical owner read and exact offline tokenizer; no model inference or worker tool qualification",
+  "profile": "qwen27-worker-64k",
+  "profile_digest": "f4c6298524ea3f4e9ff4fdce3d51063c284a82aa0c90a1a039782ab5f9fde60e",
+  "messages_digest": "6b55af516759c87718a68ea7318a8fc372c92a731a734819430f3705e399230d",
+  "skill_mount_digest": "bfb71ab12cb68c6dab69ab9cf06516c9d813b611a39373e0f8cfbdacd1a5513c",
+  "owner_revision": {
+    "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+    "sequence": 1086
+  },
+  "input_tokens": 48864,
+  "context_tokens": 48847,
+  "context_window": 65536,
+  "context_budget": 49152,
+  "output_reserve": 1024,
+  "mandatory": 6,
+  "selected": 5,
+  "omitted": 22,
+  "owner_omissions": {
+    "eligible_unselected": 254,
+    "scope": "permitted current records only"
+  },
+  "serialized_bytes": 216332,
+  "source_bytes": 174859,
+  "documents": [
+    {
+      "id": "hapa-protocol",
+      "owner": "hapa",
+      "sha256": "27ed5989aad2d4caff2fdb3c2bdd51504ceb541616290568bc41469c0f4a84c2",
+      "max_bytes": 11463
+    },
+    {
+      "id": "hapa_shared_grounding",
+      "owner": "hapa",
+      "sha256": "ad1e49c2da0d3bf407a82b3ed94b24ca78802aa5963e91cd30fc07e0b770e6c7",
+      "max_bytes": 3935
+    },
+    {
+      "id": "agent_start",
+      "owner": "hapa",
+      "sha256": "299941a96a9f31d157e17da08bdd4ba74d1f973366332f73bf2d3ac42b8f0ba1",
+      "max_bytes": 9936
+    },
+    {
+      "id": "protocol_awareness",
+      "owner": "hapa",
+      "sha256": "3485f63383773e2c1386518507a8b81c85bb036afd469d3c66dd23430d38a4e1",
+      "max_bytes": 4474
+    },
+    {
+      "id": "agent_onboarding",
+      "owner": "hapa",
+      "sha256": "d4df336f09853d56ccf30ebefacf4d1c706734c5c6d9919f9f316d6419ecbe30",
+      "max_bytes": 30012
+    },
+    {
+      "id": "hapa_protocol_standards",
+      "owner": "hapa",
+      "sha256": "35a9c91d3d660388288726f6e5060e0a19014e19b6063780a0c31962581fd5bc",
+      "max_bytes": 28041
+    },
+    {
+      "id": "process_boundary_safety",
+      "owner": "hapa",
+      "sha256": "2867146459bc166170392085f899f338c922e4d74b170e1136d21efbf6d1dd0d",
+      "max_bytes": 11893
+    },
+    {
+      "id": "durable_work",
+      "owner": "hapa",
+      "sha256": "4150cc3352945ce512fd6a8ea1980b11a40489d2c4af8d2a34632efa5b6def43",
+      "max_bytes": 4499
+    },
+    {
+      "id": "storage_placement",
+      "owner": "hapa",
+      "sha256": "8d115efc4eaccd63995b5a360e34b4a5b8a3991a01b3c1d6cf06de90721ad059",
+      "max_bytes": 4048
+    },
+    {
+      "id": "durable-canonical",
+      "owner": "hapa-wiki",
+      "sha256": "0f8f379a0174dd5c07a7af6b57499795974e66d6e58cbc5eb9b6a33b048604e0",
+      "max_bytes": 13205
+    },
+    {
+      "id": "storage-canonical",
+      "owner": "hapa-wiki",
+      "sha256": "61b6ad43fd3c00c01619355cb7ebcc340221246e27df13b8e8a54ce782aa4dc2",
+      "max_bytes": 9959
+    },
+    {
+      "id": "readme",
+      "owner": "hapa-harness",
+      "sha256": "a3879a6f19c9e1381e7c53b769b62a2b22c5f24f15cbcdc20c1accdfb2e5d34d",
+      "max_bytes": 8898
+    },
+    {
+      "id": "agents",
+      "owner": "hapa-harness",
+      "sha256": "ed09b4da9b34ffd3856f795cfe8bc62de7c0260daf470edbc69b7596a15f45dc",
+      "max_bytes": 1466
+    },
+    {
+      "id": "docs-build_state",
+      "owner": "hapa-harness",
+      "sha256": "015f7e00031cd6f0526392110b257d7fc265a1771042e4763d7b0f7d9a983ca7",
+      "max_bytes": 33030
+    }
+  ],
+  "duration_ms": 2811.824792
+}

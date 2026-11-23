@@ -499,3 +499,35 @@ retained tasks. No new model call or recapture was used. Capture binding now
 attributes future records to e9c82aa/epochv3; immutable prior receipts remain.
 Evidence: evidence/capture-status-results.json. Existing recovery generation
 was reused; no schema migration or additional full backup.
+
+## Complete skill context and native worker controller — 2026-11-23
+
+Source-built: hash-pinned full procedure mount with explicit no-added-authority
+metadata, mandatory token accounting and overflow refusal. Fourteen complete
+applicable Hapa/owner documents (174,859bytes) plus Red revision1086 compiled with
+the exact existing Qwen tokenizer at48,864input tokens. A separate64K worker
+profile leaves fast conversation budgets unchanged; model execution qualification
+is pending. Evidence: worker-context-qualification.json; private source bodies
+remain outside Git. Changing a pinned document refuses until host requalification.
+
+Native controller now admits a real-identity isolated file task through one
+UI/API/CLI contract. Pi retains its native loop/checkpoint; tools expose only a
+host-pinned source and result.txt. Each tool request gets exact tokenizer
+measurement; complete contexts and wire envelopes have bounded reconstructable
+capture. Current artifact readback is distinct from semantic/human acceptance.
+Four-turn synthetic native controller, source read and artifact tamper refusal
+passed. The coherent runtime suite passed41tests in19.04s; the later owner-read
+pump gate received its affected server check. No unchanged release gate was
+closed. Native steering/resume and hard-kill containment remain unfinished.
+
+Awareness epoch6 freshly read grounding then Agent Start, standards, awareness,
+process/durable/storage and their applicable canonical requirements. Persistence
+still pending, no internalization claim. Existing task authorization and recovery
+scope reused; no owner pushes, model downloads or unrelated service changes.
+
+Next executable action: deploy this coherent worker slice to the same idle
+supervisor, qualify one real Qwen native task with full Red context and assigned
+source, compare host/runtime tokens and inspect actual result. Then finish
+steer/resume/confinement and the remaining benchmarks/optimizer/Versus/recovery/
+packaging/release outcomes. Board/goal stay open;41tests are supporting evidence,
+not full completion. Private GitHub push is authorized for Harness only.

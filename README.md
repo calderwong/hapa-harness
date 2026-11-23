@@ -3,7 +3,7 @@
 Local supervisor for Red with owner-backed memory and experimental local Pi
 conversation. It also retains a deterministic fixture workspace for task
 admission, steering, Stop, artifact verification and crash recovery. This is
-**not the complete v0.2 release**; native file work, game integration, model
+**not the complete v0.2 release**; native worker qualification, game integration, model
 benchmarks, optimizer improvements and human acceptance remain open.
 
 Track intention, delivered evidence, blockers and next steps on the
@@ -169,3 +169,24 @@ conversation history and explicit corrections remain mandatory until the context
 budget refuses; there is no silent truncation. Restart preserves answered turns
 and holds interrupted runs with native checkpoint references. It does not blindly
 repeat a model/tool dispatch. Source capture stays pending until owner sync.
+
+## Experimental native file task
+
+The separately bound worker profile mounts complete pinned Hapa procedures and
+current Red owner context. The UI **Native file task**, API
+`POST /v1/harness/native-task`, and CLI `native-task` accept
+`{request_id,mount_id,text}`. The host config chooses the profile and skills.
+Tools can read one assigned source, create one bounded isolated `result.txt`,
+and read it back. They expose no arbitrary path, shell, plugin or network.
+
+Use `native-artifact {"turn_id":"TURN_ID"}` to read the verified artifact under
+the current owner policy. **Stop file task** uses the same native cancellation
+path as conversation. Artifact readback verifies stored bytes; semantic and
+human acceptance remain separate. Steering/resume and hard-kill containment
+remain unqualified. No background task is started by configuring this feature.
+
+Context bindings may specify `skillsConfig`, a private `hapa.skill-mount/v1`
+manifest with exact Avatar, skill entrypoint/dependency IDs and SHA256-pinned
+UTF8 documents. Context preparation accepts optional `skill_ids`; required
+procedure bodies are complete or the build refuses. A procedure cannot grant
+execution authority. Source changes require explicit host requalification.
