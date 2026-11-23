@@ -1,0 +1,247 @@
+{
+  "schema": "hapa.harness.discovery.v1",
+  "date": "2026-11-23",
+  "source_package": [
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Harness_Implementation_Guide_v0_2.docx",
+      "bytes": 64465,
+      "sha256": "2c16e155b5123e679d9917ea06fc591f0c747b9699102645c99812e952cc1b9c",
+      "edition": "0.2 normative"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Harness_Test_Targets_v0_2.docx",
+      "bytes": 55986,
+      "sha256": "0fb8c2e79fec6db125e8ce0a22d2c08e2e2a20ae3de38fe976cfc32c4fed5ef5",
+      "edition": "0.2 normative"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/README_Hapa_Harness_v0_2.md",
+      "bytes": 10341,
+      "sha256": "16ffa104c151eb9e42a4dc356b80cbdcc90c700f6b78698790a2e32e9318d6a5",
+      "edition": "0.2 normative"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Harness_Master_Requirements_v0_2.docx",
+      "bytes": 65219,
+      "sha256": "b1a35693229414e99da04af9fae9dc2d29e7fe116a85095f6fc86f44f2e93034",
+      "edition": "0.2 normative"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Agent_Harness_Research_and_Requirements_v0_1.md",
+      "bytes": 81849,
+      "sha256": "88e74d6f81be1105b5cdb70bb15cdcdfa16be19a99eedaa7208066fa74460e22",
+      "edition": "0.1 rationale"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Agent_Harness_Research_and_Requirements_v0_1.docx",
+      "bytes": 75098,
+      "sha256": "99815306009a6d015ed0dca5b8fc0b428b9b3d20138477a67d093854f65630d9",
+      "edition": "0.1 rationale"
+    },
+    {
+      "path": "/Users/calderwong/Desktop/hapa-harness/Hapa_Harness_Master_Requirements_v0_2 (1).docx",
+      "bytes": 65219,
+      "sha256": "b1a35693229414e99da04af9fae9dc2d29e7fe116a85095f6fc86f44f2e93034",
+      "edition": "0.2 normative"
+    }
+  ],
+  "missing_expected": [
+    "Hapa_Harness_Acceptance_Matrix_v0_2.json",
+    "v0.2 Markdown specifications except README"
+  ],
+  "hardware": {
+    "chip": "Apple M3 Ultra",
+    "model": "Mac15,14",
+    "memory_bytes": 549755813888,
+    "gpu_cores": null,
+    "gpu_cores_status": "not_probed",
+    "source": "sysctl and system_profiler read-only probe"
+  },
+  "os": "26.2",
+  "node": "25.2.1",
+  "python": "3.9.6",
+  "bionic": {
+    "installed_version": "1.1.7+7",
+    "qualification": "unverified",
+    "enablement": "blocked_pending_native_contract",
+    "spec_references_version": "1.2.1/1.2.2",
+    "inference_is_not_worker": true
+  },
+  "second_brain": {
+    "script": "/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/character_memory.py",
+    "contract": "hapa.character-memory/v2",
+    "status": "partial",
+    "probe": "owner-read.json",
+    "full_avatar_ownership_contract": "unimplemented"
+  },
+  "avatar_builder": {
+    "red_avatar_id": "red-reaper",
+    "source": "data/avatar-store.json",
+    "status": "identity-discovered"
+  },
+  "models": [
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/fl0rm/Qwen3.6-Fallen-Fabulist-35B-A3B-heretic-mlx-8Bit",
+      "config_sha256": "5230d6971e227e920ccc1bcd2013fa1da84237d9d4638ab173c4311d6f323bbe",
+      "model_type": "qwen3_5_moe",
+      "quantization": {
+        "bits": 8,
+        "group_size": 64,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "970d4874c33b6624b3b979e5c3e55b777e77c1e6a115e985b202c8225fc81afd",
+      "template_present": false,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/Vontra/Qwen3.8-Flash-Next-MLX-oQ4-MTP",
+      "config_sha256": "5cc03cf957b680afd3fe8927dd3a08d4c22d7a9ca8e93543480cb3bcb5d46a04",
+      "model_type": "qwen4_exp",
+      "quantization": {
+        "bits": 4,
+        "group_size": 32,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+      "template_present": true,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "config_sha256": "f3a0a2b9ba5170759d3fde6e54dd244ba7c87f0a75faf139b8049eb5b9c6ed90",
+      "model_type": "qwen4_exp",
+      "quantization": {
+        "bits": 4,
+        "group_size": 32,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "854e1f9eaf01518389646815c91e914c02554c2e1b0dd1dc1d184751e22f038c",
+      "template_present": true,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/ornith-ai/Ornith-1.5-35B-A3B-MLX",
+      "config_sha256": "efa709cf8c64fe5eb1c37177ed0c623ef72b794e6316a1f906ec4aa7c234ddcd",
+      "model_type": "qwen3_5_moe",
+      "quantization": {
+        "bits": null,
+        "group_size": null,
+        "mode": null
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "386ba246ba3dfa4d3a21d8bc8712eba38de558e5ac94c2c90436d8f94d519d5e",
+      "template_present": false,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-4bit",
+      "config_sha256": "14b65a0ee06517060a6bbd979bb1a8ff54e7b304b1a1f01d54344b88b8285e85",
+      "model_type": "qwen3_5",
+      "quantization": {
+        "bits": 4,
+        "group_size": 64,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082",
+      "template_present": true,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-8bit",
+      "config_sha256": "8f80874ac3ad8fa386d3f6dc0ea85377f703376e009a03dee0360e08e289a25d",
+      "model_type": "qwen3_5",
+      "quantization": {
+        "bits": 8,
+        "group_size": 64,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082",
+      "template_present": true,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/zwcf5200/Ornith-1.5-35B-A3B-Vision-MTPLX-4bit",
+      "config_sha256": "7e5a9d85ecebba88db60329ed1778af2d2565f479c2ae8e80dffae96ce5cbc74",
+      "model_type": "qwen3_5_moe",
+      "quantization": {
+        "bits": 4,
+        "group_size": 64,
+        "mode": "affine"
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": "95c557768e6b88a7128befc7bfd3c7de50e5d51af9b8b33a9f4dee0e04f99679",
+      "template_present": false,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    },
+    {
+      "artifact_directory": "/Users/calderwong/.lmstudio/models/joyfox/JoyFox-Qwen3.6-35B-A3B-RP-Aggressive",
+      "config_sha256": "4b022386a929c111eceef9a9b0e91d394e17073eeb7ded5c81a65d7dc0e52007",
+      "model_type": "qwen3_5_moe",
+      "quantization": {
+        "bits": null,
+        "group_size": null,
+        "mode": null
+      },
+      "context_limit": 262144,
+      "tokenizer_config_sha256": null,
+      "template_present": false,
+      "qualification": "unverified",
+      "weight_content_hash": null,
+      "runtime_binding": null
+    }
+  ],
+  "huggingface_candidate_directory_names": [
+    "models--Qwen--Qwen-Image-2.1",
+    "models--Qwen--Qwen3-TTS-12Hz-1.7B-Base",
+    "models--Viggle--Qwen-Image-2.1-viggle-turbo",
+    "models--mlx-community--Qwen3-Omni-30B-A3B-Instruct-bf16",
+    "models--mlx-community--Qwen3-0.6B-4bit",
+    "models--mlx-community--Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "models--mlx-community--Qwen2.5-VL-3B-Instruct-4bit",
+    "models--mlx-community--Qwen3-8B-4bit",
+    "models--Youssofal--Qwen3.6-27B-MTPLX-Optimized-Speed",
+    "models--mlx-community--Qwen3-Omni-30B-A3B-Instruct-8bit"
+  ],
+  "remote_roles": {
+    "Astra": {
+      "enabled": false,
+      "provider_id": null,
+      "budget": 0
+    },
+    "Fable": {
+      "enabled": false,
+      "provider_id": null,
+      "budget": 0
+    }
+  },
+  "inference_endpoints": {
+    "status": "unverified",
+    "note": "No model daemon launched and no inference called."
+  },
+  "game": {
+    "status": "unverified"
+  },
+  "credentials": {
+    "owner_access_binding": "existing-private-file-reused-read-only",
+    "secrets_recorded": false
+  }
+}

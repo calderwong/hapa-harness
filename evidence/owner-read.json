@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "integration": "real-owner",
+  "contract": "hapa.character-memory/v2",
+  "avatar_id": "red-reaper",
+  "status": "current",
+  "revision": 6,
+  "digest": "eeaeaef0761a4d16d02ca15c6010d4129c9d5e292dc79119a08681d82181c3f1",
+  "scope": {
+    "branchId": null,
+    "projectId": "global",
+    "sceneId": null
+  },
+  "integrity": "selected_payload_and_parent_link_verified",
+  "layer_lengths": {
+    "canon": 0,
+    "development": 0,
+    "lore": 0,
+    "memory": 0
+  },
+  "write_performed": false
+}

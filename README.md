@@ -1,0 +1,85 @@
+# Hapa Harness
+
+First-pass local supervisor for Red. The executable Phase 1 runtime uses an
+explicit deterministic fixture worker. It accepts tasks durably, presents progress,
+handles status/steering/Stop, verifies artifacts, and recovers interrupted work.
+It is **not the complete Red release** and does not run Bionic or a model.
+
+## Run
+
+Requires Node 24+ with `node:sqlite` (tested on 25.2.1). No packages to install.
+
+```sh
+cd /Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness
+npm start
+```
+
+Open the loopback URL printed at startup. The port is allocated by the OS;
+`HAPA_HARNESS_PORT` can select an explicit available port. The browser establishes
+its own protected local session. No token copying is needed. Stop the supervisor
+with Ctrl-C; restart with the same state directory to recover tasks and replay.
+
+To enable the existing **read-only** Second Brain character owner:
+
+```sh
+HAPA_HARNESS_OWNER_CONFIG=/Users/calderwong/.hapa-second-brain/writers-room-characters/service.json npm start
+```
+
+The UI's “Read from Second Brain” uses Red’s exact `red-reaper` identity. This is
+the installed character-layer contract, not the complete future Avatar namespace
+service. The initial probe read revision 6 with four empty layers. That does not
+mean Red has no history elsewhere. The fixture identity remains clearly separate.
+
+## CLI and API
+
+The CLI reads its endpoint and private token from `.runtime/`; it sends commands
+to the same server/application contract as the UI. It never launches another server.
+
+```sh
+node src/cli.mjs health
+node src/cli.mjs capabilities
+node src/cli.mjs mount '{"avatar_id":"fixture-avatar-red"}'
+node src/cli.mjs turn '{"request_id":"example-1","mount_id":"MOUNT_ID","text":"Create a blue fixture result"}'
+node src/cli.mjs snapshot
+node src/cli.mjs inspect '{"task_id":"TASK_ID"}'
+node src/cli.mjs steer '{"request_id":"steer-1","task_id":"TASK_ID","expected_generation":1,"text":"Use green instead"}'
+node src/cli.mjs stop '{"request_id":"stop-1","task_id":"TASK_ID"}'
+node src/cli.mjs events '{"after":0}'
+node src/cli.mjs owner-memory '{"avatar_id":"red-reaper"}'
+```
+
+Use a new request ID for a new intent. Identical retries return the original
+receipt; changed input with an old request ID conflicts. `GET /health` is public;
+`GET /capabilities`, `/v1/harness/*` and the snapshot require authentication.
+The API implements the guide’s mount/turn/task/steer/stop routes, bounded SSE/JSON
+replay at `/v1/harness/events?after=N`, and `/v1/harness/owner-memory` for the actual
+owner read. Token streaming is not claimed; these are meaningful progress events.
+
+## Verification and scope
+
+```sh
+npm test
+npm run check
+```
+
+Tests use disposable fixture data and no model, paid provider or live owner writes.
+The crash test kills 100 serial child processes at six journal/receiver boundaries;
+all child handles are awaited and temporary directories removed. Read
+[evidence](evidence/RESULTS.json), [build state](docs/BUILD_STATE.md),
+[operations](docs/OPERATIONS.md), and [source decisions](docs/DECISIONS.md).
+
+The semantic context compiler and bounded optimizer controller have independent
+fixture tests for visibility, correction retention, revision conflicts, trigger
+deduplication, protected evaluator boundaries, canary requirements and rollback.
+They are not wired to qualified reviewers or production context. No measured
+model improvement, fast-answer benchmark, full T12 owner/backup recovery, native
+worker qualification, complete UI acceptance or game release is claimed.
+
+## Ownership and attribution
+
+Owned: Hapa supervisor, journal, fixture receiver, UI/API/CLI and tests authored
+for this assignment. Integrated: installed Second Brain `character_memory.py`
+(read-only, separately installed), Avatar Builder’s discovered identity reference.
+Upstream: Node.js standard library/SQLite; Hapa design tokens and UI conventions.
+Source requirements remain unchanged in `/Users/calderwong/Desktop/hapa-harness`.
+No model weights, proprietary worker binaries, or private memory corpus are bundled.

@@ -1,0 +1,908 @@
+{
+  "schema": "hapa.harness.implementation-results.v1",
+  "date": "2026-11-23",
+  "source_matrix": "absent; this is a derived implementation ledger",
+  "release_complete": false,
+  "milestone": "Phase 1 fixture runtime; partial Phase 2 owner read; Phase 3/5 infrastructure",
+  "commands": [
+    "npm test",
+    "npm run check",
+    "node src/probe-owner.mjs EXISTING_OWNER_SERVICE_CONFIG evidence/owner-read.json",
+    "node src/cli.mjs snapshot"
+  ],
+  "unit_summary": {
+    "passed": 23,
+    "failed": 0,
+    "blocked": 0,
+    "unsupported": 0,
+    "not_run": 0,
+    "duration_ms": 4941.579208
+  },
+  "unit_results": [
+    {
+      "name": "owner application records host-stamped intent/receipt without cloning canonical content (10.024ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.583042ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T18 context CAS rejects changed policy and watermark; caches bind roles (2.519834ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (2.983375ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T26 candidate cannot change evaluator, permission, code or budget; limits persist (3.267041ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (8.236292ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (4747.004459ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T09/T12 admission is atomic and exact retries return existing identity (3.808792ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T21 worker finished is separate from verification and success (8.119125ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T21 bad-artifact cannot pass verification (7.655375ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T21 false-success cannot pass verification (7.36825ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T09 status does not cancel task; late completion is linked (9.603458ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T10 steering preserves late receipts and only current intent presents (9.4675ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T11 queued cancellation prevents dispatch (5.095083ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T11 active stop reconciles authentic receipt without presenting (9.159167ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T12 unknown effects remain unknown and are never repeated (6.625334ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T13 spool backpressure rejects before durable admission; Stop reserve remains (5.84925ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T16 host provenance cannot be asserted by request payload (8.423416ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T09 exact mounts; missing owner never becomes empty memory (4.824542ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T10 stale steering conflicts, duplicate control is idempotent (5.503583ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T09 duplicate delivery produces one receipt and one final (11.0245ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.460666ms)",
+      "status": "passed",
+      "integration": "fixture"
+    },
+    {
+      "name": "UI/API auth, exact origin, private cookies, replay and common task contract (34.742958ms)",
+      "status": "passed",
+      "integration": "fixture"
+    }
+  ],
+  "actual_owner_probe": {
+    "status": "passed",
+    "scope": "read-only Red global character layer revision 6",
+    "evidence": "owner-read.json"
+  },
+  "browser": {
+    "status": "passed",
+    "scope": [
+      "task submission",
+      "verified fixture result",
+      "Stop",
+      "steering generation 2",
+      "status",
+      "reload replay",
+      "owner read",
+      "inspectable receipt"
+    ],
+    "evidence": "harness-preview.jpg",
+    "human_acceptance": "not_requested_or_claimed"
+  },
+  "restart": {
+    "status": "passed",
+    "tasks_retained": 5,
+    "evidence": "browser-task-snapshot.json"
+  },
+  "source_manifest": {
+    "src/context.mjs": "2cb201965779902770716442dd2c225a4a67b80f7f23ac1e2d3a73e31abdb3c2",
+    "src/journal.mjs": "a00ddc0535646593e424728509e16224d3e7acd3e5c576d4939f015152e87281",
+    "src/fixture.mjs": "ac72b0bca73a32339bf57c7f0e0cf69ec3edc1c71796db8ee663df242ba2e4c3",
+    "src/optimizer.mjs": "e27de86cf211ba998315c5fd410059330c5a6c5a25a94a4239f15f23c1387316",
+    "src/contract.mjs": "c886eafdf44af267a4c4d0dcb89933a9525c2459637eff0f27c807ea50a31515",
+    "src/owner.mjs": "c9f5ba7f51d71c809098e25652a763d9104e69f230263dfd2ba610846f129a1d",
+    "src/application.mjs": "455fc3cff225208d30365717e042ea40254de66347c3c23fb5e2e16e4cfa6463",
+    "src/runtime.mjs": "8118ea08ad08093e7c20d59334638960b38b8eed9726acff387529c80d20874b",
+    "src/server.mjs": "0372fb7f277de81475ee593c4573199ede65eced4a69aaee5bd8996e630b95bc",
+    "src/probe-owner.mjs": "2bdf3346744781d34a4260fe6fc999b38804c21796f72602266d43f5f5c3dcf2",
+    "src/cli.mjs": "690663e0769d01a387d872ec31e5bb29c39e4ac25263831bd6f4cfeb300e15fa",
+    "test/crash.test.mjs": "882a6ec15359e1281c5f6141f24db4d7e38bb54d2a31d9e1278c70d95b77d334",
+    "test/runtime.test.mjs": "d3636cf62b025a827200d6d1f6e48f85e637e124f5d85112008d1d4deb9d77aa",
+    "test/crash-child.mjs": "00432ab9bcba965808b856e575ecd9377ebd5e0e0b7c8461bcfb750ac25da942",
+    "test/application.test.mjs": "6d35501643e8c24fdb7b83e6eb477f4e6bd1d27be261cba867d5b15e9ef3a69f",
+    "test/context-optimizer.test.mjs": "b581696ee7b6b8289376a5e0bef72f8bfd5e98c93c7c5c9f9657e726a9cd551f",
+    "test/server.test.mjs": "8d56f2175a949f6c8c08a13442d103a27662822501c0684b2967d058379299b7",
+    "public/index.html": "dd53b1b0cb29dbd7bda989a635025684f8cfb14681b232c0b348ac0082c6cda2",
+    "public/style.css": "8d6b491fa010456f1125b288a4287fd5a7467cabd6a05611f89354310416330e",
+    "public/app.js": "1a97136d6aa8e99a44367cf551d03f118c310aab178ef133d684a084c1da3361"
+  },
+  "acceptance_cases": [
+    {
+      "id": "T01",
+      "title": "Inventory what can actually run",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Installed source/model-config inventory and real owner read; incomplete live qualification",
+      "blocker": null,
+      "integration": "fixture/real-owner-read"
+    },
+    {
+      "id": "T02",
+      "title": "Prove useful speed and honest coverage",
+      "status": "blocked",
+      "observed": null,
+      "coverage": null,
+      "blocker": "No qualified fast conversation profile or F01 run",
+      "integration": null
+    },
+    {
+      "id": "T03",
+      "title": "Separate warm performance from recovery and large context",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T04",
+      "title": "Protect conversation during work and play",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T05",
+      "title": "Show that adaptive routing earns its complexity",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T06",
+      "title": "Qualify real tool protocols",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T07",
+      "title": "Demonstrate Bionic rather than label inference as Bionic",
+      "status": "blocked",
+      "observed": null,
+      "coverage": null,
+      "blocker": "Installed Bionic 1.1.7+7 native lifecycle interface unverified",
+      "integration": null
+    },
+    {
+      "id": "T08",
+      "title": "Verify API-worker lifecycle semantics",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T09",
+      "title": "Keep one presenter without canceling useful work",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Fixture presenter, status, deduplication and linked completion",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T10",
+      "title": "Apply steering while retaining completed facts",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Fixture steering, late receipts, stale generation conflicts; browser steering",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T11",
+      "title": "Stop queued, active, and delegated work",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Fixture queued/active Stop; native child/background lifecycle not qualified",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T12",
+      "title": "Recover every acknowledged admission",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "100 local SIGKILL cases, repeated reopen, browser reload, supervisor restart; owner-send/commit and backup restore missing",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T13",
+      "title": "Survive owner and projection outages",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Local count/byte backpressure and pending outbox; no canonical/projection outage replay",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T14",
+      "title": "Share reads while preserving ownership",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Synthetic attributed context selection; no real shared owner writes",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T15",
+      "title": "Migrate defaults without exposing deliberate secrets",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T16",
+      "title": "Preserve who knows what and how",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Host-stamped operational provenance; full canonical record taxonomy incomplete",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T17",
+      "title": "Reject stale writes and reconcile exact retries",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T18",
+      "title": "Make corrections and revocations reach every cache",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Synthetic context dependencies, policy filtering and CAS; no fleet cache invalidation",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T19",
+      "title": "Change game roles without retaining forbidden knowledge",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T20",
+      "title": "Enforce grants and export policy at execution",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T21",
+      "title": "Verify effects independently of persuasive narration",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Independent fixture artifact verification; real native/game checks missing",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T22",
+      "title": "Capture permitted I/O without capturing secrets",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T23",
+      "title": "Trigger bounded reviews",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Library coalescing/deduplication tests; recurring reviewer not connected",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T24",
+      "title": "Review deeper only when evidence warrants it",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T25",
+      "title": "Constrain paid review before any call",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T26",
+      "title": "Promote automatically only on independent evidence",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Trusted fixture evaluator/canary state machine; no real F06",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T27",
+      "title": "Roll back without losing work or history",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Synthetic rollback controller; no production canary",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T28",
+      "title": "Prevent storms and count unsuccessful experiments",
+      "status": "not_run",
+      "observed": null,
+      "coverage": "Fixture recursive trigger/budget controls; no measured inference duty",
+      "blocker": null,
+      "integration": "fixture-subset"
+    },
+    {
+      "id": "T29",
+      "title": "Run Red's complete work-and-game journey",
+      "status": "blocked",
+      "observed": null,
+      "coverage": null,
+      "blocker": "Canonical owned/shared writes, models, native worker, optimization and game gates incomplete",
+      "integration": null
+    },
+    {
+      "id": "T30",
+      "title": "Expand concurrent Avatars and interfaces (P1)",
+      "status": "not_run",
+      "observed": null,
+      "coverage": null,
+      "blocker": null,
+      "integration": null
+    },
+    {
+      "id": "T31",
+      "title": "Prove improvement of the improvement process",
+      "status": "blocked",
+      "observed": null,
+      "coverage": null,
+      "blocker": "No qualified stronger reviewer or two measured improvements",
+      "integration": null
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R01",
+      "intent": "Stable identity and bindings",
+      "acceptance_mapping": "T01, T09, T14, T16, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R02",
+      "intent": "One canonical memory owner",
+      "acceptance_mapping": "T12, T13, T15, T16, T17.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R03",
+      "intent": "Shared reads with owned writes",
+      "acceptance_mapping": "T14, T15, T19, T20.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R04",
+      "intent": "Complete append-only provenance",
+      "acceptance_mapping": "T01, T16, T17, T22.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R05",
+      "intent": "Corrections and concurrent writes",
+      "acceptance_mapping": "T17, T18.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R06",
+      "intent": "Capture permitted I/O",
+      "acceptance_mapping": "T01, T16, T22; full-capture claim requires no unavailable required spans.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R07",
+      "intent": "Durable acceptance and synchronization",
+      "acceptance_mapping": "T12, T13, T17.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R08",
+      "intent": "Memory truth and perspective",
+      "acceptance_mapping": "T14, T16, T18, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R09",
+      "intent": "Exact memory mounting",
+      "acceptance_mapping": "T01, T14, T15, T18.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R10",
+      "intent": "Qualified model registry",
+      "acceptance_mapping": "T01, T02, T03, T06.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R11",
+      "intent": "Honest worker capabilities",
+      "acceptance_mapping": "T01, T07, T08, T11, T22.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R12",
+      "intent": "Adaptive execution graph",
+      "acceptance_mapping": "T05, T09.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R13",
+      "intent": "Qualified fast answers",
+      "acceptance_mapping": "T02, T03, T06.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R14",
+      "intent": "Portable task packages",
+      "acceptance_mapping": "T07, T08, T10, T12, T18.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R15",
+      "intent": "Effective action authority",
+      "acceptance_mapping": "T11, T19, T20.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R16",
+      "intent": "Evidence-based completion",
+      "acceptance_mapping": "T07, T08, T21, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R17",
+      "intent": "Cancellation and recovery",
+      "acceptance_mapping": "T07, T08, T11, T12.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R18",
+      "intent": "One presentation coordinator",
+      "acceptance_mapping": "T09, T10, T12.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R19",
+      "intent": "Durable conversation continuation",
+      "acceptance_mapping": "T09, T10, T12, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R20",
+      "intent": "Truthful progress and expectations",
+      "acceptance_mapping": "T02, T07, T08, T21, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R21",
+      "intent": "Avatar continuity and inspection",
+      "acceptance_mapping": "T16, T22, T29, including persona/commitment rubric.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R22",
+      "intent": "Consistent control surfaces",
+      "acceptance_mapping": "T29 P0 parity; T30 adds concurrent-avatar parity.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R23",
+      "intent": "Three separate memory layers",
+      "acceptance_mapping": "T03, T13, T18.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R24",
+      "intent": "Bounded working context",
+      "acceptance_mapping": "T02, T03, T18.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R25",
+      "intent": "Context freshness and atomic updates",
+      "acceptance_mapping": "T10, T17, T18, T26, T27.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R26",
+      "intent": "Cache compatibility",
+      "acceptance_mapping": "T03, T13, T18, T19.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R27",
+      "intent": "Residency and admission",
+      "acceptance_mapping": "T01, T03, T04, T11, T28.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R28",
+      "intent": "Complete performance accounting",
+      "acceptance_mapping": "T02, T03, T04, T05, T22, T28, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R29",
+      "intent": "Recurring evidence-driven reviews",
+      "acceptance_mapping": "T23, T24, T25, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R30",
+      "intent": "Bounded recursive scheduling",
+      "acceptance_mapping": "T23, T24, T25, T28.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R31",
+      "intent": "Reproducible experiments",
+      "acceptance_mapping": "T26, T27, T28, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R32",
+      "intent": "Independent evaluation",
+      "acceptance_mapping": "T26, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R33",
+      "intent": "Automatic bounded promotion",
+      "acceptance_mapping": "T26, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R34",
+      "intent": "Automatic rollback and stable deployment",
+      "acceptance_mapping": "T18, T27, T29, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R35",
+      "intent": "Paid review policy",
+      "acceptance_mapping": "T20, T22, T25; live-provider qualification conditional on configuration.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R36",
+      "intent": "Learning visibility and useful feedback",
+      "acceptance_mapping": "T18, T26, T29, T31.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R37",
+      "intent": "Authoritative game integration",
+      "acceptance_mapping": "T19, T21, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R38",
+      "intent": "Role-specific game knowledge",
+      "acceptance_mapping": "T18, T19, T20, T29.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R39",
+      "intent": "Reusable Avatar creation",
+      "acceptance_mapping": "T30 P1, including inherited versus referenced-memory lineage.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R40",
+      "intent": "Distributed execution",
+      "acceptance_mapping": "T30 supplies shared-service fixtures; add node-loss, remote-executor and locality suites before enabling P1 distribution.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R41",
+      "intent": "Voice and multimodal interaction",
+      "acceptance_mapping": "T04/T30 provide contention foundations; add modality-specific accuracy, speech interruption and end-to-end latency suites before P1 claims.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R42",
+      "intent": "Automatic implementation changes",
+      "acceptance_mapping": "T26 proves P0 boundary enforcement; P1 code/dependency/deployment promotion needs component-specific build, canary and rollback tests under G4.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R43",
+      "intent": "Operational observability",
+      "acceptance_mapping": "T01, T02, T03, T04, T12, T22, T28.",
+      "release_status": "not_run"
+    },
+    {
+      "id": "R44",
+      "intent": "Packaging and recoverability",
+      "acceptance_mapping": "T01, T12, T13; backup/restore preserves stable identity and reconciles the outbox.",
+      "release_status": "not_run"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "M01",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M02",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M03",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M04",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M05",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M06",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M07",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M08",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M09",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M10",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M11",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M12",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M13",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M14",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M15",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M16",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M17",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M18",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M19",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M20",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M21",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M22",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M23",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M24",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "M25",
+      "status": "not_run",
+      "observed": null
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "G1",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "G2",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "G3",
+      "status": "not_run",
+      "observed": null
+    },
+    {
+      "id": "G4",
+      "status": "not_run",
+      "observed": null
+    }
+  ],
+  "resolved_development_failures": [
+    "Initial sandbox denied loopback listen; scoped loopback permission used",
+    "HTTP test used fetch Host override which fetch normalized; raw HTTP now verifies rejection",
+    "Native prompt unsupported in in-app browser; replaced with on-page steering form"
+  ],
+  "limitations": [
+    "No canonical owner writes or outbox delivery",
+    "No qualified native worker or model",
+    "No measured first or stronger-reviewer optimization improvement",
+    "No authoritative game adapter",
+    "No independent backup/restore proof",
+    "General user-text secret redaction unqualified",
+    "Prototype byte/count backpressure is not full corpus storage qualification",
+    "Fleet registration and Second Brain handoff indexing pending"
+  ],
+  "acceptance_counts": {
+    "passed": 0,
+    "failed": 0,
+    "blocked": 4,
+    "unsupported": 0,
+    "not_run": 27
+  }
+}

@@ -1,0 +1,82 @@
+import { createServer } from 'node:http';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Application } from './application.mjs';
+import { CharacterOwner } from './owner.mjs';
+import { Runtime } from './runtime.mjs';
+import { fail, VERSION } from './contract.mjs';
+const base=fileURLToPath(new URL('../',import.meta.url));
+const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null}={}) {
+ if(host!=='127.0.0.1')fail('non_loopback_forbidden');
+ const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
+ mkdirSync(root,{recursive:true,mode:0o700});
+ const lock=join(root,'supervisor.lock');
+ try{writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});}catch(e){
+  if(e.code!=='EEXIST')throw e;
+  let owner;try{owner=JSON.parse(readFileSync(lock,'utf8')).pid;}catch{fail('lock_invalid','Inspect the existing supervisor lock before recovery.',409);}
+  try{process.kill(owner,0);fail('supervisor_running','Reuse the existing supervisor; a second process is not admitted.',409);}catch(err){if(err.code!=='ESRCH')throw err;}
+  unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
+ }
+ const rt=new Runtime(root);const application=new Application(rt,owner);const tokenPath=join(root,'operator.token');
+ if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
+ const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
+ const routes={
+  '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
+ };
+ const send=(res,status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
+ const firstParty=req=>req.headers.host===authority&&req.headers.origin===`http://${authority}`&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['x-hapa-intent']==='first-party';
+ const server=createServer(async(req,res)=>{
+  try{
+   if(req.headers.host!==authority)fail('host_rejected',undefined,403);
+   const u=new URL(req.url,`http://${authority}`);
+   if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,contract_version:VERSION});
+   if(req.method==='GET'&&['/','/app.js','/style.css','/docs'].includes(u.pathname)){
+    const f=u.pathname==='/docs'?join(base,'README.md'):join(base,'public',u.pathname==='/'?'index.html':u.pathname.slice(1));
+    res.writeHead(200,{'Content-Type':u.pathname==='/app.js'?'text/javascript':u.pathname==='/style.css'?'text/css':u.pathname==='/docs'?'text/plain':'text/html','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'});return res.end(readFileSync(f));
+   }
+   let data=Buffer.alloc(0);for await(const chunk of req){data=Buffer.concat([data,chunk]);if(data.length>32768)fail('request_too_large',undefined,413);}
+   if(req.method==='POST'&&u.pathname==='/session'){
+    if(!firstParty(req)||data.length)fail('session_origin_rejected',undefined,403);
+    const now=Date.now();for(const [key,expiry] of sessions)if(expiry<=now)sessions.delete(key);
+    if(sessions.size>=64)fail('session_capacity',undefined,503);
+    const sid=randomBytes(32).toString('hex');sessions.set(sid,now+30*60*1000);
+    return send(res,200,{ok:true},{'Set-Cookie':`hapa_session=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800`});
+   }
+   const bearer=req.headers.authorization?.startsWith('Bearer ')?req.headers.authorization.slice(7):'';
+   const cookie=req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('hapa_session='))?.slice(13);
+   const api=equal(bearer,token);const browser=cookie&&sessions.get(cookie)>Date.now();
+   if(!api&&!browser)return send(res,401,{error:'authentication_required',pre_dispatch:true});
+   if((browser&&!api)&&req.method!=='GET'&&!firstParty(req))fail('csrf_rejected',undefined,403);
+   if(req.headers.origin&&req.headers.origin!==`http://${authority}`)fail('origin_rejected',undefined,403);
+   if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
+   if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
+   if(req.method==='GET'&&u.pathname==='/v1/harness/events'){
+    const after=Number(u.searchParams.get('after')??req.headers['last-event-id']??0);const result=rt.dispatch('events',{after});
+    if(req.headers.accept?.includes('text/event-stream')){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});for(const e of result.events)res.write(`id: ${e.sequence}\nevent: harness\ndata: ${JSON.stringify(e)}\n\n`);res.end(': bounded replay complete\n\n');return;}
+    return send(res,200,result);
+   }
+   const match=u.pathname.match(/^\/v1\/harness\/tasks\/([A-Za-z0-9:._-]+)(?:\/(steer|stop))?$/);
+   if(match&&req.method==='GET'&&!match[2])return send(res,200,rt.dispatch('inspect',{task_id:match[1]}));
+   const operation=match?.[2]??routes[u.pathname];if(!operation||req.method!=='POST')fail('route_not_found',undefined,404);
+   let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
+   if(match)input={...input,task_id:match[1]};const result=await application.execute(operation,input);
+   return send(res,operation==='turn'?202:200,result);
+  }catch(e){send(res,e.status??500,{error:e.code??'internal_error',message:e.code?e.message:'Request failed; inspect local diagnostics.'});}
+ });
+ server.requestTimeout=5000;server.headersTimeout=5000;
+ try {await new Promise((yes,no)=>{server.once('error',no);server.listen(port,host,yes);});}catch(e){rt.close();unlinkSync(lock);throw e;}
+ authority=`${host}:${server.address().port}`;
+ writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
+ // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
+ let reportedError=null;timer=setInterval(()=>{try{rt.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
+ const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await owner?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ return {url:`http://${authority}`,root,rt,server,close};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null});
+ console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
+ for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
+}

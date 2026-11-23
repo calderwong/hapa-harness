@@ -1,0 +1,448 @@
+{
+  "mounts": [
+    {
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "fixture": true,
+      "id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "memory_status": "unavailable",
+      "namespace_id": "fixture-namespace-red",
+      "owner_revision": null,
+      "policy_revision": "fixture-policy:1"
+    }
+  ],
+  "conversations": [
+    {
+      "generation": 6,
+      "id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195"
+    }
+  ],
+  "tasks": [
+    {
+      "active_run_id": "run-c2602d9f-8708-4817-a9d9-211a9a109bc6",
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "context_revision": "fixture-context:1",
+      "conversation_id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "created_at": 1795422401759,
+      "fixture_mode": "normal",
+      "generation": 1,
+      "id": "task-6f95cd80-73f7-436f-90d2-47afd89af351",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "namespace_id": "fixture-namespace-red",
+      "objective": "Create a blue fixture result for the Harness review.",
+      "policy_revision": "fixture-policy:1",
+      "state": "succeeded",
+      "stop_requested": false,
+      "turn_id": "turn-85b5a8f8-23e3-4baf-82a7-35d7fc806b18",
+      "runs": [
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 1,
+          "dispatch_attempts": 1,
+          "generation": 1,
+          "id": "run-c2602d9f-8708-4817-a9d9-211a9a109bc6",
+          "mode": "normal",
+          "objective": "Create a blue fixture result for the Harness review.",
+          "operation_id": "effect-aa006059-542f-41ef-9177-74f84be96253",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-c2602d9f-8708-4817-a9d9-211a9a109bc6:1",
+            "run-c2602d9f-8708-4817-a9d9-211a9a109bc6:2",
+            "run-c2602d9f-8708-4817-a9d9-211a9a109bc6:3"
+          ],
+          "state": "succeeded",
+          "task_id": "task-6f95cd80-73f7-436f-90d2-47afd89af351",
+          "turn_id": "turn-85b5a8f8-23e3-4baf-82a7-35d7fc806b18",
+          "verification": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-aa006059-542f-41ef-9177-74f84be96253.json",
+            "digest": "ee635dbb429ea5e5c6586192e4a933bec59ee8c7b3e2db8073ccb4fb67e7ab6f",
+            "expected_digest": "ee635dbb429ea5e5c6586192e4a933bec59ee8c7b3e2db8073ccb4fb67e7ab6f",
+            "ok": true,
+            "verifier": "host:fixture-exact-content/v1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "digest": "c2546df1d3a72bbbfc34dc34b2081bb3f14a43b35ed921e7479f60905ec49f4e",
+          "id": "effect-aa006059-542f-41ef-9177-74f84be96253",
+          "receipt": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-aa006059-542f-41ef-9177-74f84be96253.json",
+            "bytes": 180,
+            "digest": "ee635dbb429ea5e5c6586192e4a933bec59ee8c7b3e2db8073ccb4fb67e7ab6f",
+            "operation_id": "effect-aa006059-542f-41ef-9177-74f84be96253"
+          },
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-c2602d9f-8708-4817-a9d9-211a9a109bc6",
+          "state": "receipt",
+          "task_id": "task-6f95cd80-73f7-436f-90d2-47afd89af351"
+        }
+      ],
+      "presentations": [
+        {
+          "body": "Fixture result verified: Create a blue fixture result for the Harness review.",
+          "committed_at": 1795422402760,
+          "conversation_generation": 1,
+          "digest": "1509ce77198aa763775e07be90ead3ef10b66e73b83482464c331a54a3d52881",
+          "fixture": true,
+          "id": "task-6f95cd80-73f7-436f-90d2-47afd89af351:1",
+          "kind": "final",
+          "lease_epoch": 1,
+          "task_generation": 1,
+          "task_id": "task-6f95cd80-73f7-436f-90d2-47afd89af351",
+          "turn_id": "turn-85b5a8f8-23e3-4baf-82a7-35d7fc806b18"
+        }
+      ],
+      "canonical_sync": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 48
+      }
+    },
+    {
+      "active_run_id": "run-91188a10-432c-4214-a64b-51db9b596f6c",
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "context_revision": "fixture-context:1",
+      "conversation_id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "created_at": 1795422413255,
+      "fixture_mode": "delayed",
+      "generation": 1,
+      "id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "namespace_id": "fixture-namespace-red",
+      "objective": "Exercise status and Stop during a delayed task.",
+      "policy_revision": "fixture-policy:1",
+      "state": "succeeded",
+      "stop_requested": false,
+      "turn_id": "turn-2b4c897c-c20e-48b6-8f0c-9cd9c2b3e215",
+      "runs": [
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 2,
+          "dispatch_attempts": 1,
+          "generation": 1,
+          "id": "run-91188a10-432c-4214-a64b-51db9b596f6c",
+          "mode": "delayed",
+          "objective": "Exercise status and Stop during a delayed task.",
+          "operation_id": "effect-e6424380-beb0-4ee6-8204-86d2efc93067",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-91188a10-432c-4214-a64b-51db9b596f6c:1",
+            "run-91188a10-432c-4214-a64b-51db9b596f6c:2",
+            "run-91188a10-432c-4214-a64b-51db9b596f6c:3"
+          ],
+          "state": "succeeded",
+          "task_id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958",
+          "turn_id": "turn-2b4c897c-c20e-48b6-8f0c-9cd9c2b3e215",
+          "verification": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-e6424380-beb0-4ee6-8204-86d2efc93067.json",
+            "digest": "0c597255313cd25eb360286927e31410597287afe73e55dd9f986d3107b10e2e",
+            "expected_digest": "0c597255313cd25eb360286927e31410597287afe73e55dd9f986d3107b10e2e",
+            "ok": true,
+            "verifier": "host:fixture-exact-content/v1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "digest": "75a2dcf435e7281587d14db4b7260260f708e877ca750b6fe4edda9bd232da3c",
+          "id": "effect-e6424380-beb0-4ee6-8204-86d2efc93067",
+          "receipt": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-e6424380-beb0-4ee6-8204-86d2efc93067.json",
+            "bytes": 175,
+            "digest": "0c597255313cd25eb360286927e31410597287afe73e55dd9f986d3107b10e2e",
+            "operation_id": "effect-e6424380-beb0-4ee6-8204-86d2efc93067"
+          },
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-91188a10-432c-4214-a64b-51db9b596f6c",
+          "state": "receipt",
+          "task_id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958"
+        }
+      ],
+      "presentations": [
+        {
+          "body": "Fixture result verified: Exercise status and Stop during a delayed task.",
+          "committed_at": 1795422419045,
+          "conversation_generation": 2,
+          "digest": "816caf653b65a5af85e42f7dad4606c64e30760f912d31601ebe548041fb39e0",
+          "fixture": true,
+          "id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958:1",
+          "kind": "final",
+          "lease_epoch": 1,
+          "task_generation": 1,
+          "task_id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958",
+          "turn_id": "turn-2b4c897c-c20e-48b6-8f0c-9cd9c2b3e215"
+        },
+        {
+          "body": "Task is succeeded.",
+          "committed_at": 1795422421486,
+          "conversation_generation": 3,
+          "digest": "e214425b380e68a54dd11bfd7ee9a9507b1169e669e1c8031912257e782efa2d",
+          "fixture": true,
+          "id": "turn-0bbfa22f-f5cc-4480-b007-16039030885b",
+          "kind": "status",
+          "lease_epoch": 1,
+          "task_generation": 1,
+          "task_id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958",
+          "turn_id": "turn-0bbfa22f-f5cc-4480-b007-16039030885b"
+        }
+      ],
+      "canonical_sync": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 48
+      }
+    },
+    {
+      "active_run_id": "run-c3178561-809a-4d6d-9d93-d98623fb5427",
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "context_revision": "fixture-context:1",
+      "conversation_id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "created_at": 1795422427666,
+      "fixture_mode": "delayed",
+      "generation": 1,
+      "id": "task-25e6850f-32b9-4b75-a683-6e690c960939",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "namespace_id": "fixture-namespace-red",
+      "objective": "Cancel this delayed fixture before it produces an effect.",
+      "policy_revision": "fixture-policy:1",
+      "state": "cancelled",
+      "stop_requested": true,
+      "turn_id": "turn-c061c9ec-e129-4676-af3b-20d1247a4e9b",
+      "runs": [
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 4,
+          "dispatch_attempts": 1,
+          "generation": 1,
+          "id": "run-c3178561-809a-4d6d-9d93-d98623fb5427",
+          "mode": "delayed",
+          "objective": "Cancel this delayed fixture before it produces an effect.",
+          "operation_id": "effect-472731bf-220b-49be-9f47-4618880c5181",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-c3178561-809a-4d6d-9d93-d98623fb5427:cancel"
+          ],
+          "state": "cancelled",
+          "task_id": "task-25e6850f-32b9-4b75-a683-6e690c960939",
+          "turn_id": "turn-c061c9ec-e129-4676-af3b-20d1247a4e9b"
+        }
+      ],
+      "effects": [
+        {
+          "digest": "dd7915b4bbc5e759020df3653d532056e808c9c1a7fa457645e9142f9bf1ea51",
+          "id": "effect-472731bf-220b-49be-9f47-4618880c5181",
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-c3178561-809a-4d6d-9d93-d98623fb5427",
+          "state": "intent",
+          "task_id": "task-25e6850f-32b9-4b75-a683-6e690c960939"
+        }
+      ],
+      "presentations": [],
+      "canonical_sync": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 48
+      }
+    },
+    {
+      "active_run_id": "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d",
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "context_revision": "fixture-context:1",
+      "conversation_id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "created_at": 1795422461756,
+      "fixture_mode": "delayed",
+      "generation": 1,
+      "id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "namespace_id": "fixture-namespace-red",
+      "objective": "Produce a red fixture result.",
+      "policy_revision": "fixture-policy:1",
+      "state": "succeeded",
+      "stop_requested": false,
+      "turn_id": "turn-4bc3bfef-9485-446a-80a1-6ebd99befd75",
+      "runs": [
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 5,
+          "dispatch_attempts": 1,
+          "generation": 1,
+          "id": "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d",
+          "mode": "delayed",
+          "objective": "Produce a red fixture result.",
+          "operation_id": "effect-f75eb028-ddc9-4446-90d8-27fb5051e0d5",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d:1",
+            "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d:2",
+            "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d:3"
+          ],
+          "state": "succeeded",
+          "task_id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f",
+          "turn_id": "turn-4bc3bfef-9485-446a-80a1-6ebd99befd75",
+          "verification": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-f75eb028-ddc9-4446-90d8-27fb5051e0d5.json",
+            "digest": "3abd0762a6bf92e2e25c382961b5a03705e6248879d07503e787e6cb7c2f8e3c",
+            "expected_digest": "3abd0762a6bf92e2e25c382961b5a03705e6248879d07503e787e6cb7c2f8e3c",
+            "ok": true,
+            "verifier": "host:fixture-exact-content/v1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "digest": "d728c0dd744e3f37ea6965c585b5d9ab9429e97f768a9db2cb29b5964035081d",
+          "id": "effect-f75eb028-ddc9-4446-90d8-27fb5051e0d5",
+          "receipt": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-f75eb028-ddc9-4446-90d8-27fb5051e0d5.json",
+            "bytes": 157,
+            "digest": "3abd0762a6bf92e2e25c382961b5a03705e6248879d07503e787e6cb7c2f8e3c",
+            "operation_id": "effect-f75eb028-ddc9-4446-90d8-27fb5051e0d5"
+          },
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-d0d2ea69-a388-4e6f-9108-b1f989b99c2d",
+          "state": "receipt",
+          "task_id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f"
+        }
+      ],
+      "presentations": [
+        {
+          "body": "Fixture result verified: Produce a red fixture result.",
+          "committed_at": 1795422467582,
+          "conversation_generation": 5,
+          "digest": "da29cfb8bb501d36b6b1888b2f2d873a2df6bbd9d6521b9b1c2476b0aaa32df7",
+          "fixture": true,
+          "id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f:1",
+          "kind": "final",
+          "lease_epoch": 1,
+          "task_generation": 1,
+          "task_id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f",
+          "turn_id": "turn-4bc3bfef-9485-446a-80a1-6ebd99befd75"
+        }
+      ],
+      "canonical_sync": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 48
+      }
+    },
+    {
+      "active_run_id": "run-412963e3-a43b-4229-b35c-46b68cdf5013",
+      "actor_instance": "actor-940ccdec-5502-4638-a16d-ab94a56aa0f5",
+      "avatar_id": "fixture-avatar-red",
+      "context_revision": "fixture-context:1",
+      "conversation_id": "conversation-044296d5-0ef5-47aa-87b4-1412d4bfbf5a",
+      "created_at": 1795422490245,
+      "fixture_mode": "delayed",
+      "generation": 2,
+      "guidance": {
+        "applied": true,
+        "received": true,
+        "text": "Produce a green fixture result after steering."
+      },
+      "id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1",
+      "mount_id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+      "namespace_id": "fixture-namespace-red",
+      "objective": "Produce a green fixture result after steering.",
+      "policy_revision": "fixture-policy:1",
+      "state": "succeeded",
+      "stop_requested": false,
+      "turn_id": "turn-038ea4c7-b24f-4b0a-9fdc-80abbf8f1b87",
+      "runs": [
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 6,
+          "dispatch_attempts": 1,
+          "fenced": true,
+          "generation": 1,
+          "id": "run-2e677f2e-70b4-4211-8649-61a47d66d2e6",
+          "mode": "delayed",
+          "objective": "Produce a red fixture result for steering verification.",
+          "operation_id": "effect-d391a716-797b-4981-856b-ab638012e47f",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-2e677f2e-70b4-4211-8649-61a47d66d2e6:cancel"
+          ],
+          "state": "superseded",
+          "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1",
+          "turn_id": "turn-038ea4c7-b24f-4b0a-9fdc-80abbf8f1b87"
+        },
+        {
+          "context_revision": "fixture-context:1",
+          "conversation_generation": 6,
+          "dispatch_attempts": 1,
+          "generation": 2,
+          "id": "run-412963e3-a43b-4229-b35c-46b68cdf5013",
+          "mode": "delayed",
+          "objective": "Produce a green fixture result after steering.",
+          "operation_id": "effect-b1cd44c8-c9f4-4b2b-b706-2b58372a8124",
+          "policy_revision": "fixture-policy:1",
+          "seen": [
+            "run-412963e3-a43b-4229-b35c-46b68cdf5013:1",
+            "run-412963e3-a43b-4229-b35c-46b68cdf5013:2",
+            "run-412963e3-a43b-4229-b35c-46b68cdf5013:3"
+          ],
+          "state": "succeeded",
+          "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1",
+          "turn_id": "turn-038ea4c7-b24f-4b0a-9fdc-80abbf8f1b87",
+          "verification": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-b1cd44c8-c9f4-4b2b-b706-2b58372a8124.json",
+            "digest": "247229fe5409a6f6a2479fe8255326250b0c3b66161c2fa488c3da7a8e455788",
+            "expected_digest": "247229fe5409a6f6a2479fe8255326250b0c3b66161c2fa488c3da7a8e455788",
+            "ok": true,
+            "verifier": "host:fixture-exact-content/v1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "digest": "39c3ffc62f18567cd5362c863596ebb6e8a6842668275c339d956223fe4f8363",
+          "id": "effect-d391a716-797b-4981-856b-ab638012e47f",
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-2e677f2e-70b4-4211-8649-61a47d66d2e6",
+          "state": "intent",
+          "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1"
+        },
+        {
+          "digest": "80a8c5e05b9a0f699879fe3539999a671f5a3c53862a8cfe103ac024640f16f8",
+          "id": "effect-b1cd44c8-c9f4-4b2b-b706-2b58372a8124",
+          "receipt": {
+            "artifact": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime/fixture/effect-b1cd44c8-c9f4-4b2b-b706-2b58372a8124.json",
+            "bytes": 174,
+            "digest": "247229fe5409a6f6a2479fe8255326250b0c3b66161c2fa488c3da7a8e455788",
+            "operation_id": "effect-b1cd44c8-c9f4-4b2b-b706-2b58372a8124"
+          },
+          "replay_policy": "fixture-receiver-idempotent",
+          "run_id": "run-412963e3-a43b-4229-b35c-46b68cdf5013",
+          "state": "receipt",
+          "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1"
+        }
+      ],
+      "presentations": [
+        {
+          "body": "Fixture result verified: Produce a green fixture result after steering.",
+          "committed_at": 1795422496684,
+          "conversation_generation": 6,
+          "digest": "b50b05eac2dc6ba567ba55f25c0e4ccbdd2fa3e10ad71c5bec47140d5ac51623",
+          "fixture": true,
+          "id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1:2",
+          "kind": "final",
+          "lease_epoch": 1,
+          "task_generation": 2,
+          "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1",
+          "turn_id": "turn-038ea4c7-b24f-4b0a-9fdc-80abbf8f1b87"
+        }
+      ],
+      "canonical_sync": {
+        "status": "pending",
+        "owner": "second-brain",
+        "pending_events": 48
+      }
+    }
+  ]
+}

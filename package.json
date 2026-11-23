@@ -1,0 +1,1 @@
+{"name":"hapa-harness","version":"0.2.0-prototype.1","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node src/server.mjs","test":"node --test --test-isolation=none test/*.test.mjs","cli":"node src/cli.mjs","check":"node --check src/runtime.mjs && node --check src/server.mjs"}}

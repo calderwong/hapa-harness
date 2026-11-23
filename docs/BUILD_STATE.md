@@ -1,0 +1,98 @@
+# Hapa Harness build state — 2026-11-23
+
+## Resume here
+
+User objective: implement the complete v0.2 Hapa Harness release around persistent
+Red, continuing through unblocked work. The first fixture milestone is not the
+full release. Next substantive work is the full Second Brain owner ingestion /
+owned namespace contract and idempotent canonical outbox delivery, using the
+existing owner package; retain the real read adapter and fixture proof.
+
+Actual repository:
+`/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`
+
+Source package: `/Users/calderwong/Desktop/hapa-harness` v0.2 README and three DOCX
+specifications. Acceptance JSON and three Markdown editions are absent. The
+v0.1 research remains historical rationale. Hashes: `evidence/inventory.json`.
+Scope and decisions: `docs/DECISIONS.md`. Authorized by the user's pasted
+implementation assignment; no further plan approval is required for ordinary
+local implementation. No paid use, publication, fleet launch or paused-work
+resumption has occurred. Sandbox auto-review allowed narrowly scoped loopback
+tests/server, local CLI and read-only hardware discovery. Confirmed tool prefix
+mechanisms are recorded in the chat; their lifetime is not asserted beyond the
+client's actual grant state.
+
+## Implemented and measured
+
+- Phase 1 runnable fixture milestone: durable idempotent admission; SQLite
+  journal/outbox; separately durable fixture receiver; intent-before-dispatch;
+  independent exact-content/digest verification; distinct finished/verifying/
+  succeeded states; generations and one presentation; status, steer and Stop;
+  stale output fencing with late receipts; unknown-outcome holds; event replay;
+  bounded spool/backpressure; one authenticated UI/API/CLI contract.
+- Five fault modes plus normal: duplicate, delayed, unknown, bad artifact,
+  false-success. Real process kills are in the external fault harness, not a
+  model impersonation. 100 SIGKILL tests at six local boundaries pass.
+- Partial Phase 2: installed `character_memory.py` discovered, capabilities
+  probed, read-only adapter implemented. Red is `red-reaper`; current global
+  character revision 6 read with integrity verification, four empty layers.
+  No canonical namespace creation/migration/write occurred.
+- Partial Phase 3: semantic source-backed context compiler, pre-ranking policy
+  filtering, ownership labels, exact corrections, token-budget injection,
+  dependency/cache fingerprints and atomic revision promotion (fixture tested).
+- Partial Phase 5: persistent evidence/job deduplication, foreground hold,
+  candidate/time limits, independent evaluator boundary, shadow/canary gates,
+  versioned promotion/rollback (synthetic tests only; reviewer disconnected).
+- 23 tests pass in 4.942 seconds. `evidence/test-run.txt` is the actual final run;
+  `evidence/crash-results.json` holds 100 cases. M01–M25 remain unmeasured.
+- Browser: submit, verify, status, Stop, steering, inspect, owner read, reload
+  replay. Unsupported native prompt replaced with an HTML dialog. Inspectors
+  retain open state during refresh. Screenshot: `evidence/harness-preview.jpg`.
+- Cross-surface/restart: CLI sees the same five browser task IDs, four successful
+  tasks and one cancellation, including steered generation 2. State survived a
+  controlled supervisor replacement. `evidence/browser-task-snapshot.json`.
+
+## Exact current limits and blockers
+
+Full release G0–G4 remains unpassed. The derived RESULTS.json retains all 44
+requirements, 31 acceptance cases and 25 metrics, with null observations for
+unrun gates. Passing unit tests are kept separate from acceptance-case completion.
+
+1. Existing character-layer owner does not supply the full R02–R09 Avatar
+   namespace, shared/private migration, host-authenticated authoring and capture
+   ingestion contract. Implement there, not a canonical-memory DB in Harness.
+   Operational source capture stays pending; no fake owner acknowledgments.
+2. Bionic installed 1.1.7+7 versus the specification’s headless 1.2.1/1.2.2
+   references. Installed published lifecycle and effective action confinement
+   need resolution. No silent replacement with raw inference or another worker.
+3. Eight model config directories inventoried. Exact server bindings, effective
+   parsers, complete artifacts, license packaging, residency and qualification
+   remain unverified. Astra/Fable are disabled aliases with zero budgets.
+4. Context compiler is not attached to production profiles; no F01/F02/F03/F05
+   benchmark and no persona rubric across three models.
+5. Optimizer library is not a recurring model-driven service. Both linked
+   measurable improvements, real F06 canary, budget usage and foreground duty
+   remain unrun. Simulated clock tests are not measured improvement.
+6. Authoritative Hapa Versus owner/role adapter remains unimplemented. No game
+   observations/actions fabricated. Independent backup/restore remains unrun.
+7. General secret redaction, production queue reservations/retention, fleet
+   registration, Second Brain handoff indexing and packaging/license work remain.
+
+## Runtime and next action
+
+The development supervisor serves `http://127.0.0.1:61237` with `.runtime/` state
+and the existing private Writer Room service config for read-only owner access.
+Its process handle is in the current chat; no OS startup service was installed.
+Reuse this process and URL, do not launch another window or supervisor. If the
+chat ends and the process is gone, README has the same-state launch command.
+A live PID lock refuses duplicates. No timer launches processes; only an explicit
+owner read creates one bounded Python child. Tests use one bounded child at a
+time. Current local state is about 214 KiB, not a media mirror.
+
+Next smallest useful implementation: add a Harness-specific owner command in
+Second Brain for captured event append/idempotent receipt lookup with authenticated
+host binding; qualify it against a disposable owner database before any real
+namespace migration. Wire an outbox sender that reconciles receipt lookup after
+an ambiguous acknowledgment and reports source commitment separately from
+Overwind projection acknowledgment. Then apply the same recovery suite to that
+real owner path. Preserve the working fixture and real-read evidence.

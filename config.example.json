@@ -1,0 +1,12 @@
+{
+  "contract_version":"hapa.harness.config.v0_2",
+  "execution_adapter":"fixture",
+  "local_worker_preference":"bionic",
+  "bionic":{"enabled":false,"installed_version":"1.1.7+7","qualified":false},
+  "canonical_sync":{"enabled":false,"reason":"Full Harness owner ingestion contract not implemented"},
+  "owner_character_read":{"service_config_path":null,"avatar_id":"red-reaper","read_only":true},
+  "model_profiles":[],
+  "remote":{"Astra":{"provider_id":null,"enabled":false},"Fable":{"provider_id":null,"enabled":false},"daily_budget":0},
+  "optimizer":{"enabled":false,"reason":"No qualified reviewer/evaluator binding"},
+  "game":{"enabled":false,"contract":null}
+}

@@ -1,0 +1,3 @@
+import{CharacterOwner}from'./owner.mjs';import{writeFileSync}from'node:fs';
+const owner=new CharacterOwner(process.argv[2]);
+try{const result=await owner.read('red-reaper');const c=result.character;const safe={ok:result.ok,integration:result.integration,contract:result.contract,avatar_id:c.avatarId,status:result.status,revision:c.revision,digest:c.digest,scope:c.scope,integrity:result.integrity,layer_lengths:Object.fromEntries(Object.entries(c.layers).map(([k,v])=>[k,Buffer.byteLength(v)])),write_performed:false};console.log(JSON.stringify(safe,null,2));if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(safe,null,2));}finally{await owner.close();}

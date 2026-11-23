@@ -1,0 +1,33 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fail, canonical } from './contract.mjs';
+export class Journal {
+ constructor(root, {maxPending=10000,maxBytes=256*1024*1024}={}) {
+  this.root=root; this.maxPending=maxPending; this.maxBytes=maxBytes;
+  mkdirSync(root,{recursive:true,mode:0o700});
+  this.db=new DatabaseSync(join(root,'journal.db'));
+  this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=3000; PRAGMA wal_autocheckpoint=64;
+   CREATE TABLE IF NOT EXISTS objects(kind TEXT,id TEXT,body TEXT NOT NULL,PRIMARY KEY(kind,id));
+   CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL,body TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS outbox(event_id TEXT PRIMARY KEY,destination TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,receipt TEXT);
+   CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,digest TEXT NOT NULL,response TEXT NOT NULL);
+   CREATE TRIGGER IF NOT EXISTS immutable_events_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'append-only events'); END;
+   CREATE TRIGGER IF NOT EXISTS immutable_events_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'append-only events'); END;`);
+ }
+ get(kind,id) { const r=this.db.prepare('SELECT body FROM objects WHERE kind=? AND id=?').get(kind,id); return r?JSON.parse(r.body):null; }
+ put(kind,value) { this.db.prepare('INSERT INTO objects VALUES(?,?,?) ON CONFLICT(kind,id) DO UPDATE SET body=excluded.body').run(kind,value.id,canonical(value)); return value; }
+ all(kind) {return this.db.prepare('SELECT body FROM objects WHERE kind=? ORDER BY rowid').all(kind).map(r=>JSON.parse(r.body));}
+ transaction(fn) {this.db.exec('BEGIN IMMEDIATE');try {const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
+ pending(){return this.db.prepare("SELECT count(*) n FROM outbox WHERE state!='acknowledged'").get().n;}
+ bytes(){let n=0; const visit=p=>{for(const e of readdirSync(p,{withFileTypes:true})){const f=join(p,e.name);if(e.isDirectory())visit(f);else if(e.isFile())n+=statSync(f).size;}};visit(this.root);return n;}
+ capacity({events=16,bytes=131072,control=false}={}) {
+  // 1 MiB / 128 events reserved for shutdown/control and reconciliation.
+  const eventLimit=this.maxPending+(control?128:0), byteLimit=this.maxBytes+(control?1048576:0);
+  if(this.pending()+events>eventLimit || this.bytes()+bytes>byteLimit) fail('spool_full','Capture capacity exhausted; existing evidence retained.',503);
+ }
+ append(event) {const r=this.db.prepare('INSERT INTO events(id,body) VALUES(?,?)').run(event.id,canonical(event));this.db.prepare("INSERT INTO outbox(event_id,destination) VALUES(?,'second-brain')").run(event.id);return Number(r.lastInsertRowid);}
+ events(after=0,limit=200) { if(!Number.isSafeInteger(after)||after<0)fail('invalid_cursor');return this.db.prepare('SELECT seq,body FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(after,Math.min(200,Math.max(1,limit))).map(r=>({sequence:r.seq,...JSON.parse(r.body)})); }
+ once(requestId,digest,fn){const r=this.db.prepare('SELECT * FROM requests WHERE id=?').get(requestId);if(r){if(r.digest!==digest)fail('request_conflict','Request ID was reused with different content.',409);return JSON.parse(r.response);} const result=fn();this.db.prepare('INSERT INTO requests VALUES(?,?,?)').run(requestId,digest,canonical(result));return result;}
+ close(){this.db.close();}
+}
