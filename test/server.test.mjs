@@ -8,6 +8,8 @@ test('UI/API auth, exact origin, private cookies, replay and common task contrac
  const body=await r.text();assert(!body.includes(cookie.split(';')[0].split('=')[1]));const cookieHeader={Cookie:cookie.split(';')[0]};
  assert.equal((await call('/v1/harness/mounts',{method:'POST',headers:cookieHeader,body:'{}'})).status,403);
  const auth={Authorization:`Bearer ${readFileSync(join(root,'operator.token'),'utf8')}`,'Content-Type':'application/json'};
+ r=await call('/v1/harness/model-status',{method:'POST',headers:auth,body:'{}'});assert.equal(r.status,200);const status=await r.json();assert.equal(status.configured,false);assert.equal(status.observed_at,null);
+ r=await call('/v1/harness/model-status',{method:'POST',headers:auth,body:JSON.stringify({url:'http://example.com'})});assert.equal(r.status,400);
  r=await call('/v1/harness/mounts',{method:'POST',headers:auth,body:JSON.stringify({avatar_id:'fixture-avatar-red'})});const mount=await r.json();assert.equal(r.status,200);
  r=await call('/v1/harness/turns',{method:'POST',headers:{...origin,...cookieHeader},body:JSON.stringify({request_id:'http-once',mount_id:mount.id,text:'Make a fixture'})});assert.equal(r.status,202);const a=await r.json();
  assert.equal((await(await call(`/v1/harness/tasks/${a.task_id}`,{headers:auth})).json()).id,a.task_id);

@@ -128,6 +128,8 @@ qualify production execution. Model-token budgets and full skill/context assembl
 remain open; fixture tasks cannot use this real identity.
 
 
+See [local model availability](docs/MODEL_AVAILABILITY.md) for residency and queue observations.
+
 ## Exact local context preparation
 
 Set `HAPA_HARNESS_CONTEXT_CONFIG` to a private same-user mode0600 JSON binding:

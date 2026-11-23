@@ -44,6 +44,12 @@ Run `npm test` after a coherent change; never use a test pass as full-release
 acceptance. A service stopped by the user must stay stopped. Startup never opens
 a browser/Terminal. Reuse the printed URL and process handle for observation.
 
+Explicit model availability reads use the same application/API/CLI contract;
+see [owner contracts and bounded lifecycle](MODEL_AVAILABILITY.md). No auto-probe,
+model loading or inference is added. Stale/unknown residency, backend allocation,
+queue counts and unqualified foreground capacity stay distinct. Four live GETs
+observed Nano/Mini loaded and Qwen absent from loaded instances;84tests pass20.079s.
+
 Real owner read path: supervisor/probe -> one `/usr/bin/python3 -E -s -B`
 `character_memory.py read` child, depth one, max concurrency one, no retry;
 explicit PATH/LANG/role environment, stdin request ≤4 KiB, stdout ≤256 KiB,

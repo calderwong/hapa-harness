@@ -11,6 +11,7 @@ import { CaptureOwner } from './capture-owner.mjs';
 import { CaptureSync } from './capture-sync.mjs';
 import { AvatarOwner } from './avatar-owner.mjs';
 import { ModelContext } from './model-context.mjs';
+import { ModelStatus } from './model-status.mjs';
 import { Conversation } from './conversation.mjs';
 import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
@@ -32,10 +33,12 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  }
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
+ const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;
  const optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});application.optimizer=optimizer;const optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground:()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'))});optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=(mountId,turnId)=>optimizer.selection(mountId,turnId);
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
  const routes={
+  '/v1/harness/model-status':'model-status',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',
@@ -87,7 +90,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
  let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});optimizerController.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
- const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await optimizerController.close();await optimizer.close();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await modelStatus.close();await optimizerController.close();await optimizer.close();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

@@ -1,0 +1,120 @@
+{
+  "scope": "explicit read-only observation of configured owners; no inference, model load or latency qualification",
+  "duration_ms": 39,
+  "calls": [
+    {
+      "url": "http://127.0.0.1:8012/health",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8011/v1/models/status",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8011/api/status",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:1234/api/v1/models",
+      "method": "GET"
+    }
+  ],
+  "result": {
+    "schema": "hapa.model-status/v1",
+    "observed_at": 1795438408128,
+    "age_ms": 39,
+    "stale": false,
+    "refreshing": false,
+    "configured": true,
+    "profiles": [
+      {
+        "profile_id": "raon-nano",
+        "profile_digest": "d6a2673b916477e8129045a4c49954119476bf311525d79ba29f951f06381c8c",
+        "served_id": "KRAFTON/Raon-1-nano-mlx",
+        "backend": "official custom MLX-LM",
+        "configured_context_window": 16384,
+        "prepared_context_budget": 8192,
+        "residency": "loaded",
+        "reason": null,
+        "context_limit": null,
+        "queue": null,
+        "memory": {
+          "peak_device_allocated_bytes": 3688549642,
+          "scope": "backend process peak; not current model residency"
+        },
+        "cache": {
+          "retained_bytes": 152854272,
+          "entries": 2,
+          "exact_prefix_hit": null
+        },
+        "runtime_version": "0.32.4",
+        "accelerator_available": true,
+        "context_compatible": null,
+        "ready_for_latency_claim": false
+      },
+      {
+        "profile_id": "raon-mini",
+        "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+        "served_id": "Raon-1-mini-preview-mlx",
+        "backend": "oMLX",
+        "configured_context_window": 16384,
+        "prepared_context_budget": 8192,
+        "residency": "loaded",
+        "reason": null,
+        "context_limit": 65536,
+        "queue": {
+          "scope": "entire backend, not this model",
+          "active": 0,
+          "waiting": 0
+        },
+        "memory": {
+          "model_allocation_bytes": 18896100240,
+          "backend_model_allocation_bytes": 49390674115,
+          "backend_ceiling_bytes": 392762975976,
+          "scope": "owner allocation report; not total system RAM"
+        },
+        "runtime_version": "0.7.3",
+        "context_compatible": true,
+        "ready_for_latency_claim": false
+      },
+      {
+        "profile_id": "qwen27-worker-64k",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "served_id": "hapa-harness-qwen27-worker-64k",
+        "backend": "LM Studio MLX",
+        "configured_context_window": 65536,
+        "prepared_context_budget": 49152,
+        "residency": "not_loaded",
+        "reason": null,
+        "context_limit": null,
+        "parallel_capacity": null,
+        "queue": null,
+        "memory": null,
+        "source_key_verified": null,
+        "context_compatible": null,
+        "ready_for_latency_claim": false
+      },
+      {
+        "profile_id": "qwen27-conversation-64k",
+        "profile_digest": "564fdb30927a8462d51858414ec2f7cbbcb2ad40ce1c1da8fd069fa7a541785c",
+        "served_id": "hapa-harness-qwen27-worker-64k",
+        "backend": "LM Studio MLX",
+        "configured_context_window": 65536,
+        "prepared_context_budget": 8192,
+        "residency": "not_loaded",
+        "reason": null,
+        "context_limit": null,
+        "parallel_capacity": null,
+        "queue": null,
+        "memory": null,
+        "source_key_verified": null,
+        "context_compatible": null,
+        "ready_for_latency_claim": false
+      }
+    ],
+    "qualification": "Residency observation only; F01/F02/F03 and foreground capacity unqualified",
+    "system_memory_pressure": null,
+    "automatic_load": false,
+    "automatic_refresh": false
+  }
+}

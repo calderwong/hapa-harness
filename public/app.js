@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);let mount,conversation,cursor=0,busy=false,timer,failures=0;const shown=new Set();let renderedTasks=null,steeringTask=null,ownerMount=null,redConversation=null,redTurn=null,redSignature=null,workerTurn=null;
-let namespaceCursor=null,memoryCursor=null,memoryReadNamespace=null;
+let namespaceCursor=null,memoryCursor=null,memoryReadNamespace=null,modelStatusSignature=null;
 function sharedNamespaces(){const values=[...$('#shared-namespaces').selectedOptions].map(o=>o.value);if(values.length>2)throw Error('Select at most two shared sources.');return values.length?{shared_namespace_ids:values}:{};}
 async function session(){const r=await fetch('/session',{method:'POST',headers:{'X-Hapa-Intent':'first-party'}});if(!r.ok)throw Error('Local session could not be established.');}
 async function api(path,body,retried=false){const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-Hapa-Intent':'first-party'}:{},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(r.status===401&&d.pre_dispatch&&!retried){await session();return api(path,body,true);}if(!r.ok)throw Error(d.message||d.error);return d;}
@@ -34,7 +34,7 @@ async function refresh(){if(busy)return;busy=true;try{
  renderedTasks=taskSignature;
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
- $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';$('#capabilities').textContent=JSON.stringify(await api('/capabilities'),null,2);failures=0;
+ $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
  }catch(e){failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
@@ -78,3 +78,12 @@ async function optimizerStatus(){
 $('#optimizer-refresh').onclick=optimizerStatus;
 
 $('#optimizer-start').onclick=async()=>{const b=$('#optimizer-start');b.disabled=true;$('#optimizer-status').textContent='Admitting context review…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});await api('/v1/harness/optimizer-start',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,target:'context-selection'});await optimizerStatus();}catch(e){$('#optimizer-status').textContent=e.message;}};
+
+function renderModelStatus(status){
+ $('#model-status-age').textContent=status.observed_at?`${status.stale?'Last observation (stale)':'Observed'} ${new Date(status.observed_at).toLocaleTimeString()} · ${Math.round(status.age_ms/1000)}s ago`:'Not checked. Use Check local models for a current observation.';
+ const signature=JSON.stringify([status.configured,status.profiles]);if(signature===modelStatusSignature)return;modelStatusSignature=signature;
+ $('#model-status-rows').replaceChildren();
+ if(!status.configured){$('#model-status-rows').textContent='No local inference profiles configured.';return;}
+ for(const row of status.profiles){const card=document.createElement('div'),title=document.createElement('p');title.textContent=`${row.profile_id}: ${row.residency.replaceAll('_',' ')}${row.reason?' · '+row.reason:''}`;card.append(title);if(row.context_compatible===false){const warning=document.createElement('p');warning.textContent='Loaded context is smaller than this profile requires.';card.append(warning);}const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect memory, queue and context';pre.textContent=JSON.stringify(row,null,2);details.append(summary,pre);card.append(details);$('#model-status-rows').append(card);}
+}
+$('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
