@@ -282,3 +282,36 @@ hh-009 stillin_progress;9done,2active,6backlog,1blocked. Source-safe probe evide
 `evidence/local-worker-qualification.json`. Private sessions/artifacts remain in
 chat work/pi-*-qualification-1. No probe remains running; existing Raon services
 remain running under their own supervisors. Harness remainsPID16788/session88477.
+
+
+## Exact tokenizer context milestone — 2026-11-23
+
+Second Brain owner commit0cc4fff adds policy-first current-source retrieval with
+mandatory persona/voice, hard canon, commitments and corrections.18 owner tests
+pass. Optional ranking is length-normalized so omnibus journals cannot crowd out
+concise relevant evidence. Bounded2,000 candidates and350KB transport refuse
+unsupported size; external source freshness remains an attributed assertion.
+
+Harness now pins3 exact local profiles and verifies tokenizer JSON/config/template
+hashes on each build. One finite offline Python tokenizer process applies the
+actual Jinja chat template, thinking flag and generation overhead. No weights
+load, custom model Python, download or inference occurs. Mandatory overflow and
+stale policy fail; optional sources fit by exact tokens. Current Red's6 mandatory
+records survive all3 profiles: Nano/Mini8,189 full input tokens,6 optional records;
+Qwen5,679 input tokens,2 optional records (source/query-specific evidence, not a
+speed or correctness benchmark). Private packs remain in chat work/red-context-*.
+The measured context includes empty-user/generation overhead; all full-input plus
+output reservations fit each declared window. Qwen's template requires a user
+slot; the initial failed accounting probe is corrected, not a model failure.
+
+UI/API/CLI compile-context routes share the same application. Journal stores
+only digests/counts/dependencies, never copied canonical source bodies. No model
+execution grant follows from compilation; full skills, wire-payload parity with
+the model server, active-worker revocation and benchmark qualification remain.
+31 Harness tests pass; a focused tokenizer test covers correction retention,
+optional overflow, mandatory refusal, current-policy and participant rejection,
+and cache invalidation. Existing100+2 SIGKILL evidence is reusable. No card is
+closed by this partial composite-mount milestone. Next: native Pi durable
+supervision and real Red conversation, then remaining release acceptance.
+Fresh awareness epoch:hh-goal-context-epoch4; Shared Grounding and Agent Start
+read after compaction. Owner awareness receipt persistence remains pending.

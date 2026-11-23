@@ -3,7 +3,7 @@ import {fail,hash,identifier} from './contract.mjs';
 
 export class AvatarOwner extends OwnerCommandTransport {
  constructor(configPath){
-  super(configPath,{commands:['mount','query','lookup','discover'],contract:'hapa.avatar-memory/v1',configKeys:['avatarId','builderUrl','builderOffset']});
+  super(configPath,{commands:['mount','query','lookup','discover','context'],contract:'hapa.avatar-memory/v1',configKeys:['avatarId','builderUrl','builderOffset']});
   identifier(this.config.avatarId);
   const url=new URL(this.config.builderUrl);
   if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)fail('loopback_builder_required');
@@ -28,4 +28,5 @@ export class AvatarOwner extends OwnerCommandTransport {
   return result;
  }
  async mount(avatarId){const identity=await this.identity(avatarId);const memory=await this.page();return {identity,memory};}
+ async context(query,limit=50){return this.call('context',{namespace_id:this.config.namespaceId,query,limit});}
 }

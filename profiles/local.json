@@ -1,0 +1,363 @@
+{
+  "schema": "hapa.local-model-profiles.v1",
+  "profiles": [
+    {
+      "id": "raon-nano",
+      "repository": "KRAFTON/Raon-1-nano-mlx",
+      "revision": "81e25155d3332c261ba503c0ae63eb65ad868398",
+      "served_id": "KRAFTON/Raon-1-nano-mlx",
+      "quantization": "GPTQ4",
+      "runtime": {
+        "backend": "official custom MLX-LM",
+        "mlx": "0.32.4",
+        "mlx_lm": "0.32.2",
+        "transformers": "5.20.2",
+        "dependency_lock": "nano-lock.txt",
+        "metal_execution_evidence": "results/final/health.json"
+      },
+      "license": "Apache-2.0; see upstream NOTICE",
+      "artifacts": [
+        {
+          "file": ".gitattributes",
+          "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+          "bytes": 1570,
+          "present_same_length": true
+        },
+        {
+          "file": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358,
+          "present_same_length": true
+        },
+        {
+          "file": "LICENSES/Apache-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358,
+          "present_same_length": true
+        },
+        {
+          "file": "LICENSES/MIT-Apple-MLX.txt",
+          "sha256": "ccfab7ccb2ea306f71531c8ca77bb55507606cd90768b1e32b8b52ab5b48cf01",
+          "bytes": 1066,
+          "present_same_length": true
+        },
+        {
+          "file": "NOTICE",
+          "sha256": "e0f97c94a64e0cf21c7a3c53b2481b3c8e0298f2ab73201bc6e535f5ffc00ccd",
+          "bytes": 988,
+          "present_same_length": true
+        },
+        {
+          "file": "README.md",
+          "sha256": "34738c870f4eec8876822d05b56290caf7e0330405546c5d2560719b1b50198c",
+          "bytes": 18212,
+          "present_same_length": true
+        },
+        {
+          "file": "chat_template.jinja",
+          "sha256": "fea045381c5719db567f34771a4e7d1daefc33571b18898e6ff22be14522ddc8",
+          "bytes": 6735,
+          "present_same_length": true
+        },
+        {
+          "file": "config.json",
+          "sha256": "9d930b10a53c511a76e255855fdc1024bd53a488897970667910fdaccc32d730",
+          "bytes": 1382,
+          "present_same_length": true
+        },
+        {
+          "file": "generation_config.json",
+          "sha256": "86ee4b6a573c58515340e2d227e3b55f4bdd85ef4147823f231c63177eb9fb19",
+          "bytes": 70,
+          "present_same_length": true
+        },
+        {
+          "file": "model.safetensors",
+          "sha256": "4dc09c1e1e9de56c1c1777741dd57b0470cd9eee343cebda31e7b25118b4d31c",
+          "bytes": 1805577858,
+          "present_same_length": true
+        },
+        {
+          "file": "mtp/config.json",
+          "sha256": "ccc0602ada263a21b8304b344e0a78380b2aea27d94fc79658e8da7e774075c9",
+          "bytes": 204,
+          "present_same_length": true
+        },
+        {
+          "file": "mtp/model.safetensors",
+          "sha256": "d87dae92c32cf60682030f95877e8d9699e1744365917fa957699a422f8b72bb",
+          "bytes": 62411311,
+          "present_same_length": true
+        },
+        {
+          "file": "raon_mlx_model.py",
+          "sha256": "e5b529325e3bab845f15fd545a02e52b1aa813300331149580f353eac3041409",
+          "bytes": 202167,
+          "present_same_length": true
+        },
+        {
+          "file": "raon_mtp_mlx.py",
+          "sha256": "3b651417cc1941d4fdb6fd5e53b37263c9942e641c7a0288672d0ff72c27763a",
+          "bytes": 11090,
+          "present_same_length": true
+        },
+        {
+          "file": "requirements.txt",
+          "sha256": "48a8255a2a1b2a5da4e284e1dd452bbdbe323fa90dc4befeacd4501d622c815c",
+          "bytes": 48,
+          "present_same_length": true
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "47752d33008f5dd7cc91d875f1b798d1f1ad8f6a0e84aac9e67cbb49f9da16af",
+          "bytes": 12219054,
+          "present_same_length": true
+        },
+        {
+          "file": "tokenizer_config.json",
+          "sha256": "5dea7b5ecc5e767f8fdb118b5707cbbde97951d18e7a43a351b083ede9a0fcbe",
+          "bytes": 311,
+          "present_same_length": true
+        }
+      ],
+      "weight_digest_evidence": "existing owner manifest; sizes rechecked",
+      "source_manifest_sha256": "5ab347d201f2fb721f48f91436389512d2688d2fd34db2ee1d6fce6cb7e9b1dd",
+      "context_window": 16384,
+      "context_budget": 8192,
+      "output_reserve": 1024,
+      "max_user_tokens": 2048,
+      "thinking": false,
+      "tools": [],
+      "execution_qualification": "not qualified",
+      "tokenizer_runtime": "transformers==5.20.2"
+    },
+    {
+      "id": "raon-mini",
+      "repository": "KRAFTON/Raon-1-mini-preview-mlx",
+      "revision": "c65b3bc2a14d7ff9c46d8d47d7483322d50ed1b7",
+      "served_id": "Raon-1-mini-preview-mlx",
+      "quantization": "NVFP4",
+      "runtime": {
+        "backend": "oMLX",
+        "version": "0.7.3",
+        "source_revision": "9de79bc39a01c1f3fec1e849903aaf0dd5478d7a",
+        "vendored_raon_code_revision": "c558ec0f",
+        "mlx": "0.32.4",
+        "mlx_lm": "0.32.3.dev8+g0d4d3d04f",
+        "transformers": "5.20.2",
+        "dependency_lock": "omlx-lock.txt",
+        "reference_lock": "mini-lock.txt"
+      },
+      "license": "Apache-2.0; see upstream NOTICE",
+      "artifacts": [
+        {
+          "file": ".gitattributes",
+          "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+          "bytes": 1570,
+          "present_same_length": true
+        },
+        {
+          "file": "NOTICE",
+          "sha256": "0fff50c41c57f583b97f62a49df4f5a32cc33e289aa6f23a6d60818eec43e76c",
+          "bytes": 2365,
+          "present_same_length": true
+        },
+        {
+          "file": "README.md",
+          "sha256": "bb1fc3a29d0a7a0c8497e76a60528d90c9acecfdbd66c2fed627d1fb0cce950e",
+          "bytes": 58986,
+          "present_same_length": true
+        },
+        {
+          "file": "chat_template.jinja",
+          "sha256": "31ea5b09715e19dd4c07c95f59a46d8b26b3156b8b6fb5aef1212c133be13dd5",
+          "bytes": 6453,
+          "present_same_length": true
+        },
+        {
+          "file": "config.json",
+          "sha256": "fef0416c243d95a3e8b2c0606eef9a97c5591bb33a479ea3f0240eee11b1fe06",
+          "bytes": 24432,
+          "present_same_length": true
+        },
+        {
+          "file": "dflash2/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358,
+          "present_same_length": true
+        },
+        {
+          "file": "dflash2/config.json",
+          "sha256": "c18e57024746d4dc6e0521cb75ce98d6c64235e53037d05623102e89b25c8367",
+          "bytes": 1946,
+          "present_same_length": true
+        },
+        {
+          "file": "dflash2/model.safetensors",
+          "sha256": "e8a3b116a0aef59edcde9c977beeab76778c5bf24b5a52c89c7ff4c5f41ab9ab",
+          "bytes": 971364975,
+          "present_same_length": true
+        },
+        {
+          "file": "generation_config.json",
+          "sha256": "ed96b758a8ece362cc9e88baebb6e46b9303560dbda39bf7e9f12ced10743ed6",
+          "bytes": 77,
+          "present_same_length": true
+        },
+        {
+          "file": "model-00001-of-00004.safetensors",
+          "sha256": "bdbcb33054bb19f004e02ab45c74a2a186c60593bcd8d71f034b575d4a6ea97d",
+          "bytes": 4908088916,
+          "present_same_length": true
+        },
+        {
+          "file": "model-00002-of-00004.safetensors",
+          "sha256": "3c150311354d14e105c07ad1787d76bcc65dc119532920d0d754ff78672a810e",
+          "bytes": 4945820408,
+          "present_same_length": true
+        },
+        {
+          "file": "model-00003-of-00004.safetensors",
+          "sha256": "a0c5ca1f7dff9c805eecae73e5b0cb31d5b027adb2846bd7ed6392fc766edd7a",
+          "bytes": 4893777576,
+          "present_same_length": true
+        },
+        {
+          "file": "model-00004-of-00004.safetensors",
+          "sha256": "8eba6e246ec19b7eb0dcd00e3f949d4956c13bb4c18862d5bbd421b01775e999",
+          "bytes": 2789832092,
+          "present_same_length": true
+        },
+        {
+          "file": "model.safetensors.index.json",
+          "sha256": "2f0481df188d7825784ff7d7bfdca11934f393edeae53b0e7926bcadf164f663",
+          "bytes": 146603,
+          "present_same_length": true
+        },
+        {
+          "file": "raon_mlx_model.py",
+          "sha256": "a2f53bcf3a2497a40c7c3598de98eb0c39730cd085771a0f46d5eefe7771f837",
+          "bytes": 255117,
+          "present_same_length": true
+        },
+        {
+          "file": "requirements.txt",
+          "sha256": "c7bd9e4db377cbb44616bc7c92ce58c81b89e7d5da0856805f5139f78f556262",
+          "bytes": 48,
+          "present_same_length": true
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "d6f3eafdda18a7b39b6152c62d54c417faca4bd89b17c8b8800d8bf221394930",
+          "bytes": 21576473,
+          "present_same_length": true
+        },
+        {
+          "file": "tokenizer_config.json",
+          "sha256": "c784255e6f9ac759ad0173dac2fa41362d10bbd6cbad59d4462ef3c141b2d0f2",
+          "bytes": 253,
+          "present_same_length": true
+        }
+      ],
+      "weight_digest_evidence": "existing owner manifest; sizes rechecked",
+      "source_manifest_sha256": "5ab347d201f2fb721f48f91436389512d2688d2fd34db2ee1d6fce6cb7e9b1dd",
+      "context_window": 16384,
+      "context_budget": 8192,
+      "output_reserve": 1024,
+      "max_user_tokens": 2048,
+      "thinking": false,
+      "tools": [],
+      "execution_qualification": "not qualified",
+      "tokenizer_runtime": "transformers==5.20.2"
+    },
+    {
+      "id": "qwen27-4bit",
+      "repository": "lmstudio-community/Qwen3.8-27B-MLX-4bit",
+      "revision": "artifact-manifest-sha256",
+      "served_id": "hapa-harness-qwen27-4bit",
+      "quantization": "affine-4bit-group64",
+      "runtime": {
+        "backend": "LM Studio MLX",
+        "version": "1.10.1",
+        "app": "0.4.13+1"
+      },
+      "license": "Apache-2.0",
+      "artifacts": [
+        {
+          "file": "chat_template.jinja",
+          "bytes": 8952,
+          "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+        },
+        {
+          "file": "config.json",
+          "bytes": 4932,
+          "sha256": "14b65a0ee06517060a6bbd979bb1a8ff54e7b304b1a1f01d54344b88b8285e85"
+        },
+        {
+          "file": "generation_config.json",
+          "bytes": 202,
+          "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+        },
+        {
+          "file": "model-00001-of-00003.safetensors",
+          "bytes": 5343268752,
+          "sha256": "471a9a81b54dddbfef43e8a71960ca24ad3c727891c6b0750a9db9a214aab504"
+        },
+        {
+          "file": "model-00002-of-00003.safetensors",
+          "bytes": 5354185100,
+          "sha256": "e7474b8f968f4078dfd4889925961c5b0da9939219b614dba08eb63c46590de7"
+        },
+        {
+          "file": "model-00003-of-00003.safetensors",
+          "bytes": 5357087747,
+          "sha256": "1038989bed1346ecdb541a45c078df2aae99a9509f35bfd51e7a04802a5d8402"
+        },
+        {
+          "file": "model.safetensors.index.json",
+          "bytes": 218281,
+          "sha256": "13b840162b4cb35c66fef7df072f7dbb4717908204364f5e5d9f9655a2758fa8"
+        },
+        {
+          "file": "preprocessor_config.json",
+          "bytes": 390,
+          "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+        },
+        {
+          "file": "processor_config.json",
+          "bytes": 991,
+          "sha256": "45fc17c8dd2474af6b493b52483c26c0584b0082d368c480f9fa611e73070040"
+        },
+        {
+          "file": "tokenizer.json",
+          "bytes": 19989325,
+          "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "bytes": 10404,
+          "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+        },
+        {
+          "file": "video_preprocessor_config.json",
+          "bytes": 385,
+          "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+        },
+        {
+          "file": "vocab.json",
+          "bytes": 6722759,
+          "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+        }
+      ],
+      "weight_digest_evidence": "fresh file SHA256 qualification",
+      "context_window": 8192,
+      "context_budget": 6144,
+      "output_reserve": 1024,
+      "max_user_tokens": 512,
+      "thinking": false,
+      "tools": [],
+      "execution_qualification": "single native Pi file task only; production unqualified",
+      "tokenizer_runtime": "transformers==5.20.2"
+    }
+  ]
+}

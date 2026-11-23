@@ -123,3 +123,24 @@ match. Use a loopback Builder URL. The owner binding supplies current read polic
 the same mount action. This does not provision a namespace, migrate records or
 qualify production execution. Model-token budgets and full skill/context assembly
 remain open; fixture tasks cannot use this real identity.
+
+
+## Exact local context preparation
+
+Set `HAPA_HARNESS_CONTEXT_CONFIG` to a private same-user mode0600 JSON binding:
+`python` is an absolute installed Python with transformers5.20.2; `profiles` maps
+IDs from `profiles/local.json` to `{ "artifactDirectory": "/exact/model/path" }`.
+Only tokenizer/template files are read, checked against their pinned SHA256.
+No model dependencies are installed and no inference is dispatched by this path.
+
+Use the UI **Prepare Red’s context**, API `POST /v1/harness/compile-context`, or:
+
+```sh
+node src/cli.mjs compile-context '{"mount_id":"MOUNT_ID","profile_id":"raon-nano","request":"What are your current commitments?"}'
+```
+
+An optional `correction` is retained exactly. Every build rereads current owner
+policy and mandatory sources; remount after a policy change. Output carries exact
+chat-template token totals, selected dependencies, omissions and cache digest.
+Unavailable skills and execution qualification stay explicit. Context preparation
+is not a qualified conversation, task execution or F01 benchmark.

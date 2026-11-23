@@ -11,12 +11,12 @@
     "node src/cli.mjs snapshot"
   ],
   "unit_summary": {
-    "passed": 30,
+    "passed": 31,
     "failed": 0,
     "blocked": 0,
     "unsupported": 0,
     "not_run": 0,
-    "duration_ms": 9868.036708
+    "duration_ms": 13316.06625
   },
   "unit_results": [
     {
@@ -168,6 +168,12 @@
       "name": "UI/API auth, exact origin, private cookies, replay and common task contract (13.639417ms)",
       "status": "passed",
       "integration": "fixture"
+    },
+    {
+      "name": "pinned local tokenizer retains correction, bounds memory and rejects stale policy",
+      "status": "passed",
+      "integration": "installed-tokenizer/synthetic-records",
+      "affected_followup": "evidence/context-test-run.txt; 3399.368167ms"
     }
   ],
   "actual_owner_probe": {

@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {ModelContext} from '../src/model-context.mjs';
+const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url);
+test('pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy',{skip:!existsSync(config)},async t=>{
+ const compiler=new ModelContext(config);t.after(()=>compiler.close());
+ const mount={avatar_id:'fixture-red',namespace_id:'fixture:red',actor_instance:'fixture-context',policy_revision:'policy1',fixture:false,identity:{avatar_id:'fixture-red'}};
+ const record=(id,content,classification='observation')=>({record_id:id,owner_avatar_id:'fixture-red',authored_by:{kind:'unknown'},classification,sequence:1,digest:'a'.repeat(64),sources:[{owner:'fixture',id,revision:'1'}],content:{text:content},change_type:'append',producer:{origin:'fixture'},related_records:[]});
+ const owner={namespace:{owner_avatar_id:'fixture-red',namespace_id:'fixture:red'},access_policy:{digest:'policy1',view:{mode:'author'}},owner_revision:{sequence:1,digest:'head1'},source_watermark:{sequence:1,digest:'head1'},mandatory_records:[record('promise','Unfinished task remains unfinished.','commitment')],records:[record('large','Optional evidence '.repeat(9000)),record('small','A relevant small source.')],omissions:{eligible_unselected:0},selection_profile:'fixture',external_source_freshness:'fixture'};
+ const args={mount,owner,request:'What is still unfinished?',profileId:'raon-nano',correction:'The delivery date is Wednesday, replacing Tuesday.'};
+ const result=await compiler.compile(args);
+ assert(result.input_tokens+result.output_reserve<=result.context_window);assert(result.context_tokens<=8192);
+ assert(result.messages[0].content.includes(args.correction));assert(result.messages[0].content.includes('Unfinished task remains unfinished.'));
+ assert.deepEqual(result.selected_ids,['small']);assert.equal(result.omitted_for_budget,1);assert.equal(result.inference_performed,false);
+ assert(result.dependencies.some(r=>r.id==='promise'));assert(!result.dependencies.some(r=>r.id==='large'));
+ await assert.rejects(compiler.compile({...args,owner:{...owner,access_policy:{...owner.access_policy,digest:'revoked'}}}),{code:'policy_changed'});
+ await assert.rejects(compiler.compile({...args,owner:{...owner,access_policy:{...owner.access_policy,view:{mode:'participant'}}}}),{code:'participant_context_unqualified'});
+ await assert.rejects(compiler.compile({...args,owner:{...owner,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
+ const changed=await compiler.compile({...args,owner:{...owner,records:[],owner_revision:{sequence:2,digest:'head2'},source_watermark:{sequence:2,digest:'head2'}}});
+ assert.notEqual(changed.cache_fingerprint,result.cache_fingerprint);
+});

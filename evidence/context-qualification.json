@@ -1,0 +1,57 @@
+{
+  "scope": "Live Red owner retrieval and offline tokenizer only; no inference",
+  "owner_revision": {
+    "digest": "f55c3c25873b6246059515c4a86680d554ae8b8b9eac3b73ccf11f5742780bae",
+    "sequence": 1085
+  },
+  "results": [
+    {
+      "profile": "raon-nano",
+      "status": "compiled",
+      "input_tokens": 8189,
+      "context_tokens": 8182,
+      "mandatory": 6,
+      "selected": 6,
+      "omitted": 15,
+      "owner_omissions": {
+        "eligible_unselected": 356,
+        "scope": "permitted current records only"
+      },
+      "profile_digest": "d6a2673b916477e8129045a4c49954119476bf311525d79ba29f951f06381c8c",
+      "messages_digest": "aa79fd44ce0e40ad611fc05bac56bac6fb964ac8cdad7878c049a16e068310fe",
+      "duration_ms": 1352.507709
+    },
+    {
+      "profile": "raon-mini",
+      "status": "compiled",
+      "input_tokens": 8189,
+      "context_tokens": 8182,
+      "mandatory": 6,
+      "selected": 6,
+      "omitted": 15,
+      "owner_omissions": {
+        "eligible_unselected": 356,
+        "scope": "permitted current records only"
+      },
+      "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+      "messages_digest": "aa79fd44ce0e40ad611fc05bac56bac6fb964ac8cdad7878c049a16e068310fe",
+      "duration_ms": 1361.177291
+    },
+    {
+      "profile": "qwen27-4bit",
+      "status": "compiled",
+      "input_tokens": 5679,
+      "context_tokens": 5667,
+      "mandatory": 6,
+      "selected": 2,
+      "omitted": 19,
+      "owner_omissions": {
+        "eligible_unselected": 356,
+        "scope": "permitted current records only"
+      },
+      "profile_digest": "57e1863adcc1fb415508785600c04a7678333baf95a4eaf6447bb28073bc7b5e",
+      "messages_digest": "228a5ffd57407b72cd5bd27e48d899edbd8c92aabe4d1c2a8b2d8d05cf6c2e65",
+      "duration_ms": 1253.60075
+    }
+  ]
+}
