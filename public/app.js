@@ -65,7 +65,7 @@ $('#memory-discover').onclick=()=>discoverNamespaces();$('#memory-more').onclick
 
 async function optimizerStatus(){
  const b=$('#optimizer-refresh');b.disabled=true;$('#optimizer-status').textContent='Reading review jobs…';
- try{const s=await api('/v1/harness/optimizer-status',{});$('#optimizer-start').disabled=!s.configured||Boolean(s.busy);$('#optimizer-status').textContent=s.configured?`${s.integration} · ${s.jobs.length} jobs · ${s.automatic_reviews}`:'No qualified optimizer host is configured. Automatic reviews and promotion are disabled.';
+ try{const s=await api('/v1/harness/optimizer-status',{});$('#optimizer-start').disabled=!s.configured||Boolean(s.busy);$('#optimizer-status').textContent=s.configured?`${s.integration} · ${s.jobs.length} jobs · ${s.automatic_reviews}${s.controller?` · Controller: ${s.controller.reason??s.controller.state} · ${s.controller.accounting.units} call units, ${s.controller.accounting.unknown_usage_units} with unknown usage`:''}`:'No qualified optimizer host is configured. Automatic reviews and promotion are disabled.';
   $('#optimizer-jobs').replaceChildren();
   for(const job of s.jobs){const card=document.createElement('div'),pre=document.createElement('pre');pre.textContent=JSON.stringify(job,null,2);card.append(pre);
    if(['queued','offline','shadow','acceptance'].includes(job.state))card.append(button('Run next review unit',async()=>{pre.textContent='Running one bounded review unit…';await api('/v1/harness/optimizer-step',{job_id:job.id});await optimizerStatus();}));

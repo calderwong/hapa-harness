@@ -39,16 +39,16 @@ function validateManifest(host){
 // request work, inspect it, stop it or roll it back; they cannot submit grades.
 export class OptimizerWorkflow {
  constructor(runtime,{host=null,clock=Date.now}={}){
-  this.rt=runtime;this.j=runtime.j;this.clock=clock;this.host=host;this.busy=null;this.closed=false;
+  this.rt=runtime;this.j=runtime.j;this.clock=clock;this.host=host;this.busy=null;this.closed=false;this.controller=null;
   this.manifest=host?validateManifest(host):null;
-  this.j.transaction(()=>{for(const job of this.j.all('review-job'))if(job.inflight){
+  this.j.transaction(()=>{for(const unit of this.j.all('review-unit-account'))if(unit.state==='intent'){this.j.capacity({bytes:8192,events:0,control:true});this.j.put('review-unit-account',{...unit,state:'unknown',reason:'supervisor_interrupted'});}for(const job of this.j.all('review-job'))if(job.inflight){
    job.state='held';job.reason='interrupted_unit_outcome_unknown';job.interrupted_unit=job.inflight;delete job.inflight;
    this.save(job,'optimizer_recovery_hold',{unit:job.interrupted_unit,automatic_replay:false});
   }});
  }
  status(){return {schema:'hapa.optimizer-workflow/v1',configured:Boolean(this.host),integration:this.manifest?.integration??null,
   policy:REVIEW_POLICY,manifest_digest:this.manifest?hash(this.manifest):null,reviewer:this.host?.reviewer??null,
-  automatic_reviews:'disabled pending qualified host and foreground scheduling',runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
+  automatic_reviews:this.controller?.enabled?'host-enabled bounded scheduling':'disabled pending qualified host and explicit schedule',controller:this.controller?.status()??null,runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
   promoted_configurations:this.j.all('review-job').filter(j=>j.state==='promoted').length,measured_release_improvements:null,
   jobs:this.j.all('review-job').map(j=>this.publicJob(j)),busy:this.busy?.jobId??null};}
  publicJob(j){return {...j,source_evidence:undefined,inflight:j.inflight?{id:j.inflight.id,stage:j.inflight.stage,started_at:j.inflight.started_at}:undefined};}
@@ -65,24 +65,25 @@ export class OptimizerWorkflow {
  }
  current(job){
   if(!this.host||hash(this.manifest)!==job.manifest_digest||hash(this.host.manifest)!==job.manifest_digest||this.host.revision!==job.host_revision)fail('optimizer_host_changed',undefined,409);
-  const c=this.host.current(job.target,job.mount_id);
+  const c=this.host.current(job.target,job.mount_id,{review_kind:job.review_kind??'cheap'});
   if(c.revision!==job.base_revision||c.watermark!==job.watermark||c.policy_digest!==job.source_policy_digest)fail('optimizer_dependencies_changed',undefined,409);
   return c;
  }
  admit(input){
-  exact(input,['request_id','mount_id','target','parent_job_id']);identifier(input.request_id);identifier(input.mount_id);
+  exact(input,['request_id','mount_id','target','parent_job_id','review_kind']);if(input.review_kind&&!['cheap','stronger'].includes(input.review_kind))fail('optimizer_review_kind_invalid');identifier(input.request_id);identifier(input.mount_id);
   if(!['context-selection','optimizer-selection'].includes(input.target))fail('optimizer_target_denied');
   if(!this.host)fail('qualified_optimizer_host_unavailable',undefined,503);
   return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-start',...input}),()=>{
    if(this.closed)fail('optimizer_closed');if(this.j.all('review-job').some(j=>active.has(j.state)||j.interrupted_unit))fail('optimizer_capacity',undefined,409);
    const mount=this.rt.mount(input.mount_id);if((this.manifest.integration==='disposable-fixture')!==mount.fixture)fail('optimizer_integration_mismatch');
-   const current=this.host.current(input.target,input.mount_id);assertSecretFree(current);
+   const current=this.host.current(input.target,input.mount_id,{review_kind:input.review_kind??'cheap'});assertSecretFree(current);
    exact(current,['revision','watermark','policy_digest','evidence','foreground_waiting','eligible','reviewer','settings']);
    if(current.foreground_waiting)fail('foreground_waiting',undefined,409);
    if(!current.eligible||!current.evidence?.length)fail('optimizer_evidence_ineligible',undefined,409);
    if(!Number.isSafeInteger(current.revision)||current.revision<0||!digest(current.policy_digest)||!digest(current.watermark))fail('optimizer_current_invalid');
    if(Object.keys(current.settings??{}).length)proposalDiff(current.settings,input.target);
    if(!current.reviewer?.id||!digest(current.reviewer.digest)||current.reviewer.qualified!==true)fail('optimizer_reviewer_unqualified');
+   if(input.review_kind==='stronger'&&current.reviewer.tier!=='stronger')fail('optimizer_stronger_reviewer_unqualified');
    const parent=input.parent_job_id?this.require(input.parent_job_id):null;
    if(input.target==='optimizer-selection'){
     if(!parent||parent.state!=='promoted'||parent.target!=='context-selection'||parent.mount_id!==mount.id||parent.manifest_digest!==hash(this.manifest)||parent.reviewer.id===current.reviewer.id||current.reviewer.stronger_than!==parent.reviewer.digest)fail('optimizer_parent_unqualified');
@@ -90,10 +91,10 @@ export class OptimizerWorkflow {
     // improvement required by T31. A qualified fresh-cohort host is still open.
     fail('optimizer_fresh_linked_cohort_unqualified',undefined,503);
    }else if(parent)fail('optimizer_recursive_trigger_denied');
-   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,parent:parent?.id??null});
+   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,review_kind:input.review_kind??'cheap',parent:parent?.id??null});
    const prior=this.j.all('review-job').find(j=>j.dedupe_key===key);if(prior)return this.publicJob(prior);
    if(this.j.all('review-job').some(j=>j.mount_id===mount.id&&this.clock()-j.created_at<60000))fail('optimizer_debounce');
-   const job={id:id('review'),target:input.target,mount_id:mount.id,state:'queued',base_revision:current.revision,base_settings:copy(current.settings),watermark:current.watermark,
+   const job={id:id('review'),admission_request_id:input.request_id,review_kind:input.review_kind??'cheap',target:input.target,mount_id:mount.id,state:'queued',base_revision:current.revision,base_settings:copy(current.settings),watermark:current.watermark,
     source_policy_digest:current.policy_digest,source_evidence:copy(current.evidence),reviewer:copy(current.reviewer),manifest_digest:hash(this.manifest),host_revision:this.host.revision,
     dedupe_key:key,parent_job_id:parent?.id??null,created_at:this.clock(),candidates:[],selected_candidate:null,cursors:{offline:0,shadow:0,acceptance:0},
     model_calls:0,review_ms:0,evaluation_ms:0,usage:[],trigger_depth:0,integration:this.manifest.integration};
@@ -112,12 +113,15 @@ export class OptimizerWorkflow {
    if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
    return this.publicJob(job);
   }
-  const controller=new AbortController(),stage=job.state==='queued'?'review':job.state;
+  const stage=job.state==='queued'?'review':job.state;
+  const requested=stage==='review'?(job.review_kind==='stronger'||job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
+  const budget=this.controller?.unitBudget(requested)??{allowed:true,timeout_ms:requested};if(!budget.allowed)return {...this.publicJob(job),parked_reason:budget.reason};
+  const controller=new AbortController();
   const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:job.cursors[stage]??0});
-  const timeout=stage==='review'?(job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
+  const timeout=budget.timeout_ms;
   this.busy={jobId:job.id,controller};
-  this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};if(stage==='review'){job.state='reviewing';job.model_calls++;}this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
-  const started=this.clock(),timer=setTimeout(()=>controller.abort('lease_expired'),timeout);let pending=null,hostSettled=true;
+  this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-unit-account',{id:unitId,job_id:job.id,stage,started_at:this.clock(),lease_ms:timeout,state:'intent',usage:null,elapsed_ms:null,finished_at:null});if(stage==='review'){job.state='reviewing';job.model_calls++;}this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
+  const started=this.clock(),timer=setTimeout(()=>controller.abort('lease_expired'),timeout);let pending=null,hostSettled=true,unitUsage=null;
   const call=async fn=>{
    hostSettled=false;pending=Promise.resolve().then(fn);this.busy.pending=pending;
    pending.then(()=>{hostSettled=true;},()=>{hostSettled=true;});
@@ -128,10 +132,12 @@ export class OptimizerWorkflow {
    if(stage==='review'){
     // Held-out IDs, expected outputs and evaluator internals never enter this packet.
     const packet={job_id:job.id,target:job.target,base_revision:job.base_revision,settings:job.base_settings,evidence:copy(job.source_evidence),
-     parent_trajectory:job.parent_job_id?this.trajectory(this.require(job.parent_job_id)):null,max_candidates:REVIEW_POLICY.candidates};
+     parent_trajectory:job.parent_job_id?this.trajectory(this.require(job.parent_job_id)):null,max_candidates:REVIEW_POLICY.candidates,review_kind:job.review_kind??'cheap'};
+    if(job.review_kind==='stronger')packet.prior_trajectories=this.j.all('review-job').filter(j=>j.id!==job.id&&j.mount_id===job.mount_id&&terminal.has(j.state)).slice(-2).map(j=>this.trajectory(j));
+    if(Buffer.byteLength(JSON.stringify(packet))>16384)fail('optimizer_review_input_bound');
     this.j.transaction(()=>this.save(job,'optimizer_review_input',{unit_id:unitId,packet}));
     const result=await call(()=>this.host.review(packet,{reviewer:copy(job.reviewer),signal:controller.signal,unit_id:unitId}));
-    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>24576)fail('optimizer_proposal_bound');exact(result,['candidates','usage','call_receipt']);
+    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>24576)fail('optimizer_proposal_bound');exact(result,['candidates','usage','call_receipt']);unitUsage=result.usage??null;
     if(!result.call_receipt?.id||result.call_receipt.profile_digest!==job.reviewer.digest)fail('optimizer_reviewer_receipt_invalid');
     if(!Array.isArray(result.candidates)||!result.candidates.length||result.candidates.length>REVIEW_POLICY.candidates)fail('optimizer_candidate_bound');
     job.candidates=result.candidates.map(p=>{exact(p,['hypothesis','diff','source_refs','expected_benefit','risks']);text(p.hypothesis,'hypothesis',4000);text(p.expected_benefit,'expected_benefit',2000);text(p.risks,'risks',2000);
@@ -145,7 +151,7 @@ export class OptimizerWorkflow {
     const caseId=this.stageIds(stage)[job.cursors[stage]],candidate=job.candidates.find(c=>c.id===job.selected_candidate);
     const result=await call(()=>this.host.evaluate({case_id:caseId,stage,baseline:copy(job.base_settings),candidate:{...copy(job.base_settings),...copy(candidate.diff)},target:job.target},
      {signal:controller.signal,unit_id:unitId}));
-    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');exact(result,['case_id','receipt_id','evaluator_digest','invariants','quality_baseline','quality_candidate','cost_baseline','cost_candidate','usage']);
+    assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');exact(result,['case_id','receipt_id','evaluator_digest','invariants','quality_baseline','quality_candidate','cost_baseline','cost_candidate','usage']);unitUsage=result.usage??null;
     if(result.case_id!==caseId||result.evaluator_digest!==this.manifest.evaluator_digest||!result.receipt_id||typeof result.invariants!=='boolean'||
       !boundedNumber(result.quality_baseline,0,1)||!boundedNumber(result.quality_candidate,0,1)||!boundedNumber(result.cost_baseline,0,1e12)||!boundedNumber(result.cost_candidate,0,1e12))fail('optimizer_evaluation_invalid');
     if(this.j.all('review-observation').some(r=>r.receipt_id===result.receipt_id))fail('optimizer_duplicate_evaluation_receipt');
@@ -169,7 +175,7 @@ export class OptimizerWorkflow {
    if(!hostSettled){job.interrupted_unit=job.inflight;job.state='held';job.reason='host_settlement_unknown';delete job.inflight;this.save(job,'optimizer_settlement_unknown',{automatic_replay:false});return this.publicJob(job);}
    return this.closeState(job,'held',e.code??'optimizer_unit_failed');
   });}
-  finally{clearTimeout(timer);if(hostSettled)this.busy=null;else pending.then(()=>{this.busy=null;},()=>{this.busy=null;});}
+  finally{clearTimeout(timer);const account=this.j.get('review-unit-account',unitId);this.j.transaction(()=>{this.j.capacity({bytes:16384,events:0,control:true});this.j.put('review-unit-account',{...account,state:hostSettled?'settled':'unknown',elapsed_ms:this.clock()-started,finished_at:hostSettled?this.clock():null,usage:unitUsage,usage_status:unitUsage?'reported':'unknown-reserved'});});if(hostSettled)this.busy=null;else pending.then(()=>{this.busy=null;},()=>{this.busy=null;});}
  }
  trajectory(job){return {job_id:job.id,target:job.target,reviewer:job.reviewer,candidates:job.candidates,review_ms:job.review_ms,evaluation_ms:job.evaluation_ms,
   usage:job.usage,outcome:job.state,canary:job.canary,source_evidence:job.source_evidence};}
@@ -235,7 +241,7 @@ export class OptimizerWorkflow {
   // Promotion released the stage reservation. Rollback uses the shared control reserve.
   job.reservation_id=null;return this.closeState(job,'rolled-back',input.reason,'optimizer_rolled_back');
  }));}
- foreground(){if(this.busy&&!this.busy.controller.signal.aborted)this.busy.controller.abort('foreground_waiting');}
+ foreground(){this.controller?.noteForeground();if(this.busy&&!this.busy.controller.signal.aborted)this.busy.controller.abort('foreground_waiting');}
  selection(mountId,taskId=null){
   if(!this.host||this.manifest.integration!=='live-owner')return null;
   const config=this.j.get('review-configuration','context-selection:'+mountId);

@@ -250,3 +250,50 @@ without restarting the supervisor; an ordinary source edit still refuses. The
 Avatar binding cannot change in-place. Active compiled contexts retain their
 original full documents/digests; a resumed task still requires unchanged context.
 This adds no child, timer, automatic pinning, grant or file mutation at runtime.
+
+## Bounded optimizer controller
+
+The supervisor's existing150ms timer calls one controller tick, rate-limited to
+once per second. There is no second timer, child, GUI launch, nested worker,
+implicit model load or retry. Host composition must supply both a qualified
+`optimizerHost` and explicit `optimizerSchedule` to enable it; the shipped CLI
+launch has neither. API callers and reviewer output cannot enable scheduling.
+The initial configured scan reads at most64 existing journal events per tick;
+source event IDs/cursor are durable, with no source-body copies. Up to4096 compact
+signal references fit within the existing256MiB shared runtime cap. The scan
+reserves256KiB per mutation batch for SQLite/WAL/control amplification; reaching
+capacity holds the controller, preserving foreground state and old evidence.
+No new owner backup or media payload is created.
+
+Actual user admission/steering/resume events count only when their text is more
+than an acknowledgment/status keep-alive. This is a conservative lexical rule,
+not a qualified semantic classifier. Three new substantive events or two minutes
+idle since the latest event coalesce one cheap review; per-Avatar debounce is one
+minute. Significant failed/unknown task settlement can qualify a stronger review.
+One stronger attempt globally per configured calendar day requires an explicit
+IANA time zone/off-peak window and five new substantive events or one failure.
+The host must separately qualify that stronger reviewer. Failed attempts consume
+their watermark/day; optimizer output never contributes an automatic trigger.
+The two latest bounded source-linked experiment trajectories accompany a stronger
+review; oversized complete input refuses rather than silently truncating.
+
+One job owns global optimizer capacity. Durable controller intent precedes stage
+admission; recovery reconciles the exact request ID with an already committed
+job, otherwise holds without replay. Each review/evaluation unit writes intent,
+lease and accounting before dispatch. Settled failures remain counted; absent
+usage stays unknown-reserved, never zero. Interrupted/unsettled calls retain an
+unknown duty hold with no time-based expiration. Provider-token cost and accepted
+useful-task amortization remain unknown until an actual host supplies independent
+complete accounting; one host unit can contain calls whose detail the host must
+expose. These records alone do not qualify M19/T28.
+
+While foreground work waits, no optimizer unit starts and the active unit gets
+cooperative cancellation. For the minute after foreground activity, conservative
+wall occupancy limits review leases to the remaining6seconds of a rolling minute;
+unknown settlement blocks new units even after restart. This bounds admission,
+not proof of native GPU preemption or backend quiescence. Off-peak cheap/stronger
+leases retain20/300second caps; evaluation units remain30seconds. Completed units
+retain exact receipts and are not repeated. Unexpected controller faults latch
+in the existing journal instead of retrying each timer tick. Stop/close aborts
+the owned unit and prevents more admission. Default-disabled lifecycle plus
+synthetic scheduling/accounting tests are distinct from live F03/F06/T31.

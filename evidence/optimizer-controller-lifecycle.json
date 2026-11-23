@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "scope": "actual supervisor timer start/read/close with disposable host; no model or owner writes",
+  "one_supervisor_timer": true,
+  "review_calls": 1,
+  "controller_status": "ready",
+  "accounted_units": 1,
+  "listener_closed": true,
+  "calls_after_close": 0,
+  "children_spawned": 0,
+  "new_windows": 0,
+  "live_optimizer_qualification": false
+}

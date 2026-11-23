@@ -1,0 +1,23 @@
+✔ controller ignores acknowledgments and optimizer output, persists dedupe, coalesces three actual source turns (33.57725ms)
+✔ idle starts from the last substantive input; unchanged timer ticks do not dispatch again (7.745583ms)
+✔ stronger review is host-qualified, daily and off-peak; failure evidence does not recursively retrigger (10.201542ms)
+✔ foreground prevents admission; rolling duty uses conservative occupancy and survives controller restart (9.623709ms)
+✔ unsettled or interrupted calls reserve duty indefinitely; no automatic replay after restart (6.083834ms)
+✔ disabled or absent host never scans or starts work; explicit close prevents future ticks (16.184292ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (4.991125ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (5.121ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (19.029292ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (343.262375ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (287.524542ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.610334ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (287.073666ms)
+(node:65770) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1054.274833
