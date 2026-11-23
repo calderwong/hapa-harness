@@ -574,3 +574,39 @@ in20.008s, including independently observed428-token parity and zero reasoning
 canary evidence. The earlier failed three-token comparison remains retained as
 native-steering-profile-tests.txt; the corrected full result is
 native-steering-runtime-suite.txt. Deployment remains the next action.
+
+
+## Full-context task and bounded native resume — 2026-11-23
+
+Deployed8235a25 atPID39715/session76381. Third full-context real Qwen/Pi task
+completed: read assigned README, wrote exact103-byte JSON+newline and read it.
+Independent exact oracle passed. All four actual host/server input counts match:
+49175,51709,51905,51962. Evidence:native-worker-live-v3.json. Native output remains
+separate from general semantic/human acceptance;39source events were pending at
+qualification. Earlier failed attempts remain retained, not excluded from history.
+
+Source-built resume now spansUI/API/CLI and the same native controller. Explicit
+admission is idempotent and has one successor per attempt. Fresh owner/context
+checks precede inference; native profile/source/context binding must match.
+A private bounded checkpoint opens in the same Pi session identity, original
+checkpoint remains immutable, and result.txt is reused. Pending tools and unknown
+outcomes refuse. Lifetime limits3attempts/12model turns/24tools/2700s persist and
+clamp each new lease; no automatic retry. Each copied native checkpoint is at
+most1MiB, at most2successors per lineage, within the existing256MiB runtime cap;
+no media/model/owner DB backup copies. Full reservation enforcement remainshh015.
+Cooperative transport Stop does not prove backend quiescence or hard-kill safety.
+
+Required coherent runtime suite passed45tests in20.143s; subsequently added
+controller resume test passed with its two existing cases in698ms. ActualSDK
+fixture proves two interrupted resumes preserve session/history/artifact, onlyone
+write, cumulative budgets and duplicate/branch refusal. Changed-binding and
+pending-tool refusal are covered. Synthetic transport is explicit; no claim of
+real-model resume qualification yet. Fixed observed SDK checkpoint permissions
+and canonical macOS temporary-root aliases before the passing run.
+
+Awareness epoch7 reread Shared Grounding then Agent Start and relevant durable/
+storage requirements; awareness persistence remains pending. No new authority
+or identity adopted. Next: deploy resume to the same idle supervisor, verify
+preserved successful artifact/UI, then qualify native lifecycle and continue
+remaining model benchmarks, optimizer, Versus, privacy/storage/recovery and
+packaging/release gates. Full board and goal remain open.

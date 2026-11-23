@@ -56,3 +56,16 @@ test('real-identity worker controller mounts skills, measures every native tool 
  assert.deepEqual(await controller.steer(guidance),acceptedGuidance);assert.equal(submissions,1);
  await assert.rejects(controller.steer({...guidance,request_id:'stale-guidance'}),{code:'generation_conflict'});assert.equal(submissions,1);controller.worker=original;
 });
+test('resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch',{skip:!available},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-resume-controller-'));let rt,controller;const config=join(root,'native.json');
+ writeFileSync(config,JSON.stringify({profiles:{'raon-nano':{id:'raon-nano',modelId:'KRAFTON/Raon-1-nano-mlx',baseUrl:'http://127.0.0.1:1234/v1',contextWindow:16384,maxTokens:128}},worker:{profile_id:'raon-nano',skill_ids:['fixture-skill'],source:{id:'assigned',path:join(root,'source'),sha256:hash('source')}}}),{mode:0o600});
+ const watermark={sequence:2,digest:'new'},owner={config:{avatarId:'red-test'},context:async()=>({}),page:async()=>({access_policy:{digest:'new-policy'},source_watermark:watermark})};
+ const messages=[{role:'system',content:'changed'},{role:'user',content:'original objective'}];
+ const compiler={compile:async()=>({messages,messages_digest:hash(messages),input_tokens:100,profile_id:'raon-nano',profile_digest:'fixture',policy_digest:'new-policy',source_watermark:watermark,owner_revision:watermark})};
+ rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'real',avatar_id:'red-test',namespace_id:'avatar:red-test',actor_instance:'test',policy_revision:'old-policy',fixture:false});controller=new Conversation(rt,owner,compiler,config);
+ t.after(async()=>{await controller.close();rt.close();rmSync(root,{recursive:true,force:true});});
+ const original=controller.admit({request_id:'parent-request',mount_id:'real',text:'original objective'},'worker');const parent=controller.inspect(original.turn_id);Object.assign(parent,{state:'failed',native_checkpoint:'synthetic-reference',resume_binding:'synthetic-binding',policy_digest:'old-policy',owner_revision:{sequence:1,digest:'old'},context_digest:'old-context'});rt.j.put('chat-turn',parent);
+ const input={request_id:'resume-request',turn_id:parent.id,text:'Continue preserved progress'};const admitted=controller.resume(input);assert.deepEqual(controller.resume(input),admitted);assert.equal(controller.inspect(admitted.turn_id).generation,2);assert.equal(controller.inspect(admitted.turn_id).resume_parent,parent.id);
+ assert.throws(()=>controller.resume({...input,request_id:'branch-request'}),{code:'native_resume_already_admitted'});
+ let dispatches=0;const old=controller.worker;controller.worker={run:async()=>{dispatches++;throw Error('must not dispatch');},close:async()=>{}};await controller.pump();assert.equal(dispatches,0);assert.equal(controller.inspect(admitted.turn_id).reason,'native_resume_context_changed');controller.worker=old;
+});

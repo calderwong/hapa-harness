@@ -75,3 +75,25 @@ test('SDK cleanup failure holds saved completion instead of losing evidence or r
  assert.equal(result.state,'held');assert.equal(result.reason,'native_cleanup_failed');assert.equal(result.body,'Completed before cleanup fault.');assert.equal(w.active,null);
  assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);
 });
+test('native resume survives two settled interruptions without repeating an artifact or resetting budgets',{skip:!available},async t=>{
+ const f=await fixture(t,({calls,body,event,finish})=>{
+  if(calls===1)tool(event,'write_result',{text:'qualified\n'},'write-once');
+  else if(calls===3||calls===5){assert(JSON.stringify(body.messages).includes('write-once'));assert(JSON.stringify(body.messages).includes('Continue preserved progress'));tool(event,'read_result',{},'read-'+calls);}
+  else{event({role:'assistant',content:calls===6?'Finished preserved work.':'Interrupted after durable progress.'});event({},calls===6?'stop':'length');}finish();
+ });const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
+ const first=await w.run(f.input);assert.equal(first.state,'failed',JSON.stringify(first));assert.equal(first.tool_calls,1);const original=readFileSync(first.native_checkpoint);const artifactBefore=readFileSync(join(f.root,f.input.runId,'result.txt'));
+ const secondInput={...f.input,runId:'resume-one',resumeFrom:f.input.runId,resumeInstruction:'Continue preserved progress',generation:2};
+ const second=await w.run(secondInput);assert.equal(second.state,'failed',JSON.stringify(second));assert.equal(second.native_session_id,first.native_session_id,JSON.stringify(second));assert.equal(second.run_consumption.attempts,2);assert.equal(second.run_consumption.turns,4);assert.equal(second.run_consumption.tools,2);assert.deepEqual(readFileSync(first.native_checkpoint),original);
+ assert.deepEqual(await w.run(secondInput),second);assert.equal(f.calls,4);
+ const branch=await w.run({...secondInput,runId:'duplicate-branch'});assert.equal(branch.state,'failed');assert.equal(f.calls,4);
+ const third=await w.run({...secondInput,runId:'resume-two',resumeFrom:'resume-one',generation:3});assert.equal(third.state,'worker-finished',JSON.stringify(third));assert.equal(third.verification.status,'passed');assert.equal(third.run_consumption.attempts,3);assert.equal(third.run_consumption.tools,3);
+ assert.equal(w.readArtifact('resume-two').body,'qualified\n');assert.deepEqual(readFileSync(join(f.root,f.input.runId,'result.txt')),artifactBefore);assert.equal(events.filter(e=>e.type==='tool_intent').length,1);assert.equal(events.filter(e=>e.type==='native_resume').length,2);
+});
+test('resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference',{skip:!available},async t=>{
+ const {assertNoPendingTools}=await import('../src/native-resume.mjs');assert.throws(()=>assertNoPendingTools([{role:'assistant',content:[{type:'toolCall',id:'unknown'}]}]),{code:'native_resume_effect_reconciliation_required'});
+ const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'Incomplete'});event({},'length');finish();});const w=new NativePi(f.root,{authorize:async()=>true,emit:()=>{}});t.after(()=>w.close());
+ const first=await w.run(f.input);assert.equal(first.state,'failed');
+ const changed=await w.run({...f.input,runId:'changed-profile',resumeFrom:f.input.runId,resumeInstruction:'Continue',profile:{...f.input.profile,maxTokens:256}});assert.equal(changed.reason,'native_resume_binding_changed');assert.equal(f.calls,1);
+ const path=join(f.root,f.input.runId,'result.json');writeFileSync(path,JSON.stringify({...first,run_consumption:{attempts:3,turns:4,tools:0,duration_ms:100}}));
+ const exhausted=await w.run({...f.input,runId:'exhausted',resumeFrom:f.input.runId,resumeInstruction:'Continue'});assert.equal(exhausted.reason,'native_resume_budget_exhausted');assert.equal(f.calls,1);
+});

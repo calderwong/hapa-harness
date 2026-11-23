@@ -182,8 +182,8 @@ and read it back. They expose no arbitrary path, shell, plugin or network.
 Use `native-artifact {"turn_id":"TURN_ID"}` to read the verified artifact under
 the current owner policy. **Stop file task** uses the same native cancellation
 path as conversation. Artifact readback verifies stored bytes; semantic and
-human acceptance remain separate. Steering/resume and hard-kill containment
-remain unqualified. No background task is started by configuring this feature.
+human acceptance remain separate. Steering/resume remain experimental; hard-kill containment
+is unqualified. No background task is started by configuring this feature.
 
 Context bindings may specify `skillsConfig`, a private `hapa.skill-mount/v1`
 manifest with exact Avatar, skill entrypoint/dependency IDs and SHA256-pinned
@@ -202,3 +202,5 @@ lmstudio-community. The original model and its defaults are unchanged.
 [LM Studio’s model.yaml specification](https://lmstudio.ai/docs/app/modelyaml)
 describes the custom Jinja fields used by this local profile. See the retained
 runtime/tokenizer evidence for the actual qualification boundary.
+
+Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. A settled failed/stopped task needs a qualified checkpoint and unchanged context, profile, source and owner authority. One successor is admitted per attempt. Native history and the original artifact are preserved; completed writes are not repeated. Three total attempts share at most12model turns,24tool calls and2700seconds, with each lease further bounded. Unknown outcomes, pending tools, changed bindings and old unqualified checkpoints require reconciliation. SDK transport termination does not prove model-server quiescence.

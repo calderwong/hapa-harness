@@ -1,0 +1,95 @@
+{
+  "scope": "One real local Qwen/Pi task with current Red canonical context and complete pinned Hapa procedures; not release/native lifecycle acceptance",
+  "supervisor_pid": 39715,
+  "turn_id": "chat-turn-26b9d19d-0dda-4f42-9073-9765680c95b3",
+  "run_id": "pi-run-66f470fc-8ada-4eb1-bced-12341f0cd9b7",
+  "state": "worker-finished",
+  "reason": null,
+  "profile": "qwen27-worker-64k",
+  "native_session": "01a20805-778c-743e-b6ef-12f3cfadc91c",
+  "context_digest": "7be6d8efaec23bbfe162c3994d4aa19377fedd3a24361ff5a96d27965b055422",
+  "owner_revision": {
+    "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+    "sequence": 1086
+  },
+  "verification": {
+    "actual_digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+    "bytes": 103,
+    "method": "host-bounded-artifact-readback/v1",
+    "semantic_acceptance": "not_evaluated",
+    "status": "artifact_readback_verified"
+  },
+  "source_read_events": 1,
+  "artifact": {
+    "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+    "bytes": 103,
+    "exact_oracle": true,
+    "body": "{\"project\":\"hapa-harness\",\"start\":\"npm start\",\"test\":\"npm test\",\"semantic_acceptance\":\"not_evaluated\"}\n"
+  },
+  "requests": [
+    {
+      "digest": "a5563cbea135332e0b76019099deddc8f959f2c9bc7af32067db2a31619767ae",
+      "host_input_tokens": 49175,
+      "server_input_tokens": 49175,
+      "server_cache_read": 0,
+      "server_output_tokens": 14,
+      "tools": [
+        "write_result",
+        "read_result",
+        "read_source"
+      ],
+      "profile": "qwen27-worker-64k"
+    },
+    {
+      "digest": "9cc8d57edaa30f7cbc0c9e939aba8c606a5b86ac349ed03f7a4a9eac4314356e",
+      "host_input_tokens": 51709,
+      "server_input_tokens": 51709,
+      "server_cache_read": 0,
+      "server_output_tokens": 51,
+      "tools": [
+        "write_result",
+        "read_result",
+        "read_source"
+      ],
+      "profile": "qwen27-worker-64k"
+    },
+    {
+      "digest": "32bc3006a814319cc5a8874b11d895e78c42fa506d79db4ba105c23099f05873",
+      "host_input_tokens": 51905,
+      "server_input_tokens": 51905,
+      "server_cache_read": 0,
+      "server_output_tokens": 14,
+      "tools": [
+        "write_result",
+        "read_result",
+        "read_source"
+      ],
+      "profile": "qwen27-worker-64k"
+    },
+    {
+      "digest": "acca5f05088191e30523cc90792fd1683c45465640b31f8c72e243fbdbe81fd3",
+      "host_input_tokens": 51962,
+      "server_input_tokens": 51962,
+      "server_cache_read": 0,
+      "server_output_tokens": 52,
+      "tools": [
+        "write_result",
+        "read_result",
+        "read_source"
+      ],
+      "profile": "qwen27-worker-64k"
+    }
+  ],
+  "response": "Verified: the README confirms `npm start` (Run section) and `npm test` (Verification section), and result.txt was written and read back with the exact JSON line. This is a bounded tool-envelope qualification only, not release or human acceptance.",
+  "capture_status": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 39,
+    "counts": {
+      "pending": 39
+    },
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "full_lifecycle_qualified": false,
+  "human_accepted": false
+}

@@ -1,0 +1,13 @@
+(node:42144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (516.483833ms)
+✔ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (101.125667ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (13.232459ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 697.991291

@@ -1,7 +1,8 @@
-import {mkdirSync,readFileSync,writeFileSync,openSync,closeSync,fsyncSync,fstatSync,lstatSync,existsSync,constants,renameSync} from 'node:fs';
+import {mkdirSync,realpathSync,chmodSync,readFileSync,writeFileSync,openSync,closeSync,fsyncSync,fstatSync,lstatSync,existsSync,constants,renameSync} from 'node:fs';
 import {join,resolve} from 'node:path';import {createRequire} from 'node:module';
 import {hash,identifier,fail,canonical} from './contract.mjs';
 import {captureInput} from './input-capture.mjs';
+import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
@@ -14,14 +15,14 @@ function artifact(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NO
 // package, extension, delegation or discovery tools. Native Pi owns its loop.
 export class NativePi {
  constructor(root,{sdkRoot=PI_ROOT,authorize,emit,measureWire=null,timeoutMs=60000}={}){
-  this.root=resolve(root);privateRoot(this.root);this.sdkRoot=sdkRoot;
+  this.root=resolve(root);privateRoot(this.root);this.root=realpathSync(this.root);this.sdkRoot=sdkRoot;
   if(typeof authorize!=='function'||typeof emit!=='function')fail('native_host_callbacks_required');
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>120000)fail('native_timeout_invalid');
   this.authorize=authorize;this.emit=emit;this.measureWire=measureWire;this.timeoutMs=timeoutMs;this.active=null;
  }
  async run(input){
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
-  const executionTimeout=input.timeoutMs??this.timeoutMs;
+  let executionTimeout=input.timeoutMs??this.timeoutMs;
   if(!Number.isSafeInteger(executionTimeout)||executionTimeout<100||executionTimeout>900000)fail('native_timeout_invalid');
   const root=join(this.root,input.runId);privateRoot(root);
   const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json'),captureHoldPath=join(root,'capture-hold.json');
@@ -48,11 +49,15 @@ export class NativePi {
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
   const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
-  let timer;let result;let completionHoldReason=null;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
+  let timer;let result;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
   const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
   try{
+   if(input.resumeFrom&&(!input.fileTools||typeof input.resumeInstruction!=='string'||Buffer.byteLength(input.resumeInstruction)>8000))fail('native_resume_requires_worker');
+   resumed=input.resumeFrom?prepareNativeResume(this.root,input.resumeFrom,root,resumeBinding):null;
+   if(resumed){maxTurns=Math.min(4,12-resumed.consumed.turns);maxTools=Math.min(8,24-resumed.consumed.tools);executionTimeout=Math.min(executionTimeout,2700000-resumed.consumed.duration_ms);if(executionTimeout<100)fail('native_resume_budget_exhausted');}
+   const effectRoot=resumed?.artifactRoot??root;privateRoot(effectRoot);
    const {AuthStorage,ModelRegistry,SessionManager,SettingsManager,DefaultResourceLoader,createAgentSession,defineTool}=await import(join(this.sdkRoot,'dist/index.js'));
    const require=createRequire(join(this.sdkRoot,'package.json'));const {Type}=require('typebox');
    const auth=AuthStorage.inMemory();auth.setRuntimeApiKey('hapa-local','local-no-secret');
@@ -60,18 +65,18 @@ export class NativePi {
    const model=registry.find('hapa-local',input.profile.modelId);
    const settings=SettingsManager.inMemory({compaction:{enabled:false},retry:{enabled:false,maxRetries:0},enableInstallTelemetry:false,enableAnalytics:false,packages:[],extensions:[],skills:[],prompts:[],themes:[]});
    const loader=new DefaultResourceLoader({cwd:root,agentDir:join(root,'agent'),settingsManager:settings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPrompt:input.context.messages[0].content});await loader.reload();
-   const toolGuard=async action=>{await guard(action);if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');if(++active.tools>8)throw Error('native_tool_budget');};
+   const toolGuard=async action=>{await guard(action);if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');if(active.tools>=maxTools)throw Error('native_tool_budget');active.tools++;};
    const customTools=input.fileTools?[
     defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
      await toolGuard('write_result');if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
-     const operation=hash({run:input.runId,call:callId}),path=join(root,expectedFile),receiptPath=join(root,operation+'.json');
+     const operation=hash({run:input.runId,call:callId}),path=join(effectRoot,expectedFile),receiptPath=join(root,operation+'.json');
      if(existsSync(receiptPath)){const receipt=JSON.parse(readFileSync(receiptPath,'utf8'));if(receipt.content_digest!==hash(args.text))throw Error('native_effect_conflict');return {content:[{type:'text',text:canonical(receipt)}],details:receipt};}
      send('tool_intent',{operation_id:operation,tool:'write_result',content_digest:hash(args.text)});
      const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{writeFileSync(fd,args.text);fsyncSync(fd);}finally{closeSync(fd);}
      const receipt={operation_id:operation,artifact:expectedFile,content_digest:hash(artifact(path)),bytes:Buffer.byteLength(args.text)};durable(receiptPath,receipt);send('tool_receipt',receipt);
      return {content:[{type:'text',text:canonical(receipt)}],details:receipt};
     }}),
-    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(root,expectedFile));return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
+    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(effectRoot,expectedFile));return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
    ]:[];
    if(input.fileTools&&input.source){
     const source=input.source;if(typeof source.path!=='string'||!source.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(source.sha256))fail('native_source_binding');identifier(source.id);
@@ -80,7 +85,9 @@ export class NativePi {
      const receipt={source_id:source.id,digest:source.sha256,bytes:Buffer.byteLength(body)};send('source_read',receipt);return {content:[{type:'text',text:body}],details:receipt};
     }}));
    }
-   const {session}=await createAgentSession({cwd:root,agentDir:join(root,'agent'),authStorage:auth,modelRegistry:registry,model,thinkingLevel:'off',scopedModels:[{model,thinkingLevel:'off'}],tools:customTools.map(t=>t.name),customTools,resourceLoader:loader,settingsManager:settings,sessionManager:SessionManager.create(root,join(root,'sessions'))});active.session=session;
+   const manager=resumed?SessionManager.open(resumed.checkpoint,join(root,'sessions'),root):SessionManager.create(root,join(root,'sessions'));
+   if(resumed){assertNoPendingTools(manager.buildSessionContext().messages);send('native_resume',resumed.receipt);}
+   const {session}=await createAgentSession({cwd:root,agentDir:join(root,'agent'),authStorage:auth,modelRegistry:registry,model,thinkingLevel:'off',scopedModels:[{model,thinkingLevel:'off'}],tools:customTools.map(t=>t.name),customTools,resourceLoader:loader,settingsManager:settings,sessionManager:manager});active.session=session;
    const sdkSystem=session.systemPrompt;
    if(!input.fileTools){
     const suffix=sdkSystem.slice(input.context.messages[0].content.length);
@@ -89,7 +96,7 @@ export class NativePi {
    send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
    const nativeStream=session.agent.streamFn;let wireBase=null;
    session.agent.streamFn=(m,c,o)=>nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
-    const requestGeneration=active.generation;
+    const requestGeneration=active.generation;if(active.turns>maxTurns)throw Error('native_turn_budget');
     if(!input.fileTools){
      // Pi represents a user text message as one typed text block. Normalize
      // that losslessly to the exact string measured by the pinned tokenizer.
@@ -116,7 +123,7 @@ export class NativePi {
    }});
    session.subscribe(event=>{
     try{
-     if(event.type==='turn_start'&&++active.turns>4){stop('native_turn_budget');return;}
+     if(event.type==='turn_start'&&++active.turns>maxTurns){stop('native_turn_budget');return;}
      if(['message_end','tool_execution_start','tool_execution_end'].includes(event.type)){
       if(Buffer.byteLength(canonical(event))>65536){stop('native_event_payload_bound');return;}
       send(event.type,event);
@@ -124,23 +131,24 @@ export class NativePi {
     }catch{stop('native_capture_failed');}
    });
    timer=setTimeout(()=>stop('native_timeout'),executionTimeout);
-   await guard('prompt');await session.prompt(input.context.messages[1].content,{expandPromptTemplates:false});
+   await guard('prompt');await session.prompt(resumed?'Resume the preserved task from its native checkpoint. Completed effects must not be repeated. Operator instruction:\n'+input.resumeInstruction:input.context.messages[1].content,{expandPromptTemplates:false});
    const last=session.messages.filter(m=>m.role==='assistant').at(-1);
    const body=last?.content?.filter(c=>c.type==='text').map(c=>c.text).join('')??'';
    const bad=last?.stopReason==='error'||last?.stopReason==='aborted'||last?.stopReason==='length';
    let verification={status:'not_evaluated',reason:'Model response needs independent content evaluation'};
    if(input.fileTools&&typeof input.expectedText==='string'){
-    const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
+    const actual=existsSync(join(effectRoot,expectedFile))?artifact(join(effectRoot,expectedFile)):null;
     verification={status:actual===input.expectedText?'passed':'failed',method:'independent-exact-artifact/v1',actual_digest:actual===null?null:hash(actual),expected_digest:hash(input.expectedText)};
    }else if(input.fileTools){
-    const actual=existsSync(join(root,expectedFile))?artifact(join(root,expectedFile)):null;
+    const actual=existsSync(join(effectRoot,expectedFile))?artifact(join(effectRoot,expectedFile)):null;
     verification={status:actual===null?'missing_artifact':'artifact_readback_verified',method:'host-bounded-artifact-readback/v1',actual_digest:actual===null?null:hash(actual),bytes:actual===null?null:Buffer.byteLength(actual),semantic_acceptance:'not_evaluated'};
    }
    const allowed=await this.authorize(input.runId,'presentation')&&active.requestGeneration===active.generation;
    result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
-    state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,
+    resume_binding:hash(resumeBinding),state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,artifact_root_run_id:resumed?.artifactRun??input.runId,native_resume:resumed?.receipt??null,
+    run_consumption:{attempts:(resumed?.consumed.attempts??0)+1,turns:(resumed?.consumed.turns??0)+Math.min(active.turns,maxTurns),tools:(resumed?.consumed.tools??0)+active.tools,duration_ms:(resumed?.consumed.duration_ms??0)+Date.now()-started},
     reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped?'unverified; SDK transport ended only':'response completed'};
-   if(session.sessionFile){const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
+   if(session.sessionFile){chmodSync(session.sessionFile,0o600);const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
    durable(resultPath,result);
   }catch(error){
    // A completion file may already exist if a post-rename durability operation
@@ -171,6 +179,6 @@ export class NativePi {
   try{await active.session.steer('Operator steering for generation '+generation+':\n'+text);return {generation,status:'queued_in_native_session'};}
   catch(error){this.stop(runId);throw error;}
  }
- readArtifact(runId){identifier(runId);const body=artifact(join(this.root,runId,expectedFile));return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
+ readArtifact(runId){identifier(runId);const result=JSON.parse(readFileSync(join(this.root,runId,'result.json'),'utf8'));const artifactRun=result.artifact_root_run_id??runId;identifier(artifactRun);const body=artifact(join(this.root,artifactRun,expectedFile));return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
 }

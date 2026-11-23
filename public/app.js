@@ -13,6 +13,7 @@ async function refresh(){if(busy)return;busy=true;try{
  const active=redTurn&&!['answered','failed','stopped','held','outcome-unknown'].includes(redTurn.state);$('#red-stop').disabled=!active;$('#red-status').textContent=redTurn?`${redTurn.state} · source capture ${redTurn.canonical_sync?.status??'unknown'}${redTurn.canonical_sync?.pending_events?' ('+redTurn.canonical_sync.pending_events+' pending)':''}${redTurn.native_capture?.status==='held'?' · native capture held':''} · experimental profile`:'Ready for a local conversation when configured.';
  workerTurn=(snapshot.chat_turns??[]).filter(t=>t.kind==='worker').at(-1)??null;
  $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
+ $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
  $('#worker-steer').disabled=workerTurn?.state!=='running';
  $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
@@ -53,3 +54,5 @@ $('#worker-stop').onclick=async()=>{try{if(workerTurn)await api('/v1/harness/cha
 $('#worker-artifact').onclick=async()=>{const b=$('#worker-artifact');b.disabled=true;$('#worker-artifact-body').textContent='Reading verified artifact…';try{const r=await api('/v1/harness/native-artifact',{turn_id:workerTurn.id});$('#worker-artifact-body').textContent=r.body;}catch(e){$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=false;}};
 
 $('#worker-steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/v1/harness/native-steer',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,expected_generation:workerTurn.generation??1,text:$('#worker-guidance').value});$('#worker-guidance').value='';await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=workerTurn?.state!=='running';}};
+
+$('#worker-resume-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/v1/harness/native-resume',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,text:$('#worker-resume-text').value});await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
