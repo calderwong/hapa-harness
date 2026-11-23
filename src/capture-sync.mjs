@@ -1,0 +1,47 @@
+import {hash,fail} from './contract.mjs';
+
+// One explicit sync request admits one event. No timers, recursive capture or
+// silent replay after a lost acknowledgment. Original requests survive restart.
+export class CaptureSync {
+ constructor(journal,owner,{fault=()=>{}}={}){this.j=journal;this.owner=owner;this.fault=fault;this.busy=false;}
+ async step(){
+  if(this.busy)fail('capture_busy',undefined,503);
+  this.busy=true;
+  try{
+   const row=this.j.db.prepare("SELECT o.*,e.body FROM outbox o JOIN events e ON e.id=o.event_id WHERE o.state!='acknowledged' ORDER BY e.seq LIMIT 1").get();
+   if(!row)return {status:'caught_up',pending:0,subscriber_acknowledgment:'not_dispatched'};
+   if(row.state==='held')return {status:'held',event_id:row.event_id,reason:JSON.parse(row.receipt??'{}').error??'manual_reconciliation_required'};
+   let prepared=this.j.get('capture-request',row.event_id);
+   const expected={namespace_id:this.owner.config.namespaceId,recorded_by:this.owner.config.principalId,event_sha256:hash(row.body),operation_id:row.event_id};
+   const acknowledge=receipt=>{
+    if(!receipt||receipt.contract!=='hapa.harness-capture/v1'||receipt.source_commitment!=='committed'||!Number.isSafeInteger(receipt.sequence)||receipt.sequence<1||typeof receipt.digest!=='string'||!/^[a-f0-9]{64}$/.test(receipt.digest)||Object.entries(expected).some(([k,v])=>receipt[k]!==v))fail('capture_receipt_mismatch',undefined,409);
+    this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare("UPDATE outbox SET state='acknowledged',receipt=? WHERE event_id=?").run(JSON.stringify(receipt),row.event_id);});
+    return {status:'committed',event_id:row.event_id,receipt,pending:this.j.pending(),integration:this.owner.config.integration,subscriber_acknowledgment:receipt.subscriber_acknowledgment};
+   };
+   try{
+    // Reconcile before any append, including after a supervisor crash.
+    const found=await this.owner.call('lookup',{operation_id:row.event_id});
+    if(found.status==='committed')return acknowledge(found.receipt);
+    if(found.status!=='not_found')fail('capture_lookup_unresolved',undefined,503);
+    if(!prepared){
+     const state=await this.owner.call('head',{});
+     if(state.namespace_id!==expected.namespace_id||!Number.isSafeInteger(state.head?.sequence)||state.head.sequence<0)fail('capture_head_mismatch');
+     prepared={id:row.event_id,owner_namespace:expected.namespace_id,owner_principal:expected.recorded_by,
+      request:{operation_id:row.event_id,expected_sequence:state.head.sequence,expected_digest:state.head.digest,event_json:row.body,event_sha256:expected.event_sha256}};
+     this.j.transaction(()=>{this.j.capacity({events:0,bytes:Buffer.byteLength(JSON.stringify(prepared))+16384,control:true});this.j.put('capture-request',prepared);});
+    }
+    if(prepared.owner_namespace!==expected.namespace_id||prepared.owner_principal!==expected.recorded_by||prepared.request.event_sha256!==expected.event_sha256)fail('capture_binding_changed',undefined,409);
+    if(row.attempts>=3)fail('capture_attempt_limit',undefined,409);
+    this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare("UPDATE outbox SET state='outcome-unknown',attempts=attempts+1 WHERE event_id=?").run(row.event_id);});
+    this.fault('before_owner_append');
+    const result=await this.owner.call('append',prepared.request);
+    this.fault('after_owner_commit');
+    return acknowledge(result.receipt);
+   }catch(error){
+    const held=['revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
+    this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare('UPDATE outbox SET state=?,receipt=? WHERE event_id=?').run(held?'held':row.attempts||prepared?'outcome-unknown':'pending',JSON.stringify({error:error.code??'capture_interrupted'}),row.event_id);});
+    return {status:held?'held':'pending_reconciliation',event_id:row.event_id,error:error.code??'capture_interrupted',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
+   }
+  }finally{this.busy=false;}
+ }
+}

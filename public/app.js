@@ -11,7 +11,7 @@ async function refresh(){if(busy)return;busy=true;try{
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));
  $('#tasks').replaceChildren();
  for(const task of snapshot.tasks.toReversed()){
-  const el=document.createElement('article');el.className='task';const title=document.createElement('h3');title.textContent=task.objective;const state=document.createElement('span');state.className=`state ${task.state}`;state.textContent=`${task.state} · generation ${task.generation} · sync pending`;el.append(title,state);
+  const el=document.createElement('article');el.className='task';const title=document.createElement('h3');title.textContent=task.objective;const state=document.createElement('span');state.className=`state ${task.state}`;state.textContent=`${task.state} · generation ${task.generation} · sync ${task.canonical_sync.status}`;el.append(title,state);
   const actions=document.createElement('div');actions.className='actions';const done=['succeeded','failed','cancelled','outcome-unknown'].includes(task.state);
   actions.append(button('Status',async()=>{await api('/v1/harness/turns',{request_id:crypto.randomUUID(),mount_id:task.mount_id,conversation_id:task.conversation_id,text:'How is the task going?',kind:'status',task_id:task.id});await refresh();}));
   actions.append(button('Steer',async()=>{steeringTask=task;$('#steer-text').value=task.objective;$('#steer-error').textContent='';$('#steer-dialog').showModal();$('#steer-text').focus();},done));
@@ -30,4 +30,5 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const submit=e.submitter;sub
 $('#steer-dismiss').onclick=()=>$('#steer-dialog').close();
 $('#steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api(`/v1/harness/tasks/${steeringTask.id}/steer`,{request_id:crypto.randomUUID(),expected_generation:steeringTask.generation,text:$('#steer-text').value});$('#steer-dialog').close();await refresh();}catch(error){$('#steer-error').textContent=error.message;}finally{b.disabled=false;}};
 $('#owner-memory').onclick=async()=>{const b=$('#owner-memory');b.disabled=true;$('#owner-result').textContent='Reading the owner…';try{$('#owner-result').textContent=JSON.stringify(await api('/v1/harness/owner-memory',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#owner-result').textContent=e.message;}finally{b.disabled=false;}};
+$('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
 await poll();

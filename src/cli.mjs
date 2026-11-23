@@ -3,12 +3,13 @@ import { resolve, join } from 'node:path';
 const operation=process.argv[2]??'health';
 const root=resolve(process.env.HAPA_HARNESS_STATE??'.runtime');
 try{
- if(process.argv.includes('--help')){console.log('node src/cli.mjs <health|capabilities|snapshot|mount|turn|inspect|steer|stop|events|context|memory|owner-memory> [JSON]\nReads endpoint/token privately from HAPA_HARNESS_STATE (default .runtime).');process.exit(0);}
+ if(process.argv.includes('--help')){console.log('node src/cli.mjs <health|capabilities|snapshot|mount|turn|inspect|steer|stop|events|context|memory|owner-memory|sync|sync-status> [JSON]\nReads endpoint/token privately from HAPA_HARNESS_STATE (default .runtime).');process.exit(0);}
  const input=process.argv[3]?JSON.parse(process.argv[3]):{};
  const routes={'owner-memory':'/v1/harness/owner-memory',health:'/health',capabilities:'/capabilities',snapshot:'/v1/harness/snapshot',mount:'/v1/harness/mounts',turn:'/v1/harness/turns',context:'/v1/harness/context',memory:'/v1/harness/memory',events:`/v1/harness/events?after=${input.after??0}`,inspect:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}`,steer:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}/steer`,stop:`/v1/harness/tasks/${encodeURIComponent(input.task_id)}/stop`};
+ routes.sync='/v1/harness/sync';routes['sync-status']='/v1/harness/sync-status';
  if(!routes[operation])throw new Error('Unknown operation');
  const {url}=JSON.parse(readFileSync(join(root,'endpoint.json'),'utf8'));const token=readFileSync(join(root,'operator.token'),'utf8');
  const method=['health','capabilities','snapshot','inspect','events'].includes(operation)?'GET':'POST';
- const response=await fetch(url+routes[operation],{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(5000)});
+ const response=await fetch(url+routes[operation],{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(operation==='sync'?50000:5000)});
  console.log(JSON.stringify(await response.json(),null,2));if(!response.ok)process.exitCode=1;
 }catch(e){console.error(JSON.stringify({ok:false,error:e.message}));process.exitCode=1;}

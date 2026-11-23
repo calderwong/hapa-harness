@@ -31,7 +31,7 @@ export class Runtime {
  }
  mount(mountId){identifier(mountId);const m=this.j.get('mount',mountId);if(!m)fail('mount_not_found',undefined,404);return m;}
  task(taskId){identifier(taskId);const t=this.j.get('task',taskId);if(!t)fail('task_not_found',undefined,404);return t;}
- inspect(taskId){const t=this.task(taskId);return {...t,runs:this.j.all('run').filter(r=>r.task_id===t.id),effects:this.j.all('effect').filter(e=>e.task_id===t.id),presentations:this.j.all('presentation').filter(p=>p.task_id===t.id),canonical_sync:{status:'pending',owner:'second-brain',pending_events:this.j.pending()}};}
+ inspect(taskId){const t=this.task(taskId);return {...t,runs:this.j.all('run').filter(r=>r.task_id===t.id),effects:this.j.all('effect').filter(e=>e.task_id===t.id),presentations:this.j.all('presentation').filter(p=>p.task_id===t.id),canonical_sync:this.j.syncStatus(taskId)};}
  admit(input){identifier(input.request_id);const digest=hash(input);return this.j.once(input.request_id,digest,()=>{
   const m=this.mount(input.mount_id);text(input.text,'text');const kind=input.kind??'new_task';if(!['new_task','status'].includes(kind))fail('invalid_intent');
   const cid=input.conversation_id??id('conversation');identifier(cid);let c=this.j.get('conversation',cid);if(c&&c.mount_id!==m.id)fail('conversation_mount_conflict',undefined,409);c??={id:cid,mount_id:m.id,generation:0};

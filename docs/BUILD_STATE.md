@@ -4,9 +4,11 @@
 
 User objective: implement the complete v0.2 Hapa Harness release around persistent
 Red, continuing through unblocked work. The first fixture milestone is not the
-full release. Next substantive work is the full Second Brain owner ingestion /
-owned namespace contract and idempotent canonical outbox delivery, using the
-existing owner package; retain the real read adapter and fixture proof.
+full release. Canonical capture append/receipt lookup and Harness reconciliation
+are now implemented and qualified through the actual owner CLI on disposable
+owner-schema databases. Next substantive work is the owned/shared namespace,
+policy and exact-mount contract (hh-009), then scoped live migration/deployment.
+Retain the real read adapter and fixture proof; no live capture grant exists yet.
 
 Actual repository:
 `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`
@@ -123,3 +125,36 @@ sync, model calls, GUI launches or restart timer; no server pause control exists
 in the reviewed launcher. It uses the tool's managed process handle, not an OS
 autostart service. Stop that owned handle with Ctrl-C; do not start duplicates.
 Runtime board state is private and excluded from Git; only config/seed are source.
+
+## Active board-drain goal and capture milestone — 2026-11-23
+
+The user explicitly requested an active goal to drain this board and check back
+when complete. Goal is active; no token/time budget or pause was specified.
+Existing implementation/publication authority persists. Continue independent
+authorized work; never close an unsupported or human-review item to drain counts.
+
+Delivered owner route: `harness_capture.py`, `test_harness_capture.py`,
+`docs/HARNESS_CAPTURE.md` in the existing Second Brain root; owner commit
+`5687c07`. Host-stamped exact-namespace capture, append-only receipts, CAS,
+idempotency, lookup/read, private binding, input/output bounds and read-only
+dry-run are implemented. No owner DB was migrated or live binding broadened.
+
+Delivered Harness path: finite CaptureOwner adapter, durable CaptureSync intent,
+receipt reconciliation, persistent attempts/holds, one-event UI/API/CLI sync and
+task-specific source status. Subscriber acknowledgment remains not_dispatched;
+source success never claims Overwind delivery. Sync receipts do not recursively
+create more capture. Generic secret redaction and production retention remain.
+
+Evidence: 12 focused owner tests pass; 27 Harness tests pass in9.266s, including
+the previous100 fixture crashes and2 new actual SIGKILLs after owner commitment.
+The two new crashes use actual owner CLI code with disposable DBs and reconnect
+to the same operation IDs; exactly2 owner events remain, not duplicated writes.
+Owner syntax, deep health and capabilities pass. Bounded read-only broader smoke
+is6/8: both Overwind candidate steps fail with the pre-existing circular-reference
+error path; CLI fallback intentionally was not spawned. This is a separate
+integration gap, not capture success. `evidence/capture-results.json` records scope.
+
+Previous sections are the initial milestone history; newer capture evidence here
+supersedes their claims of unimplemented outbox transport and23-test coverage.
+Full G0–G4 and M01–M25 still unmeasured/unpassed. Live runtime replacement has not
+yet occurred in this pass; existing supervisor retains its previous build/state.

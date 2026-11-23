@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtempSync,rmSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Journal} from '../src/journal.mjs';
+import {CaptureOwner} from '../src/capture-owner.mjs';
+import {CaptureSync} from '../src/capture-sync.mjs';
+import {Application} from '../src/application.mjs';
+import {Runtime} from '../src/runtime.mjs';
+const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/harness_capture.py';
+const here=fileURLToPath(new URL('.',import.meta.url));
+async function child(executable,args){
+ let proc,timer,killTimer;const output=[];let bytes=0;
+ try{return await new Promise((resolve,reject)=>{
+  proc=spawn(executable,args,{execArgv:[],shell:false,detached:false,env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HAPA_CAPTURE_TEST_CHILD:'1'},stdio:['ignore','pipe','pipe']});
+  const stop=()=>{proc.kill('SIGTERM');killTimer=setTimeout(()=>proc.kill('SIGKILL'),750);};
+  timer=setTimeout(stop,20000);
+  for(const stream of [proc.stdout,proc.stderr])stream.on('data',b=>{bytes+=b.length;if(bytes>65536)stop();else output.push(b);});
+  proc.on('error',reject);proc.on('close',(code,signal)=>resolve({code,signal,output:Buffer.concat(output).toString()}));
+ });}finally{clearTimeout(timer);clearTimeout(killTimer);}
+}
+async function setup(t){
+ const root=mkdtempSync(join(tmpdir(),'hapa-harness-capture-'));
+ const cleanup=[];t.after(async()=>{try{for(const close of cleanup.toReversed())await close();}finally{rmSync(root,{recursive:true,force:true});}});
+ const setup=await child('/usr/bin/python3',['-E','-s','-B',join(here,'capture-owner-fixture.py'),root,ownerScript]);assert.equal(setup.code,0,setup.output);
+ return {root,config:join(root,'service.json'),state:join(root,'state'),cleanup};
+}
+function add(j,id){j.transaction(()=>j.append({id,type:'admitted',payload:{text:'Exact source'},provenance:{owner_namespace:'fixture-namespace-red',acting_avatar:'fixture-avatar-red',task_id:'task-test',producer_model:{value:null,reason:'fixture'}}}));}
+
+test('real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t);let j=new Journal(f.state);add(j,'capture-1');add(j,'capture-2');j.close();
+ for(let i=1;i<=2;i++){
+  const killed=await child(process.execPath,[join(here,'capture-crash-child.mjs'),f.state,f.config]);assert.equal(killed.signal,'SIGKILL',killed.output);
+  j=new Journal(f.state);const owner=new CaptureOwner(f.config);const sync=new CaptureSync(j,owner);
+  try{const result=await sync.step();assert.equal(result.status,'committed');assert.equal(result.receipt.sequence,i);assert.equal(result.subscriber_acknowledgment,'not_dispatched');assert.equal(j.db.prepare('SELECT attempts FROM outbox WHERE event_id=?').get(`capture-${i}`).attempts,1);}finally{await owner.close();j.close();}
+ }
+ j=new Journal(f.state);const owner=new CaptureOwner(f.config);
+ try{assert.equal(j.syncStatus('task-test').status,'committed');assert.equal((await owner.call('head',{})).head.sequence,2);assert.equal((await new CaptureSync(j,owner).step()).status,'caught_up');}finally{await owner.close();j.close();}
+});
+
+test('real owner CLI: outage retains source; revoked grant refuses then original operation resumes',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});add(j,'capture-outage');
+ const sync=new CaptureSync(j,owner);const access=join(f.root,'access.json'),original=readFileSync(access,'utf8'),binding=JSON.parse(original);binding.permissions.append=false;writeFileSync(access,JSON.stringify(binding));
+ assert.equal((await sync.step()).status,'pending_reconciliation');assert.equal(j.pending(),1);assert.equal((await owner.call('head',{})).head.sequence,0);
+ writeFileSync(access,original);assert.equal((await sync.step()).status,'committed');assert.equal(j.pending(),0);
+ const read=await owner.call('read',{operation_id:'capture-outage'});assert.equal(read.receipt.recorded_by,'fixture-host');assert.equal(JSON.parse(read.event_json).id,'capture-outage');
+});
+
+test('real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),j=new Journal(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();j.close();});add(j,'capture-held');
+ const sync=new CaptureSync(j,owner,{fault:point=>{if(point==='before_owner_append')throw Error('simulated interruption');}});await sync.step();
+ const prepared=j.get('capture-request','capture-held');const foreign=JSON.parse(prepared.request.event_json);foreign.id='other';
+ const raw=JSON.stringify(foreign);const {hash}=await import('../src/contract.mjs');await owner.call('append',{...prepared.request,operation_id:'other',event_json:raw,event_sha256:hash(raw)});
+ const resumed=new CaptureSync(j,owner);assert.equal((await resumed.step()).status,'held');assert.equal((await resumed.step()).reason,'revision_conflict');assert.equal((await owner.call('head',{})).head.sequence,1);
+});
+
+test('application exposes pending/committed source state without recursively capturing sync receipts',{skip:!existsSync(ownerScript)},async t=>{
+ const f=await setup(t),rt=new Runtime(f.state),owner=new CaptureOwner(f.config);f.cleanup.push(async()=>{await owner.close();rt.close();});const sync=new CaptureSync(rt.j,owner),app=new Application(rt,null,sync);
+ rt.event('fixture-proof',{});assert.equal((await app.execute('sync-status')).pending_events,1);assert.equal((await app.execute('sync')).status,'committed');assert.equal((await app.execute('sync-status')).status,'committed');assert.equal(rt.j.events().length,1);
+ assert.equal((await app.execute('capabilities')).capture_owner.integration,'disposable-owner');
+});

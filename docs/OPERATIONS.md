@@ -51,3 +51,28 @@ SIGKILL. Await close; no shell, database writes, sync, model or GUI. Credentials
 remain in existing private owner files. Preserve owner errors as unavailable.
 The read-only adapter uses the installed Writer Room access binding without
 impersonating an allowed author. It cannot invoke save/provision/checkpoint-save.
+
+Harness capture path (separate explicit binding): supervisor -> one finite
+Python owner child at a time, max three sequential owner operations for one event
+(lookup/head/append), no timer, retry loop or GUI. The application excludes a
+concurrent character-owner read. Each child has15s transport deadline,750ms
+termination grace, bounded256KiB request/512KiB response/64KiB diagnostics,
+empty execution hooks and explicit PATH/LANG/role environment. CLI sync deadline
+50s includes all three calls plus durable commit/cleanup. An ordinary request
+does one event; source commit and Overwind acknowledgment remain distinct.
+
+Prepared requests and attempts persist before dispatch. At most3 explicit append
+attempts per event; every attempt first reconciles the owner's original receipt.
+CAS conflicts hold for explicit reconciliation, never automatic rebasing.
+Owner receipts do not generate more capture events. Reads/errors do not erase
+pending source. Existing256MiB journal/control boundaries still apply; source
+copy retention and whole-owner reservations remain pending release work.
+
+Integration proof uses the actual owner CLI with disposable owner-schema DBs,
+not the live corpus or a fake owner response. Four serial tests; peak scratch
+32MiB including journal/WAL/DB/config, forecast<20s total. Parent Node -> one
+file-based Node crash child -> one Python owner child: depth2,concurrency1.
+The crash seam occurs only after the Python child has closed; two actual SIGKILLs
+exercise successive commit-before-ack interruptions. Parent awaits every child;
+20s child deadline plus750ms grace, no retry. Temporary roots are cleaned after
+handles close. Existing100 crash proofs retain their separate scope/evidence.

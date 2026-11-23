@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-23",
+  "owner_contract": "hapa.harness-capture/v1",
+  "owner_commit": "5687c07",
+  "owner_test_count": 12,
+  "owner_tests": "passed",
+  "harness_tests": {
+    "passed": 27,
+    "failed": 0,
+    "blocked": 0,
+    "unsupported": 0,
+    "not_run": 0,
+    "duration_ms": 9265.8275
+  },
+  "integration": "actual owner CLI, disposable owner-schema databases",
+  "new_actual_sigkill_cases": 2,
+  "new_crash_case_result": "same2events,originalreceipts,no_duplicate_append",
+  "live_capture_write": false,
+  "live_binding_created": false,
+  "subscriber_delivery": false,
+  "commands": [
+    "/usr/bin/python3 -E -s -B -m unittest test_harness_capture -v",
+    "npm test",
+    "npm run check"
+  ],
+  "owner_source_sha256": "e57b80c813049492dba54d0fcbd1c615d60169f79deb015f857a24d2ad60e689",
+  "owner_gates": {
+    "scope": "Existing owner read-only gates; HTTP only; no fallback child processes; no live capture write",
+    "results": {
+      "health_deep": {
+        "ok": true,
+        "steps": []
+      },
+      "capabilities": {
+        "ok": true,
+        "steps": []
+      },
+      "smoke_dry_run": {
+        "ok": false,
+        "steps": [
+          {
+            "name": "health",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "capabilities",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "docs",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "desktop_shell",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "stats",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "retrieval",
+            "ok": true,
+            "error": null
+          },
+          {
+            "name": "overwind_lineage_candidates",
+            "ok": false,
+            "error": "Circular reference detected"
+          },
+          {
+            "name": "overwind_content_candidates",
+            "ok": false,
+            "error": "Circular reference detected"
+          }
+        ]
+      }
+    }
+  },
+  "remaining": [
+    "owned/shared namespace and scoped live binding/migration",
+    "Overwind subscriber delivery and candidate read errors",
+    "independent backup/restore",
+    "full release acceptance"
+  ]
+}

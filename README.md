@@ -88,3 +88,24 @@ for this assignment. Integrated: installed Second Brain `character_memory.py`
 Upstream: Node.js standard library/SQLite; Hapa design tokens and UI conventions.
 Source requirements remain unchanged in `/Users/calderwong/Desktop/hapa-harness`.
 No model weights, proprietary worker binaries, or private memory corpus are bundled.
+
+## Canonical capture adapter
+
+The separately installed Second Brain owner now provides `harness_capture.py`
+(`hapa.harness-capture/v1`). Harness can commit one pending source event per
+explicit UI “Sync next event”, API `POST /v1/harness/sync {}`, or CLI
+`node src/cli.mjs sync` call. `sync-status` reports source commitment separately
+from Overwind acknowledgment. No live capture binding is enabled by default.
+
+Set `HAPA_HARNESS_CAPTURE_CONFIG` to a private mode0600 same-user JSON file with
+absolute `python`, `script`, `accessFile`, `db` paths, exact `namespaceId` and
+`principalId`, and `integration` (`live-owner` or `disposable-owner`). The owner
+access file must separately grant that exact namespace; the existing character
+read binding cannot authorize capture. See the owner's `docs/HARNESS_CAPTURE.md`.
+Never point a fixture-identity stream at Red's real namespace.
+
+The actual owner CLI passed disposable-database qualification, including two
+SIGKILLs after source commit but before acknowledgment. Native worker, real
+namespace migration/shared policy and live deployment remain separate work.
+Integration tests use `HAPA_CAPTURE_OWNER_SCRIPT` when the owner is installed
+elsewhere; absent owner source is reported as skipped, not a passing integration.
