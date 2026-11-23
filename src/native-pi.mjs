@@ -21,12 +21,17 @@ export class NativePi {
  async run(input){
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
   const root=join(this.root,input.runId);privateRoot(root);
-  const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json');
+  const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json'),captureHoldPath=join(root,'capture-hold.json');
+  const withCaptureHold=value=>{
+   if(!existsSync(captureHoldPath))return value;
+   const hold=JSON.parse(readFileSync(captureHoldPath,'utf8'));if(hold.result_digest!==hash(value))fail('native_capture_hold_mismatch');
+   return {...value,worker_state:value.state,state:'held',reason:hold.reason,capture:hold};
+  };
   const intent={run_id:input.runId,input_digest:hash(input),profile:input.profile,context_digest:input.context.messages_digest,worker:`pi:${PI_VERSION}`};
   if(!await this.authorize(input.runId,'inspect'))fail('native_authority_revoked',undefined,403);
   if(existsSync(intentPath)){
    const old=JSON.parse(readFileSync(intentPath,'utf8'));if(old.input_digest!==intent.input_digest)fail('native_run_conflict',undefined,409);
-   if(existsSync(resultPath))return JSON.parse(readFileSync(resultPath,'utf8'));
+   if(existsSync(resultPath))return withCaptureHold(JSON.parse(readFileSync(resultPath,'utf8')));
    fail('native_outcome_unknown','Existing intent has no durable completion. Inspect its native checkpoint before explicit recovery.',409);
   }
   if(JSON.parse(readFileSync(join(this.sdkRoot,'package.json'),'utf8')).version!==PI_VERSION)fail('native_sdk_changed');
@@ -40,7 +45,7 @@ export class NativePi {
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
   const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0};this.active=active;
-  let timer;let result;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
+  let timer;let result;let completionHoldReason=null;const started=Date.now();const adapterDigest=hash(readFileSync(new URL(import.meta.url),'utf8'));
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
   const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
@@ -112,11 +117,26 @@ export class NativePi {
     state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,
     reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started};
    if(session.sessionFile){const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
-   durable(resultPath,result);send('native_result',result);return result;
+   durable(resultPath,result);
   }catch(error){
-   result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?error.message.slice(0,300):'unknown',duration_ms:Date.now()-started};
-   durable(resultPath,result);send('native_result',result);return result;
-  }finally{clearTimeout(timer);await active.session?.abort();active.session?.dispose();this.active=null;}
+   // A completion file may already exist if a post-rename durability operation
+   // failed. Never replace its body/verification with a generic failure record.
+   if(existsSync(resultPath)){result=JSON.parse(readFileSync(resultPath,'utf8'));completionHoldReason='completion_durability_unknown';}
+   else{result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?error.message.slice(0,300):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
+  }finally{
+   clearTimeout(timer);
+   try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
+   try{active.session?.dispose();}catch{completionHoldReason='native_cleanup_failed';}
+   this.active=null;
+  }
+  try{if(completionHoldReason)throw Error(completionHoldReason);send('native_result',result);}catch{
+   // Terminal capture can fail after the native work and checkpoint succeeded.
+   // Keep that accepted evidence immutable and hold presentation/replay through
+   // a separate receipt; do not repeat the model or terminal emission.
+   durable(captureHoldPath,{status:'held',reason:completionHoldReason??'terminal_event_capture_failed',result_digest:hash(result)});
+   return withCaptureHold(result);
+  }
+  return result;
  }
  stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}

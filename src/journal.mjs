@@ -20,8 +20,11 @@ export class Journal {
  all(kind) {return this.db.prepare('SELECT body FROM objects WHERE kind=? ORDER BY rowid').all(kind).map(r=>JSON.parse(r.body));}
  transaction(fn) {this.db.exec('BEGIN IMMEDIATE');try {const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
  pending(){return this.db.prepare("SELECT count(*) n FROM outbox WHERE state!='acknowledged'").get().n;}
- syncStatus(taskId=null){
-  const rows=this.db.prepare('SELECT o.state,count(*) n FROM outbox o JOIN events e ON e.id=o.event_id '+(taskId?"WHERE json_extract(e.body,'$.provenance.task_id')=? ":'')+'GROUP BY o.state').all(...(taskId?[taskId]:[]));
+ syncStatus(taskId=null,turnId=null){
+  const filters=[],params=[];
+  if(taskId){filters.push("json_extract(e.body,'$.provenance.task_id')=?");params.push(taskId);}
+  if(turnId){filters.push("json_extract(e.body,'$.provenance.turn_id')=?");params.push(turnId);}
+  const rows=this.db.prepare('SELECT o.state,count(*) n FROM outbox o JOIN events e ON e.id=o.event_id '+(filters.length?'WHERE '+filters.join(' AND ')+' ':'')+'GROUP BY o.state').all(...params);
   const counts=Object.fromEntries(rows.map(r=>[r.state,r.n]));const total=rows.reduce((n,r)=>n+r.n,0),pending=total-(counts.acknowledged??0);
   return {status:counts.held?'held':pending?'pending':total?'committed':'no_events',owner:'second-brain',pending_events:pending,counts,subscriber_acknowledgment:'not_dispatched'};
  }

@@ -10,7 +10,7 @@ async function refresh(){if(busy)return;busy=true;try{
  const chatTurns=(snapshot.chat_turns??[]).filter(t=>t.conversation_id===redConversation?.id);redTurn=chatTurns.at(-1)??redTurn;
  const signature=JSON.stringify(chatTurns);
  if(signature!==redSignature){$('#red-messages').replaceChildren();for(const turn of chatTurns){const item=document.createElement('div');item.className='message';const label=document.createElement('small');label.textContent=`You · ${turn.profile_id}`;const question=document.createElement('p');question.textContent=turn.input;const answer=document.createElement('p');answer.textContent=turn.response??`${turn.state}${turn.reason?' · '+turn.reason:''}`;item.append(label,question,answer);$('#red-messages').append(item);}redSignature=signature;}
- const active=redTurn&&!['answered','failed','stopped','held','outcome-unknown'].includes(redTurn.state);$('#red-stop').disabled=!active;$('#red-status').textContent=redTurn?`${redTurn.state} · source capture pending/inspect Sync status · experimental profile`:'Ready for a local conversation when configured.';
+ const active=redTurn&&!['answered','failed','stopped','held','outcome-unknown'].includes(redTurn.state);$('#red-stop').disabled=!active;$('#red-status').textContent=redTurn?`${redTurn.state} · source capture ${redTurn.canonical_sync?.status??'unknown'}${redTurn.canonical_sync?.pending_events?' ('+redTurn.canonical_sync.pending_events+' pending)':''}${redTurn.native_capture?.status==='held'?' · native capture held':''} · experimental profile`:'Ready for a local conversation when configured.';
  const taskSignature=JSON.stringify(snapshot.tasks);
  if(taskSignature!==renderedTasks){
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));

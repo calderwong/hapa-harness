@@ -467,3 +467,23 @@ worker tools, production benchmarks, optimizer, authoritative Versus,
 redaction/reservations/independent restore, packaging/registration and release
 acceptance. Do not rerun already-passing fixture or model checks without a changed
 requirement, source, dependency or uncovered gate.
+
+## Native completion capture and Sync correction — 2026-11-23
+
+The saved native result is no longer overwritten when terminal event capture
+fails. Original body, verification, usage and checkpoint remain immutable; a
+separate digest-bound hold receipt fences presentation/replay without repeating
+model execution or terminal emission. Cleanup exceptions and uncertain completion
+durability also produce holds. Cooperative SDK abort hang qualification remains
+open; this fix does not claim a process-level hard-kill boundary.
+
+Snapshot now includes turn-scoped canonical capture counts and the UI displays
+actual committed/pending/held status, independent of unrelated fixture outbox
+entries. Future native events retain their real run ID. Historical events are
+not rewritten to manufacture missing lineage.
+
+Seven affected native/controller/Journal checks passed in804ms, including actual
+installed SDK tool/Stop/replay behavior, injected terminal-capture and cleanup
+failures, conversation restart history and scoped Sync counts. The intermediate
+sandbox loopback EPERM run is retained separately; the scoped allowed rerun
+passed. No unchanged broad acceptance suite or model benchmark was rerun.

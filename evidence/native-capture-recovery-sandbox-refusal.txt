@@ -1,0 +1,85 @@
+(node:30636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (5.226709ms)
+(node:30637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ turn capture status separates committed replies from unrelated held or pending events (5.595333ms)
+✖ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (5.468208ms)
+✖ native stop aborts same SDK request, retains durable stopped result and does not retry (2.630333ms)
+✖ terminal capture failure preserves original native completion and holds replay without redispatch (0.808334ms)
+✖ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (0.401125ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.34
+
+✖ failing tests:
+
+test at test/conversation.test.mjs:5:1
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (5.226709ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:18:1
+✖ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (5.468208ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:28:1
+✖ native stop aborts same SDK request, retains durable stopped result and does not retry (2.630333ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:35:1
+✖ terminal capture failure preserves original native completion and holds replay without redispatch (0.808334ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:45:1
+✖ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (0.401125ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }

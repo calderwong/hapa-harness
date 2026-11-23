@@ -72,6 +72,7 @@ export class Conversation {
    this.rt.j.capacity({control:true});
    turn.state=turn.stop_requested?'stopped':result.state==='worker-finished'&&result.body?'answered':result.state==='worker-finished'?'failed':result.state;
    turn.reason=result.reason??null;turn.native_session_id=result.native_session_id??null;turn.native_checkpoint=result.native_checkpoint??null;turn.finished_at=Date.now();turn.usage=result.usage??null;turn.verification=result.verification??null;
+   turn.native_capture=result.capture??null;
    if(turn.state==='answered')turn.response=result.body;
    this.rt.j.put('chat-turn',turn);
    this.event(turn,turn.state==='answered'?'conversation_answered':'conversation_settled',{turn_id:turn.id,conversation_id:turn.conversation_id,state:turn.state,body:turn.response??null,reason:turn.reason,content_acceptance:'not independently evaluated',canonical_sync:'pending'},{profile:turn.profile_id,profile_digest:this.active?.context?.profile_digest??null,session_id:turn.native_session_id,author_kind:turn.state==='answered'?'model':'host'});

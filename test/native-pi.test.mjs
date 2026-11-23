@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';
-import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,readdirSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
+import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,readdirSync,mkdirSync,symlinkSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {NativePi,PI_ROOT} from '../src/native-pi.mjs';import {hash} from '../src/contract.mjs';
 const available=existsSync(PI_ROOT+'/package.json');
 async function fixture(t,behavior){
@@ -32,6 +32,16 @@ test('native stop aborts same SDK request, retains durable stopped result and do
  const start=Date.now();assert.equal(w.stop(f.input.runId),true);
  const result=await work;assert.equal(result.state,'stopped');assert(Date.now()-start<2500);assert.equal(f.calls,1);assert.equal(w.active,null);
 });
+test('terminal capture failure preserves original native completion and holds replay without redispatch',{skip:!available},async t=>{
+ const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'Saved native answer.'});event({},'stop');finish();});
+ let terminalAttempts=0;const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type)=>{if(type==='native_result'){terminalAttempts++;throw Error('capture unavailable');}}});t.after(()=>w.close());
+ const input={...f.input,fileTools:false};const result=await w.run(input);
+ assert.equal(result.state,'held');assert.equal(result.worker_state,'worker-finished');assert.equal(result.body,'Saved native answer.');
+ const durable=JSON.parse(readFileSync(join(f.root,input.runId,'result.json'),'utf8'));
+ assert.equal(durable.state,'worker-finished');assert.equal(durable.body,result.body);assert.deepEqual(durable.verification,result.verification);
+ assert.equal(result.capture.result_digest,hash(durable));assert(existsSync(durable.native_checkpoint));
+ assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);assert.equal(terminalAttempts,1);
+});
 test('grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches',{skip:!available},async t=>{
  let allowed=true;const f=await fixture(t,({event,finish})=>{tool(event,'write_result',{text:'qualified\n'},'call-write');finish();});
  const w=new NativePi(f.root,{authorize:async()=>allowed,emit:(_r,type)=>{if(type==='tool_receipt')allowed=false;}});t.after(()=>w.close());
@@ -39,4 +49,14 @@ test('grant revocation after native write prevents further reads and presentatio
  await assert.rejects(w.run(f.input),{code:'native_authority_revoked'});
  allowed=true;const next={...f.input,runId:'ambiguous'};const dir=join(f.root,'ambiguous');(await import('node:fs')).mkdirSync(dir,{mode:0o700});writeFileSync(join(dir,'intent.json'),JSON.stringify({input_digest:hash(next)}),{mode:0o600});
  await assert.rejects(w.run(next),{code:'native_outcome_unknown'});assert.equal(f.calls,1);
+});
+test('SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch',{skip:!available},async t=>{
+ const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'Completed before cleanup fault.'});event({},'stop');finish();});
+ const sdk=join(f.root,'fault-sdk');mkdirSync(join(sdk,'dist'),{recursive:true});symlinkSync(join(PI_ROOT,'node_modules'),join(sdk,'node_modules'));
+ writeFileSync(join(sdk,'package.json'),JSON.stringify({type:'module',version:'0.80.2'}));
+ writeFileSync(join(sdk,'dist/index.js'),`export * from '${PI_ROOT}/dist/index.js';import {createAgentSession as create} from '${PI_ROOT}/dist/index.js';export async function createAgentSession(o){const r=await create(o);const dispose=r.session.dispose.bind(r.session);r.session.dispose=()=>{dispose();throw Error('fixture cleanup fault');};return r;}`);
+ const w=new NativePi(join(f.root,'worker'),{sdkRoot:sdk,authorize:async()=>true,emit:()=>{}});t.after(()=>w.close());
+ const input={...f.input,fileTools:false};const result=await w.run(input);
+ assert.equal(result.state,'held');assert.equal(result.reason,'native_cleanup_failed');assert.equal(result.body,'Completed before cleanup fault.');assert.equal(w.active,null);
+ assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);
 });

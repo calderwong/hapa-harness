@@ -1,0 +1,19 @@
+(node:30853) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (574.28925ms)
+(node:30854) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ turn capture status separates committed replies from unrelated held or pending events (5.477333ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (531.610791ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (48.966833ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (49.319958ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (54.644791ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (57.694375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.381708
