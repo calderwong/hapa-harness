@@ -16,7 +16,8 @@ Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
 Board owner: `/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban`.
 Append board events through its owner; do not rewrite history or close unproved
 outcomes. No subagents are active. A pending user question asks for the existing
-Hapa Versus rules-engine checkout/service; no answer has arrived.
+Hapa Versus rules-engine checkout/service; no answer has arrived. A second pending
+question asks for an existing permitted Avatar namespace/read grant beyond Red.
 
 This file is the current working handoff. Earlier implementation history and
 superseded observations remain in Git at
@@ -27,22 +28,31 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Compose the actual optimizer host using the bounded local reviewer and an
-   immutable independent evaluator/dataset frozen before any release experiment.
-   The Mini probe is syntax/transport evidence only; no release corpus exists yet.
-   Complete model/resource accounting and fresh linked second cohort remain.
+1. Remove the measured~2s owner/context preparation bottleneck before full F01
+   or freezing release performance experiments. Inspect/reuse the current exact
+   tokenizer compiler; design one bounded persistent worker/cache with explicit
+   source pins, lifecycle/Stop and no child-per-request startup. No performance
+   claim follows from the two retained reviewer probes.
+2. Compose the actual optimizer host from the built NativeOptimizerReviewer and
+   FrozenOptimizerEvaluator, with a substantive immutable corpus frozen before
+   the release experiment. The Mini probe is syntax/transport evidence only;
+   generated unit-test cases are not the release workload. Forecast complete
+   native-I/O capture within the existing128MiB job/256MiB shared caps before
+   admitting the full selected cohort. Complete model/resource accounting and
+   the fresh linked second cohort remain.
    The independent stage engine is deployed; its default production host is absent.
    Do not mistake synthetic stage receipts or a second summary for T31.
-2. Continue real profile/benchmark, native hard-kill, ownership/restore and
+3. Continue real profile/benchmark, native hard-kill, ownership/restore and
    complete registration outcomes below. Publish coherent changes privately.
    Only mark the goal complete after actual board/release outcomes are fulfilled.
 
-Runtime milestone:c085f36 deployed on61237, PID66591/session26451. All12prior turns,
+Runtime milestone:29d2ac2 deployed on61237, PID74544/session23768. All14prior turns,
 5fixture tasks and exact resumed artifact preserved. Existing browser reloaded;
 optimizer UI and CLI both show no qualified host and disabled automatic reviews.
-Private push through8d94ec7 confirmed. The14complete
-procedure/current-handoff pack measured49079prepared tokens within49152budget
-(49092total input), no inference.
+Private push through9649cdc confirmed;29d2ac2 publication pending. At the priorcd7c3bc milestone,14complete
+procedures measured49079prepared tokens within49152budget (49092total input),
+no inference. Later handoff/source edits are re-pinned; that prior count is not
+a fresh measurement of the current pack.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
@@ -64,7 +74,7 @@ commitabf19e7 and Wiki commit1abf5cb preserve unrelated edits; neither was pushe
 Front-door syntax, CLI smoke and desktop feature-spine smoke passed. No GUI or
 services were launched by those bounded checks. The owner routes
 have no service start, model call, grant or broad import side effects. Combined
-source metadata<48KiB; registration/catalog growth forecast<2MiB inside existing
+source metadata<64KiB; registration/catalog growth forecast<2MiB inside existing
 owner2GiB WAL/control allowances. One finite Python CLI per operation, no children,
 3s lock/15s query deadline, no automatic retry; source/operation IDs stay stable.
 
@@ -162,6 +172,25 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   safe evidence is`local-reviewer-{mini-,}probe.json`. Source delta22events/
   159848bytes committed once9.288s; canonical exact readback is in
   `reviewer-source-commitment.json`. No Overwind or independent-backup claim.
+- FrozenOptimizerEvaluator is source-built; production model-task callback and
+  release corpus remain absent. Private1MiB hash-pinned corpus, disjoint task
+  families/holdouts, expected JSON and protected-record oracle hidden from model,
+  paired callback cost accounting and durable completed-lane reuse implemented.
+  Unknown native calls hold across repeated recovery. M22 corrected to median
+  cost reduction with2000-resample paired whole-family bootstrap; live hosts
+  require≥5independent families/split and unique frozen canary cases. Single
+  slower samples are assessed by aggregate median evidence; invariant failures
+  still fence immediately. This is not F06 or a measured improvement.
+ 79tests passed29.763s after all changes; initial evaluator test fixture shared
+  mutation was corrected, with failed output preserved separately.
+  Assigned README had exceeded16KiB; concise16102byte overview and pre-admission
+  exact source/hash/size validation repair it. New requests refuse invalid source
+  before model dispatch; identical retry preserves its original receipt.
+  Deployment preserved14turns/5fixture tasks/exact artifact; old idle supervisor
+  exit143 was observed, not described as graceful completion.
+  `reviewer-probe-spans.json` reuses captured timings: Nano owner+compiler2010ms,
+  native/finalization4904ms; Mini2053ms and6584ms. These192/168output-token probes
+  are not F01. Compiler startup remains a concrete next performance obligation.
 - Source packaging includes provenance, Hapa/upstream links and5exact notices,
   16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
   Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
@@ -170,8 +199,8 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
 ## Remaining release outcomes and honest blockers
 
-Board:9done,6in_progress,1backlog,2blocked. Done001–008,018. Active009,011,012,
-013,015,016. Backlog017. Blocked010Bionic and014Versus. Historical descriptions
+Board:9done,5in_progress,1backlog,3blocked. Done001–008,018. Active011,012,
+013,015,016. Backlog017. Blocked009shared namespace,010Bionic and014Versus. Historical descriptions
 may predate later comments; current evidence above supersedes stale claims.
 
 - hh009: real owned/shared journey needs a second permitted live namespace.
@@ -200,7 +229,7 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/
   rollback packaging and linked owner/recovery acceptance remain unfinished.
-- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current72
+- hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current79
   passing tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 

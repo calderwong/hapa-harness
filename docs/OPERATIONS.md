@@ -370,3 +370,10 @@ quality failures fence immediately; independently significant median cost
 regression rolls back, while insufficient improvement holds unpromoted.
 This fixes an acceptance-calculation mismatch; it is not evidence of an actual
 improvement. Overall optimizer/cache/first-use amortization remains a separate gate.
+
+Assigned native source admission now checks the exact configured digest and
+16KiB file bound before creating a new turn or dispatching a model. An identical
+request retry still returns its original receipt. This fixed an actual latent
+failure when the README exceeded the source limit; the concise overview is now
+16102bytes. The file tool rechecks source identity again when reading. Procedure
+mount bounds and native assigned-source bounds are separate contracts.
