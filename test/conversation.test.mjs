@@ -9,14 +9,14 @@ test('durable real-identity conversation preserves history across restart, attri
   res.writeHead(200,{'Content-Type':'text/event-stream'});for(const [delta,finish_reason] of [[{role:'assistant',content:'Synthetic response '+calls},null],[{},'stop']])res.write('data: '+JSON.stringify({id:'fixture',object:'chat.completion.chunk',created:1,model:'fixture',choices:[{index:0,delta,finish_reason}]})+'\n\n');res.end('data: [DONE]\n\n');
  });await new Promise(r=>server.listen(0,'127.0.0.1',r));
  t.after(async()=>{await conversation?.close();rt?.close();server.closeAllConnections();await new Promise(r=>server.close(r));rmSync(root,{recursive:true,force:true});});
- const config=join(root,'native-config.json');writeFileSync(config,JSON.stringify({profiles:{'raon-nano':{id:'raon-nano',modelId:'KRAFTON/Raon-1-nano-mlx',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:16384,maxTokens:128}}}),{mode:0o600});
+ const config=join(root,'native-config.json');writeFileSync(config,JSON.stringify({routing:{default_profile:'raon-nano'},profiles:{'raon-nano':{id:'raon-nano',modelId:'KRAFTON/Raon-1-nano-mlx',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:16384,maxTokens:128}}}),{mode:0o600});
  const owned={namespace:{owner_avatar_id:'red-test',namespace_id:'avatar:red-test'},access_policy:{digest:'policy1'},source_watermark:{sequence:1,digest:'a'},owner_revision:{sequence:1,digest:'a'}};
  const owner={config:{avatarId:'red-test'},context:async()=>owned,page:async()=>owned};
  const compiler={compile:async args=>{builds.push(args);const messages=[{role:'system',content:'Synthetic source context. '+JSON.stringify(args.history)},{role:'user',content:args.request}];return {messages,messages_digest:hash(messages),input_tokens:200,profile_id:'raon-nano',profile_digest:'test-profile',policy_digest:'policy1',source_watermark:owned.source_watermark,owner_revision:owned.owner_revision};}};
  rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'mount-real-test',avatar_id:'red-test',namespace_id:'avatar:red-test',actor_instance:'test-actor',policy_revision:'policy1',fixture:false});
  conversation=new Conversation(rt,owner,compiler,config);
- const input={request_id:'chat-1',mount_id:'mount-real-test',profile_id:'raon-nano',text:'Remember the unresolved promise.',correction:'Do not say it is complete.'};
- const first=conversation.admit(input);assert.equal(calls,0);assert.deepEqual(conversation.admit(input),first);
+ const input={request_id:'chat-1',mount_id:'mount-real-test',profile_id:'auto',text:'Remember the unresolved promise.',correction:'Do not say it is complete.'};
+ const first=conversation.admit(input);assert.equal(calls,0);assert.equal(first.route.mode,'automatic');assert.equal(first.route.profile_id,'raon-nano');conversation.config.routing.default_profile='temporarily-unavailable';assert.deepEqual(conversation.admit(input),first);conversation.config.routing.default_profile='raon-nano';
  await conversation.pump();const done=conversation.inspect(first.turn_id);assert.equal(done.state,'answered',JSON.stringify(done));assert.equal(done.response,'Synthetic response 1');assert.equal(calls,1);
  const compiled=restoreInput(rt.j.events().find(e=>e.type==='conversation_context_compiled').payload,rt.j.events().filter(e=>e.type==='conversation_context_compiled_chunk').map(e=>e.payload));
  const wire=rt.j.events().find(e=>e.type==='pi_model_request').payload;

@@ -1,6 +1,7 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
 import {NativePi} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
 
@@ -9,7 +10,8 @@ export class Conversation {
   this.rt=runtime;this.owner=avatarOwner;this.compiler=modelContext;this.active=null;this.closed=false;
   const fd=openSync(configPath,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
   try{const st=fstatSync(fd);if(!st.isFile()||st.size>8192||(st.mode&0o077)||st.uid!==process.getuid())fail('private_native_config_required');this.config=JSON.parse(readFileSync(fd,'utf8'));}finally{closeSync(fd);}
-  exact(this.config,['profiles','worker']);
+  exact(this.config,['profiles','worker','routing']);
+  if(this.config.routing){exact(this.config.routing,['default_profile','retrieval_profile','deep_profile']);for(const profile of Object.values(this.config.routing))if(!this.config.profiles[profile])fail('route_profile_unavailable');}
   const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
   for(const [pid,p] of Object.entries(this.config.profiles)){
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
@@ -30,11 +32,11 @@ export class Conversation {
  }
  admit(input,kind='chat'){
   assertSecretFree(input);
-  exact(input,['request_id','mount_id','conversation_id','profile_id','text','correction','shared_namespace_ids']);identifier(input.request_id);text(input.text,'text',8000);if(input.correction!==undefined)text(input.correction,'correction',8000);
+  exact(input,['request_id','mount_id','conversation_id','profile_id','text','correction','shared_namespace_ids','intent']);identifier(input.request_id);text(input.text,'text',8000);if(input.correction!==undefined)text(input.correction,'correction',8000);
   if(input.shared_namespace_ids!==undefined&&(!Array.isArray(input.shared_namespace_ids)||input.shared_namespace_ids.length>2||new Set(input.shared_namespace_ids).size!==input.shared_namespace_ids.length))fail('shared_namespace_selection_invalid');input.shared_namespace_ids?.forEach(identifier);
-  if(kind==='worker'){if(!this.config.worker)fail('native_worker_unavailable',undefined,503);if(input.conversation_id)fail('worker_conversation_not_supported');input={...input,profile_id:this.config.worker.profile_id};}
+  if(kind==='worker'){if(!this.config.worker)fail('native_worker_unavailable',undefined,503);if(input.conversation_id)fail('worker_conversation_not_supported');}
   return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:kind,...input}),()=>{
-   if(!this.config.profiles[input.profile_id])fail('native_profile_unavailable',undefined,503);
+   const route=routeTurn({input,kind,config:this.config});
    const mount=this.rt.mount(input.mount_id);if(mount.fixture||mount.avatar_id!==this.owner.config.avatarId)fail('real_owner_mount_required');
    const cid=input.conversation_id??id('red-conversation');identifier(cid);let conversation=this.rt.j.get('red-conversation',cid);
    if(conversation&&conversation.mount_id!==mount.id)fail('conversation_mount_conflict',undefined,409);
@@ -42,9 +44,9 @@ export class Conversation {
    if(this.rt.j.all('chat-turn').filter(t=>!settled.has(t.state)).length>=8)fail('conversation_queue_full',undefined,503);
    this.rt.j.capacity({events:100,bytes:2097152});
    conversation??={id:cid,kind,mount_id:mount.id,avatar_id:mount.avatar_id,created_at:Date.now()};if((conversation.kind??'chat')!==kind)fail('conversation_kind_conflict');this.rt.j.put('red-conversation',conversation);
-   const turn={id:id('chat-turn'),run_id:id('pi-run'),kind,generation:1,conversation_id:cid,mount_id:mount.id,profile_id:input.profile_id,input:input.text,...(input.shared_namespace_ids?.length?{shared_namespace_ids:input.shared_namespace_ids}:{}),correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
-   this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,durable:true,canonical_sync:'pending'});
-   return {turn_id:turn.id,conversation_id:cid,state:'queued',admission_sequence:seq,canonical_sync:'pending',fixture:false,qualification:'experimental; not F01 or human accepted'};
+   const turn={id:id('chat-turn'),run_id:id('pi-run'),kind,generation:1,conversation_id:cid,mount_id:mount.id,profile_id:route.profile_id,route,input:input.text,...(input.shared_namespace_ids?.length?{shared_namespace_ids:input.shared_namespace_ids}:{}),correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
+   this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,route,durable:true,canonical_sync:'pending'});
+   return {turn_id:turn.id,conversation_id:cid,state:'queued',route,admission_sequence:seq,canonical_sync:'pending',fixture:false,qualification:'experimental; not F01 or human accepted'};
   }));
  }
  stop(input){exact(input,['turn_id','request_id']);identifier(input.request_id);return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'chat-stop',...input}),()=>{

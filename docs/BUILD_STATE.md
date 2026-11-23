@@ -772,3 +772,17 @@ remainseparatelyinstalled. README linksHapa publication andupstreambeforeclaims.
 Fullpackaging/fleetregistration/ownerindexing cardremainsopen. Next implement
 adaptive conversation routing and measuredprofile/optimizer paths; keep gameowner,
 realcrossAvatar namespace andindependentrestore gaps explicit. Goal remainsactive.
+
+## Direct routing implementation — 2026-11-23
+
+Source-built direct routing freezes policy/intent/profile/reason in durable
+admission and exposes the receipt inUI/API/CLI. Explicit manual profile and
+nativefiletask routes staydirect. Auto conversation/retrieval/deep reasoning use
+only configured localbindings; missingselectedroute refuses, nofallback or
+preliminarymodelchain. Automaticfastfinal eligibility staysfalse until independent
+calibration/F01; defaultMini avoids pretending Nano is calibrated. One native
+session uses the existing lease/tool/storage limits and fresh source fences.
+No new childprocess, recursive modelrouter, backgroundpoller or permission added.
+Targeted4tests passed669.9ms; full54-test suite passed24.347s. Next deploy with existing
+Mini/Qwenbindings, qualify bounded live conversation continuity and keep full
+F01/F02/F03/F05, three-profile persona rubric and optimizer gates open.

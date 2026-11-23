@@ -234,3 +234,23 @@ corrections remain mandatory; oversized required context refuses. Participant
 model context remains unqualified, so this does not enable game knowledge access.
 The current live binding exposes only Red's namespace; cross-Avatar qualification
 uses a disposable real-owner fixture until another real namespace is available.
+
+## Direct local routing
+
+**Automatic local route** selects the configured local conversation profile, or
+routes an explicit deeper-reasoning request directly to its configured profile.
+Known retrieval intent goes directly to the retrieval profile with owner context.
+There is no preliminary router-model call or mandatory three-model chain. The
+route receipt records the exact decision, policy digest and selected profile;
+retries preserve the admitted decision. Manual profile choice remains available.
+
+Host native config may add `routing` with `default_profile`, `retrieval_profile`
+and `deep_profile` IDs already present in its `profiles`. Chat accepts `profile_id`
+`auto` (or omission) and optional `intent` (`conversation`, `retrieval`, or
+`deep_reasoning`). File tasks still use the explicit native-task operation and
+its existing tools. Missing routes refuse without substituting a provider.
+
+Automatic fast finals remain disabled pending independent calibration and F01.
+The current conservative route uses Mini; deeper reasoning uses the configured
+Qwen worker profile without file tools in chat. Answers remain experimental.
+Routing adds no permissions, remote export, live-state tools, or quality claims.
