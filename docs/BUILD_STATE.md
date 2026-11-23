@@ -5,9 +5,14 @@
 Active user goal: drain the complete v0.2 Overwatch board and check back when
 complete. Capture/outbox cards are done. Red's complete normalized Builder mind
 has now migrated into its exact Second Brain namespace, and live mount/capture
-are deployed and verified. hh-009 remains active for the full token/skill mount
-and Builder write-through; hh-011 local profile qualification is the next
-execution dependency. Bionic remains unsupported at its installed version;
+are deployed and verified. Builder write-through is now deployed: exact Red API,
+CLI and UI show canonical owner head1086, with semantic contents preserved.
+Exact tokenizer envelopes and persistent native Pi conversations work on the
+installed Nano/Mini profiles; model handoff and Stop were verified live. hh-009
+remains active for the full skill/tool mount; hh-011/012 still need full production
+qualification and benchmarks. Next fix the known native terminal-capture failure
+path and turn-scoped Sync display, then qualify the real tool envelope and skills.
+Bionic remains unsupported at its installed version;
 the specification permits an explicitly qualified local native alternative.
 
 Actual repository:
@@ -397,3 +402,68 @@ Next: complete owner-backed Builder write-through and full skills/tool mount;
 qualify native tool-context envelopes, steering/reconnect and remaining model
 profiles; then benchmarks, optimizer, authoritative games and full release gates.
 The active goal and9done/3active/5backlog/1blocked distinction remain unchanged.
+
+## Builder canonical write-through deployed — 2026-11-23
+
+Reused the existing Builder Mind UI/API/CLI and Second Brain Avatar-memory
+owner, rather than introducing another memory store. New owner commit
+`ae5c7574c1ed071420c45c2dcac98217dffb5328` adds atomic snapshot/replace with CAS,
+idempotent receipts, source-ID preservation, layout-only reordering, current
+full-view policy checks, tombstone protection and separate canon grants.
+Builder commit `9b38aa414e46b09bc6deae4ff5171c55069a12ac` routes configured Mind
+reads/writes through that finite owner process. Both owner commits remain local;
+their source patches/base revisions are packaged under `integrations/owner-patches`.
+Unrelated dirty owner files were preserved and neither owner remote was pushed.
+
+Private mode0600 bindings live at Builder `data/avatar-mind-owner{,-access}.json`.
+Only Red ordinary writes are granted; canon-write remains empty. UI/CLI authors
+are not authenticated by this transport, so producer attribution remains unknown
+imported host submission. Browser requests for canonical private memory are
+loopback-only. Missing bindings fail closed after cutover. The visual store now
+contains a two-field Mind stub plus the exact canonical owner reference.
+
+Canonical service `gui/501/com.hapa.avatarbuilder.8797.codex` was reused, not
+replaced with another service/window. Original PID76721 had no child workers.
+One deployment restart yielded PID28738; a second restart deployed the subsequently
+identified client-revision guard. No repeated launcher, GUI launch or worker
+resumption occurred. Existing UI routes from8797 to8807 remain intact.
+
+Live API timestamp-only save advanced namespace head1085→1086, receipt
+`8c5f8581e003c209a123c4bef34ae715cf8b2e6c0e3d1a847aed785583dc8ded`.
+Semantic Mind hash before/after matched; no persona/knowledge assertion was
+invented. API and CLI returned the same revision and179 memory entries. Browser
+Mind header visibly displayed canonical revision1086. Missing/stale API revision
+requests returned409 with no owner mutation. Exact comparison of all77 visual
+Cards found only Red changed; Red identity, assets, slots, names and background
+narrative were unchanged. Evidence: `evidence/builder-owner-results.json`.
+
+Seven owner tests and eight Builder/draft/queue tests passed; the final affected
+real-process test passed again after the access guard change. Production UI build
+and exact build-input receipt comparison passed. UI save chains serialize their
+own accepted receipts. Old canonical drafts are held instead of union-merged or
+auto-replayed. Empty collections may gain/lose new entries without restoring
+historical tombstoned assertions. These are bounded technical checks, not human
+acceptance or full hh-009 completion.
+
+Recovery extends the same task generation: one complete336,588,357-byte Builder
+store at `work/harness-owner-recovery/builder-prechange.json`, SHA256
+`68a7462b3ba8d7940cf6437f5c1621da6aad5aa333ca04953fea9336e6d4b7ef`, verified
+with a selective restore procedure in its manifest. Existing15.35GB owner DB
+checkpoint is reused;16GiB recovery /20GiB aggregate budget remains. No media or
+model copies, owner DB duplicates or historical backup deletion. Same-volume
+rollback is not independent disk protection; full restore must not overwrite
+unrelated subsequent writes.
+
+Awareness context epoch5 freshly read Shared Grounding then Agent Start, plus
+Protocol Awareness and storage canonical source. Awareness persistence remains
+pending; no receipt or internalization claim. Learned: array presentation order
+must not rewrite canon identity, and stale local draft recovery must obey the
+canonical revision rather than silently revive deleted memory.
+
+Board remains9done/3active/5backlog/1blocked, fullG0–G4 andM01–M25 still open.
+Next executable work: preserve durable native results if terminal event capture
+fails; show actual turn-scoped capture status; then finish skills/native real
+worker tools, production benchmarks, optimizer, authoritative Versus,
+redaction/reservations/independent restore, packaging/registration and release
+acceptance. Do not rerun already-passing fixture or model checks without a changed
+requirement, source, dependency or uncovered gate.

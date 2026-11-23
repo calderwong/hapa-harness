@@ -1,0 +1,92 @@
+{
+  "schema": "hapa.builder-owner-qualification/v1",
+  "fixture": false,
+  "avatar_id": "red-reaper",
+  "owner": "hapa-second-brain",
+  "before": {
+    "avatar_id": "red-reaper",
+    "namespace_id": "avatar:red-reaper",
+    "owner": "hapa-second-brain",
+    "policy_digest": "5bb9e39263d322fdad08d36f820a0e0f44f4370bba96037e333fb271beff9fe3",
+    "projection_digest": "4d424900a3e6eb51e497e75499fbc502b00fb66a5dc4d65cf0986f4e8f422f7a",
+    "receipt_digest": null,
+    "revision": {
+      "digest": "f55c3c25873b6246059515c4a86680d554ae8b8b9eac3b73ccf11f5742780bae",
+      "sequence": 1085
+    }
+  },
+  "after": {
+    "avatar_id": "red-reaper",
+    "namespace_id": "avatar:red-reaper",
+    "owner": "hapa-second-brain",
+    "policy_digest": "5bb9e39263d322fdad08d36f820a0e0f44f4370bba96037e333fb271beff9fe3",
+    "projection_digest": "7f5fe9646a6023818fc6314a85ebdc514589856f72a1d724c15f25a47ad40fc5",
+    "receipt_digest": "8c5f8581e003c209a123c4bef34ae715cf8b2e6c0e3d1a847aed785583dc8ded",
+    "revision": {
+      "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+      "sequence": 1086
+    }
+  },
+  "semantic_mind_sha256": "913682798d22c1a971b9e49da11498d6b5a8f59c22995095d95807e3ba986c71",
+  "semantic_content_preserved": true,
+  "action": "Live Builder API empty patch: only Mind updatedAt changed; no invented persona/knowledge assertion",
+  "memory_entries": 179,
+  "canonical_receipt_committed": true,
+  "technical_acceptance": "bounded API cutover and readback",
+  "human_acceptance": "not_performed",
+  "full_hh009": "still_open",
+  "client_guards": {
+    "missing_and_stale_revision": [
+      {
+        "status": 409,
+        "error": "canonical_memory_revision_required"
+      },
+      {
+        "status": 409,
+        "error": "canonical_memory_revision_required"
+      }
+    ],
+    "owner_revision_unchanged": true
+  },
+  "visual_owner_readback": {
+    "changed_avatar_ids": [
+      "red-reaper"
+    ],
+    "red_visual_fields_preserved": {
+      "id": true,
+      "assets": true,
+      "slots": true,
+      "names": true,
+      "primaryName": true,
+      "three_paragraph_background_narrative": true
+    },
+    "local_mind_keys": [
+      "canonicalOwner",
+      "schemaVersion"
+    ],
+    "owner_revision": {
+      "digest": "f228b917a4980f8e5456d00531ab2e3aa61bfcf3ea46d1816f32caf17b3b5509",
+      "sequence": 1086
+    },
+    "avatar_count": 77
+  },
+  "owner_commits": {
+    "hapa-second-brain": "ae5c7574c1ed071420c45c2dcac98217dffb5328",
+    "hapa-avatar-builder": "9b38aa414e46b09bc6deae4ff5171c55069a12ac"
+  },
+  "cli_readback": {
+    "owner_revision": 1086,
+    "memory_entries": 179,
+    "matches_api": true
+  },
+  "browser_readback": {
+    "visible": "Canonical memory: Second Brain \u00b7 revision 1086. Conflicting edits are held for review.",
+    "ui_url": "http://127.0.0.1:8807/?view=mind"
+  },
+  "tests": {
+    "owner_cases": 7,
+    "builder_cases": 8,
+    "all_passed": true,
+    "fixture_databases": "disposable; live cutover separately identified"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "hapa.harness-owner-patches/v1",
+  "patches": [
+    {
+      "owner": "hapa-second-brain",
+      "base_revision": "0cc4fffc376fe2d9ceaaf9e0269a6bbe99a3f96c",
+      "revision": "ae5c7574c1ed071420c45c2dcac98217dffb5328",
+      "patch": "second-brain-builder-memory.patch",
+      "sha256": "a71fa89d4d0afb8995f19fcfca2a31eac4e8990f27f6f3fd5680ab4b4c089829"
+    },
+    {
+      "owner": "hapa-avatar-builder",
+      "base_revision": "b03347fd0692795815dad4bc009fc4f6f6200ed3",
+      "revision": "9b38aa414e46b09bc6deae4ff5171c55069a12ac",
+      "patch": "avatar-builder-canonical-mind.patch",
+      "sha256": "7090f4019b13f7b1c8d9154205f36bc780df8c07279fbb86af584046adb4afde"
+    }
+  ],
+  "contains_runtime_data": false,
+  "scope": "Builder canonical memory milestone; full installation packaging remains hh-016"
+}

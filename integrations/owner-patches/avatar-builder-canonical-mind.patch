@@ -1,0 +1,554 @@
+From 9b38aa414e46b09bc6deae4ff5171c55069a12ac Mon Sep 17 00:00:00 2001
+From: Calder Wong <calderwong@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 02:12:02 -0800
+Subject: [PATCH] Route configured Avatar Mind edits through canonical Second
+ Brain memory
+
+---
+ README.md                        |  4 ++
+ cli/avatar-builder.mjs           | 10 ++--
+ docs/CANONICAL_MIND.md           | 51 ++++++++++++++++++++
+ server/api.mjs                   | 23 +++++++--
+ server/avatar-mind-owner.mjs     | 82 ++++++++++++++++++++++++++++++++
+ src/App.jsx                      | 30 ++++++++----
+ src/domain/avatar.js             |  1 +
+ src/domain/avatarDrafts.js       | 10 ++++
+ src/domain/avatarSaveQueue.js    | 20 ++++++++
+ tests/avatar-drafts.test.mjs     | 14 ++++++
+ tests/avatar-mind-owner.test.mjs | 41 ++++++++++++++++
+ tests/avatar-save-queue.test.mjs | 16 +++++++
+ 12 files changed, 288 insertions(+), 14 deletions(-)
+ create mode 100644 docs/CANONICAL_MIND.md
+ create mode 100644 server/avatar-mind-owner.mjs
+ create mode 100644 src/domain/avatarSaveQueue.js
+ create mode 100644 tests/avatar-mind-owner.test.mjs
+ create mode 100644 tests/avatar-save-queue.test.mjs
+
+diff --git a/README.md b/README.md
+index f46a242..1eab4df 100644
+--- a/README.md
++++ b/README.md
+@@ -149,6 +149,10 @@ Hapa-authored software in this repository is available under the [MIT License](L
+ 
+ ## What It Builds
+ 
++Configured Avatar Mind edits now use Second Brain as their canonical owner while
++Builder retains visual Cards and assets. See [canonical Mind edits](docs/CANONICAL_MIND.md)
++for the exact private binding, API/CLI revision checks and deployment evidence.
++
+ An avatar is complete only when it satisfies the shared media contract:
+ 
+ - 1 Character Dossier per avatar name
+diff --git a/cli/avatar-builder.mjs b/cli/avatar-builder.mjs
+index 08c1037..66ad0ef 100644
+--- a/cli/avatar-builder.mjs
++++ b/cli/avatar-builder.mjs
+@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
+ import path from "node:path";
+ import { promisify } from "node:util";
+ import { fileURLToPath } from "node:url";
++import {AvatarMindOwner} from '../server/avatar-mind-owner.mjs';
+ import {
+   assignAssetToSlot,
+   auditAvatar,
+@@ -32,6 +33,7 @@ import { profileSummary } from "../src/domain/avatar-likeness-profile.js";
+ 
+ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+ const ROOT = path.resolve(__dirname, "..");
++const avatarMindOwner = new AvatarMindOwner(process.env.HAPA_AVATAR_MIND_OWNER_CONFIG || path.join(ROOT, 'data/avatar-mind-owner.json'));
+ const DEFAULT_STORE = path.join(ROOT, "data/avatar-store.json");
+ const DEFAULT_MEDIA_DIR = path.join(ROOT, "data/media");
+ const DEFAULT_SUBSCRIBER_DIR = path.join(ROOT, "data/subscribers");
+@@ -1286,14 +1288,16 @@ function priorityScore(priority) {
+ 
+ async function readStore() {
+   const store = JSON.parse(await readFile(storePath, "utf8"));
+-  return {
++  return avatarMindOwner.read({
+     ...store,
+     avatars: (store.avatars || []).map((avatar) => normalizeAvatarCard(avatar))
+-  };
++  });
+ }
+ 
+ async function writeStore(store) {
+-  await writeFile(storePath, `${JSON.stringify(store, null, 2)}\n`, "utf8");
++  const previous = JSON.parse(await readFile(storePath, 'utf8'));
++  const persisted = await avatarMindOwner.write(store, previous);
++  await writeFile(storePath, `${JSON.stringify(persisted, null, 2)}\n`, "utf8");
+ }
+ 
+ function replaceAvatarInStore(store, nextAvatar) {
+diff --git a/docs/CANONICAL_MIND.md b/docs/CANONICAL_MIND.md
+new file mode 100644
+index 0000000..dafa8b4
+--- /dev/null
++++ b/docs/CANONICAL_MIND.md
+@@ -0,0 +1,51 @@
++# Canonical Mind edits
++
++Configured Avatars read and write narrative Mind records through Second Brain.
++Builder retains Avatar IDs, appearance, assets, Card custody and visual editing.
++The Mind header shows the current canonical revision. The persisted visual Card
++contains an owner reference instead of another authoritative Mind corpus.
++
++The private ignored `data/avatar-mind-owner.json` binding (or
++`HAPA_AVATAR_MIND_OWNER_CONFIG`) names one exact Avatar/namespace and existing
++Second Brain CLI/database/access file. It must be mode0600 and use absolute
++owner paths. The binding does not travel through the browser or Git. The current
++deployment binds only `red-reaper`; other Avatars retain their existing behavior.
++Canonical private views are local-only. Missing/denied owner access fails closed;
++it never revives a legacy local Mind. No remote model or new service is started.
++
++The existing UI full-Avatar saves and CLI `mind-set`, `mind-fact-set`, relationship
++and context edits use the same owner adapter. `GET /api/avatars/:id/mind` includes
++`canonicalMemory`; for a bound Avatar, `PUT` requires `{mind: patch,
++expectedRevision: canonicalMemory.revision}`. Whole-Avatar/store writes retain
++the read `mindOwner` revision. Conflicts require re-reading and reviewing the
++edit; the adapter does not rebase or overwrite canon automatically.
++
++UI saves serialize within the same live edit chain and consume only their own
++accepted receipts. Failed saves hold later queued edits. Local drafts from a
++different canonical revision stay in draft storage and are excluded from merge
++and automatic replay, so deleted/private memory cannot be revived by a stale
++cache. The original draft can be reviewed separately; a conflict is not acceptance.
++
++One finite owner process handles each operation: 15-second deadline, then SIGTERM
++and 750ms kill grace, bounded stdin/stdout and diagnostics, no shell or inherited
++provider credentials. Concurrent reads share only the current in-flight snapshot;
++no stale TTL cache is used. Owner record changes and their receipt are atomic.
++Visual-store persistence is a separate transaction: a failed visual save after
++canonical commit remains a partial outcome, resolved by owner readback.
++
++The full pre-change Avatar store was verified once (336,588,357 bytes) as part of
++the existing Hapa Harness recovery generation, within its 16 GiB checkpoint and
++20 GiB aggregate budget. No media/model copies or historical backup deletions were
++made. Same-volume rollback is not independent disk protection. Restore only the
++affected Red fields after reviewing subsequent writes, with the canonical writer
++stopped and this binding disabled; never overwrite unrelated later owner data.
++
++Technical evidence: seven owner tests, eight Builder/queue/draft tests, production
++build, and live API timestamp-only edit at owner head1085→1086 with unchanged
++semantic Mind hash. Browser Mind header displayed canonical revision1086.
++Full skill/tool mount, release benchmarks and human acceptance remain separate.
++
++Reused surfaces are the existing Mind UI, API, CLI and canonical Avatar owner.
++The meaningful learning is that source occurrence IDs and array presentation
++order must remain separate, and legacy draft unioning is unsafe after ownership
++cutover. No Tarot/3D behavior or media pipeline was changed.
+diff --git a/server/api.mjs b/server/api.mjs
+index 40b4d1c..5b4dcd8 100644
+--- a/server/api.mjs
++++ b/server/api.mjs
+@@ -1,5 +1,7 @@
+ #!/usr/bin/env node
+ import {createEchoSongHealth} from './echo-song-health.mjs';
++import {AvatarMindOwner} from './avatar-mind-owner.mjs';
++import {AsyncLocalStorage} from 'node:async_hooks';
+ import {authorizeVoiceConsumer} from './avatar-voice-consumer.mjs';
+ import {readEchoSavedCut} from './echo-saved-cut-reader.mjs';
+ import { createSongAudioUpload } from './song-audio-upload.mjs';
+@@ -303,6 +305,9 @@ import { createEchoSongIngestService } from "./echo-song-ingest.mjs";
+ 
+ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+ const ROOT = path.resolve(__dirname, "..");
++const avatarMindRequest = new AsyncLocalStorage();
++const avatarMindOwner = new AvatarMindOwner(process.env.HAPA_AVATAR_MIND_OWNER_CONFIG || path.join(ROOT, 'data/avatar-mind-owner.json'),
++  {authorize:()=>avatarMindRequest.getStore()?.local !== false});
+ const ECHO_TAROT_EDITION_PATH = process.env.HAPA_ECHO_TAROT_EDITION
+   || path.join(ROOT, "resources/echo-album/hapa-tarot-echoes-v1.json");
+ const DEFAULT_HAPA_MUSIC_VIZ_ROOT = path.join(homedir(), "Desktop", "hapa-music-viz");
+@@ -1193,7 +1198,7 @@ async function handleServerRequest(req, res) {
+   try {
+     const localUiRedirect = loopbackUiRedirect(req,{primaryPort:port,policy:livingLightLocalUiPolicy,active:livingLightLocalUiHandle?.state==='listening'});
+     if (localUiRedirect) {res.writeHead(302,{'Location':localUiRedirect,'Cache-Control':'no-store'});res.end();return;}
+-    await route(req, res);
++    await avatarMindRequest.run({local:loopbackAddress(req.socket?.remoteAddress)},()=>route(req, res));
+   } catch (error) {
+     sendJson(res, Number(error?.statusCode || 500), {
+       error: "internal_error",
+@@ -6670,6 +6675,12 @@ async function route(req, res) {
+ 
+     if (action === "mind" && req.method === "PUT") {
+       const body = await readBody(req);
++      if (avatar.mindOwner?.owner === 'hapa-second-brain' &&
++          (body.expectedRevision?.sequence !== avatar.mindOwner.revision.sequence ||
++           body.expectedRevision?.digest !== avatar.mindOwner.revision.digest)) {
++        sendJson(res, 409, {error:'canonical_memory_revision_required', current:avatar.mindOwner.revision});
++        return;
++      }
+       const nextAvatar = upsertAvatarMind(avatar, body.mind || body);
+       store.avatars[avatarIndex] = nextAvatar;
+       await writeStore(store);
+@@ -7350,11 +7361,12 @@ async function readStore({ includeProjections = false, forceProjection = false,
+   const readableStorePath = !process.env.HAPA_AVATAR_STORE && !fs.existsSync(STORE_PATH)
+     ? PUBLIC_DEMO_AVATAR_STORE_PATH
+     : STORE_PATH;
+-  const canonicalStore = await readNormalizedJson(readableStorePath, `avatar-store:${readableStorePath}`, (store) => ({
++  const legacyStore = await readNormalizedJson(readableStorePath, `avatar-store:${readableStorePath}`, (store) => ({
+     ...store,
+     avatars: (store.avatars || []).map((avatar) => normalizeAvatarCard(avatar)),
+     teams: normalizeAvatarTeams(store.teams, store.avatars || [])
+   }), { signal });
++  const canonicalStore = await avatarMindOwner.read(legacyStore);
+   throwIfSongCardPlanStopped(signal, "after-avatar-store-read");
+   if (!includeProjections) return canonicalStore;
+ 
+@@ -7414,7 +7426,7 @@ async function writeStore(store) {
+       })),
+     canonicalAvatars
+   );
+-  const canonicalStore = {
++  let canonicalStore = {
+     ...store,
+     avatars: canonicalAvatars,
+     teams: canonicalTeams,
+@@ -7422,10 +7434,15 @@ async function writeStore(store) {
+   };
+   delete canonicalStore.externalProjections;
+   const previousStore = await readJson(STORE_PATH).catch(() => ({ avatars: [] }));
++  canonicalStore = await avatarMindOwner.write(canonicalStore, previousStore);
+   await avatarOverwindOrigin.commitStoreMutation("avatar", previousStore, canonicalStore, () =>
+     writeFile(STORE_PATH, `${JSON.stringify(canonicalStore, null, 2)}\n`, "utf8")
+   );
+   invalidateJsonCache(STORE_PATH);
++  for (const avatar of store.avatars || []) {
++    const persisted = canonicalStore.avatars.find(item => item.id === avatar.id);
++    if (persisted?.mindOwner) avatar.mindOwner = persisted.mindOwner;
++  }
+   return canonicalStore;
+ }
+ 
+diff --git a/server/avatar-mind-owner.mjs b/server/avatar-mind-owner.mjs
+new file mode 100644
+index 0000000..ab45373
+--- /dev/null
++++ b/server/avatar-mind-owner.mjs
+@@ -0,0 +1,82 @@
++import {spawn} from 'node:child_process';
++import {createHash} from 'node:crypto';
++import {readFile,stat} from 'node:fs/promises';
++import path from 'node:path';
++import {normalizeAvatarMind} from '../src/domain/avatar.js';
++
++const MAX=8*1024**2+262144;
++const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
++const digest=v=>createHash('sha256').update(JSON.stringify(stable(v))).digest('hex');
++function refused(code){const e=new Error(code);e.code=code;e.statusCode=409;throw e;}
++
++// Explicit private deployment binding. No browser supplied paths, credentials,
++// namespace IDs or grants. Missing binding never revives a cut-over legacy Mind.
++export class AvatarMindOwner {
++  constructor(configPath,{authorize=()=>true}={}){this.configPath=configPath;this.pending=null;this.active=false;this.authorize=authorize;}
++  async config(){
++    let s;try{s=await stat(this.configPath);}catch(e){if(e.code==='ENOENT')return null;throw e;}
++    if(!s.isFile()||s.size>16384||(s.mode&0o077))refused('mind_owner_private_config_required');
++    const c=JSON.parse(await readFile(this.configPath,'utf8'));
++    if(c.contract!=='hapa.builder-memory-service/v1'||typeof c.avatarId!=='string'||c.namespaceId!==`avatar:${c.avatarId}`)refused('mind_owner_binding_invalid');
++    for(const k of ['python','script','db','accessFile'])if(typeof c[k]!=='string'||!path.isAbsolute(c[k]))refused('mind_owner_absolute_owner_path_required');
++    if(path.basename(c.script)!=='builder_memory.py')refused('mind_owner_script_mismatch');
++    if(!this.authorize())refused('mind_owner_local_access_required');
++    return c;
++  }
++  async call(c,command,request){
++    const input=JSON.stringify(request);if(Buffer.byteLength(input)>MAX)refused('mind_owner_request_bound');
++    return new Promise((resolve,reject)=>{
++      const child=spawn(c.python,['-B',c.script,command,'--access-file',c.accessFile,'--db',c.db],{
++        stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',PYTHONDONTWRITEBYTECODE:'1'}});
++      const chunks=[];let size=0,diagnostic=0,failure=null,killTimer;
++      const stop=code=>{if(failure)return;failure=new Error(code);child.kill('SIGTERM');killTimer=setTimeout(()=>child.kill('SIGKILL'),750);};
++      const timer=setTimeout(()=>stop(command==='replace'?'mind_owner_outcome_unknown':'mind_owner_timeout'),15000);
++      child.stdout.on('data',b=>{size+=b.length;if(size>MAX)stop('mind_owner_output_bound');else chunks.push(b);});
++      child.stderr.on('data',b=>{diagnostic+=b.length;if(diagnostic>65536)stop('mind_owner_diagnostic_bound');});
++      child.stdin.on('error',()=>{});
++      child.on('error',e=>{clearTimeout(timer);clearTimeout(killTimer);reject(e);});
++      child.on('close',code=>{clearTimeout(timer);clearTimeout(killTimer);if(failure)return reject(failure);
++        try{const r=JSON.parse(Buffer.concat(chunks));if(code!==0||!r.ok||r.contract!=='hapa.builder-memory/v1')refused(r.error?.code||'mind_owner_refused');resolve(r);}catch(e){reject(e);}});
++      child.stdin.end(input);
++    });
++  }
++  async snapshot(c){
++    // Concurrent reads share one finite owner process; never retain a TTL cache
++    // across requests or use failed observation as permission for a restart.
++    if(this.pending)return this.pending;
++    this.pending=this.call(c,'snapshot',{namespace_id:c.namespaceId,avatar_id:c.avatarId});
++    try{return await this.pending;}finally{this.pending=null;}
++  }
++  async read(store){
++    const c=await this.config();
++    if(!c){if(store.avatars?.some(a=>a.mindOwner?.owner==='hapa-second-brain'))refused('mind_owner_unavailable');return store;}
++    const avatar=store.avatars?.find(a=>a.id===c.avatarId);if(!avatar)refused('mind_owner_avatar_missing');
++    const r=await this.snapshot(c);
++    return {...store,avatars:store.avatars.map(a=>a.id===c.avatarId?{...a,mind:r.mind,mindOwner:r.owner}:a)};
++  }
++  async write(store,previous){
++    const c=await this.config();
++    if(!c){if([...store.avatars||[],...previous.avatars||[]].some(a=>a.mindOwner?.owner==='hapa-second-brain'))refused('mind_owner_unavailable');return store;}
++    if(this.active)refused('mind_owner_write_busy');this.active=true;
++    try{
++      const avatar=store.avatars?.find(a=>a.id===c.avatarId);if(!avatar)refused('canonical_mind_avatar_removal_requires_owner');
++      const current=await this.snapshot(c);
++      const desired=normalizeAvatarMind(avatar.mind,avatar);
++      const actual=normalizeAvatarMind(current.mind,avatar);
++      let owner=current.owner;
++      if(digest(desired)!==digest(actual)){
++        if(avatar.mindOwner?.owner!=='hapa-second-brain'||avatar.mindOwner.avatar_id!==c.avatarId)refused('mind_owner_revision_required');
++        const occurred=desired.updatedAt;
++        if(!Number.isFinite(Date.parse(occurred)))refused('mind_owner_occurrence_required');
++        const operation='builder:'+digest({avatar:c.avatarId,revision:avatar.mindOwner.revision,mind:desired});
++        const r=await this.call(c,'replace',{namespace_id:c.namespaceId,avatar_id:c.avatarId,operation_id:operation,
++          expected_revision:avatar.mindOwner.revision,mind:desired,occurred_at:occurred});
++        owner={...current.owner,revision:r.receipt.owner_revision,projection_digest:r.receipt.projection_digest,receipt_digest:r.receipt.digest};
++      }
++      avatar.mindOwner=owner;
++      // The returned application object stays hydrated. The durable visual card
++      // stores only an owner reference, never another authoritative memory copy.
++      return {...store,avatars:store.avatars.map(a=>a.id===c.avatarId?{...a,mind:{schemaVersion:actual.schemaVersion,canonicalOwner:'hapa-second-brain'},mindOwner:owner}:a)};
++    }finally{this.active=false;}
++  }
++}
+diff --git a/src/App.jsx b/src/App.jsx
+index 85539e8..424bcf5 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1,6 +1,7 @@
+ import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import AvatarWorkBoardPanel from './components/AvatarWorkBoardPanel.jsx';
+ import WriterCharacterPanel from './components/WriterCharacterPanel.jsx';
++import {createAvatarSaveQueue} from './domain/avatarSaveQueue.js';
+ import {
+   Archive,
+   BadgeCheck,
+@@ -668,6 +669,14 @@ export default function App({ overcardAdapter }) {
+   const [tarotDrawHostAvatarId, setTarotDrawHostAvatarId] = useState(FALLBACK_AVATARS[0]?.id || null);
+   const [queueJobs, setQueueJobs] = useState(createInitialQueueJobs);
+   const persistTimers = useRef(new Map());
++  const avatarSaveQueue = useRef(null);
++  const avatarPendingDrafts = useRef(new Map());
++  if (!avatarSaveQueue.current) avatarSaveQueue.current = createAvatarSaveQueue(async avatar => {
++    const res = await fetch(`${API_BASE}/api/avatars/${avatar.id}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(avatar)});
++    const saved = await res.json();
++    if (!res.ok) throw new Error(saved.message || saved.error || `Avatar save failed: ${res.status}`);
++    return saved;
++  });
+   const scenePersistTimer = useRef(0);
+   const tarotPersistTimer = useRef(0);
+   const teamsPersistTimer = useRef(0);
+@@ -1735,6 +1744,7 @@ export default function App({ overcardAdapter }) {
+   }
+ 
+   function replaceAvatar(nextAvatar, message) {
++    avatarPendingDrafts.current.set(nextAvatar.id, nextAvatar);
+     upsertAvatarDraft(nextAvatar, apiState === "api" ? "pending-api-save" : "local-mode-save");
+     setAvatars((current) => current.map((avatar) => (avatar.id === nextAvatar.id ? nextAvatar : avatar)));
+     setSelectedAvatarId(nextAvatar.id);
+@@ -1761,14 +1771,17 @@ export default function App({ overcardAdapter }) {
+             queuedNext: "Clear local draft after API save.",
+             blocking: false
+           });
+-          fetch(`${API_BASE}/api/avatars/${nextAvatar.id}`, {
+-            method: "PUT",
+-            headers: { "Content-Type": "application/json" },
+-            body: JSON.stringify(nextAvatar)
+-          })
+-            .then((res) => {
+-              if (!res.ok) throw new Error(`Avatar save failed: ${res.status}`);
+-              clearAvatarDraft(nextAvatar.id);
++          avatarSaveQueue.current(nextAvatar)
++            .then(({saved, acceptedRevisions}) => {
++              if (saved.mindOwner) {
++                setAvatars(current => current.map(avatar => avatar.id === nextAvatar.id &&
++                  acceptedRevisions.includes(JSON.stringify(avatar.mindOwner?.revision))
++                  ? {...avatar, mindOwner: saved.mindOwner, ...(avatar.updatedAt === nextAvatar.updatedAt ? {updatedAt:saved.updatedAt} : {})} : avatar));
++              }
++              if (avatarPendingDrafts.current.get(nextAvatar.id) === nextAvatar) {
++                clearAvatarDraft(nextAvatar.id);
++                avatarPendingDrafts.current.delete(nextAvatar.id);
++              }
+               refreshSubscriberStatus();
+               markQueueReady("avatar-save", "Avatar save queue", `${nextAvatar.primaryName || nextAvatar.id} saved to API.`);
+             })
+@@ -9642,6 +9655,7 @@ function AvatarMindView({ avatar, avatars, mindPack, onPatch }) {
+           <p className="eyebrow">Avatar Mind And Relationships</p>
+           <h2>{avatar.primaryName}</h2>
+           <span>{AVATAR_MIND_VERSION}</span>
++          {avatar.mindOwner?.owner === 'hapa-second-brain' && <p>Canonical memory: Second Brain · revision {avatar.mindOwner.revision?.sequence}. Conflicting edits are held for review.</p>}
+         </div>
+         <div className="mind-readouts">
+           <StatusChip label="FACTS" value={summary.counts.selfKnowledge} tone="cyan" />
+diff --git a/src/domain/avatar.js b/src/domain/avatar.js
+index a6dd1bc..7306aae 100644
+--- a/src/domain/avatar.js
++++ b/src/domain/avatar.js
+@@ -1071,6 +1071,7 @@ export function createAvatarMindAttachPack(avatar, allAvatars = []) {
+   const mind = normalizeAvatarMind(normalizedAvatar.mind, normalizedAvatar);
+   return {
+     schemaVersion: "hapa.avatar-mind-pack.v1",
++    canonicalMemory: normalizedAvatar.mindOwner || null,
+     avatarCardId: normalizedAvatar.id,
+     primaryName: normalizedAvatar.primaryName,
+     names: normalizedAvatar.names?.map((item) => item.name) || [normalizedAvatar.primaryName],
+diff --git a/src/domain/avatarDrafts.js b/src/domain/avatarDrafts.js
+index 916fbcc..f1b5942 100644
+--- a/src/domain/avatarDrafts.js
++++ b/src/domain/avatarDrafts.js
+@@ -65,12 +65,18 @@ export function mergeAvatarDrafts(serverAvatars = [], draftStore = {}) {
+   const serverIndexById = new Map(serverList.map((avatar, index) => [avatar.id, index]));
+   const draftRecords = normalizeAvatarDraftStore(draftStore).records;
+   const pendingRecords = [];
++  const heldRecords = [];
+   const merged = [...serverList];
+ 
+   for (const record of draftRecords) {
+     const { avatar } = record;
+     const serverIndex = serverIndexById.get(avatar.id);
+     const serverAvatar = Number.isInteger(serverIndex) ? merged[serverIndex] : null;
++    if (serverAvatar?.mindOwner?.owner === 'hapa-second-brain' &&
++        JSON.stringify(serverAvatar.mindOwner.revision) !== JSON.stringify(avatar.mindOwner?.revision)) {
++      heldRecords.push({avatarId: avatar.id, reason: 'canonical_memory_revision_changed'});
++      continue;
++    }
+     if (serverAvatar && !isDraftNewerThanServer(record, serverAvatar)) continue;
+     const avatarForMerge = serverAvatar ? mergeServerAvatarWithDraft(serverAvatar, avatar, record) : avatar;
+ 
+@@ -95,6 +101,7 @@ export function mergeAvatarDrafts(serverAvatars = [], draftStore = {}) {
+   return {
+     avatars: merged,
+     pendingRecords,
++    heldRecords,
+     recoveredCount: pendingRecords.length
+   };
+ }
+@@ -148,6 +155,9 @@ function normalizeAvatarCardPreservingCompactMind(avatar = {}) {
+ }
+ 
+ function mergeAvatarMind(serverAvatar, draftAvatar) {
++  if (serverAvatar.mindOwner?.owner === 'hapa-second-brain') {
++    return normalizeAvatarMind(draftAvatar.mind, draftAvatar);
++  }
+   const serverMind = normalizeAvatarMind(serverAvatar.mind, serverAvatar);
+   const draftMind = normalizeAvatarMind(draftAvatar.mind, draftAvatar);
+   const draftMindIsRicher = payloadScore(draftMind) >= payloadScore(serverMind);
+diff --git a/src/domain/avatarSaveQueue.js b/src/domain/avatarSaveQueue.js
+new file mode 100644
+index 0000000..a440125
+--- /dev/null
++++ b/src/domain/avatarSaveQueue.js
+@@ -0,0 +1,20 @@
++// Serialize edits from this live UI only. Failed saves hold later queued edits;
++// no retry, server rebase, timer or recovered-draft replay is hidden here.
++export function createAvatarSaveQueue(send) {
++  const active = new Map();
++  return avatar => {
++    let lane=active.get(avatar.id);
++    if(!lane){lane={tail:Promise.resolve(),heads:new Set(),saved:null,pending:0};active.set(avatar.id,lane);}
++    lane.pending++;
++    const result=lane.tail.then(async()=>{
++      let input=avatar;
++      const revision=JSON.stringify(avatar.mindOwner?.revision);
++      if(lane.saved?.mindOwner && lane.heads.has(revision))input={...avatar,mindOwner:lane.saved.mindOwner,updatedAt:lane.saved.updatedAt};
++      const saved=await send(input);
++      lane.heads.add(revision);lane.heads.add(JSON.stringify(saved.mindOwner?.revision));lane.saved=saved;
++      return {saved, acceptedRevisions:[...lane.heads]};
++    });
++    lane.tail=result;
++    return result.finally(()=>{if(--lane.pending===0)active.delete(avatar.id);});
++  };
++}
+diff --git a/tests/avatar-drafts.test.mjs b/tests/avatar-drafts.test.mjs
+index 1e80429..ed69e36 100644
+--- a/tests/avatar-drafts.test.mjs
++++ b/tests/avatar-drafts.test.mjs
+@@ -8,6 +8,20 @@ import {
+   upsertAvatarDraftRecord
+ } from "../src/domain/avatarDrafts.js";
+ 
++test('canonical memory never revives a stale draft or unions deleted records', () => {
++  const server={...createAvatarScaffold({id:'red',primaryName:'Red',names:['Red']}),updatedAt:'2026-11-23T12:00:00Z',
++    mindOwner:{owner:'hapa-second-brain',revision:{sequence:2,digest:'current'}}};
++  const stale=structuredClone(server);stale.mindOwner.revision={sequence:1,digest:'old'};
++  stale.mind.selfKnowledge=[{id:'deleted',value:'must stay absent'}];
++  const result=mergeAvatarDrafts([server],{records:[{avatar:stale,savedAt:'2026-11-23T13:00:00Z'}]});
++  assert.deepEqual(result.avatars[0].mind.selfKnowledge,[]);
++  assert.equal(result.pendingRecords.length,0);assert.equal(result.heldRecords.length,1);
++  const fresh=structuredClone(server);fresh.mind.selfKnowledge=[];
++  server.mind.selfKnowledge=[{id:'remove-me',value:'pending deletion'}];
++  const changed=mergeAvatarDrafts([server],{records:[{avatar:fresh,savedAt:'2026-11-23T13:00:00Z'}]});
++  assert.deepEqual(changed.avatars[0].mind.selfKnowledge,[]);
++});
++
+ test("avatar drafts keep local-only avatars visible and pending for sync", () => {
+   const red = createAvatarScaffold({ id: "red-reaper", names: ["Red"], primaryName: "Red" });
+   const localOnly = createAvatarScaffold({ id: "avatar-local-emily", names: ["Emily"], primaryName: "Emily" });
+diff --git a/tests/avatar-mind-owner.test.mjs b/tests/avatar-mind-owner.test.mjs
+new file mode 100644
+index 0000000..5a209af
+--- /dev/null
++++ b/tests/avatar-mind-owner.test.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtemp,writeFile,rm,readFile} from 'node:fs/promises';
++import {tmpdir} from 'node:os';
++import path from 'node:path';
++import {execFileSync} from 'node:child_process';
++import {AvatarMindOwner} from '../server/avatar-mind-owner.mjs';
++import {createAvatarScaffold,upsertAvatarMind} from '../src/domain/avatar.js';
++
++test('actual owner process commits once; visual card stores reference; stale edit and missing owner fail closed',
++  {skip:!process.env.HAPA_SECOND_BRAIN_TEST_ROOT},async()=>{
++  const root=process.env.HAPA_SECOND_BRAIN_TEST_ROOT;
++  const temp=await mkdtemp(path.join(tmpdir(),'builder-owner-'));let fixture;
++  try{
++    const setup=`import sys,json,sqlite3\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[1])\nfrom test_avatar_memory import AvatarMemoryTests\nimport builder_memory as bm\nf=AvatarMemoryTests();f.setUp();f.provision_red()\ncon=sqlite3.connect(f.db);dest=sqlite3.connect(sys.argv[2]);con.backup(dest);dest.close();con.close()\nPath(sys.argv[3]).write_text(json.dumps(f.binding));Path(sys.argv[3]).chmod(0o600)\nf.doCleanups()`;
++    execFileSync('/usr/bin/python3',['-B','-c',setup,root,path.join(temp,'owner.db'),path.join(temp,'access.json')],{timeout:10000});
++    const config={contract:'hapa.builder-memory-service/v1',python:'/usr/bin/python3',script:path.join(root,'builder_memory.py'),
++      db:path.join(temp,'owner.db'),accessFile:path.join(temp,'access.json'),avatarId:'red',namespaceId:'avatar:red'};
++    const configPath=path.join(temp,'service.json');await writeFile(configPath,JSON.stringify(config),{mode:0o600});
++    const owner=new AvatarMindOwner(configPath);
++    await assert.rejects(new AvatarMindOwner(configPath,{authorize:()=>false}).config(),/mind_owner_local_access_required/);
++    const base=createAvatarScaffold({id:'red',primaryName:'Red',names:['Red']});
++    const empty=await owner.call(config,'snapshot',{namespace_id:'avatar:red',avatar_id:'red'});
++    await owner.call(config,'replace',{namespace_id:'avatar:red',avatar_id:'red',operation_id:'seed',expected_revision:empty.owner.revision,mind:base.mind,occurred_at:base.updatedAt});
++    const hydrated=await owner.read({avatars:[base]});const stale=structuredClone(hydrated);
++    const next={avatars:[upsertAvatarMind(hydrated.avatars[0],{personaAnchor:{wants:'Keep the project unfinished until verified.'}})]};
++    const persisted=await owner.write(next,{avatars:[base]});
++    assert.equal(persisted.avatars[0].mind.canonicalOwner,'hapa-second-brain');
++    assert.equal(persisted.avatars[0].mind.personaAnchor,undefined);
++    const current=await owner.read(persisted);
++    assert.equal(current.avatars[0].mind.personaAnchor.wants,'Keep the project unfinished until verified.');
++    assert.deepEqual(next.avatars[0].mindOwner.revision,current.avatars[0].mindOwner.revision);
++    await owner.write(next,persisted);
++    assert.deepEqual((await owner.read(persisted)).avatars[0].mindOwner.revision,current.avatars[0].mindOwner.revision);
++    stale.avatars[0]=upsertAvatarMind(stale.avatars[0],{personaAnchor:{wants:'Stale overwrite'}});
++    await assert.rejects(owner.write(stale,persisted),/revision_conflict/);
++    await rm(configPath);
++    await assert.rejects(owner.read(persisted),/mind_owner_unavailable/);
++    assert.equal((await readFile(path.join(temp,'access.json'),'utf8')).includes('fixture'),true);
++  }finally{await rm(temp,{recursive:true,force:true});}
++});
+diff --git a/tests/avatar-save-queue.test.mjs b/tests/avatar-save-queue.test.mjs
+new file mode 100644
+index 0000000..bfca047
+--- /dev/null
++++ b/tests/avatar-save-queue.test.mjs
+@@ -0,0 +1,16 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createAvatarSaveQueue} from '../src/domain/avatarSaveQueue.js';
++test('queued edits reuse only their own preceding receipts and stop after conflict', async()=>{
++  const sent=[];let resolve;
++  const gate=new Promise(r=>{resolve=r;});
++  const save=createAvatarSaveQueue(async avatar=>{sent.push(avatar);if(sent.length===1)await gate;return {...avatar,mindOwner:{revision:sent.length},updatedAt:String(sent.length)};});
++  const base={id:'red',mindOwner:{revision:0}};
++  const a=save({...base,value:'first'});const b=save({...base,value:'second'});const c=save({...base,value:'third'});
++  resolve();await Promise.all([a,b,c]);
++  assert.deepEqual(sent.map(x=>x.mindOwner.revision),[0,1,2]);assert.deepEqual(sent.map(x=>x.value),['first','second','third']);
++  let attempts=0;
++  const fail=createAvatarSaveQueue(async()=>{attempts++;throw Error('revision_conflict');});
++  const results=await Promise.allSettled([fail(base),fail(base)]);
++  assert.equal(attempts,1);assert.equal(results.every(r=>r.status==='rejected'),true);
++});
+-- 
+2.50.1 (Apple Git-155)
+
