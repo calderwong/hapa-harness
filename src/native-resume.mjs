@@ -1,4 +1,5 @@
 import {openSync,closeSync,fstatSync,readFileSync,realpathSync,readSync,writeFileSync,fsyncSync,constants,mkdirSync} from 'node:fs';import {join,resolve,dirname} from 'node:path';
+import {assertSecretFree} from './secret-boundary.mjs';
 import {identifier,hash,fail} from './contract.mjs';
 function read(path,max){if(realpathSync(path)!==resolve(path))fail('native_resume_source_boundary');const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const s=fstatSync(fd);if(!s.isFile()||s.size>max||(s.mode&0o077)||s.uid!==process.getuid())fail('native_resume_source_boundary');const b=Buffer.alloc(max+1);let n=0,k;while(n<b.length&&(k=readSync(fd,b,n,b.length-n,null)))n+=k;if(n>max)fail('native_resume_source_boundary');return b.subarray(0,n);}finally{closeSync(fd);}}
 // A new bounded lease opens a verified native checkpoint. The original result,
@@ -8,7 +9,7 @@ export function prepareNativeResume(nativeRoot,parentRunId,newRoot,binding){
  if(!['stopped','failed'].includes(parent.state)||!parent.native_checkpoint)fail('native_resume_state_unqualified',undefined,409);
  if(parent.resume_binding!==hash(binding))fail('native_resume_binding_changed',undefined,409);
  const checkpoint=resolve(parent.native_checkpoint);if(!checkpoint.startsWith(parentRoot+'/sessions/'))fail('native_resume_checkpoint_boundary');
- const bytes=read(checkpoint,1048576);if(!Buffer.from(bytes.toString('utf8')).equals(bytes))fail('native_resume_utf8');
+ const bytes=read(checkpoint,1048576);assertSecretFree(bytes.toString('utf8'));if(!Buffer.from(bytes.toString('utf8')).equals(bytes))fail('native_resume_utf8');
  const consumed=parent.run_consumption??{attempts:1,turns:parent.turns??4,tools:parent.tool_calls??8,duration_ms:parent.duration_ms??900000};
  if(!['attempts','turns','tools','duration_ms'].every(k=>Number.isSafeInteger(consumed[k])&&consumed[k]>=0))fail('native_resume_consumption_invalid');
  if(consumed.attempts>=3||consumed.turns>=12||consumed.tools>=24||consumed.duration_ms>=2700000)fail('native_resume_budget_exhausted',undefined,409);

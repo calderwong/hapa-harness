@@ -204,3 +204,11 @@ describes the custom Jinja fields used by this local profile. See the retained
 runtime/tokenizer evidence for the actual qualification boundary.
 
 Explicit checkpoint resume uses `native-resume {"request_id":"ID","turn_id":"TURN_ID","text":"Continue from saved progress"}` or **Resume saved task**. A settled failed/stopped task needs a qualified checkpoint and unchanged context, profile, source and owner authority. One successor is admitted per attempt. Native history and the original artifact are preserved; completed writes are not repeated. Three total attempts share at most12model turns,24tool calls and2700seconds, with each lease further bounded. Unknown outcomes, pending tools, changed bindings and old unqualified checkpoints require reconciliation. SDK transport termination does not prove model-server quiescence.
+
+Credential capture is an explicit limited mode. Recognized provider tokens,
+private keys, bearer tokens and labelled credentials are refused before task
+admission or context transport. Native responses are checked as bounded complete
+messages before Pi persists them or invokes tools; token deltas are not forwarded.
+Excluded output leaves metadata and available usage, never the credential body.
+Arbitrary unlabelled secrets remain unqualified. Existing source memories are not
+rewritten by this boundary; a credential-bearing required context refuses.

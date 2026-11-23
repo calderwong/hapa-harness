@@ -643,3 +643,39 @@ checks/deploy, complete missing lifecycle/privacy gates, and continue true profi
 benchmarks, optimizer and authoritative Versus integration. The discovered Game
 Generation launcher is an unrelated generationservice, not a Versus authority;
 no substitute game or launcher was started. NodeMap does not resolve Versus.
+
+
+## Credential exclusion boundary — 2026-11-23
+
+75a2b6c deployedPID45462/session88519 with9prior native turns and5fixturetasks
+preserved. Snapshot measured4,646,652actual bytes,0reserved,204pending events
+under256MiB/10,000limits. The successful resumed artifact digest matched again.
+Private push through75a2b6c confirmed; evidence:native-reservations-deployment.json.
+
+Source-built finite credential-pattern refusal now covers UI/API/CLI admission,
+required owner/skill context, actual wire requests, assigned source/artifact reads,
+native resume checkpoints and saved result replay. Native response transport is
+checked before Pi persistence/tool execution; no partial token text is forwarded.
+Credential/oversized output cancels that existing transport and emits permitted
+exclusion metadata/available usage. SDK transport termination still does not prove
+backend quiescence. This is limited capture, not a universal secret detector.
+No source memory was edited or silently replaced; a required credential-bearing
+context refuses. Unlabelled secret detection and full release acceptance remain.
+
+Coherent49-test suite passed20.764s. Additional affected tests cover legacy result
+replay, canonical source refusal before tokenizer transport and early output abort.
+ActualSDK canary proves no credential in captured events, checkpoint, journal or
+artifact and zero native tool effects. Initial credential fixture filesystem scan
+mistook a directory for a file; corrected recursive scan passed. Real currentRed
+context plus complete14pinned procedures passed offline at48,744tokens; no model
+inference or owner write. Evidence:credential-context-qualification.json and
+credential-*tests.txt. Final coherent validation passed49tests in20.728s
+(evidence/credential-final-runtime-suite.txt); idle deployment next.
+Awareness epoch8 freshly read Shared Grounding then Agent Start; owner receipt
+persistence remains pending, with no new identity or authority claim.
+
+hh014 nowblocked on unresolved Hapa Versus owner route. Read-only node registry,
+SecondBrain public article index and likely app sources did not resolve it.
+GameGeneration/OpenGame and BlackHorizonArena are separate services, not substitute
+proof. Clarification requested asynchronously; independent implementation continues.
+Board9done/4active/3backlog/2blocked. Goal remainsactive; no releasegate closed.

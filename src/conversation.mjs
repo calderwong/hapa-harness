@@ -1,5 +1,6 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
 import {NativePi} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
+import {assertSecretFree} from './secret-boundary.mjs';
 import {captureInput} from './input-capture.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
 
@@ -27,6 +28,7 @@ export class Conversation {
   const result=this.worker.readArtifact(turn.run_id);if(result.digest!==turn.verification?.actual_digest)fail('native_artifact_changed',undefined,409);return {...result,semantic_acceptance:'not_evaluated'};
  }
  admit(input,kind='chat'){
+  assertSecretFree(input);
   exact(input,['request_id','mount_id','conversation_id','profile_id','text','correction']);identifier(input.request_id);text(input.text,'text',8000);if(input.correction!==undefined)text(input.correction,'correction',8000);
   if(kind==='worker'){if(!this.config.worker)fail('native_worker_unavailable',undefined,503);if(input.conversation_id)fail('worker_conversation_not_supported');input={...input,profile_id:this.config.worker.profile_id};}
   return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:kind,...input}),()=>{
@@ -48,6 +50,7 @@ export class Conversation {
   this.rt.j.capacity({control:true});turn.stop_requested=true;turn.state=this.active?.turnId===turn.id?'stopping':'stopped';this.rt.j.put('chat-turn',turn);this.event(turn,'conversation_stop_fence',{state:turn.state});this.worker.stop(turn.run_id);if(turn.state==='stopped'&&turn.reservation_id)this.rt.j.release(turn.reservation_id);return {turn_id:turn.id,state:turn.state,dispatch_fenced:true};
  }));}
  resume(input){
+  assertSecretFree(input);
   exact(input,['request_id','turn_id','text']);identifier(input.request_id);text(input.text,'text',8000);
   return this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'native-resume',...input}),()=>{
    const parent=this.inspect(input.turn_id);
@@ -63,6 +66,7 @@ export class Conversation {
   }));
  }
  async steer(input){
+  assertSecretFree(input);
   exact(input,['turn_id','request_id','expected_generation','text']);identifier(input.request_id);text(input.text,'text',8000);let fresh=false;
   const receipt=this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'native-steer',...input}),()=>{
    const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='running'||!this.worker.canSteer(turn.run_id))fail('native_steer_unavailable',undefined,409);

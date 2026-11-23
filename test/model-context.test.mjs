@@ -30,6 +30,10 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  await assert.rejects(compiler.measure({profileId:'raon-nano',messages:[{role:'system',content:'Oversized '.repeat(30000)},{role:'user',content:'Read'}],tools,maxTokens:128}),{code:'native_context_budget'});
  compiler.skills={mount:()=>({metadata:[],documents:[{body:'Mandatory procedure '.repeat(16000)}],digest:'oversize'})};
  await assert.rejects(compiler.compile({...args,skillIds:['fixture-procedure']}),{code:'mandatory_context_overflow'});
+ compiler.invoke=async()=>{throw Error('credential reached tokenizer transport');};
+ const credential='sk-proj-'+'MODELSECRETCANARY'.repeat(3);
+ await assert.rejects(compiler.compile({...args,owner:{...owner,mandatory_records:[record('private-canary',credential)]}}),{code:'credential_content_excluded'});
+ await assert.rejects(compiler.measure({profileId:'raon-nano',messages:[{role:'user',content:credential}],maxTokens:128}),{code:'credential_content_excluded'});
 });
 test('LM Studio normalization matches independently observed runtime and server tool-token count',{skip:!existsSync(config)||!existsSync(new URL('../evidence/lm-derived-tool-canary.json',import.meta.url))},async t=>{
  const compiler=new ModelContext(config);t.after(()=>compiler.close());const e=JSON.parse(readFileSync(new URL('../evidence/lm-derived-tool-canary.json',import.meta.url),'utf8'));

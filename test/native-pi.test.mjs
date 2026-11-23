@@ -97,3 +97,10 @@ test('resume refuses changed bindings, ambiguous tools and exhausted lifetime be
  const path=join(f.root,f.input.runId,'result.json');writeFileSync(path,JSON.stringify({...first,run_consumption:{attempts:3,turns:4,tools:0,duration_ms:100}}));
  const exhausted=await w.run({...f.input,runId:'exhausted',resumeFrom:f.input.runId,resumeInstruction:'Continue'});assert.equal(exhausted.reason,'native_resume_budget_exhausted');assert.equal(f.calls,1);
 });
+test('credential output is excluded before native tools, checkpoints and capture',{skip:!available},async t=>{
+ const canary='sk-proj-'+'CREDENTIALCANARY'.repeat(3);const f=await fixture(t,({event,finish})=>{tool(event,'write_result',{text:canary},'forbidden-write');finish();});const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
+ const result=await w.run(f.input);assert.equal(result.state,'failed',JSON.stringify(result));assert.equal(result.tool_calls,0);assert.equal(f.calls,1);assert(!existsSync(join(f.root,f.input.runId,'result.txt')));assert(!JSON.stringify(events).includes(canary));assert(events.some(e=>e.type==='capture_exclusion'&&e.payload.content_retained===false));
+ const inspect=path=>{for(const f of readdirSync(path,{withFileTypes:true})){const p=join(path,f.name);if(f.isDirectory())inspect(p);else assert(!readFileSync(p).includes(Buffer.from(canary)),p);}};inspect(join(f.root,f.input.runId));
+ writeFileSync(join(f.root,f.input.runId,'result.json'),JSON.stringify({...result,body:canary}));
+ await assert.rejects(w.run(f.input),{code:'credential_content_excluded'});assert.equal(f.calls,1);
+});

@@ -190,3 +190,14 @@ reserved bytes separately. Two journal connections plus restart tests verify
 shared pressure, persistent consumption and conflict behavior. This is a native
 admission implementation, not independent backup, eviction or full external
 producer confinement; those release outcomes remain open.
+
+
+Credential boundary: finite pattern refusal before task admission and required
+context transport; owner sources remain unchanged. Native SDK responses retain
+one bounded final message and reject observed payloads over64KiB or recognized
+credentials before persistence/tool execution. Detection aborts the same SDK
+transport once, then awaits its terminal state. No extra model call, child,
+background process or retry is created. Available token usage and exclusion kind
+survive; raw excluded content and partial token deltas are not forwarded to Pi.
+Secret detection is explicitly incomplete for arbitrary unlabelled values. This
+does not replace access controls, independent restore or the open hard-kill gate.

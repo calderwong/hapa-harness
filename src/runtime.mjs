@@ -1,4 +1,5 @@
 import { hostname, userInfo } from 'node:os';
+import {assertSecretFree} from './secret-boundary.mjs';
 import { Journal } from './journal.mjs';
 import { FixtureWorker } from './fixture.mjs';
 import { CAPABILITIES, VERSION, id, hash, identifier, text, exact, fail, terminal, fixtureModes } from './contract.mjs';
@@ -15,6 +16,7 @@ export class Runtime {
   return this.j.append(event);
  }
  dispatch(operation,input={}) {
+  assertSecretFree(input);
   exact(input, {mount:['avatar_id'],turn:['request_id','conversation_id','mount_id','text','kind','task_id','fixture_mode'],inspect:['task_id'],steer:['request_id','task_id','expected_generation','text'],stop:['request_id','task_id'],events:['after'],context:['mount_id','request','correction'],memory:['mount_id','query'],capabilities:[],health:[]}[operation]||[]);
   if(operation==='health')return {ok:true,contract_version:VERSION};
   if(operation==='capabilities')return {...CAPABILITIES,storage:{pending_sync:this.j.pending(),bytes:this.j.bytes(),max_bytes:this.j.maxBytes},tasks:this.j.all('task').length};

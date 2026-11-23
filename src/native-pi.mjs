@@ -1,6 +1,7 @@
 import {mkdirSync,realpathSync,chmodSync,readFileSync,writeFileSync,openSync,closeSync,fsyncSync,fstatSync,lstatSync,existsSync,constants,renameSync} from 'node:fs';
 import {join,resolve} from 'node:path';import {createRequire} from 'node:module';
 import {hash,identifier,fail,canonical} from './contract.mjs';
+import {assertSecretFree,secretKinds,guardedNativeResponse} from './secret-boundary.mjs';
 import {captureInput} from './input-capture.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 
@@ -21,12 +22,14 @@ export class NativePi {
   this.authorize=authorize;this.emit=emit;this.measureWire=measureWire;this.timeoutMs=timeoutMs;this.active=null;
  }
  async run(input){
+  assertSecretFree(input);
   if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
   let executionTimeout=input.timeoutMs??this.timeoutMs;
   if(!Number.isSafeInteger(executionTimeout)||executionTimeout<100||executionTimeout>900000)fail('native_timeout_invalid');
   const root=join(this.root,input.runId);privateRoot(root);
   const intentPath=join(root,'intent.json'),resultPath=join(root,'result.json'),captureHoldPath=join(root,'capture-hold.json');
   const withCaptureHold=value=>{
+   assertSecretFree(value);
    if(!existsSync(captureHoldPath))return value;
    const hold=JSON.parse(readFileSync(captureHoldPath,'utf8'));if(hold.result_digest!==hash(value))fail('native_capture_hold_mismatch');
    return {...value,worker_state:value.state,state:'held',reason:hold.reason,capture:hold};
@@ -68,7 +71,7 @@ export class NativePi {
    const toolGuard=async action=>{await guard(action);if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');if(active.tools>=maxTools)throw Error('native_tool_budget');active.tools++;};
    const customTools=input.fileTools?[
     defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
-     await toolGuard('write_result');if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
+     await toolGuard('write_result');assertSecretFree(args);if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
      const operation=hash({run:input.runId,call:callId}),path=join(effectRoot,expectedFile),receiptPath=join(root,operation+'.json');
      if(existsSync(receiptPath)){const receipt=JSON.parse(readFileSync(receiptPath,'utf8'));if(receipt.content_digest!==hash(args.text))throw Error('native_effect_conflict');return {content:[{type:'text',text:canonical(receipt)}],details:receipt};}
      send('tool_intent',{operation_id:operation,tool:'write_result',content_digest:hash(args.text)});
@@ -76,12 +79,12 @@ export class NativePi {
      const receipt={operation_id:operation,artifact:expectedFile,content_digest:hash(artifact(path)),bytes:Buffer.byteLength(args.text)};durable(receiptPath,receipt);send('tool_receipt',receipt);
      return {content:[{type:'text',text:canonical(receipt)}],details:receipt};
     }}),
-    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(effectRoot,expectedFile));return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
+    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(effectRoot,expectedFile));assertSecretFree(body);return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
    ]:[];
    if(input.fileTools&&input.source){
     const source=input.source;if(typeof source.path!=='string'||!source.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(source.sha256))fail('native_source_binding');identifier(source.id);
     customTools.push(defineTool({name:'read_source',label:'Read assigned source',description:'Read the single host-assigned, hash-pinned source. No path or network access is exposed.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{
-     await toolGuard('read_source');const body=artifact(source.path);if(hash(body)!==source.sha256)throw Error('native_source_changed');
+     await toolGuard('read_source');const body=artifact(source.path);assertSecretFree(body);if(hash(body)!==source.sha256)throw Error('native_source_changed');
      const receipt={source_id:source.id,digest:source.sha256,bytes:Buffer.byteLength(body)};send('source_read',receipt);return {content:[{type:'text',text:body}],details:receipt};
     }}));
    }
@@ -95,7 +98,7 @@ export class NativePi {
    }
    send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
    const nativeStream=session.agent.streamFn;let wireBase=null;
-   session.agent.streamFn=(m,c,o)=>nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
+   session.agent.streamFn=async(m,c,o)=>guardedNativeResponse(await nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
     const requestGeneration=active.generation;if(active.turns>maxTurns)throw Error('native_turn_budget');
     if(!input.fileTools){
      // Pi represents a user text message as one typed text block. Normalize
@@ -120,7 +123,7 @@ export class NativePi {
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
     await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
     return payload;
-   }});
+   }}),receipt=>{active.responseExcluded=true;send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
    session.subscribe(event=>{
     try{
      if(event.type==='turn_start'&&++active.turns>maxTurns){stop('native_turn_budget');return;}
@@ -147,14 +150,14 @@ export class NativePi {
    result={run_id:input.runId,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
     resume_binding:hash(resumeBinding),state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,artifact_root_run_id:resumed?.artifactRun??input.runId,native_resume:resumed?.receipt??null,
     run_consumption:{attempts:(resumed?.consumed.attempts??0)+1,turns:(resumed?.consumed.turns??0)+Math.min(active.turns,maxTurns),tools:(resumed?.consumed.tools??0)+active.tools,duration_ms:(resumed?.consumed.duration_ms??0)+Date.now()-started},
-    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped?'unverified; SDK transport ended only':'response completed'};
+    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped||active.responseExcluded?'unverified; SDK transport ended only':'response completed'};
    if(session.sessionFile){chmodSync(session.sessionFile,0o600);const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
    durable(resultPath,result);
   }catch(error){
    // A completion file may already exist if a post-rename durability operation
    // failed. Never replace its body/verification with a generic failure record.
    if(existsSync(resultPath)){result=JSON.parse(readFileSync(resultPath,'utf8'));completionHoldReason='completion_durability_unknown';}
-   else{result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?error.message.slice(0,300):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
+   else{result={run_id:input.runId,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?(secretKinds(error.message).length?'Credential-bearing diagnostic excluded':error.message.slice(0,300)):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
   }finally{
    clearTimeout(timer);
    try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
@@ -173,12 +176,13 @@ export class NativePi {
  stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
  canSteer(runId){return Boolean(this.active?.runId===runId&&!this.active.stopped&&this.active.session?.isStreaming&&this.active.steers<3);}
  async steer(runId,text,generation){
+  assertSecretFree(text);
   if(!this.canSteer(runId))fail('native_steer_unavailable',undefined,409);const active=this.active;
   if(generation!==active.generation+1||typeof text!=='string'||Buffer.byteLength(text)>8000)fail('native_steer_conflict',undefined,409);
   active.generation=generation;active.steers++;
   try{await active.session.steer('Operator steering for generation '+generation+':\n'+text);return {generation,status:'queued_in_native_session'};}
   catch(error){this.stop(runId);throw error;}
  }
- readArtifact(runId){identifier(runId);const result=JSON.parse(readFileSync(join(this.root,runId,'result.json'),'utf8'));const artifactRun=result.artifact_root_run_id??runId;identifier(artifactRun);const body=artifact(join(this.root,artifactRun,expectedFile));return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
+ readArtifact(runId){identifier(runId);const result=JSON.parse(readFileSync(join(this.root,runId,'result.json'),'utf8'));const artifactRun=result.artifact_root_run_id??runId;identifier(artifactRun);const body=artifact(join(this.root,artifactRun,expectedFile));assertSecretFree(body);return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
  async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
 }
