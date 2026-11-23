@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {tmpdir} from 'node:os';
-import {parseReview,NativeOptimizerReviewer} from '../src/optimizer-reviewer.mjs';import {hash} from '../src/contract.mjs';
+import {parseReview,NativeOptimizerReviewer,buildReviewRequest} from '../src/optimizer-reviewer.mjs';import {hash} from '../src/contract.mjs';
 const packet={job_id:'review-fixture',target:'context-selection',base_revision:0,settings:{selection_limit:20},evidence:[{id:'source-1',body:'Actual evidence would be supplied by the owner host.'}],parent_trajectory:null,max_candidates:2,review_kind:'cheap'};
 const candidate={hypothesis:'Reduce irrelevant optional records',diff:{selection_limit:10},source_refs:['source-1'],expected_benefit:'Fewer input tokens',risks:'May omit useful context'};
 const source=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url))).profiles.find(x=>x.id==='raon-nano');
@@ -25,4 +25,11 @@ test('cancelled or unsupported reviewer never dispatches; identity and exact loc
  let calls=0;const service=new NativeOptimizerReviewer({root:tmpdir(),owner:{},compiler:{},profile,emit:()=>{},workerFactory:()=>({run:()=>{calls++;},stop:()=>{},close:async()=>{}})});
  const signal=AbortSignal.abort();await assert.rejects(service.review(packet,{mount:{fixture:false},reviewer:{id:profile.id,digest:hash(source)},signal,unit_id:'cancelled'}),{code:'reviewer_cancelled'});assert.equal(calls,0);
  assert.throws(()=>new NativeOptimizerReviewer({root:tmpdir(),profile:{...profile,baseUrl:'https://remote.example/v1'},emit:()=>{}}),{code:'reviewer_loopback_required'});
+});
+
+test('review request exposes only the active target schema and ends with the strict abstention contract',()=>{
+ const request=buildReviewRequest(packet);assert(request.includes('diff permits only selection_limit and retrieval_limit'));assert(!request.includes('procedure_text'));assert(request.endsWith('the last is }.'));assert(request.includes('the entire response must be exactly {"candidates":[]}'));
+ const other=buildReviewRequest({...packet,target:'optimizer-selection'});assert(other.includes('procedure_text'));assert(!other.includes('retrieval_limit'));
+ assert.throws(()=>buildReviewRequest({...packet,target:'unknown'}),{code:'reviewer_target_invalid'});
+ assert.throws(()=>parseReview('{"candidates":[]}\nExplanation',packet),{code:'reviewer_json_required'});
 });

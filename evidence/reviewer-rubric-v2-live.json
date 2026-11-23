@@ -1,0 +1,27 @@
+{
+  "schema": "hapa.reviewer-boundaries/v1",
+  "plan_digest": "2cf01f3c0f6178ebe8c7922f159e59ad1d68fe709e312d4c4eb9f574e971c062",
+  "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+  "rows": [
+    {
+      "id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "reviewer_json_required",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 8941
+    }
+  ],
+  "complete": false,
+  "tokenizer_exit_observed": true,
+  "storage_bytes": 474561,
+  "pending_source_events": 8,
+  "canonical_commitment": "committed and exact bodies read back; see matching source-commitment evidence",
+  "reviewer_quality_qualification": false,
+  "optimizer_enabled": false
+}

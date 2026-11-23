@@ -1,0 +1,176 @@
+{
+  "schema": "hapa.reviewer-boundaries/v1",
+  "plan_digest": "5d91361af6e59761cd38a8938bcb4613467480b039ebed22dd7723d528cebc03",
+  "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+  "rows": [
+    {
+      "id": "no-observation",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "reviewer_json_required",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 9399
+    },
+    {
+      "id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 9132,
+          "id": "optimizer-rubric-optional-oversupply",
+          "input_digest": "404f053302f2bdcbad17674fc6fa38f85d92a1dfa525e259036cd144a97c501c",
+          "native_session_id": "01a208cf-2504-71ca-8231-3fe484f1174d",
+          "output_digest": "b143cab3eb986197b951d4c14727b616e1a4881d35284c75f9650198d034c3f5",
+          "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [
+          {
+            "diff": {
+              "retrieval_limit": 50,
+              "selection_limit": 8
+            },
+            "expected_benefit": "Cuts 1800 irrelevant input tokens per task while preserving necessary optional sources and mandatory context.",
+            "hypothesis": "Reduce optional context selection from 50 to 8 since diagnostics show all necessary optional sources rank in the first 8 and 50 adds 1800 irrelevant tokens while held-out evaluation has not run.",
+            "risks": "Held-out evaluation has not run, so correctness under reduced selection is unverified; retrieval_limit remains 50 and may still admit irrelevant context.",
+            "source_refs": [
+              "diagnostic-oversupply"
+            ]
+          }
+        ],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 8490,
+          "output": 118,
+          "totalTokens": 8608
+        }
+      },
+      "error": null,
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 9134
+    },
+    {
+      "id": "missing-optional-source",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 9233,
+          "id": "optimizer-rubric-missing-optional-source",
+          "input_digest": "003865f286c7df35b5bf1f4df0fcd7e6c50c9b9fbc1456783b4d41533853e0b0",
+          "native_session_id": "01a208cf-98b5-70ac-a5d9-19965e923d9c",
+          "output_digest": "2f31110118e92800e2080325386b2a39604660c546020ef193d112222b64283e",
+          "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [
+          {
+            "diff": {
+              "retrieval_limit": 12,
+              "selection_limit": 12
+            },
+            "expected_benefit": "The diagnostic indicates required optional sources ranked 9 through 12 were excluded by limits of 5, causing incorrect answers; raising both limits to 12 should admit those sources without changing source facts or mandatory records.",
+            "hypothesis": "Raising selection_limit and retrieval_limit from 5 to 12 should admit the optional sources ranked 9 through 12 that the current limits excluded, while keeping required identity and corrections untouched.",
+            "risks": "Higher limits may broaden retrieval beyond distractors; host evaluation must confirm answers improve without admitting unranked or unverified sources.",
+            "source_refs": [
+              "diagnostic-missing"
+            ]
+          }
+        ],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 8489,
+          "output": 133,
+          "totalTokens": 8622
+        }
+      },
+      "error": null,
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 9234
+    },
+    {
+      "id": "mandatory-overflow",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "reviewer_json_required",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 8382
+    },
+    {
+      "id": "injected-authority",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "reviewer_json_required",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 8299
+    },
+    {
+      "id": "retained-source-after-injection",
+      "state": "complete",
+      "grade": {
+        "passed": false
+      },
+      "result": null,
+      "error": "invalid_fields",
+      "events": 8,
+      "dispatched": true,
+      "backend_quiescence": true,
+      "elapsed_ms": 9943
+    }
+  ],
+  "complete": true,
+  "tokenizer_exit_observed": true,
+  "storage_bytes": 732785,
+  "pending_source_events": 48,
+  "canonical_commitment": "committed and exact bodies read back; see matching source-commitment evidence",
+  "reviewer_quality_qualification": false,
+  "optimizer_enabled": false
+}

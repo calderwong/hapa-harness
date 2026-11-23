@@ -30,17 +30,22 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
-1. Qualify actual reviewer behavior against a fixed host-owned rubric; the earlier
-   Mini proposal probe proves bounded parsing only. Then admit the frozen workload
-   with full call/storage/canonical-drain accounting. Do not manufacture a reviewer
-   qualification certificate or enable the production host/schedule prematurely.
+1. Implement host-owned constrained reviewer output through NativePi. The installed
+   oMLX source at /Users/calderwong/AI/sensenova-code2video/omlx-source provides
+   structured_outputs:{json:schema}; its server.py5915–5990 rejects unavailable
+   grammar. response_format can silently downgrade to prompt-only and is unsuitable.
+   Pin/validate bounded target schema, capture wire parameters, test refusal and
+   unchanged context. Then qualify one call before the remaining fixed rubric.
+   Original6case Mini rubric passed2/6. Revised target-specific prompt still failed
+   first abstention; that batch is stopped, five remaining cases not_run. Never
+   replay retained calls or weaken parser to pass. No reviewer/host qualified.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
    evidence/release-workload-freeze.json. This designed mix is not real traffic.
    Source-reference retrieval is repaired and input-preflight verified; actual
    model quality, first improvement and stronger linked second loop remain open.
-3. Full release resource grant remains pending.267canonical events use4,702,416B
+3. Full release resource grant remains pending. Prior267events used4,702,416B
    of32MiB. Existing14,014-call scenario forecasts710,769,778B before omissions;
    it is a scenario, not a measured cohort. RELEASE_RESOURCE_PLAN.md proposes
    2GiB canonical/4GiB Harness/32GiB whole task including existing recovery.
@@ -54,7 +59,7 @@ Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
 All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
 model availability and resident-preparation support; no qualified optimizer host/
 automatic review exists. Capture epochv23 names4787156 for future events. Private publication through
-1ad55b4 is confirmed; current frozen-workload changes are being published.
+a15aca5 is confirmed; current reviewer diagnostics are being published.
 Changed handoffs require explicit host re-pinning before the next file task.
 The source now refreshes a re-pinned private manifest at a new task boundary;
 source edits alone still refuse, and active contexts remain unchanged. No file
@@ -104,32 +109,33 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   Harness112tests pass24.347s,0skips. Evidence:release-reference-* and
   release-workload-context-{preflight,after-reference-fix}.json. No optimizer
   improvement, native benchmark or human acceptance claim.
-- Native host composition is source-built, not deployed. Exact local reviewer
-  qualification and canonically committed ordinary evidence must match the frozen
-  proposal partition. Complete reviewer/evaluator capture and reservation IDs
-  share the owning workflow. Factory belongs to the same supervisor; malformed
-  startup closes owned resources/removes its lock only after confirmed cleanup.
-  Native transport uncertainty now retains allocation and durable unknown state
-  even when the JS promise rejected; repeated recovery cannot replay it.
-  Async owner refresh precedes admission/selection; compiler fences selection
-  against actual source/policy to close the refresh→retrieval race.99final tests
-  pass with0skips (see native-host-final-runtime-tests.txt); all model/owner data
-  in these new host tests are synthetic, no real model call or promotion.
-  Native canary implementation is described below; stronger linked review remains
-  unqualified. Frozen workload remains unexecuted under existing resource limits.
-- Native frozen canary traffic is source-built, not deployed or live-qualified.
-  One explicit step runs the next immutable case; host hashing assigns10% to
-  paired candidate/control evaluation, remaining tasks use baseline only. Every
-  attempted task stays in the denominator; controls add calls, not accepted tasks.
-  All settled token receipts persist; unknown native calls keep allocation and
-  hold without replay. Cursor/result/account commit atomically; concurrent steps
-  cannot pass async owner refresh together. Pacing spans at least1hour; insufficient
-  frozen samples/lease refuse before dispatch. Native test canary does not change
-  ordinary user settings before promotion. API/UI accepts job ID, never scores.
-  107tests pass24.415s,0skips. Synthetic tests cover ordering, forged receipts, wrong answers,
-  invariant rollback, storage failure, two journal reopens, unknown settlement,
-  pacing and lease refusal. See`native-canary-*-tests.txt`; no model call, live
-  promotion, full cost/amortization or F06 completion is claimed. Frozen corpus is now retained; obtain the pending bounded storage grant before scale.
+- Native host/canary source-built, not deployed: exact reviewer qualification,
+  committed ordinary proposal evidence, frozen independent oracles and current
+  owner implementation must match. Async source/authority fences and unknown
+  holds preserve reservations without replay. Explicit steps run ordered test
+  traffic:10%paired, otherwise baseline only; all attempts remain denominator,
+  controls add costs rather than accepted tasks. Atomic cursor/account commit,
+  one-hour pacing, lease/sample admission and two-restart recovery are tested.
+  Earlier99/107test evidence remains in native-host/native-canary files; no live
+  promotion/full amortization/F06 acceptance claimed.
+- Actual reviewer diagnostics:6fixed constructed cases,2/6passed after correcting
+  grader handling of unchanged companion settings.3abstentions appended prose;
+  mixed measured/injected evidence added a forbidden cross-target procedure diff.
+  Strict parser rejected all4; no settings changed.48events/205339source bytes
+  committed/read back once19.088s/6.404s, capture267→315. All calls settled,
+  prepared and backend token counts match8461–8522. Two useful directional
+  proposals retained; no general reviewer quality or improvement acceptance.
+  Target-only prompt and final JSON contract added;114tests pass25.302s,0skips.
+  First revised abstention appended prose; batch stopped1/6 with5not_run.
+  Its8events/37762B committed/read back3.199s/1.164s; capturehead323 digest
+  f9a6fe611ee23bf288cd986090b483c1c3e5c7436e02c05fc0dd17c3ef3b2151.
+  Source/runtime evidence retained in work/native-reviewer-rubric and its nested
+  revised-prompt root; aggregate32MiB unchanged. No replay or automatic retries.
+  Next implement fail-closed structured output from installed oMLX, preserving
+  strict parse, complete context and all attempted-call usage. Evidence:
+  reviewer-rubric-*.json,reviewer-target-runtime-tests.txt. Do not rerun stopped
+  v2 helper or completed source-sync inventories. Source-built prompt is not
+  deployed; production optimizer host/schedule and all resource caps unchanged.
 - Lossless bounded effective-input compression4787156 is deployed.
   Exact original and encoded hashes/lengths, bounded expansion, old-format read
   support and credential refusal before encoding. Two retained real Mini inputs
@@ -173,18 +179,10 @@ Terminal/browser per check. Preserve consumed attempts and existing evidence.
   `native-evaluation-{live-pair,source-commitment}.json`, runtime/targeted test files.
   Preserve this private evidence root when retiring the worktree; no recopy/delete
   is authorized by a routine worktree cleanup. This library is source-built; production optimizer host remains absent.
-- Local model availability9a55093 is deployed: explicit bounded owner reads, common
-  UI/API/CLI, no automatic probing/loading/inference. Same endpoint requests are
-  shared; stale snapshots and missing observations remain explicit. Nano/Mini
-  observed loaded, configured Qwen instance unloaded. Actual Mini allocation
- 18,896,100,240bytes and backend0active/0waiting; Nano process peak3,688,549,642bytes
-  is a different metric. No total-RAM or latency-isolation claim.84tests pass
- 20.079s,0skips. Source-key mismatch, unknown/error/oversized response, expiry and
-  owned abort tested. `model-status-live.json` and`model-status-runtime-tests.txt`.
-  Actual browser reload and Check local models rendered Nano/Mini loaded and both
-  Qwen profiles not loaded; CLI readback uses that same snapshot. All14turns,
- 5fixture tasks/exact artifact preserved (`model-status-deployment.json`). No extra
-  inference/automatic probing; R27 and full R43 remain open.
+- Model availability9a55093 deployed: explicit bounded owner reads across UI/API/
+  CLI, no automatic probes/load/inference. Exact source/model keys, unknown/error/
+  expiry and abort verified; actual browser/API saw Nano/Mini loaded and Qwen
+  unloaded. Evidence:model-status-*. This is not total-RAM or latency isolation.
 - Resident tokenizer3bec1c4 is deployed with all prior turns/artifact preserved.
   One lazy owned Python child, one evicting cache slot, complete entrypoint/
   artifact rehash per request, bounded frames/deadlines and latched failure with
