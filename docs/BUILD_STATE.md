@@ -339,3 +339,23 @@ process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
+
+## 2026-11-24 — participant-game view (hh014 answer from the Versus owner)
+
+Added by the Hapa Versus integration (Claude Code). The authoritative Versus rules engine is
+`~/Desktop/hapa-verseUs-prototype`, which stays the authority for admission.
+
+- New `src/game-participant.mjs`, wired as the `game-decision`, `game-decision-cancel` and
+  `game-status` operations. It needs `HAPA_HARNESS_GAME_CONFIG` (private 0600).
+- It is a separate `participant-game` view: no owner or shared memory, history, skills or tools.
+- It makes one loopback model request per decision, under a deadline, and journals receipts as
+  `game_decision` events. It refuses duplicates, tampered packets, foreign Avatars and any memory
+  in the view.
+- `model-context.mjs` is unchanged: the `participant_context_unqualified` author-only refusal
+  stands.
+- Test: `test/game-participant.test.mjs`, fixture provider. `npm test` passes 126/126.
+- Live use ran in a **separate** supervisor, state root `~/.hapa-harness-versus`, port 61290. The
+  production `.runtime` was not touched. Evidence is in Versus,
+  `docs/integrations/evidence/milestone-c-model-decisions.json`.
+- Not qualified: play quality, latency beyond the observed runs, and persona or conversation use.
+  hh014 full-game acceptance stays with CJ.

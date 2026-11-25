@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import {GameParticipant} from './game-participant.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -17,7 +18,7 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if(optimizerHostFactory&&(typeof optimizerHostFactory!=='function'||optimizerHost))fail('optimizer_host_factory_conflict');
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
@@ -33,6 +34,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
  }
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
+ application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;
  const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
@@ -49,6 +51,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
  const routes={
   '/v1/harness/model-status':'model-status',
+  '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',
@@ -104,7 +107,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null});
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }
