@@ -83,3 +83,28 @@ HAPA_HARNESS_STATE=~/.hapa-harness-versus HAPA_HARNESS_PORT=61290 \
   - non-loopback providers;
   - persistence of consumed request IDs across supervisor restarts (the game host also fences by
     epoch and state).
+
+## v2 — explained decisions and completed-game reviews (28 November 2026)
+
+Added for the Hapa Versus AI competition (Versus issue #9, Addendum 13). This uses the same participant view, with the same refusals, and no memory, tools, author context, export, repair or retries. v1 is unchanged.
+
+- **Admission:** an optional `participants` list in the private config admits competition identities, for example `["versus-competitor"]`, separately from `avatars`. A participant is never relabelled as an author or an Avatar.
+- **`hapa.versus.decision-request/v2`:**
+  - **Ref:** `run_id`, `participant_id`, `participant_revision`, `agent_instance_id` and `agent_config_hash`. These replace the two Avatar fields.
+  - **Output:** the strict schema adds a declared `why`/`expect`/`risk` per choice, a plan `summary` and one `alternative`, written with the choice. Option fields remain enums of the packet's own keys.
+  - **Receipt `hapa.game-decision-receipt/v2`:** carries that identity, `policy_hash`, `output_schema_hash`, `sampling`, and `served` (the provider-reported model, system fingerprint and finish reason).
+  - **Limits:** deadline ≤ 120 s; `explained_max_tokens` is optional, default 900.
+- **`game-review`** (`POST /v1/harness/game-review`, `hapa.versus.game-review-request/v1`): one completed-game post-mortem per request.
+  - **Evidence:** a host-supplied pack of at most 24 KB, bound by `evidence_hash`, with memory/history/tools fields refused. `review_id` is consumed once.
+  - **Output:** a strict schema whose every reference is an enum of the pack's own `citations` (≤ 160). The Harness re-checks the references, so an out-of-pack reference is `invalid_output`, never repaired.
+  - **Receipt:** `hapa.game-review-receipt/v1` with `match_authority: 'none'`; journal event `game_review`.
+  - **Limits:** deadline ≤ 300 s; `review_max_tokens` is optional, default 2400.
+- **`game-status`:** now lists `participants` and an `operations` map (schemas, limits, policy hashes) that the game host negotiates from.
+
+**Tests:** `test/game-competition.test.mjs` (fixture provider), covering:
+- v2 identity, strict schema and receipt;
+- refusals: unadmitted participant, memory in the view, deadline bound;
+- review citations constrained, and an out-of-pack reference counted as invalid output;
+- duplicate review, evidence hash mismatch, memory in the pack, foreign participant and size limit.
+
+**Not qualified by these tests:** quality of play or reviews, latency, or persistence of consumed IDs across restarts. The game host fences these and retains unknown calls.

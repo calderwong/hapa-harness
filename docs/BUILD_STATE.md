@@ -359,3 +359,14 @@ Added by the Hapa Versus integration (Claude Code). The authoritative Versus rul
   `docs/integrations/evidence/milestone-c-model-decisions.json`.
 - Not qualified: play quality, latency beyond the observed runs, and persona or conversation use.
   hh014 full-game acceptance stays with CJ.
+
+## 2026-11-28 — participant-game v2 and game reviews (Versus AI competition, issue #9)
+
+- **Why:** the Versus owner requested per-choice explanations, an exact agent/profile identity and a completed-game review operation for Addendum 13. CJ approved changing this repository for it in the Versus session.
+- **What:**
+  - `src/game-participant.mjs`: v2 explained decisions; `game-review` with a pack-bound citation enum; optional `participants` admission; `game-status.operations`.
+  - `src/application.mjs` and `src/server.mjs`: the `game-review` route.
+  - v1 and all memory/author boundaries are unchanged.
+- **Evidence:** `npm test` 130/130, including the new `test/game-competition.test.mjs` (fixture provider, no model).
+- **Live use:** the Versus supervisor root `~/.hapa-harness-versus` on 61290, with the existing loopback `qwen/qwen3.8-27b`. Results are recorded by Versus (its competition journal), not claimed here.
+- **Not claimed:** review quality, play strength, throughput, or ingestion into any memory owner.

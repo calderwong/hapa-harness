@@ -7,6 +7,12 @@
 // operation asks one configured loopback model once, under the host's deadline, for a choice among
 // those options, and journals a receipt. It never repairs, retries or validates game rules: the
 // game host owns admission. A request ID is consumed once per supervisor.
+//
+// v2 (Versus Addendum 13, AI competition): the same bounded view, with a declared short reason per
+// choice (written with the choice, before any result) and an exact agent/profile identity in the
+// receipt; and a separate completed-game review operation over a bounded, host-supplied evidence
+// pack whose citations are an enum of that pack's own references. Neither can alter a match, read
+// memory or use tools. A participant may be an admitted Avatar or an admitted competition agent.
 import {openSync,closeSync,fstatSync,readFileSync,constants} from 'node:fs';
 import {exact,fail,hash,canonical,identifier} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
@@ -16,7 +22,15 @@ export const PARTICIPANT_VIEW=Object.freeze({schema:'hapa.participant-view/v1',m
  qualification:'bounded game decisions over a host-supplied option packet; not a persona, memory or conversation qualification'});
 export const PARTICIPANT_POLICY='You choose moves for one seat in a board game for the named Avatar. Use only the decision packet in this message. Choose only among the option keys it lists, at most one per decision. You have no memory, tools or other authority. Reply with the JSON object the schema requires and nothing else.';
 const REQUEST_SCHEMA='hapa.versus.decision-request/v1';
+const REQUEST_SCHEMA_V2='hapa.versus.decision-request/v2';
+const REVIEW_SCHEMA='hapa.versus.game-review-request/v1';
+export const EXPLAINED_POLICY='You choose moves for one seat in a board game. Use only the decision packet in this message. Choose only among the option keys it lists, at most one per decision. For each choice, state briefly and concretely, from the packet facts: why (the goal), expect (the benefit you expect) and risk (the main risk). Give a one-sentence summary of your plan this turn and, where useful, one alternative you considered and why you did not take it. These are your declared reasons, written before the result is known. You have no memory, tools or other authority. Reply with the JSON object the schema requires and nothing else.';
+export const REVIEW_POLICY='You played one seat in a completed board game and now write your own post-mortem. Use only the evidence pack in this message: the verified result, statistics, your own decision notes written during the game, and the referenced events. Every factual claim must cite reference IDs from the pack; put anything you cannot support under uncertainties. Alternatives you did not play are hypotheses, not facts. Do not describe the opponent\'s private reasoning. Be concise and specific. Reply with the JSON object the schema requires and nothing else.';
+const REFUSED_VIEW=['memory','memories','records','history','conversation','tools','instructions','system'];
 const KEY=/^[a-z][a-z0-9_]{0,23}$/;
+const REF=/^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$/;
+const str=max=>({type:'string',maxLength:max});
+const optTokens=(v,dflt,lo,hi)=>{if(v===undefined)return dflt;if(!Number.isSafeInteger(v)||v<lo||v>hi)fail('game_provider_invalid');return v;};
 
 function privateConfig(path){
  const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
@@ -33,28 +47,63 @@ export function decisionSchema(request){
   remark:{type:'string',maxLength:160}}};
 }
 
+/** v2: the same enums, with a declared reason per choice, a plan summary and one alternative. */
+export function explainedSchema(request){
+ const decisions=request.decisions;
+ const keys=[...new Set(decisions.flatMap(d=>d.options.map(o=>o.key)))];
+ return {type:'object',additionalProperties:false,required:['summary','choices','alternative'],properties:{
+  summary:str(200),
+  choices:{type:'array',minItems:0,maxItems:decisions.length,items:{type:'object',additionalProperties:false,required:['decision','option','why','expect','risk'],properties:{
+   decision:{type:'string',enum:decisions.map(d=>d.id)},option:{type:'string',enum:keys},why:str(160),expect:str(120),risk:str(120)}}},
+  alternative:str(160)}};
+}
+
+/** The post-mortem schema: every reference is an enum of the evidence pack's own citation IDs. */
+export function reviewSchema(request){
+ const ref={type:'string',enum:request.citations};
+ const refs={type:'array',minItems:1,maxItems:4,items:ref};
+ const claim=(k,max)=>({type:'array',minItems:0,maxItems:5,items:{type:'object',additionalProperties:false,required:[k,'refs'],properties:{[k]:str(max),refs}}});
+ return {type:'object',additionalProperties:false,required:['strategy','outcome','decisive_moments','worked','failed','expectation_gaps','changes','axioms','uncertainties'],properties:{
+  strategy:str(500),outcome:str(300),
+  decisive_moments:{type:'array',minItems:1,maxItems:6,items:{type:'object',additionalProperties:false,required:['ref','note'],properties:{ref,note:str(220)}}},
+  worked:claim('claim',220),failed:claim('claim',220),expectation_gaps:claim('claim',220),
+  changes:{type:'array',minItems:0,maxItems:5,items:{type:'object',additionalProperties:false,required:['change','assumption','refs'],properties:{change:str(220),assumption:str(180),refs}}},
+  axioms:{type:'array',minItems:0,maxItems:4,items:{type:'object',additionalProperties:false,required:['claim','when','action','refs'],properties:{claim:str(200),when:str(180),action:str(180),refs}}},
+  uncertainties:{type:'array',minItems:0,maxItems:5,items:str(200)}}};
+}
+
 export class GameParticipant {
  constructor(configPath,runtime,{fetchImpl=globalThis.fetch,clock=()=>Date.now()}={}){
-  const c=privateConfig(configPath);exact(c,['provider','avatars']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens']);
+  const c=privateConfig(configPath);exact(c,['provider','avatars','participants']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
   const u=new URL(c.provider.url);
   if(c.provider.kind!=='openai-compatible'||u.protocol!=='http:'||u.hostname!=='127.0.0.1'||typeof c.provider.model!=='string'||!c.provider.model)fail('game_provider_invalid','Only a loopback OpenAI-compatible local model is admitted.');
   if(!Number.isSafeInteger(c.provider.max_tokens)||c.provider.max_tokens<16||c.provider.max_tokens>1024)fail('game_provider_invalid');
   if(!Array.isArray(c.avatars)||!c.avatars.length||c.avatars.some(a=>typeof a!=='string'))fail('game_avatars_invalid');
+  if(c.participants!==undefined&&(!Array.isArray(c.participants)||c.participants.some(a=>typeof a!=='string')))fail('game_participants_invalid');
+  this.explainedMax=optTokens(c.provider.explained_max_tokens,900,64,2048);this.reviewMax=optTokens(c.provider.review_max_tokens,2400,256,4096);
+  this.reviewsConsumed=new Set();
   this.config=c;this.rt=runtime;this.fetch=fetchImpl;this.clock=clock;this.consumed=new Set();this.active=new Map();
   this.providerDigest=hash({kind:c.provider.kind,origin:u.origin,model:c.provider.model,reasoning_effort:c.provider.reasoning_effort});
  }
- status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,active:this.active.size,consumed:this.consumed.size};}
+ admitted(id){return this.config.avatars.includes(id)||(this.config.participants??[]).includes(id);}
+ status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.consumed.size,
+  operations:{'game-decision':{schemas:[REQUEST_SCHEMA,REQUEST_SCHEMA_V2],explanations:'v2: declared why/expect/risk per choice, a plan summary and one alternative, generated with the choice',deadline_ms_max:{v1:15000,v2:120000},max_tokens:{v1:this.config.provider.max_tokens,v2:this.explainedMax},policy_hash:{v1:hash(PARTICIPANT_POLICY),v2:hash(EXPLAINED_POLICY)}},
+   'game-review':{schema:REVIEW_SCHEMA,deadline_ms_max:300000,max_tokens:this.reviewMax,evidence_bytes_max:24576,citations_max:160,policy_hash:hash(REVIEW_POLICY),authority:'none over any match; reads only the supplied evidence pack'}}};}
 
  /** Validate the immutable packet. Anything outside the participant view is refused, not dropped. */
  check(request){
   exact(request,['schema','ref','view','decisions']);
-  if(request.schema!==REQUEST_SCHEMA)fail('decision_schema_invalid');
-  const r=request.ref;exact(r,['match_id','session_epoch','seat','controller_binding_revision','avatar_id','avatar_identity_revision','tick','phase_id','kind','request_id','choice_id','decision_state_hash','input_hash']);
-  for(const k of ['match_id','controller_binding_revision','avatar_id','avatar_identity_revision','phase_id','request_id'])identifier(r[k]);
+  if(request.schema!==REQUEST_SCHEMA&&request.schema!==REQUEST_SCHEMA_V2)fail('decision_schema_invalid');
+  const v2=request.schema===REQUEST_SCHEMA_V2,r=request.ref;
+  if(v2){exact(r,['run_id','match_id','session_epoch','seat','controller_binding_revision','participant_id','participant_revision','agent_instance_id','agent_config_hash','tick','phase_id','kind','request_id','choice_id','decision_state_hash','input_hash']);
+   for(const k of ['run_id','match_id','controller_binding_revision','participant_id','participant_revision','agent_instance_id','phase_id','request_id'])identifier(r[k]);
+   if(!/^[a-f0-9]{64}$/.test(String(r.agent_config_hash)))fail('decision_ref_invalid');}
+  else{exact(r,['match_id','session_epoch','seat','controller_binding_revision','avatar_id','avatar_identity_revision','tick','phase_id','kind','request_id','choice_id','decision_state_hash','input_hash']);
+   for(const k of ['match_id','controller_binding_revision','avatar_id','avatar_identity_revision','phase_id','request_id'])identifier(r[k]);}
   if(!['A','B'].includes(r.seat)||!['plan','response'].includes(r.kind)||!Number.isSafeInteger(r.tick)||!Number.isSafeInteger(r.session_epoch)||!/^[a-f0-9]{8,64}$/.test(String(r.decision_state_hash))||!/^[a-f0-9]{64}$/.test(String(r.input_hash)))fail('decision_ref_invalid');
-  if(!this.config.avatars.includes(r.avatar_id))fail('participant_avatar_not_admitted',undefined,403);
+  if(!this.admitted(v2?r.participant_id:r.avatar_id))fail('participant_avatar_not_admitted',undefined,403);
   if(!request.view||typeof request.view!=='object'||Array.isArray(request.view))fail('decision_view_invalid');
-  for(const k of ['memory','memories','records','history','conversation','tools','instructions','system'])if(Object.hasOwn(request.view,k))fail('participant_view_exceeded','The participant view carries only the game packet.',403);
+  for(const k of REFUSED_VIEW)if(Object.hasOwn(request.view,k))fail('participant_view_exceeded','The participant view carries only the game packet.',403);
   if(!Array.isArray(request.decisions)||!request.decisions.length||request.decisions.length>8)fail('decision_options_invalid');
   for(const d of request.decisions){exact(d,['id','subject','options']);if(!KEY.test(d.id)||typeof d.subject!=='string'||d.subject.length>160||!Array.isArray(d.options)||d.options.length<1||d.options.length>8)fail('decision_options_invalid');
    for(const o of d.options){exact(o,['key','text']);if(!KEY.test(o.key)||typeof o.text!=='string'||!o.text||o.text.length>200)fail('decision_options_invalid');}}
@@ -66,7 +115,8 @@ export class GameParticipant {
  async decide(input){
   exact(input,['request','deadline_ms']);
   const {request,deadline_ms}=input;
-  if(!Number.isSafeInteger(deadline_ms)||deadline_ms<100||deadline_ms>15000)fail('decision_deadline_invalid');
+  const v2=request?.schema===REQUEST_SCHEMA_V2;
+  if(!Number.isSafeInteger(deadline_ms)||deadline_ms<100||deadline_ms>(v2?120000:15000))fail('decision_deadline_invalid');
   this.check(request);
   const rid=request.ref.request_id;
   if(this.consumed.has(rid))fail('decision_duplicate','This decision request was already consumed.',409);
@@ -74,23 +124,78 @@ export class GameParticipant {
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(rid,abort);
   const p=this.config.provider;
-  const body={model:p.model,temperature:0,max_tokens:p.max_tokens,reasoning_effort:p.reasoning_effort,stream:false,
-   messages:[{role:'system',content:PARTICIPANT_POLICY},{role:'user',content:canonical({avatar:request.ref.avatar_id,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions})}],
-   response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema:decisionSchema(request)}}};
-  let outcome='proposal',proposal=null,usage=null,error=null,raw=null;
+  const policy=v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?this.explainedMax:p.max_tokens;
+  const body={model:p.model,temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort,stream:false,
+   messages:[{role:'system',content:policy},{role:'user',content:canonical(v2?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions}:{avatar:request.ref.avatar_id,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions})}],
+   response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
+  let outcome='proposal',proposal=null,usage=null,error=null,raw=null,served=null;
   try{
    const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
-   else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';
-    try{proposal=JSON.parse(raw);exact(proposal,['choices','remark']);if(!Array.isArray(proposal.choices))throw new Error('shape');}catch{outcome='invalid_output';error='not the schema object';proposal=null;}}
+   else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
+    try{proposal=JSON.parse(raw);if(v2){exact(proposal,['summary','choices','alternative']);if(!Array.isArray(proposal.choices)||proposal.choices.some(c=>!c||typeof c!=='object'||typeof c.why!=='string'))throw new Error('shape');}else exact(proposal,['choices','remark']);if(!Array.isArray(proposal.choices))throw new Error('shape');}catch{outcome='invalid_output';error='not the schema object';proposal=null;}}
   }catch(e){outcome=abort.signal.aborted?(abort.signal.reason?.code==='cancelled'?'cancelled':'deadline'):'provider_unavailable';error=e.cause?.code??e.code??e.message;}
   finally{clearTimeout(timer);this.active.delete(rid);}
-  const receipt={schema:'hapa.game-decision-receipt/v1',request_id:rid,match_id:request.ref.match_id,session_epoch:request.ref.session_epoch,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,
-   avatar_id:request.ref.avatar_id,input_hash:request.ref.input_hash,decision_state_hash:request.ref.decision_state_hash,output_hash:raw==null?null:hash(raw),
+  const base={request_id:rid,match_id:request.ref.match_id,session_epoch:request.ref.session_epoch,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,
+   input_hash:request.ref.input_hash,decision_state_hash:request.ref.decision_state_hash,output_hash:raw==null?null:hash(raw),
    view_digest:hash(PARTICIPANT_VIEW),provider:{kind:p.kind,model:p.model,digest:this.providerDigest},model_requests:1,repair_attempts:0,
    outcome,error,deadline_ms,latency_ms:this.clock()-started,usage};
-  this.rt?.event('game_decision',receipt,{authority:`participant-game:${request.ref.avatar_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+  const receipt=v2?{schema:'hapa.game-decision-receipt/v2',...base,run_id:request.ref.run_id,participant_id:request.ref.participant_id,participant_revision:request.ref.participant_revision,agent_instance_id:request.ref.agent_instance_id,agent_config_hash:request.ref.agent_config_hash,
+    request_schema:REQUEST_SCHEMA_V2,policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
+   :{schema:'hapa.game-decision-receipt/v1',...base,avatar_id:request.ref.avatar_id};
+  const who=v2?request.ref.participant_id:request.ref.avatar_id;
+  this.rt?.event('game_decision',receipt,{authority:`participant-game:${who}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
   return {proposal,receipt};
+ }
+
+ /** Validate a completed-game review packet: bounded evidence, its own citation list, no memory. */
+ checkReview(request){
+  exact(request,['schema','ref','evidence','citations']);
+  if(request.schema!==REVIEW_SCHEMA)fail('review_schema_invalid');
+  const r=request.ref;exact(r,['run_id','match_id','seat','participant_id','participant_revision','agent_instance_id','agent_config_hash','review_id','evidence_hash','verified_final_fingerprint','verified_result']);
+  for(const k of ['run_id','match_id','participant_id','participant_revision','agent_instance_id','review_id'])identifier(r[k]);
+  if(!['A','B'].includes(r.seat)||!/^[a-f0-9]{64}$/.test(String(r.agent_config_hash))||!/^[a-f0-9]{64}$/.test(String(r.evidence_hash))||!/^(sha256:)?[a-f0-9]{64}$/.test(String(r.verified_final_fingerprint))||typeof r.verified_result!=='string'||r.verified_result.length>40)fail('review_ref_invalid');
+  if(!this.admitted(r.participant_id))fail('participant_avatar_not_admitted',undefined,403);
+  if(!request.evidence||typeof request.evidence!=='object'||Array.isArray(request.evidence))fail('review_evidence_invalid');
+  for(const k of REFUSED_VIEW)if(Object.hasOwn(request.evidence,k))fail('participant_view_exceeded','A review reads only the supplied evidence pack.',403);
+  if(!Array.isArray(request.citations)||!request.citations.length||request.citations.length>160||request.citations.some(c=>typeof c!=='string'||!REF.test(c))||new Set(request.citations).size!==request.citations.length)fail('review_citations_invalid');
+  if(hash(request.evidence)!==r.evidence_hash)fail('review_evidence_hash_mismatch',undefined,409);
+  if(Buffer.byteLength(canonical(request.evidence))>24576)fail('review_evidence_limit',undefined,413);
+  assertSecretFree(request);
+ }
+
+ /** One completed-game review: one model request, a strict cited schema, a journaled receipt. */
+ async review(input){
+  exact(input,['request','deadline_ms']);
+  const {request,deadline_ms}=input;
+  if(!Number.isSafeInteger(deadline_ms)||deadline_ms<1000||deadline_ms>300000)fail('review_deadline_invalid');
+  this.checkReview(request);
+  const rid=request.ref.review_id;
+  if(this.reviewsConsumed.has(rid))fail('review_duplicate','This review request was already consumed.',409);
+  this.reviewsConsumed.add(rid);
+  const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
+  this.active.set(rid,abort);
+  const p=this.config.provider,schema=reviewSchema(request);
+  const body={model:p.model,temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort,stream:false,
+   messages:[{role:'system',content:REVIEW_POLICY},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
+   response_format:{type:'json_schema',json_schema:{name:'post_mortem',strict:true,schema}}};
+  let outcome='review',review=null,usage=null,error=null,raw=null,served=null;
+  try{
+   const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
+   if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
+   else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
+    try{review=JSON.parse(raw);exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');
+     const cites=new Set(request.citations),refs=[...review.decisive_moments.map(m=>m.ref),...['worked','failed','expectation_gaps','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs))];
+     if(refs.some(x=>!cites.has(x)))throw new Error('citation');}
+    catch{outcome='invalid_output';error='not the cited schema object';review=null;}}
+  }catch(e){outcome=abort.signal.aborted?(abort.signal.reason?.code==='cancelled'?'cancelled':'deadline'):'provider_unavailable';error=e.cause?.code??e.code??e.message;}
+  finally{clearTimeout(timer);this.active.delete(rid);}
+  const r=request.ref;
+  const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
+   evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),policy_hash:hash(REVIEW_POLICY),output_schema_hash:hash(schema),
+   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort},served,model_requests:1,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
+  this.rt?.event('game_review',receipt,{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+  return {review,receipt};
  }
 
  cancel(input){
