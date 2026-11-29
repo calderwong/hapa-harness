@@ -108,3 +108,20 @@ Added for the Hapa Versus AI competition (Versus issue #9, Addendum 13). This us
 - duplicate review, evidence hash mismatch, memory in the pack, foreign participant and size limit.
 
 **Not qualified by these tests:** quality of play or reviews, latency, or persistence of consumed IDs across restarts. The game host fences these and retains unknown calls.
+
+## v3 decisions (strategy capsule) and v2 reviews (structured claims) — 28 November 2026
+
+Added for Versus AI competition assignment 02 (issue #10). CJ approved changing this repository. This uses the same bounded view; v1/v2 decisions and v1 reviews are unchanged.
+
+- **`hapa.versus.decision-request/v3`:** v2 plus one `capsule` {id, revision, text ≤ 600 chars, hash}.
+  - **Admission:** the capsule is admitted only when `hash = sha256(text)` and that hash is on the private config's optional `approved_capsules` list. Otherwise the request is refused with `capsule_not_admitted` (403) or `decision_capsule_invalid`, before any model call.
+  - **What the model sees:** the capsule text under `strategy_capsule`, plus a short policy clause. The capsule is a hypothesis to apply where its conditions hold; it adds no options or authority.
+  - **Output:** the schema is unchanged; option keys stay enums of the packet.
+  - **Receipt:** names the capsule (id, revision, hash) and the v3 policy hash.
+  - **Status:** `game-status` lists the approved hashes.
+- **`hapa.versus.game-review-request/v2`:** returns `claims`, each with kind, statement, subject, owner (A/B), producer (model, heuristic, heuristic-fallback, rule-forced or rules), action (an enum) and 1–4 refs drawn from the pack's own citations.
+  - **Interpretations:** returned separately, with optional refs.
+  - **Changes and axioms:** each names its action kind, including `outside_model_scope`.
+  - **Validation:** the Harness re-checks that every ref is in the pack, and the receipt names the request schema and policy hash. The game host, not this owner, validates the claims against the recorded game.
+
+**Tests:** `test/game-claims-capsules.test.mjs` (fixture provider). `npm test` 133/133.

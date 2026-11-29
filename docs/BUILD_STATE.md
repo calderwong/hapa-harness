@@ -370,3 +370,10 @@ Added by the Hapa Versus integration (Claude Code). The authoritative Versus rul
 - **Evidence:** `npm test` 130/130, including the new `test/game-competition.test.mjs` (fixture provider, no model).
 - **Live use:** the Versus supervisor root `~/.hapa-harness-versus` on 61290, with the existing loopback `qwen/qwen3.8-27b`. Results are recorded by Versus (its competition journal), not claimed here.
 - **Not claimed:** review quality, play strength, throughput, or ingestion into any memory owner.
+
+## 2026-11-28 — decision v3 (capsule) and review v2 (structured claims)
+
+- **Why:** Versus AI competition assignment 02 (issue #10) needs structured post-mortem claims the host can validate deterministically, and a single owner-approved strategy capsule for a controlled lesson experiment. CJ approved this repository change.
+- **What:** `src/game-participant.mjs` adds `decision-request/v3`, with capsule admission by exact hash from the private `approved_capsules` list, and `game-review-request/v2`, with structured claims, separate interpretations and action-kinded axioms. Status lists both.
+- **Unchanged:** the participant view's memory, tool and author boundaries, and every earlier schema.
+- **Evidence:** `npm test` 133/133, fixture provider only. Live use and results are recorded by Versus; quality is not claimed here.

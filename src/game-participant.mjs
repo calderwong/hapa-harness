@@ -13,6 +13,11 @@
 // receipt; and a separate completed-game review operation over a bounded, host-supplied evidence
 // pack whose citations are an enum of that pack's own references. Neither can alter a match, read
 // memory or use tools. A participant may be an admitted Avatar or an admitted competition agent.
+//
+// v3 decisions / v2 reviews (Versus AI competition assignment 02): a decision may carry one strategy
+// capsule — host-supplied text admitted only when its exact hash is on this owner's private approved
+// list — and a review may return structured claims (statement, subject, owner, producer, action,
+// cited refs) beside free interpretations, so the game host can validate the facts deterministically.
 import {openSync,closeSync,fstatSync,readFileSync,constants} from 'node:fs';
 import {exact,fail,hash,canonical,identifier} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
@@ -24,6 +29,13 @@ export const PARTICIPANT_POLICY='You choose moves for one seat in a board game f
 const REQUEST_SCHEMA='hapa.versus.decision-request/v1';
 const REQUEST_SCHEMA_V2='hapa.versus.decision-request/v2';
 const REVIEW_SCHEMA='hapa.versus.game-review-request/v1';
+const REQUEST_SCHEMA_V3='hapa.versus.decision-request/v3';
+const REVIEW_SCHEMA_V2='hapa.versus.game-review-request/v2';
+export const CAPSULE_CLAUSE=' The game host also supplies one strategy capsule: a hypothesis to apply only where its conditions hold. It never adds options or authority; you still choose only among the listed keys and state your own reasons.';
+export const REVIEW_POLICY_V2='You played one seat in a completed board game and now write your own post-mortem from the evidence pack only. Separate facts from interpretation. Each entry in claims is a factual statement about recorded events: name its subject, the owner seat, the action, and the producer exactly as the evidence labels it (by: model means your own model choice; heuristic, heuristic-fallback and rule-forced mean the host automation acted for your seat; rules means a game effect), and cite the pack IDs that show it. Put opinions, causes and counterfactuals in interpretations, not in claims. Changes and axioms must name the action kind they concern; use outside_model_scope for anything your model did not control. Reply with the JSON object the schema requires and nothing else.';
+const CLAIM_PRODUCERS=['model','heuristic','heuristic-fallback','rule-forced','rules'];
+const CLAIM_ACTIONS=['set_destination','hold','load_supply','burn_card','play_ability','response','pass','combat','casualty','outcome','other'];
+const SCOPED_ACTIONS=['set_destination','hold','response','pass','outside_model_scope'];
 export const EXPLAINED_POLICY='You choose moves for one seat in a board game. Use only the decision packet in this message. Choose only among the option keys it lists, at most one per decision. For each choice, state briefly and concretely, from the packet facts: why (the goal), expect (the benefit you expect) and risk (the main risk). Give a one-sentence summary of your plan this turn and, where useful, one alternative you considered and why you did not take it. These are your declared reasons, written before the result is known. You have no memory, tools or other authority. Reply with the JSON object the schema requires and nothing else.';
 export const REVIEW_POLICY='You played one seat in a completed board game and now write your own post-mortem. Use only the evidence pack in this message: the verified result, statistics, your own decision notes written during the game, and the referenced events. Every factual claim must cite reference IDs from the pack; put anything you cannot support under uncertainties. Alternatives you did not play are hypotheses, not facts. Do not describe the opponent\'s private reasoning. Be concise and specific. Reply with the JSON object the schema requires and nothing else.';
 const REFUSED_VIEW=['memory','memories','records','history','conversation','tools','instructions','system'];
@@ -72,14 +84,30 @@ export function reviewSchema(request){
   uncertainties:{type:'array',minItems:0,maxItems:5,items:str(200)}}};
 }
 
+/** Review v2: facts as structured claims (every enum bound to this pack), interpretation kept separate. */
+export function reviewSchemaV2(request){
+ const ref={type:'string',enum:request.citations};
+ const refs=(min,max)=>({type:'array',minItems:min,maxItems:max,items:ref});
+ return {type:'object',additionalProperties:false,required:['strategy','outcome','claims','interpretations','changes','axioms','uncertainties'],properties:{
+  strategy:str(400),outcome:str(240),
+  claims:{type:'array',minItems:1,maxItems:10,items:{type:'object',additionalProperties:false,required:['kind','statement','subject','owner','producer','action','refs'],properties:{
+   kind:{type:'string',enum:['decisive','worked','failed','expectation_gap']},statement:str(200),subject:str(48),owner:{type:'string',enum:['A','B']},
+   producer:{type:'string',enum:CLAIM_PRODUCERS},action:{type:'string',enum:CLAIM_ACTIONS},refs:refs(1,4)}}},
+  interpretations:{type:'array',minItems:0,maxItems:5,items:{type:'object',additionalProperties:false,required:['note','refs'],properties:{note:str(220),refs:refs(0,3)}}},
+  changes:{type:'array',minItems:0,maxItems:4,items:{type:'object',additionalProperties:false,required:['change','action','assumption','refs'],properties:{change:str(200),action:{type:'string',enum:SCOPED_ACTIONS},assumption:str(160),refs:refs(1,4)}}},
+  axioms:{type:'array',minItems:0,maxItems:4,items:{type:'object',additionalProperties:false,required:['claim','when','action','suggested','refs'],properties:{claim:str(180),when:str(160),action:{type:'string',enum:SCOPED_ACTIONS},suggested:str(160),refs:refs(1,4)}}},
+  uncertainties:{type:'array',minItems:0,maxItems:5,items:str(200)}}};
+}
+
 export class GameParticipant {
  constructor(configPath,runtime,{fetchImpl=globalThis.fetch,clock=()=>Date.now()}={}){
-  const c=privateConfig(configPath);exact(c,['provider','avatars','participants']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
+  const c=privateConfig(configPath);exact(c,['provider','avatars','participants','approved_capsules']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
   const u=new URL(c.provider.url);
   if(c.provider.kind!=='openai-compatible'||u.protocol!=='http:'||u.hostname!=='127.0.0.1'||typeof c.provider.model!=='string'||!c.provider.model)fail('game_provider_invalid','Only a loopback OpenAI-compatible local model is admitted.');
   if(!Number.isSafeInteger(c.provider.max_tokens)||c.provider.max_tokens<16||c.provider.max_tokens>1024)fail('game_provider_invalid');
   if(!Array.isArray(c.avatars)||!c.avatars.length||c.avatars.some(a=>typeof a!=='string'))fail('game_avatars_invalid');
   if(c.participants!==undefined&&(!Array.isArray(c.participants)||c.participants.some(a=>typeof a!=='string')))fail('game_participants_invalid');
+  if(c.approved_capsules!==undefined&&(!Array.isArray(c.approved_capsules)||c.approved_capsules.some(h=>!/^[a-f0-9]{64}$/.test(String(h)))))fail('game_capsules_invalid');
   this.explainedMax=optTokens(c.provider.explained_max_tokens,900,64,2048);this.reviewMax=optTokens(c.provider.review_max_tokens,2400,256,4096);
   this.reviewsConsumed=new Set();
   this.config=c;this.rt=runtime;this.fetch=fetchImpl;this.clock=clock;this.consumed=new Set();this.active=new Map();
@@ -87,14 +115,18 @@ export class GameParticipant {
  }
  admitted(id){return this.config.avatars.includes(id)||(this.config.participants??[]).includes(id);}
  status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.consumed.size,
-  operations:{'game-decision':{schemas:[REQUEST_SCHEMA,REQUEST_SCHEMA_V2],explanations:'v2: declared why/expect/risk per choice, a plan summary and one alternative, generated with the choice',deadline_ms_max:{v1:15000,v2:120000},max_tokens:{v1:this.config.provider.max_tokens,v2:this.explainedMax},policy_hash:{v1:hash(PARTICIPANT_POLICY),v2:hash(EXPLAINED_POLICY)}},
-   'game-review':{schema:REVIEW_SCHEMA,deadline_ms_max:300000,max_tokens:this.reviewMax,evidence_bytes_max:24576,citations_max:160,policy_hash:hash(REVIEW_POLICY),authority:'none over any match; reads only the supplied evidence pack'}}};}
+  operations:{'game-decision':{schemas:[REQUEST_SCHEMA,REQUEST_SCHEMA_V2,REQUEST_SCHEMA_V3],capsules:{approved:[...(this.config.approved_capsules??[])],admission:'exact text hash on the owner\'s private approved list',max_chars:600,policy_hash_v3:hash(EXPLAINED_POLICY+CAPSULE_CLAUSE)},explanations:'v2: declared why/expect/risk per choice, a plan summary and one alternative, generated with the choice',deadline_ms_max:{v1:15000,v2:120000},max_tokens:{v1:this.config.provider.max_tokens,v2:this.explainedMax},policy_hash:{v1:hash(PARTICIPANT_POLICY),v2:hash(EXPLAINED_POLICY)}},
+   'game-review':{schema:REVIEW_SCHEMA,schemas:[REVIEW_SCHEMA,REVIEW_SCHEMA_V2],policy_hash_v2:hash(REVIEW_POLICY_V2),deadline_ms_max:300000,max_tokens:this.reviewMax,evidence_bytes_max:24576,citations_max:160,policy_hash:hash(REVIEW_POLICY),authority:'none over any match; reads only the supplied evidence pack'}}};}
 
  /** Validate the immutable packet. Anything outside the participant view is refused, not dropped. */
  check(request){
-  exact(request,['schema','ref','view','decisions']);
-  if(request.schema!==REQUEST_SCHEMA&&request.schema!==REQUEST_SCHEMA_V2)fail('decision_schema_invalid');
-  const v2=request.schema===REQUEST_SCHEMA_V2,r=request.ref;
+  const v3=request?.schema===REQUEST_SCHEMA_V3;
+  exact(request,v3?['schema','ref','view','decisions','capsule']:['schema','ref','view','decisions']);
+  if(request.schema!==REQUEST_SCHEMA&&request.schema!==REQUEST_SCHEMA_V2&&!v3)fail('decision_schema_invalid');
+  const v2=request.schema===REQUEST_SCHEMA_V2||v3,r=request.ref;
+  if(v3){const c=request.capsule;exact(c,['id','revision','text','hash']);identifier(c.id);identifier(c.revision);
+   if(typeof c.text!=='string'||!c.text.trim()||c.text.length>600||c.hash!==hash(c.text))fail('decision_capsule_invalid');
+   if(!(this.config.approved_capsules??[]).includes(c.hash))fail('capsule_not_admitted','This strategy capsule is not on the owner\'s approved list.',403);}
   if(v2){exact(r,['run_id','match_id','session_epoch','seat','controller_binding_revision','participant_id','participant_revision','agent_instance_id','agent_config_hash','tick','phase_id','kind','request_id','choice_id','decision_state_hash','input_hash']);
    for(const k of ['run_id','match_id','controller_binding_revision','participant_id','participant_revision','agent_instance_id','phase_id','request_id'])identifier(r[k]);
    if(!/^[a-f0-9]{64}$/.test(String(r.agent_config_hash)))fail('decision_ref_invalid');}
@@ -115,7 +147,7 @@ export class GameParticipant {
  async decide(input){
   exact(input,['request','deadline_ms']);
   const {request,deadline_ms}=input;
-  const v2=request?.schema===REQUEST_SCHEMA_V2;
+  const v3=request?.schema===REQUEST_SCHEMA_V3,v2=request?.schema===REQUEST_SCHEMA_V2||v3;
   if(!Number.isSafeInteger(deadline_ms)||deadline_ms<100||deadline_ms>(v2?120000:15000))fail('decision_deadline_invalid');
   this.check(request);
   const rid=request.ref.request_id;
@@ -124,9 +156,9 @@ export class GameParticipant {
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(rid,abort);
   const p=this.config.provider;
-  const policy=v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?this.explainedMax:p.max_tokens;
+  const policy=v3?EXPLAINED_POLICY+CAPSULE_CLAUSE:v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?this.explainedMax:p.max_tokens;
   const body={model:p.model,temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort,stream:false,
-   messages:[{role:'system',content:policy},{role:'user',content:canonical(v2?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions}:{avatar:request.ref.avatar_id,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions})}],
+   messages:[{role:'system',content:policy},{role:'user',content:canonical(v3?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,strategy_capsule:{id:request.capsule.id,revision:request.capsule.revision,text:request.capsule.text},view:request.view,decisions:request.decisions}:v2?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions}:{avatar:request.ref.avatar_id,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions})}],
    response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
   let outcome='proposal',proposal=null,usage=null,error=null,raw=null,served=null;
   try{
@@ -141,7 +173,7 @@ export class GameParticipant {
    view_digest:hash(PARTICIPANT_VIEW),provider:{kind:p.kind,model:p.model,digest:this.providerDigest},model_requests:1,repair_attempts:0,
    outcome,error,deadline_ms,latency_ms:this.clock()-started,usage};
   const receipt=v2?{schema:'hapa.game-decision-receipt/v2',...base,run_id:request.ref.run_id,participant_id:request.ref.participant_id,participant_revision:request.ref.participant_revision,agent_instance_id:request.ref.agent_instance_id,agent_config_hash:request.ref.agent_config_hash,
-    request_schema:REQUEST_SCHEMA_V2,policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
+    request_schema:request.schema,...(v3?{capsule:{id:request.capsule.id,revision:request.capsule.revision,hash:request.capsule.hash}}:{}),policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
    :{schema:'hapa.game-decision-receipt/v1',...base,avatar_id:request.ref.avatar_id};
   const who=v2?request.ref.participant_id:request.ref.avatar_id;
   this.rt?.event('game_decision',receipt,{authority:`participant-game:${who}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
@@ -151,7 +183,7 @@ export class GameParticipant {
  /** Validate a completed-game review packet: bounded evidence, its own citation list, no memory. */
  checkReview(request){
   exact(request,['schema','ref','evidence','citations']);
-  if(request.schema!==REVIEW_SCHEMA)fail('review_schema_invalid');
+  if(request.schema!==REVIEW_SCHEMA&&request.schema!==REVIEW_SCHEMA_V2)fail('review_schema_invalid');
   const r=request.ref;exact(r,['run_id','match_id','seat','participant_id','participant_revision','agent_instance_id','agent_config_hash','review_id','evidence_hash','verified_final_fingerprint','verified_result']);
   for(const k of ['run_id','match_id','participant_id','participant_revision','agent_instance_id','review_id'])identifier(r[k]);
   if(!['A','B'].includes(r.seat)||!/^[a-f0-9]{64}$/.test(String(r.agent_config_hash))||!/^[a-f0-9]{64}$/.test(String(r.evidence_hash))||!/^(sha256:)?[a-f0-9]{64}$/.test(String(r.verified_final_fingerprint))||typeof r.verified_result!=='string'||r.verified_result.length>40)fail('review_ref_invalid');
@@ -175,9 +207,9 @@ export class GameParticipant {
   this.reviewsConsumed.add(rid);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(rid,abort);
-  const p=this.config.provider,schema=reviewSchema(request);
+  const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,schema=v2?reviewSchemaV2(request):reviewSchema(request),policy=v2?REVIEW_POLICY_V2:REVIEW_POLICY;
   const body={model:p.model,temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort,stream:false,
-   messages:[{role:'system',content:REVIEW_POLICY},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
+   messages:[{role:'system',content:policy},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
    response_format:{type:'json_schema',json_schema:{name:'post_mortem',strict:true,schema}}};
   let outcome='review',review=null,usage=null,error=null,raw=null,served=null;
   try{
@@ -185,14 +217,14 @@ export class GameParticipant {
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
    else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
     try{review=JSON.parse(raw);exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');
-     const cites=new Set(request.citations),refs=[...review.decisive_moments.map(m=>m.ref),...['worked','failed','expectation_gaps','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs))];
+     const cites=new Set(request.citations),refs=v2?['claims','interpretations','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs)):[...review.decisive_moments.map(m=>m.ref),...['worked','failed','expectation_gaps','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs))];
      if(refs.some(x=>!cites.has(x)))throw new Error('citation');}
     catch{outcome='invalid_output';error='not the cited schema object';review=null;}}
   }catch(e){outcome=abort.signal.aborted?(abort.signal.reason?.code==='cancelled'?'cancelled':'deadline'):'provider_unavailable';error=e.cause?.code??e.code??e.message;}
   finally{clearTimeout(timer);this.active.delete(rid);}
   const r=request.ref;
   const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
-   evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),policy_hash:hash(REVIEW_POLICY),output_schema_hash:hash(schema),
+   evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
    provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort},served,model_requests:1,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
   this.rt?.event('game_review',receipt,{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
   return {review,receipt};
