@@ -2,6 +2,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fail, canonical } from './contract.mjs';
+// A concurrent atomic rename can invalidate one directory entry. Retry one
+// complete measurement; never turn unavailable data into zero or a partial sum.
+export function storageBytes(root,{readDirectory=readdirSync,stat=statSync}={}) {
+ for(let attempt=0;attempt<2;attempt++){
+  let bytes=0;const visit=p=>{for(const entry of readDirectory(p,{withFileTypes:true})){const path=join(p,entry.name);if(entry.isDirectory())visit(path);else if(entry.isFile())bytes+=stat(path).size;}};
+  try{visit(root);return bytes;}catch(error){if(error.code==='ENOENT'&&attempt===0)continue;fail('storage_measurement_unavailable','Storage could not be measured consistently. Existing work is retained; admission remains fenced until measurement succeeds.',503);}
+ }
+}
 export class Journal {
  constructor(root, {maxPending=10000,maxBytes=256*1024*1024}={}) {
   this.root=root; this.maxPending=maxPending; this.maxBytes=maxBytes;
@@ -29,7 +37,7 @@ export class Journal {
   const counts=Object.fromEntries(rows.map(r=>[r.state,r.n]));const total=rows.reduce((n,r)=>n+r.n,0),pending=total-(counts.acknowledged??0);
   return {status:counts.held?'held':pending?'pending':total?'committed':'no_events',owner:'second-brain',pending_events:pending,counts,subscriber_acknowledgment:'not_dispatched'};
  }
- bytes(){let n=0; const visit=p=>{for(const e of readdirSync(p,{withFileTypes:true})){const f=join(p,e.name);if(e.isDirectory())visit(f);else if(e.isFile())n+=statSync(f).size;}};visit(this.root);return n;}
+ bytes(){return storageBytes(this.root); }
  reservations(){const r=this.db.prepare("SELECT coalesce(sum(bytes),0) bytes,coalesce(sum(events),0) events FROM reservations WHERE state='active'").get();return {bytes:Number(r.bytes),events:Number(r.events)};}
  reserve(id,{bytes,events}){
   if(!Number.isSafeInteger(bytes)||bytes<1||!Number.isSafeInteger(events)||events<1)fail('invalid_reservation');

@@ -1,0 +1,17 @@
+{
+  "ui_download_verified": true,
+  "displayed_digest": "e3f334739b7daa0096fd72afda9d56ae2e1082556e31a3637a210beff8afef35",
+  "file_digest_verified": true,
+  "bytes": 91782,
+  "source_build_digest": "87f822c6bb598e51ea6cf5674330693059f6f33b893788a281f373f4e6e26ce7",
+  "ui_manifest_digest": "580fe2e321004ec3cd162f2f0c8d53848d2ba59450a56f126144829da6571383",
+  "cli_digest": "52293233c7f6df19ba8e4b1b266cd1e7dc64437b0561c51663ee66f8d7b29d1a",
+  "turns": 21,
+  "tasks": 5,
+  "pending_sync": 78,
+  "prior_state_preserved": true,
+  "excluded_authority_and_absolute_paths_absent": true,
+  "model_refresh_performed": false,
+  "system_memory_pressure": null,
+  "known_limitation": "First browser download-event tool disconnected; supported link download returned this verified file. One concurrent Vision rename exposed a separate storage-scan race, fixed in source after this report."
+}
