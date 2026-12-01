@@ -1,0 +1,14 @@
+✔ matched optimizer trials reuse actual frozen-oracle pairs across two journal reopens and count only verified proposal verdicts (4170.643208ms)
+✔ abstaining trials retain both review costs and null unknown task quality without fabricating acceptance (27.868417ms)
+✔ unknown native outcome is held across repeated reopen without replay or reset (47.969ms)
+✔ changed authority denies a next unit before native dispatch or cursor advancement (22.251083ms)
+(node:26567) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4298.671125

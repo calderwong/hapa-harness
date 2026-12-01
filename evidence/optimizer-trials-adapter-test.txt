@@ -1,0 +1,11 @@
+✔ linked host adapter yields bounded reviewer and frozen task-pair progress without claiming an unfinished observation (69.082916ms)
+(node:32159) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.963292

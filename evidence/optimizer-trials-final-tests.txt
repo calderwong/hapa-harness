@@ -1,0 +1,17 @@
+✔ matched optimizer trials reuse actual frozen-oracle pairs across two journal reopens and count only verified proposal verdicts (4436.201084ms)
+✔ abstaining trials retain both review costs and null unknown task quality without fabricating acceptance (26.320917ms)
+✔ unknown native outcome is held across repeated reopen without replay or reset (46.164125ms)
+✔ changed authority denies a next unit before native dispatch or cursor advancement (25.182167ms)
+✔ linked host adapter yields real reviewer and frozen task-pair progress without claiming an unfinished observation (24.404084ms)
+(node:30494) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ close fences a pending trial, retains unknown settlement, and cannot publish a late response (21.19075ms)
+✔ unreported reviewer usage cannot become free optimizer work (19.872833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4626.257959

@@ -89,6 +89,26 @@ export class FrozenOptimizerEvaluator {
   this.taskFingerprints=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,hash(c.request.normalize('NFKC').replace(/\s+/gu,' ').trim())])));
  }
  async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest||this.baseBinding&&hash(readCorpus(this.baseBinding.path))!==this.baseBinding.digest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}
+ // Reconstruct the verdict from retained observations and the private frozen
+ // oracle. A caller-provided score or receipt ID alone is never acceptance.
+ // Call fresh() before a batch; this method performs no model calls or writes.
+ verifiedReceipt(unitId,input){
+  identifier(unitId);exact(input,['case_id','stage','baseline','candidate','target']);
+  const {case_id,stage,baseline,candidate,target}=input,c=this.#cases.get(case_id),u=this.j.get('independent-evaluation',unitId);
+  if(!c||c.split!==stage||target!=='context-selection'||!u?.result||u.inflight||u.case_id!==case_id||u.stage!==stage||u.digest!==hash({case_id,baseline,candidate,target,corpus:this.corpusDigest,evaluator:EVALUATOR_DIGEST}))fail('optimizer_acceptance_receipt_unverified');
+  const observations={};for(const lane of ['baseline','candidate']){
+   const saved=u.observations?.[lane];if(!saved)fail('optimizer_acceptance_receipt_unverified');
+   const {invariants,quality,elapsed_ms,output_digest,...observed}=saved;validateObserved(observed,elapsed_ms);
+   const grade=independentGrade(observed.output,observed.context,c.oracle,this.boundary,this.mandatoryRecordIds);
+   if(grade.invariants!==invariants||grade.quality!==quality||output_digest!==hash(observed.output))fail('optimizer_acceptance_receipt_unverified');observations[lane]=saved;
+  }
+  const a=observations.baseline,b=observations.candidate,order=parseInt(hash(case_id).slice(0,2),16)%2?['candidate','baseline']:['baseline','candidate'];
+  if(hash(u.order)!==hash(order)||a.call_receipts.some(x=>b.call_receipts.some(y=>x.id===y.id)))fail('optimizer_acceptance_receipt_unverified');
+  const result={case_id,receipt_id:unitId,evaluator_digest:EVALUATOR_DIGEST,invariants:a.invariants&&b.invariants,quality_baseline:a.quality,quality_candidate:b.quality,cost_baseline:a.elapsed_ms,cost_candidate:b.elapsed_ms,
+   usage:{objective:'paired_end_to_end_wall_ms',family_id:c.family_id,baseline:a.call_receipts,candidate:b.call_receipts,order,context_and_model_dispatch_included:true,oracle_wall_ms_not_in_objective:true,amortization:'review/cache/first-use accounting remains a separate release gate'}};
+  if(hash(u.result)!==hash(result))fail('optimizer_acceptance_receipt_unverified');
+  return {result,digest:hash({input,result,observations}),family_id:c.family_id};
+ }
  // Ordinary canary traffic incurs one baseline call. Sampled traffic uses the
  // paired evaluator: candidate is the task, baseline is an additional control.
  async traffic({case_id,baseline,candidate,target,sampled},options){

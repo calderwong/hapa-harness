@@ -22,8 +22,8 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: attach the resumable real matched-trial runner to the linked
-contract; select measured ordinary context observations. The first real
+Next ready work: fit linked task coverage versus matched proposal opportunities,
+then compose the private native host/canary; select measured ordinary observations. The first real
 UI/API/CLI proposal completed and abstained; do not replay unchanged evidence
 to force a candidate. See OPTIMIZER_BINDING.md. Full cohorts, namespace
 and resource gates remain open; maintenance is no longer the current blocker.
@@ -177,34 +177,34 @@ and shared-backend quiescence remain unproved. No cards closed.
 Next: select/project relevant measured ordinary context/retrieval observations
 with exact source references; preserve the abstention rather than tuning it away.
 Second linked-loop engine and procedure application are source-built below;
-real host/trial runner remain missing. Full resource grant pending.
+real host and production cohort fit remain missing. Full resource grant pending.
 
 ## Linked optimizer assembly — 2026-12-01
 
-e5be8ff/8679b21 attaches separately bound hosts, immutable manifests, fresh cohorts,
-parent/dependency fences and independent controller routing. M25 uses aggregate
-optimizer time per accepted proposal, including failures/abstention and matched
-uncertainty.55synthetic passes retained; optimizer-linked-assembly.json has details.
+e5be8ff/8679b21 and e670c95/83b9e5f attach linked hosts/M25 and promoted-procedure
+application. Their55/38affected passes remain synthetic supporting evidence.
 
-Procedure application is now attached in source: a promoted optimizer config is
-pinned at future proposal admission; native review applies its ordinary-evidence
-prefix and subordinate textual heuristic within unchanged budgets. Required
-owner instructions/corrections/history/skills remain complete. Original/effective
-packet digests, selected/omitted IDs and application receipts retain lineage;
-only selected evidence may support returned proposals. Checks before dispatch
-and accepting any reply fence changes; stale promoted dependencies restore the
-previous optimizer configuration. Recovery keeps the same admitted procedure.
+Resumable matched trials now share the outer reservation/journal. Each step uses
+one admitted review/pair/verification lease; workflow progress keys retain distinct
+unit receipts without prematurely advancing the outer case. Explicit trial
+procedure envelopes cannot masquerade as promotion. Frozen evaluator verification
+regrades retained outputs/context against private oracles; final aggregation
+rechecks exact verdicts and reused call IDs. Unknown outcomes hold without replay;
+close fences late replies. Unknown usage/quality never becomes free work or zero.
 
-38distinct affected checks pass: adapter context/schema, synthetic promotion→
-future proposal→stale rollback, recovery and late-result/source/receipt fences.
-First35passed;2sandbox-blocked listen checks passed with scoped permission plus
-2affected guards. No broad rerun. optimizer-procedure-{assembly.json,tests.txt,
-boundary-tests.txt} preserves evidence and initial EPERM results.
-0model calls, live source sync or deployment;61237 stays0032798/v45. No card closed.
+57distinct affected checks pass. Full synthetic comparison:2review callbacks,
+840task callbacks,420pairs,425durable units,2verdicts;2journal reopenings replayed
+nothing. Initial fixture omitted outer unit accounting; connected existing reconciliation.
+Shared control capacity records exhaustion holds. No quota expansion, broad suite,
+actual model call, live source sync or deployment.61237 stays0032798/v45.
+Evidence:optimizer-trials-assembly.json and optimizer-trials-*-tests.txt.
 
-Next: resumable matched original/revised proposal trials with independently
-verified inner acceptance receipts, private linked host and untouched cohorts.
-See OPTIMIZER_LINKED.md. Actual F06/M22/M25/two improvements remain unpassed.
+Next executable fit: separate≥200frozen task coverage from matched proposal
+opportunities. Do not nest200full trial cohorts just because the old outer engine
+requires200offline IDs. Then compose actual private native reviewer/evaluator
+host and ordinary/sampled canary units, bind fresh cohorts and forecast full-run
+resources. OPTIMIZER_TRIALS.md records bounded sizing and remaining acceptance.
+Full F06/M22/M25, two actual improvements and human acceptance remain open.
 
 ## Reusable post-match and role evidence
 

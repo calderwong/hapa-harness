@@ -5,9 +5,15 @@ import {assertSecretFree} from './secret-boundary.mjs';
 // The workflow checks its live provenance; this module implements the bounded
 // effect on proposal evidence and instructions only.
 export function validateProposalProcedure(procedure){
- exact(procedure,['job_id','candidate_id','revision','manifest_digest','configuration_digest','settings']);
- identifier(procedure.job_id);identifier(procedure.candidate_id);
- if(!Number.isSafeInteger(procedure.revision)||procedure.revision<1||typeof procedure.manifest_digest!=='string'||!/^[a-f0-9]{64}$/.test(procedure.manifest_digest)||procedure.configuration_digest!==hash(procedure.settings))fail('optimizer_procedure_binding_invalid');
+ if(procedure.mode==='matched-trial'){
+  exact(procedure,['mode','trial_id','lane','authorization_digest','configuration_digest','settings']);identifier(procedure.trial_id);
+  if(!['baseline','candidate'].includes(procedure.lane)||typeof procedure.authorization_digest!=='string'||!/^[a-f0-9]{64}$/.test(procedure.authorization_digest))fail('optimizer_procedure_binding_invalid');
+ }else{
+  exact(procedure,['job_id','candidate_id','revision','manifest_digest','configuration_digest','settings']);
+  identifier(procedure.job_id);identifier(procedure.candidate_id);
+  if(!Number.isSafeInteger(procedure.revision)||procedure.revision<1||typeof procedure.manifest_digest!=='string'||!/^[a-f0-9]{64}$/.test(procedure.manifest_digest))fail('optimizer_procedure_binding_invalid');
+ }
+ if(procedure.configuration_digest!==hash(procedure.settings))fail('optimizer_procedure_binding_invalid');
  exact(procedure.settings,['selection_limit','procedure_text']);
  if(!Number.isSafeInteger(procedure.settings.selection_limit)||procedure.settings.selection_limit<1||procedure.settings.selection_limit>50)fail('optimizer_procedure_setting_bound');
  text(procedure.settings.procedure_text,'procedure_text',8000);assertSecretFree(procedure);

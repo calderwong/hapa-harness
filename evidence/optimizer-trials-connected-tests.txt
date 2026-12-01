@@ -1,0 +1,49 @@
+✔ linked cohort rejects reused or renamed tasks/families and changed parent, oracle or authority (7.809167ms)
+✔ linked metric includes failed proposal costs and refuses zero-yield or task-latency substitution (0.625ms)
+✔ M25 uses total work per accepted proposal, preserves zero-yield overhead and paired family uncertainty (4.407625ms)
+✔ fresh target runs the linked stage engine against its own corpus and retains the first promotion (2837.753417ms)
+✔ parent rollback fences the linked job before another native unit (845.511ms)
+✔ linked workflow gives each resumable trial unit its own lease and receipt without advancing the outer case early (832.603709ms)
+✔ independent controller selects the linked host only from eligible ordinary off-peak signals (866.815583ms)
+(node:28717) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supervisor closes both target hosts once and rejects recursive host graphs (833.084458ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (95.924625ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (151.776459ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (95.417375ms)
+✔ supervisor owns a host factory lifetime and removes its lock after failed initialization (65.891083ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (234.09325ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (82.118792ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (96.859583ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (90.369458ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (84.777333ms)
+✔ native canary waits for a full bounded unit lease before creating an intent (72.735958ms)
+✔ concurrent canary step requests admit only one frozen task across async owner refresh (80.994334ms)
+✔ native host refuses a corpus whose oracle omits any current mandatory owner source (95.004792ms)
+✔ a native host pins the external owner implementation across asynchronous refresh (97.533875ms)
+✔ a qualified stronger native reviewer uses its full lease and cannot enter the cheap path (87.200584ms)
+✔ native reviewer tier is an exact host binding, not caller-selected expanded authority (94.222667ms)
+✔ matched optimizer trials reuse actual frozen-oracle pairs across two journal reopens and count only verified proposal verdicts (4083.718959ms)
+✔ abstaining trials retain both review costs and null unknown task quality without fabricating acceptance (25.854583ms)
+✔ unknown native outcome is held across repeated reopen without replay or reset (46.680458ms)
+✔ changed authority denies a next unit before native dispatch or cursor advancement (20.894208ms)
+✔ linked host adapter yields real reviewer and frozen task-pair progress without claiming an unfinished observation (24.907417ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (6.215ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (6.021833ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (21.222334ms)
+✔ procedure use requires an exact application receipt and fences stale late replies including abstention (28.433625ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (673.800542ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (549.523458ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (20011.853083ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (550.135042ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (9.420958ms)
+✔ explicit admission under a repaired host preserves old receipts and deduplicates the new revision (9.801042ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (6.629792ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33874.582333

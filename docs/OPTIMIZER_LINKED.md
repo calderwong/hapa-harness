@@ -1,8 +1,8 @@
 # Linked optimizer integration
 
 Status: source-built workflow contract with synthetic integration evidence.
-No live second-loop host, trial runner, accepted improvement or qualification is
-claimed. Existing61237 remains on the prior reviewed source overlay.
+A resumable trial runner is source-connected; no live second-loop host,
+accepted improvement or qualification is claimed. Existing61237 remains on the prior reviewed source overlay.
 
 T31 changes the optimizer's proposal/selection procedure, then compares original
 and revised optimizers on matched untouched families. The predeclared implemented
@@ -61,8 +61,14 @@ optimizer configuration when its promoted dependencies become stale. Recovered
 jobs retain the admitted procedure; changed configuration holds further work.
 No new scheduler, model request or live deployment is implied by this source path.
 
-Still required: the resumable real matched-trial runner, validation of referenced
-acceptance receipts against the same frozen oracle, private linked-host
-composition, and fresh independently designed cohorts. Those are assembly work. Full F06,
+The source runner now yields after one bounded review or frozen task pair and
+reconstructs proposal verdicts from retained observations and the private oracle.
+The workflow records distinct inner unit leases while its outer case cursor stays
+fixed until the comparison is complete. See OPTIMIZER_TRIALS.md for recovery,
+measurement limits and the required production cohort fit.
+
+Still required: fit outer task coverage versus matched proposal opportunities,
+compose the actual private linked host and its canary traffic, then bind fresh
+independently designed cohorts. Those are assembly work. Full F06,
 M22/M25, two actual improvements, regressions/rollback and human acceptance follow;
 passing synthetic workflow tests cannot substitute for them.

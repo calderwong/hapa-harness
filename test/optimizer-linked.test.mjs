@@ -81,6 +81,16 @@ test('parent rollback fences the linked job before another native unit',async t=
  s.w.rollback({request_id:'rollback-parent',job_id:s.parent.id,reason:'fixture regression'});
  const out=await s.w.step({job_id:job.id});assert.equal(out.state,'held');assert.equal(out.reason,'optimizer_parent_unqualified');assert.equal(s.calls.length,0);
 });
+test('linked workflow gives each resumable trial unit its own lease and receipt without advancing the outer case early',async t=>{
+ const s=await attached(t),evaluate=s.linked.evaluate;let progress=0,seen=[];
+ s.linked.evaluationUnit=()=>({key:hash('trial-step-'+progress),kind:progress?'evaluation':'review',...(progress?{}:{review_kind:'stronger'})});
+ s.linked.evaluate=async(input,options)=>{seen.push(options);if(progress===0){const key=hash('trial-step-'+progress++);return {pending:true,receipt_id:options.unit_id,progress:{key,next_key:hash('trial-step-'+progress)},usage:{input:30,output:20}};}return evaluate(input,options);};
+ let job=s.w.admit({request_id:'linked-partial',mount_id:s.mount.id,target:'optimizer-selection',parent_job_id:s.parent.id,review_kind:'stronger'});
+ job=await s.w.step({job_id:job.id});assert.equal(job.state,'offline');job=await s.w.step({job_id:job.id});assert.equal(job.cursors.offline,0);assert.equal(job.linked_trial_progress.units,1);assert.equal(seen[0].timeout_ms,REVIEW_POLICY.strongerMs);
+ const accounts=s.rt.j.all('review-unit-account').filter(a=>a.job_id===job.id);assert.equal(accounts.length,2);assert(accounts.every(a=>a.state==='settled'));
+ s.w=new OptimizerWorkflow(s.rt,{host:s.host,clock:s.clock});job=await s.w.step({job_id:job.id});assert.equal(job.cursors.offline,1);assert.equal(seen[1].timeout_ms,REVIEW_POLICY.unitMs);assert.notEqual(seen[0].unit_id,seen[1].unit_id);
+ assert.equal(s.rt.j.all('review-observation').filter(r=>r.job_id===job.id).length,1);
+});
 test('independent controller selects the linked host only from eligible ordinary off-peak signals',async t=>{
  const s=await attached(t),c=new OptimizerController(s.w,{config:{enabled:true,timezone:'UTC',off_peak_start_minute:0,off_peak_end_minute:1439},clock:s.clock});s.w.controller=c;
  await c.tick();assert.equal(s.rt.j.all('review-controller-attempt').length,0);

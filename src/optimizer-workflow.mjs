@@ -187,12 +187,17 @@ export class OptimizerWorkflow {
    if(this.clock()<readyAt)return {...this.publicJob(job),parked_reason:'canary_pacing',ready_at:readyAt};
   }
   const stage=job.state==='queued'?'review':job.state;
-  const requested=stage==='review'?(job.review_kind==='stronger'||job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
+  const selected=job.candidates.find(c=>c.id===job.selected_candidate);
+  const evaluationInput=['offline','shadow','acceptance'].includes(stage)?{case_id:this.stageIds(stage,job)[job.cursors[stage]],stage,baseline:copy(job.base_settings),candidate:{...copy(job.base_settings),...copy(selected.diff)},target:job.target}:null;
+  const planned=job.parent_job_id&&evaluationInput&&typeof host.evaluationUnit==='function'?host.evaluationUnit(evaluationInput,{job_id:job.id}):null;
+  if(planned){exact(planned,['key','kind','review_kind']);if(!digest(planned.key)||!['review','evaluation','acceptance','finalize'].includes(planned.kind)||planned.kind==='review'&&!['cheap','stronger'].includes(planned.review_kind))fail('optimizer_trial_unit_plan_invalid');}
+  const requested=planned?(planned.kind==='review'?(planned.review_kind==='stronger'?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):planned.kind==='evaluation'?REVIEW_POLICY.unitMs:1000):stage==='review'?(job.review_kind==='stronger'||job.parent_job_id?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):REVIEW_POLICY.unitMs;
   const budget=this.controller?.unitBudget(requested)??{allowed:true,timeout_ms:requested};if(!budget.allowed)return {...this.publicJob(job),parked_reason:budget.reason};
-  const minimum=host.minimumUnitMs?.({stage,sampled:stage==='canary'?this.canaryLane(job.id,this.trafficId(job,job.canary.cursor??0)):true})??0;
+  const minimum=planned?requested:host.minimumUnitMs?.({stage,sampled:stage==='canary'?this.canaryLane(job.id,this.trafficId(job,job.canary.cursor??0)):true})??0;
   if(budget.timeout_ms<minimum)return {...this.publicJob(job),parked_reason:'insufficient_native_unit_lease'};
   const controller=new AbortController();
-  const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:stage==='canary'?(job.canary.cursor??0):(job.cursors[stage]??0)});
+  const unitId=hash({job:job.id,stage,candidate:job.selected_candidate,cursor:stage==='canary'?(job.canary.cursor??0):(job.cursors[stage]??0),...(planned?{trial_unit:planned.key}:{})});
+  if(planned&&this.j.get('review-unit-account',unitId))fail('optimizer_trial_unit_reused');
   const timeout=budget.timeout_ms;
   this.j.transaction(()=>{job.inflight={id:unitId,stage,started_at:this.clock(),timeout_ms:timeout};this.j.capacity({reservationId:job.reservation_id,bytes:8192,events:0});this.j.put('review-unit-account',{id:unitId,job_id:job.id,stage,started_at:this.clock(),lease_ms:timeout,state:'intent',usage:null,elapsed_ms:null,finished_at:null});if(stage==='review'){job.state='reviewing';job.model_calls++;}if(stage==='canary')job.canary.traffic_attempted=(job.canary.traffic_attempted??0)+1;this.save(job,'optimizer_unit_intent',{unit:job.inflight});});
   this.busy={jobId:job.id,controller};
@@ -228,8 +233,16 @@ export class OptimizerWorkflow {
     job.selected_candidate=job.candidates[0].id;job.state='offline';
    }else if(['offline','shadow','acceptance'].includes(stage)){
     const caseId=this.stageIds(stage,job)[job.cursors[stage]],candidate=job.candidates.find(c=>c.id===job.selected_candidate);
-    const result=await call(()=>host.evaluate({case_id:caseId,stage,baseline:copy(job.base_settings),candidate:{...copy(job.base_settings),...copy(candidate.diff)},target:job.target},
-     {signal:controller.signal,unit_id:unitId}));
+    const result=await call(()=>host.evaluate(evaluationInput,{signal:controller.signal,unit_id:unitId,job_id:job.id,timeout_ms:timeout}));
+    if(result?.pending===true){
+     if(!planned)fail('optimizer_unplanned_trial_progress');assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');
+     exact(result,['pending','receipt_id','progress','usage']);exact(result.progress,['key','next_key']);
+     if(result.receipt_id!==unitId||result.progress.key!==planned.key||!digest(result.progress.next_key)||result.progress.next_key===planned.key)fail('optimizer_trial_progress_invalid');
+     if(host.evaluationUnit(evaluationInput,{job_id:job.id}).key!==result.progress.next_key)fail('optimizer_trial_progress_invalid');
+     unitUsage=result.usage??null;this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
+     job.evaluation_ms+=this.clock()-started;job.linked_trial_progress={case_id:caseId,stage,units:(job.linked_trial_progress?.case_id===caseId?job.linked_trial_progress.units:0)+1,...copy(result.progress)};delete job.inflight;
+     this.j.transaction(()=>this.save(job,'optimizer_trial_unit_settled',{unit_id:unitId,case_id:caseId,progress:job.linked_trial_progress,usage:unitUsage}));return this.publicJob(job);
+    }
     assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>8192)fail('optimizer_observation_bound');exact(result,['case_id','receipt_id','evaluator_digest','invariants','quality_baseline','quality_candidate','cost_baseline','cost_candidate','usage']);unitUsage=result.usage??null;
     if(result.case_id!==caseId||result.evaluator_digest!==manifest.evaluator_digest||!result.receipt_id||typeof result.invariants!=='boolean'||
       !boundedNumber(result.quality_baseline,0,1)||!boundedNumber(result.quality_candidate,0,1)||!boundedNumber(result.cost_baseline,0,1e12)||!boundedNumber(result.cost_candidate,0,1e12))fail('optimizer_evaluation_invalid');

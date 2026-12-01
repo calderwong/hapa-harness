@@ -1,0 +1,52 @@
+{
+  "schema": "hapa.optimizer-trials-assembly/v1",
+  "phase": "Assemble/Fit",
+  "integration": "source runner and workflow; disposable journal/model/owner fixtures",
+  "delivered": [
+    "one bounded review/task pair/verification per durable unit",
+    "same reviewer and frozen oracle across original/revised procedures",
+    "exact inner receipt/grade reconstruction and independent proposal verdicts",
+    "workflow inner unit leases and yielding without outer cursor advancement",
+    "two journal reopenings reuse accepted work; unknown outcome and close fences",
+    "existing storage reservation/occupancy/control accounting"
+  ],
+  "verification": {
+    "distinct_affected_tests_passed": 57,
+    "reports": [
+      "optimizer-trials-tests.txt",
+      "optimizer-trials-recovery-tests.txt",
+      "optimizer-trials-connected-tests.txt",
+      "optimizer-trials-final-tests.txt",
+      "optimizer-trials-capacity-test.txt",
+      "optimizer-trials-adapter-test.txt"
+    ],
+    "first_failure": "new fixture omitted outer settled-unit accounting; reservation exhausted. Connected existing accounting, no quota change.",
+    "complete_synthetic_comparison": {
+      "review_callbacks": 2,
+      "task_callbacks": 840,
+      "paired_observations": 420,
+      "durable_units": 425,
+      "independent_verdicts": 2,
+      "journal_reopens": 2,
+      "replayed_calls": 0
+    },
+    "actual_model_calls": 0,
+    "live_deployments": 0,
+    "live_source_capture_writes": 0
+  },
+  "production_fit_required": [
+    "Separate F06 task-fixture coverage from number of matched proposal opportunities; avoid200nested full cohorts",
+    "Compose actual private linked host and ordinary/sampled canary path",
+    "Freeze genuinely untouched task families and validate complete measured resource plan",
+    "Finish total cache/first-use/foreground/both-loop amortization",
+    "Run actual first/second improvements and regression rollback; release/human acceptance"
+  ],
+  "source_sha256": {
+    "src/optimizer-trials.mjs": "83c93d807b2eb10f3c057976d04a6a59612f73c9c8ff0a01f0b2538f141de872",
+    "src/optimizer-evaluator.mjs": "1329c4a90750083eb50798aa398f70ade90f3ab9afc1a5776d1d2b41c5e5b1f3",
+    "src/optimizer-procedure.mjs": "f8003a44a7a72a4a8f68ca998d54ca8f8c27b669547dfe5e701fe0158c0da003",
+    "src/optimizer-workflow.mjs": "899502d07c1930f1c50c9956f2867b69a0c070b0c96cdd00417533a3ed51840d",
+    "test/optimizer-trials.test.mjs": "f020a001c9a27ff1511291aa8c0c9a93569614922b937196b127cf8d126cff21",
+    "test/optimizer-linked.test.mjs": "a89e9efa8b231944520451e05274594cc0aa752ebbe25987e93c617a9e7e0caa"
+  }
+}

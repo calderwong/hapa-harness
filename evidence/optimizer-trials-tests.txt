@@ -1,0 +1,48 @@
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (21.407291ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.59825ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (6.3ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (47.037459ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (53.037708ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (48.011208ms)
+✔ ordinary canary result survives two journal reopens without replay; incomplete input stays held (90.680834ms)
+✔ renamed cases and whitespace changes cannot turn repeated prompts into independent tasks (0.416625ms)
+✔ shared v2 mandatory sources remain required for every paired and ordinary traffic task (22.174583ms)
+✔ a current-watermark binding reuses immutable cases and refuses changed base bytes or other boundaries (133.889916ms)
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (0.574875ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (4.392583ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.304375ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.112125ms)
+✔ promoted procedure changes actual reviewer context and schema, with complete owner instructions and omission lineage (1.662542ms)
+✖ matched optimizer trials reuse actual frozen-oracle pairs across two journal reopens and count only verified proposal verdicts (2214.242208ms)
+✔ abstaining trials retain both review costs and null unknown task quality without fabricating acceptance (23.042166ms)
+✔ unknown native outcome is held across repeated reopen without replay or reset (46.114208ms)
+✔ changed authority denies a next unit before native dispatch or cursor advancement (20.145375ms)
+(node:25532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2786.059792
+
+✖ failing tests:
+
+test at test/optimizer-trials.test.mjs:31:1
+✖ matched optimizer trials reuse actual frozen-oracle pairs across two journal reopens and count only verified proposal verdicts (2214.242208ms)
+  Error: The admitted capture allocation is exhausted.
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at Journal.capacity (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/journal.mjs:56:54)
+      at LinkedOptimizerTrials.charge (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-trials.mjs:26:31)
+      at LinkedOptimizerTrials.save (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-trials.mjs:27:64)
+      at file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-trials.mjs:109:213
+      at Journal.transaction (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/journal.mjs:30:69)
+      at LinkedOptimizerTrials.advance (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/optimizer-trials.mjs:109:26)
+      at async Object.step (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-trials.test.mjs:28:383)
+      at async TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-trials.test.mjs:34:43)
+      at async Test.run (node:internal/test_runner/test:1113:7) {
+    code: 'reservation_exhausted',
+    status: 503
+  }
