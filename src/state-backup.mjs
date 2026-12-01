@@ -46,11 +46,12 @@ export function createBackup({root,store,requestId,sourceLease=null,fault=()=>{}
  root=safeRoot(root);store=safeRoot(store,{create:true});if(!separate(root,store)||!separate(store,root))fail('backup_root_overlap');if(!/^[a-zA-Z0-9_-]{1,80}$/.test(requestId??''))fail('backup_request_id');
  const unlock=stateLease(store,'backup-store',{source_root:root});let unlockSource,unlockSupervisor;
  try{
+  if(existsSync(join(store,'retirement.pending.json')))fail('backup_retirement_pending');
   requireIdle(root);if(sourceLease)verifyStateLease(root,sourceLease);else unlockSource=stateLease(root,'state-backup');requireIdle(root);
   const supervisor=join(root,'supervisor.lock');writeFileSync(supervisor,JSON.stringify({pid:process.pid,role:'state-backup'}),{flag:'wx',mode:0o600});unlockSupervisor=()=>unlinkSync(supervisor);
   for(const dir of ['objects','manifests','requests']){const p=join(store,dir);if(!existsSync(p))mkdirSync(p,{mode:0o700});privateDir(p);}
   const requestPath=join(store,'requests',requestId+'.json');
-  if(existsSync(requestPath)){const old=json(requestPath);if(old.source_root!==root)fail('backup_request_conflict');return {...inspectBackup({store,digest:old.digest}),replayed:true};}
+  if(existsSync(requestPath)){const old=json(requestPath);if(old.source_root!==root)fail('backup_request_conflict');if(old.retired)fail('backup_edition_retired');return {...inspectBackupHeld({store,digest:old.digest}),replayed:true};}
   const before=sourceInventory(root),info=databaseInfo(root);
   const manifest={schema:'hapa.state-backup/v1',state_contract:'hapa.harness-state/v1',source_root:root,created_at:new Date().toISOString(),journal:info,files:before.files,source_bytes:before.bytes,excluded:[...ignored],configuration_policy:'historical configuration only; grants require current owner binding',owner_data:'canonical references only; external owner databases and model/media sources are not copied'};
   const body=Buffer.from(JSON.stringify(manifest)),digest=hash(body);if(body.length>BACKUP_LIMITS.manifest_bytes)fail('backup_manifest_capacity');
@@ -65,10 +66,11 @@ export function createBackup({root,store,requestId,sourceLease=null,fault=()=>{}
   if(JSON.stringify(sourceInventory(root).files)!==JSON.stringify(plan.files)||JSON.stringify(databaseInfo(root))!==JSON.stringify(info))fail('backup_source_changed');
   const finalBody=Buffer.from(JSON.stringify(plan)),finalDigest=hash(finalBody);durable(join(store,'manifests',finalDigest+'.json'),finalBody);fault('manifest_committed');
   durable(requestPath,JSON.stringify({source_root:root,digest:finalDigest}));durable(join(store,'latest.json'),JSON.stringify({digest:finalDigest}));
-  return {...inspectBackup({store,digest:finalDigest}),replayed:false};
+  return {...inspectBackupHeld({store,digest:finalDigest}),replayed:false};
  }finally{unlockSupervisor?.();unlockSource?.();unlock();}
 }
-export function inspectBackup({store,digest}){
+export function inspectBackup({store,digest}){store=safeRoot(store);const release=stateLease(store,'backup-reader');try{return inspectBackupHeld({store,digest});}finally{release();}}
+function inspectBackupHeld({store,digest}){
  store=safeRoot(store);if(!/^[a-f0-9]{64}$/.test(digest??''))fail('backup_digest_required');
  privateDir(join(store,'manifests'));privateDir(join(store,'objects'));const body=regular(join(store,'manifests',digest+'.json'),BACKUP_LIMITS.manifest_bytes);if(hash(body)!==digest)fail('backup_manifest_digest');const m=JSON.parse(body);
  if(m.schema!=='hapa.state-backup/v1'||m.state_contract!=='hapa.harness-state/v1'||!Array.isArray(m.files)||m.files.length>BACKUP_LIMITS.files||typeof m.source_root!=='string'||!m.source_root.startsWith('/'))fail('backup_manifest_contract');
@@ -77,10 +79,12 @@ export function inspectBackup({store,digest}){
  return {digest,verified:true,files:m.files.length,source_bytes:bytes,journal:m.journal,source_root:m.source_root,store_bytes:scan(store).bytes,manifest:m};
 }
 export function restoreBackup({store,digest,target,fault=()=>{}}){
- const inspected=inspectBackup({store,digest});store=safeRoot(store);target=safeRoot(target,{create:true});if(!separate(store,target)||!separate(target,store)||!separate(inspected.source_root,target)||!separate(target,inspected.source_root))fail('restore_root_overlap');
- const lease=stateLease(target,'state-restore',{backup_digest:digest});try{
+ store=safeRoot(store);const storeLease=stateLease(store,'backup-reader');try{
+ if(existsSync(join(store,'retirement.pending.json')))fail('backup_retirement_pending');
+ const inspected=inspectBackupHeld({store,digest});target=safeRoot(target,{create:true});if(!separate(store,target)||!separate(target,store)||!separate(inspected.source_root,target)||!separate(target,inspected.source_root))fail('restore_root_overlap');
+ const lease=stateLease(target,'state-restore',{backup_digest:digest,store_root:store});try{
   const marker=join(target,'recovery.json');
-  if(existsSync(marker)){const prior=json(marker);if(prior.backup_digest!==digest||prior.state!=='restoring')fail('restore_target_consumed');}
+  if(existsSync(marker)){const prior=json(marker);if(prior.backup_digest!==digest||!['restoring','reconciliation_required'].includes(prior.state))fail('restore_target_consumed');}
   else{if(readdirSync(target).some(p=>p!=='state-operation.lock'))fail('restore_target_not_empty');durable(marker,JSON.stringify({schema:'hapa.state-recovery/v1',state:'restoring',backup_digest:digest,source_root:inspected.source_root}));}
   for(const f of inspected.manifest.files){const path=f.path.startsWith('private/')?'recovery-configuration/'+f.path.slice(8):f.path;if(['recovery.json','superseded.json'].includes(path)||path.startsWith('recovery-configuration/')){if(!f.path.startsWith('private/'))fail('restore_reserved_path');}
    parent(target,path);const dest=join(target,path);if(existsSync(dest)){if(hash(regular(dest))!==f.sha256)fail('restore_existing_file_changed');continue;}durable(dest,regular(join(store,'objects',f.sha256)));fault('file_restored',path);
@@ -88,19 +92,25 @@ export function restoreBackup({store,digest,target,fault=()=>{}}){
   // Keep historical absolute paths and immutable event bytes intact. Runtime
   // resolution uses this origin map; no source identity or owner record is edited.
   const result={schema:'hapa.state-recovery/v1',state:'reconciliation_required',backup_digest:digest,source_root:inspected.source_root,target_root:target,source_inventory_digest:hash(JSON.stringify(inspected.manifest.files)),journal:databaseInfo(target),configuration:'quarantined; explicit current owner bindings required',automatic_work:false,external_owner_backup:false};
-  if(JSON.stringify(result.journal)!==JSON.stringify(inspected.journal))fail('restore_journal_mismatch');durable(marker,JSON.stringify(result));return result;
+  if(JSON.stringify(result.journal)!==JSON.stringify(inspected.journal))fail('restore_journal_mismatch');durable(marker,JSON.stringify(result));
+  const proofs=join(store,'restore-proofs');if(!existsSync(proofs))mkdirSync(proofs,{mode:0o700});privateDir(proofs);
+  const proof={schema:'hapa.backup-restore-proof/v1',digest,target_root:target,source_inventory_digest:result.source_inventory_digest,journal:result.journal,files:inspected.files,source_bytes:inspected.source_bytes,verified_at:new Date().toISOString()};
+  if(scan(store).bytes+Buffer.byteLength(JSON.stringify(proof))+65536>BACKUP_LIMITS.store_bytes)fail('backup_store_capacity');
+  durable(join(proofs,digest+'.json'),JSON.stringify(proof));return result;
  }finally{lease();}
+ }finally{storeLease();}
 }
 
 // Explicit recovery only after the exact owner PID is absent. No process is
 // killed, no ordinary supervisor/vision lock is removed, and no work is retried.
 export function recoverBackup({store,root,target}){
  const sourceOnly=!target&&!store;const base=safeRoot(target??store??root),primary=join(base,'state-operation.lock');
- const held=json(primary,4096),allowed=target?['state-restore','state-activate']:sourceOnly?['state-backup']:['backup-store'];
+ const held=json(primary,4096),allowed=target?['state-restore','state-activate']:sourceOnly?['state-backup']:['backup-store','backup-reader','backup-retention'];
  if(!allowed.includes(held.role)||!Number.isSafeInteger(held.pid)||held.pid<1)fail('backup_lock_not_owned');
  try{process.kill(held.pid,0);fail('backup_owner_running');}catch(e){if(e.code!=='ESRCH')throw e;}
- if(!target&&!sourceOnly&&safeRoot(root)!==held.source_root)fail('backup_recovery_scope');
+ if(held.role==='backup-store'&&safeRoot(root)!==held.source_root)fail('backup_recovery_scope');
  const paths=[[primary,held.role]];
+ if(held.role==='state-restore'&&held.store_root)paths.push([join(safeRoot(held.store_root),'state-operation.lock'),'backup-reader']);
  if(held.role==='backup-store')paths.push([join(root,'state-operation.lock'),'state-backup'],[join(root,'supervisor.lock'),'state-backup']);
  if(held.role==='state-activate'){
   paths.push([join(base,'supervisor.lock'),'state-activate']);
@@ -144,3 +154,71 @@ export async function withQuiescedState({root},operation){
  }finally{sourceLease();}
 }
 export async function createLiveBackup(input){return withQuiescedState(input,({sourceLease})=>createBackup({...input,sourceLease}));}
+
+// Explicit, reviewed generation retirement. Plan is read-only except its bounded
+// lease. Apply consumes that exact plan; startup never cleans up backups.
+function retirementId(id){if(!/^[A-Za-z0-9_-]{1,80}$/.test(id??''))fail('backup_retirement_id');}
+function retentionReferences(store,retireDigest,retiredRequests){
+ const protectedObjects=new Set(),references=[];
+ for(const name of readdirSync(join(store,'manifests')).filter(n=>n.endsWith('.json')).sort()){
+  const digest=name.slice(0,-5);if(digest===retireDigest)continue;
+  const b=inspectBackupHeld({store,digest});references.push(['manifest',digest]);for(const f of b.manifest.files)protectedObjects.add(f.sha256);
+ }
+ for(const name of readdirSync(join(store,'requests')).filter(n=>n.endsWith('.plan')).sort()){
+  const id=name.slice(0,-5);if(retiredRequests.includes(id))continue;
+  const receipt=join(store,'requests',id+'.json');if(existsSync(receipt)){const r=json(receipt);if(!r.retired&&!existsSync(join(store,'manifests',r.digest+'.json')))fail('backup_reference_missing');continue;}
+  const p=json(join(store,'requests',name));if(!Array.isArray(p.files))fail('backup_plan_contract');
+  if(hash(JSON.stringify(p))===retireDigest)fail('backup_retirement_unresolved_request');
+  references.push(['unfinished-plan',id,hash(JSON.stringify(p))]);
+  for(const f of p.files){if(!/^[a-f0-9]{64}$/.test(f.sha256??''))fail('backup_plan_contract');protectedObjects.add(f.sha256);}
+ }
+ return {protectedObjects,digest:hash(JSON.stringify(references))};
+}
+function replacementProof(store,keep){
+ const path=join(store,'restore-proofs',keep.digest+'.json');if(!existsSync(path))fail('backup_replacement_restore_required');const p=json(path);
+ if(p.schema!=='hapa.backup-restore-proof/v1'||p.digest!==keep.digest||p.source_inventory_digest!==hash(JSON.stringify(keep.manifest.files))||JSON.stringify(p.journal)!==JSON.stringify(keep.journal)||p.files!==keep.files||p.source_bytes!==keep.source_bytes)fail('backup_replacement_restore_invalid');
+ return hash(regular(path,BACKUP_LIMITS.manifest_bytes));
+}
+function retirementPlanHeld({store,retireDigest,keepDigest,requestId}){
+ retirementId(requestId);if(existsSync(join(store,'retirement.pending.json')))fail('backup_retirement_pending');
+ if(retireDigest===keepDigest)fail('backup_keep_required');
+ const old=inspectBackupHeld({store,digest:retireDigest}),keep=inspectBackupHeld({store,digest:keepDigest});
+ if(old.source_root!==keep.source_root||json(join(store,'latest.json')).digest!==keepDigest)fail('backup_replacement_scope');
+ const proofDigest=replacementProof(store,keep),retiredRequests=[];
+ for(const name of readdirSync(join(store,'requests')).filter(n=>n.endsWith('.json')).sort()){
+  const r=json(join(store,'requests',name));if(r.digest===retireDigest&&!r.retired)retiredRequests.push(name.slice(0,-5));
+ }
+ const refs=retentionReferences(store,retireDigest,retiredRequests),unique=new Map(old.manifest.files.map(f=>[f.sha256,f.bytes]));
+ const removeObjects=[...unique].filter(([digest])=>!refs.protectedObjects.has(digest)).sort(([a],[b])=>a.localeCompare(b)).map(([digest,bytes])=>({digest,bytes}));
+ const plan={schema:'hapa.backup-retirement/v1',store_root:store,source_root:old.source_root,request_id:requestId,retire_digest:retireDigest,keep_digest:keepDigest,replacement_restore_proof:proofDigest,reference_digest:refs.digest,retired_requests:retiredRequests,remove_objects:removeObjects,object_bytes:removeObjects.reduce((n,f)=>n+f.bytes,0),retired_files:old.files,retired_source_bytes:old.source_bytes};
+ if(Buffer.byteLength(JSON.stringify(plan))>BACKUP_LIMITS.manifest_bytes)fail('backup_retirement_capacity');return {plan,plan_digest:hash(JSON.stringify(plan))};
+}
+export function planBackupRetirement(input){
+ const store=safeRoot(input.store),release=stateLease(store,'backup-reader');try{return {...retirementPlanHeld({...input,store}),destructive_action_performed:false};}finally{release();}
+}
+export function retireBackup({store,retireDigest,keepDigest,requestId,planDigest,fault=()=>{}}){
+ store=safeRoot(store);retirementId(requestId);if(!/^[a-f0-9]{64}$/.test(planDigest??''))fail('backup_retirement_plan_required');
+ const release=stateLease(store,'backup-retention');try{
+  const receipts=join(store,'retirements'),receiptPath=join(receipts,requestId+'.json'),pending=join(store,'retirement.pending.json');
+  if(existsSync(receiptPath)){const r=json(receiptPath);if(r.plan_digest!==planDigest||r.retire_digest!==retireDigest||r.keep_digest!==keepDigest)fail('backup_retirement_request_conflict');if(existsSync(pending)){const p=json(pending);if(p.plan_digest===planDigest){unlinkSync(pending);flush(store);}}return {...r,replayed:true};}
+  let frozen;
+  if(existsSync(pending)){frozen=json(pending);if(frozen.plan_digest!==planDigest||frozen.plan.request_id!==requestId||frozen.plan.retire_digest!==retireDigest||frozen.plan.keep_digest!==keepDigest)fail('backup_retirement_pending');}
+  else{
+   frozen=retirementPlanHeld({store,retireDigest,keepDigest,requestId});if(frozen.plan_digest!==planDigest)fail('backup_retirement_plan_changed');
+   const bytes=Buffer.byteLength(JSON.stringify(frozen));if(scan(store).bytes+2*bytes+frozen.plan.retired_requests.length*1024+65536>BACKUP_LIMITS.store_bytes)fail('backup_store_capacity');
+   durable(pending,JSON.stringify(frozen));fault('retirement_intent_committed');
+  }
+  const p=frozen.plan;if(hash(JSON.stringify(p))!==planDigest||p.store_root!==store)fail('backup_retirement_plan_corrupt');
+  const keep=inspectBackupHeld({store,digest:keepDigest});if(json(join(store,'latest.json')).digest!==keepDigest||keep.source_root!==p.source_root||replacementProof(store,keep)!==p.replacement_restore_proof)fail('backup_replacement_changed');
+  const refs=retentionReferences(store,retireDigest,p.retired_requests);if(refs.digest!==p.reference_digest||p.remove_objects.some(f=>refs.protectedObjects.has(f.digest)))fail('backup_references_changed');
+  // Tombstone exact old request identities before removing their payloads, so an
+  // old retry cannot manufacture a new snapshot or resurrect a retired edition.
+  for(const id of p.retired_requests)durable(join(store,'requests',id+'.json'),JSON.stringify({source_root:p.source_root,digest:retireDigest,retired:true,replacement:keepDigest,retirement_request:requestId,plan_digest:planDigest}));
+  const manifest=join(store,'manifests',retireDigest+'.json');if(existsSync(manifest)){if(hash(regular(manifest,BACKUP_LIMITS.manifest_bytes))!==retireDigest)fail('backup_manifest_digest');unlinkSync(manifest);flush(dirname(manifest));}fault('retirement_manifest_removed');
+  for(const id of p.retired_requests){const path=join(store,'requests',id+'.plan');if(existsSync(path)){if(hash(regular(path,BACKUP_LIMITS.manifest_bytes))!==retireDigest)fail('backup_retired_plan_changed');unlinkSync(path);flush(dirname(path));}}
+  for(const f of p.remove_objects){const path=join(store,'objects',f.digest);if(existsSync(path)){const b=regular(path);if(b.length!==f.bytes||hash(b)!==f.digest)fail('backup_retired_object_changed');unlinkSync(path);flush(dirname(path));fault('retirement_object_removed',f.digest);}}
+  if(!existsSync(receipts))mkdirSync(receipts,{mode:0o700});privateDir(receipts);
+  const result={schema:'hapa.backup-retirement-receipt/v1',request_id:requestId,plan_digest:planDigest,retire_digest:retireDigest,keep_digest:keepDigest,retired_files:p.retired_files,retired_source_bytes:p.retired_source_bytes,removed_objects:p.remove_objects.length,removed_object_bytes:p.object_bytes,replacement_restore_proof:p.replacement_restore_proof,completed_at:new Date().toISOString(),replayed:false};
+  inspectBackupHeld({store,digest:keepDigest});durable(receiptPath,JSON.stringify(result));fault('retirement_receipt_committed');unlinkSync(pending);flush(store);return result;
+ }finally{release();}
+}

@@ -1,6 +1,6 @@
-import {createBackup,createLiveBackup,inspectBackup,restoreBackup,recoverBackup,activateRestore} from '../src/state-backup.mjs';
+import {createBackup,createLiveBackup,inspectBackup,restoreBackup,recoverBackup,activateRestore,planBackupRetirement,retireBackup} from '../src/state-backup.mjs';
 import {startServer} from '../src/server.mjs';
-const actions={create:createBackup,'create-live':createLiveBackup,inspect:inspectBackup,restore:restoreBackup,recover:recoverBackup,activate:activateRestore};
+const actions={create:createBackup,'create-live':createLiveBackup,inspect:inspectBackup,restore:restoreBackup,recover:recoverBackup,activate:activateRestore,'retire-plan':planBackupRetirement,retire:retireBackup};
 try{
  const action=process.argv[2],input=JSON.parse(process.argv[3]??'{}');
  if(action==='serve-recovery'){

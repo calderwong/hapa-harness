@@ -1,0 +1,21 @@
+(node:43735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual repeated SIGKILL backup/restore recovery preserves complete objects, files and accepted IDs (403.466208ms)
+✔ clean restore reconciles an already committed real-owner effect and rechecks current grants before remaining appends (2104.277333ms)
+✔ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (257.443292ms)
+✔ two interrupted backup and restore leases reuse completed objects and files (188.485167ms)
+✔ backup refuses active writers, corruption, symlinks and source advancement before activation (188.958167ms)
+✔ idle supervisor quiescence hands the same source lease to backup without a signal or admission gap (108.435667ms)
+✔ reviewed retirement requires replacement restore, keeps shared content and tombstones exact old retries (321.801041ms)
+✔ unfinished frozen third request protects referenced old objects and completes after retirement (347.17025ms)
+✔ reader lease excludes retention and restore; changed reviewed proof refuses before deletion (256.7835ms)
+✔ two retirement interruptions preserve the replacement and resume one frozen deletion set (359.530291ms)
+✔ replacement corruption cannot retire the last valid old generation (245.404625ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4821.0415

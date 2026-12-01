@@ -7,7 +7,7 @@ entire database, model/media sources, or an independent disk-failure replica.
 A backup store on the same physical disk must be labeled same-volume recovery.
 
 Run `npm run state -- ACTION 'JSON'` from the reviewed source. Actions are create-live, create,
-inspect, restore, recover, serve-recovery and activate. No command starts a model,
+inspect, restore, recover, serve-recovery, activate, retire-plan and retire. No command starts a model,
 worker, GUI, retry loop or background schedule. Only serve-recovery starts one
 foreground loopback server; Ctrl-C closes it. Production deployment and a real
 state recovery exercise are separate from the disposable qualification evidence.
@@ -59,7 +59,7 @@ Access tokens, endpoint discovery and process locks are excluded.
 
 Fixed prototype limits:64MiB source,32MiB individual file,4096files,2MiB manifest,
 128MiB store and two snapshot editions. A third edition holds for a reviewed
-retention operation; no accepted backup is automatically deleted. Partial objects
+retention operation below; no accepted backup is automatically deleted. Partial objects
 and controls count toward the cap. A larger source requires an explicitly bounded
 supported configuration; a partial inventory is never reported as a full backup.
 
@@ -138,3 +138,45 @@ lost canonical acknowledgment reconciled by the same owner receipt. No model
 call or production cutover occurred. This is same-volume recovery, not independent
 disaster protection, full v0.2 or human acceptance. See BUILD_STATE.md and
 evidence/state-backup-live.json for deployment and qualification details.
+
+## Retire one reviewed older generation
+
+`retire-plan` names the old digest, replacement digest and a stable operation ID.
+It verifies both editions, requires that the replacement is the latest edition
+of the same source, and requires a completed restore proof. `restore` now saves
+that proof under the store lease after copying and checking the actual clean
+state. The plan lists exact unshared objects and byte totals; planning deletes
+nothing. Existing backups without such a proof require an actual restore first.
+
+```sh
+node scripts/state.mjs retire-plan '{"store":"/canonical/backup","retireDigest":"OLD_SHA256","keepDigest":"NEW_SHA256","requestId":"retire-generation-1"}'
+```
+
+After reviewing the concrete deletion set and having authority to retire it,
+apply its exact returned `plan_digest` with the same arguments:
+
+```sh
+node scripts/state.mjs retire '{"store":"/canonical/backup","retireDigest":"OLD_SHA256","keepDigest":"NEW_SHA256","requestId":"retire-generation-1","planDigest":"PLAN_SHA256"}'
+```
+
+Readers, restores, creation and retirement share an exclusive store lease; an
+active or interrupted reader prevents cleanup until its exact owner is recovered.
+Other retained manifests and unfinished frozen plans protect their referenced
+objects. Unknown orphan objects are left alone. Shared bytes remain once. An old
+request receives a durable retirement tombstone before its manifest is removed;
+replaying that request refuses instead of creating a fresh edition. Compact
+retirement receipts preserve the original/replacement digests and removed counts.
+Logical histories in the surviving snapshot remain unchanged.
+
+The durable retirement intent precedes deletion. New snapshots/restores hold
+while cleanup is incomplete. After an interruption, `recover` with `store` checks
+the exact dead owner; repeat the same retirement ID and plan digest to finish the
+remaining set. The replacement and its proof are verified again on every resume.
+Changed references or corrupted replacement bytes hold cleanup. A committed
+receipt makes a retry idempotent even if final pending-marker removal was interrupted.
+No automatic garbage collection, quota increase, new snapshot or inference occurs.
+
+Qualification uses disposable generations: unfinished third-edition reuse,
+shared-object preservation, current replacement corruption, stale review refusal,
+reader exclusion, two injected interruptions and two real serial SIGKILLs. This
+implements retention; no live user backup or retained owner snapshot was deleted.

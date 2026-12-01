@@ -80,46 +80,40 @@ Private work/native-transport-live consumed; do not rerun. Shared backend
 quiescence remains unqualified; the older failed result's response-completed
 label is not proof. Current failed paths explicitly report unknown.
 
-## Versioned state recovery — 2026-12-01
+## Versioned state recovery and retention — 2026-12-01
 
-403d4e2/55608f0 implement content-addressed frozen backups, interrupted-copy reuse,
-clean recovery-only restore, current-owner receipt lookup and fenced activation.
-Historical private bindings are quarantined; no restored grant activates itself.
-Source64MiB/archive128MiB/restore64MiB ceilings fit the existing20GiB task allocation;
-no owner DB/model/media copies. See STATE_RECOVERY.md and scripts/state.mjs.
+403d4e2/55608f0/f67849e deliver frozen CAS backups, interrupted-copy reuse,
+recovery-only restore, current-owner receipt lookup and fenced activation.
+Historical grants quarantine; source64MiB/store128MiB/restore64MiB stays within
+20GiB task allocation. No ownerDB/model/media copies. See STATE_RECOVERY.md.
 
-Actual live qualification restored705files/14,240,066B,21turns,5tasks,all stable
-mount IDs and4native plus4fixture artifacts. A genuine maintenance source event
-was committed before its local receipt was deliberately lost; both restored and
-original state reconciled the same canonical sequence576/digest without another
-owner effect. Real namespace pending0;78other namespace obligations retained.
-Current owner policy/watermark were read through the existing owner binding.
-Recovery tick dispatched nothing; model calls0, activationfalse, subscriber
-not_dispatched. Evidence state-backup-live.json; private work/state-recovery-live
-is consumed and retained. Backup digest458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0.
-Same-volume recovery is not independent disk-failure protection.
+Actual live restore:705files/14,240,066B,21turns,5tasks,all mounts,4native+4fixture
+artifacts preserved. One maintenance event deliberately lost its local receipt;
+restored/original both reconciled canonical576,0duplicate effects. Red pending0;
+78other obligations retained. Current owner read;0models, no activation, subscriber
+not_dispatched. state-backup-live.json; work/state-recovery-live is consumed.
+Digest458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0.
+Same-volume restoration is not independent disk-failure protection.
 
-Initial live stop exposed a separate Vision writer race and a SIGTERM exit143
-with a stale supervisor lock; first qualifier refused before creating its unit
-or owner event. Cause of signal cleanup failure remains unproven. Fixed path
-acquires the shared writer lease before one authenticated idle-supervisor quiesce;
-PID37912/session65012 exited0 and released its lock before the successful backup.
-An initial preflight incorrectly required private modes on SDK child directories;
-source preflight now permits owned non-writable-to-others directories under the
-private root and permits live SQLite sidecars until actual closure. Offline
-inventory remains strict. No Vision worker was stopped or resumed.
+Initial signal stop left a stale lock and a Vision writer race; qualifier refused
+before effects. Authenticated lease-backed quiesce fixed the handoff:PID37912
+exited0 and released its lock before copying. Source preflight permits owned0755
+SDK subdirectories; offline capture still rejects unsettled WAL/SHM/locks. No
+Vision stop/resume. Original61237 remains PID39065/session75958, recovery overlay
+57files481911B; optimizer disabled,61290unchanged. Full183tests passed0skip;
+installed-owner revocation/regrant and4actual backup/restore SIGKILLs passed.
 
-Actual disposable-owner proof covers lost receipt plus pending append under
-current revocation/regrant. Four serial SIGKILLs across backup/restore preserve
-already copied units and leave zero owned child processes. Final runtime183passed0skipped
-in state-backup-live-preflight-tests.txt; earlier179/183passing evidence and
-initial failures are retained. Original service restored at61237,PID39065/session75958;
-57files481911B reviewed overlay, optimizer disabled,61290unchanged.
-The existing frozen two-slot installer package predates this recovery addition;
-no third package or retention deletion was created. hh015/hh016 remain open for
-independent protection, confinement/retention and complete configured release.
-Next: implement bounded reference-safe backup generation retirement without
-removing the last verified point; qualify the full independent restore scope.
+New explicit retire-plan/retire verifies the replacement's actual restore proof,
+protects shared objects and unfinished plans, excludes readers under one store
+lease, and tombstones old request IDs before payload removal. A durable intent
+resumes exact remaining deletions; latest verified generation survives. No live
+backup/owner snapshot deleted.189runtime tests pass0skip, including2additional
+actual retirement SIGKILLs; state-retention-runtime-tests.txt. Read STATE_RECOVERY
+for reviewed CLI usage. Existing frozen installer predates both recovery additions;
+its2slots remain untouched. hh015/hh016 and full release gates remain open.
+T12 explicitly requires a clean separate restore, not a second physical disk;
+that backup portion is proven. Do not invent a disaster-replica release blocker.
+Next: implement R43 reproducible diagnostics with exact versions and no secrets.
 
 ## Reusable post-match and role evidence
 
@@ -173,13 +167,10 @@ Browser visual/human acceptance stays open. Final handoff edits require explicit
 re-pinning of the14procedure sources before native file tasks, without a restart
 solely for documentation. README remains within16KiB.
 
-Native identity hapa_node:bf2e3c04b279ddec is registered through Second Brain.
-Source revision2 preserves genesis projection1 separately; native/Wiki/front-door
-checks are in registration-discovery.json. Front-door abf19e7 and Wiki1abf5cb stay
-local-only, unrelated edits preserved. Existing catalog uses3documents≤64KiB;
-owner indexing has3s lock/15s query limits and no automatic retries or inference.
-Reuse repo work/ helpers and exact process handles; no new Terminal/browser per
-check. Native sources must be re-pinned after final handoff edits.
+Native identity hapa_node:bf2e3c04b279ddec is registered; revision2 preserves
+genesis1. See registration-discovery.json. Front-door abf19e7/Wiki1abf5cb remain
+local-only. Catalog:3docs≤64KiB,3slock/15squery,no retry/inference. Reuse exact
+work/helpers/process handles; repin native sources after final handoff edits.
 
 ## Delivered implementation and reusable evidence
 
@@ -262,9 +253,10 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh014: Versus owner and participant adapters resolved; inspect current owner
   live receipts and complete the original role-boundary/legal-action/match-memory
   journey. Full game acceptance remains open; missing-owner blocker is stale.
-- hh015: arbitrary-secret boundary, production retention/confinement, remaining native
-  lifecycle cases, and independent backup/restore remain. Same-volume rollback is not
-  independent disaster protection. No full backup recopy or deletion authorized.
+- hh015: T22 declared credential/policy-exclusion coverage, production confinement
+  and remaining native lifecycle cases remain. T12 clean-backup restore and safe
+  generation-retention are now proven; separate disk protection is not claimed.
+  No existing live backup deletion or new replica is authorized.
 - hh016: source packaging, installation with state reuse and rollback are now
   implemented/verified above; native manifest/Wiki/front-door discovery and owner
   indexing are delivered. Linked model/confinement/independent-recovery dependencies
