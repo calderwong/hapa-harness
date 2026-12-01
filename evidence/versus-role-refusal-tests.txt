@@ -1,0 +1,105 @@
+✔ options() is side-effect free: the heuristic plan is unchanged by asking for its shortlist (15.171375ms)
+✖ an admitted proposal: one request, an immutable bound packet, and a plan the shared validator accepts (18.384959ms)
+✔ invalid output never plays: unknown keys, a repeated decision and a mismatched receipt fall back (54.106333ms)
+✔ late: the host deadline plays the fallback, cancels, and a later reply is receipted and ignored (372.409709ms)
+✔ unavailable: a Harness that cannot be reached plays the fallback (11.084042ms)
+✔ stale and duplicate: a reset during the request, or a consumed request, is fenced out (26.074625ms)
+✖ joint selections that cannot all be funded are not admitted: the stored fallback plays with a reason (151.526833ms)
+✖ malformed and empty proposals use the exact stored fallback, with a receipt (13.10775ms)
+✖ responses are bound like plans: input digest, exactly one recognized choice, prepared fallback otherwise (19.844708ms)
+✔ dispose cancels an outstanding request at once; the result is the stored fallback, never admitted (41.923958ms)
+✔ a successful HTTP reply that is not a JSON object (null, a list, a number, unparsable) settles through the stored fallback (R11-03) (161.800458ms)
+✔ a null wrapper for a response choice returns the prepared counter; a late null after the deadline is ignored quietly (289.915083ms)
+✔ optional role binding routes one legal model proposal without copying owner memory (28.960125ms)
+✔ changing role while a provider ignores cancellation never admits its old proposal (11.225375ms)
+✔ wrong role/epoch refuses dispatch and a mismatched role receipt cannot be admitted (19.321625ms)
+✔ matching provider refusals retain their real cause and cannot admit a proposal (24.400458ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 12
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1230.274167
+
+✖ failing tests:
+
+test at ../../../../../../Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:45:1
+✖ an admitted proposal: one request, an immutable bound packet, and a plan the shared validator accepts (18.384959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'fallback'
+  - 'model'
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:50:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fallback',
+    expected: 'model',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:121:1
+✖ joint selections that cannot all be funded are not admitted: the stored fallback plays with a reason (151.526833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'rejected-provider'
+  - 'rejected-unfulfilled-choice'
+              ^
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:131:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rejected-provider',
+    expected: 'rejected-unfulfilled-choice',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:135:1
+✖ malformed and empty proposals use the exact stored fallback, with a receipt (13.10775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'rejected-provider'
+  - 'rejected-malformed'
+              ^
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:142:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rejected-provider',
+    expected: 'rejected-malformed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:159:1
+✖ responses are bound like plans: input digest, exactly one recognized choice, prepared fallback otherwise (19.844708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'rejected-provider'
+  - 'rejected-malformed'
+              ^
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/tests/hapa/model-decider.test.js:172:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rejected-provider',
+    expected: 'rejected-malformed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

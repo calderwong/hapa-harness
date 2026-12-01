@@ -92,81 +92,68 @@ in work/postmatch-memory-live-v1 (76753B within2MiB); public summaries:
 evidence/postmatch-memory-live.json and postmatch-source-sync.json. No media copy.
 See GAME_MEMORY.md; no need to repeat the passing source/memory recovery fixtures.
 
-Role-scoped context preparation is deployed as5f350d2: game-context UI/API/CLI
-reads the existing owner with an attenuated participant_view, preserves allowed
-shared history, and builds fresh tokenizer-measured messages without author
-conversation/task/skill/checkpoint carryover. Second Brain checks both current
-and cited historical source policy; a later public replacement cannot leak an
-old coaching source through a summary/deck/screenshot. No binding/grant changes.
-142Harness tests pass32.659s;21owner tests pass. Syntax/deep-health/capabilities
-pass; the broader owner dry-run smoke retains its existing Overwind-content
-Circular reference detected failure (other7steps pass). See GAME_CONTEXT.md. This source
-slice does not dispatch game actions; decisionsv1–v3 remain packet-only.
-Live61237 nowPID60222/session52037; old43471 was idle, receivedSIGTERM, its
-execsession ended143 and process absence was verified before replacement.
-Captureepochv26 names5f350d2.15saved turns/5fixture tasks retained;61290 untouched.
-Live Red post-match pack includes the saved review plus13other dependencies,
-8175input tokens/1900ms. Opponent excludes it and retains15other dependencies,
-8138tokens/691ms. Distinct policy/cache digests, unchanged ordinary read grant,
-no model calls. UI control served; rendered/human acceptance remains unverified.
-Evidence: role-context-live.json. Source-only T19 pathways and fixture claims
-remain distinct from the remaining authoritative game-action journey.
+Role-scoped owner preparation and model actions are now attached. Second Brain
+local8ac50b4 attenuates each read by project/match/role and checks both current
+and historical source policy, including transitive summaries/decks/screenshots.
+Ordinary read/write grants remain unchanged. The preparation-only proof includes
+the saved review for post-match and excludes it for opponent, retaining permitted
+history (role-context-live.json);142Harness/21owner tests passed. Owner syntax,
+deep-health and capabilities passed; existing broad Overwind-content smoke has
+its unrelated Circular reference detected failure (other7steps passed).
 
-Scoped decisions are deployed as14321f1 on61237/PID72621/session31190,
-captureepochv27. Old60222 stopped cleanly before replacement;15turns/5fixture
-tasks retained. GameRole persists CAS generations, suppresses stale sources/roles,
-and gates saved results without replay. Versus local commit43352c3 connects the
-actual ModelDecider through optional roleBinding and legal/state/epoch/consumption
-fences;15focused owner tests pass. That owner commit is not pushed. Its normal
-browser proxy still uses separate61290, untouched; scoped headless tests explicitly
-select61237. Exact three-file platform write grant was turn-only, not persistent.
+Harness scoped dispatch persists CAS role generations, compiles fresh memory,
+checks the exact loaded provider and measured wire, fences source/role changes,
+and retains request/result receipts without replay. Game context is at most8192
+system tokens, mandatory records complete-or-refuse, optional omissions explicit.
+No author history, task/skill context or native checkpoint crosses a role change.
+The latest source omits top-level API reasoning effort for non-thinking profiles,
+while retaining pinned template variables. Receipts report response shape without
+retaining or treating reasoning text as a final action.
 
-First live scoped attempt is retained once in work/role-game-live-v1 within2MiB.
-The inherited file-worker49152token budget selected48773wire input tokens;
-one local dispatch timed out120003ms. ModelDecider recorded deadline-fallback;
-no model action was admitted and no Tick/replay completion is claimed. Original
-request/result remain durable, never replayed. The task's existing worker loaded
-once in8.88s/14.98GiB with65536context/parallel1/TTL900; no new weights or services.
-HTTP cancellation alone does not prove backend quiescence.
+Live runtimea61e401 on original61237/PID88599/session75024, captureepochv30;
+old81559/tokenizer exited before replacement. All15saved turns/5fixture task
+states retained; separate61290 untouched; optimizer/schedule disabled. Existing
+worker was loaded once8.88s/14.98GiB,65536context/parallel1/TTL900, no new weights.
+Read-only SDK reproduced the earlier exact non-thinking template/token count.
 
-The supported repair attenuates game context to at most8192tokens, keeping all
-mandatory records or refusing overflow and reporting optional omissions. Exact
-wire measurement still includes packet/schema. Author/file-task budgets remain
-unchanged.148runtime tests pass0skip31.938s, including pinned tokenizer coverage
-for mandatory preservation, optional omission and refusal of budget enlargement.
-Deployed repaird8a2bf3 on61237/PID78860/session20405, captureepochv28; old72621
-and tokenizer exited. Second scoped attempt used8672measured input tokens,
-7733context/6mandatory/2selected/12omitted,78308ms. Provider reported8670input,
-67output (66reasoning), emptycontent; no model action admitted. Retained once in
-work/role-game-live-v2 within2MiB; evidence/role-game-wire-mismatch.json. First
-attempt's LMStudio log records disconnect00:44:39 and prediction completion00:44:44.
+Actual fourth attempt succeeded: Versus43352c3 ModelDecider and actual rules,
+Red seatB/opponent versus synthetic heuristicA, one model-assisted Tick,4commands
+including2destinations.8666measured=8666reported input,52output,0reasoning,
+64506ms. All6mandatory records retained;2optional selected/12omitted. Legal-plan
+admission and replay recomputation passed. Duplicate use and stale state rejected;
+switching to coach generation2 made original saved-result retrieval409game_role_stale.
+Evidence: role-game-live.json; retained once in work/role-game-live-v4 within2MiB.
+No full match, normal browser journey, fullT19/T29 or human acceptance claim.
 
-The measured non-thinking profile initially lacked matching HTTP template fields.
-Forwarding those fields alone did not repair provider behavior: thirdattempt,
-c6aed20 on61237/PID81559/session88243, captureepochv29,8672measured/8670reported
-input,67output including66reasoning,67138ms, emptycontent; action refused.
-Old78860/tokenizer exited before replacement. All15turns/5fixture states retained.
-Evidence: role-game-template-refusal.json. Three total role attempts, no accepted
-model action. This qualification unit is stopped; no further inference admitted.
-No source/provider setting change is itself proof that the runtime obeys it.
+Three earlier attempts remain consumed and retained, never relabelled/replayed:
+48773measured tokens timed out120003ms; bounded8672tokens/78308ms returned empty
+content; explicit-template8672tokens/67138ms still returned empty content. Both
+latter reported8670input/67output including66reasoning. Their refusal evidence
+is role-game-deadline.json, role-game-wire-mismatch.json and
+role-game-template-refusal.json. The initial template-field hypothesis alone did
+not fix the issue; omitting contradictory API reasoning effort did. Across all
+four attempts329955ms; first usage is unknown, other three report26006input and
+186output tokens. Do not call absent usage zero. Backend shared prompt cache was
+observed2214.8MiB after attempt2; no full-release benchmark batch is admitted.
 
-Substantive local-code diagnosis: the established native Pi profile explicitly
-sets supportsReasoningEffort:false, while the game HTTP body still requested
-reasoning_effort:medium. New source omits top-level API reasoning effort for a
-non-thinking profile, preserves pinned template variables, and records only
-finish reason/content-byte/reasoning-byte/tool-count diagnostics. Reasoning text
-is neither an action nor retained. This source repair is not yet deployed or
-live-qualified. The149-test suite passed148 with one fixture returning a numeric
-mutation counter as an HTTP response; that test-only adapter was corrected and
-all7affected role tests passed. Unaffected passing evidence is retained. Next executable provider work is qualification of that actual
-transport difference, preserving the three consumed requests and their failures;
-normal UI attachment and client refusal-label correction are still required.
+Runtime qualification:148tests passed before the final effort/diagnostic source.
+The149-test suite then passed148 with one test adapter returning a numeric source
+mutation counter as an HTTP response; fixed that fixture and all7affected role
+tests passed. No unchanged broad rerun. Versus local4d39877 adds truthful provider
+refusal labels, preserving fallback and distinguishing wrong role/request receipts;
+16focused controller tests passed after fixing an initial legacy-null-binding
+guard. Versus changes are not pushed; platform grant covered exactly3files for
+this turn, not a durable filesystem grant. No owner rules or remote service changed.
 
-The existing worker cache is backend-owned and shared; logs observed2214.8MiB
-after attempt2, not a Harness media mirror. Full release resource grant is still
-pending; no benchmark batch admitted. FullT19/T29 and human acceptance remain
-open; no card closed. Do not repeat source/memory recovery tests or relabel these
-failed action attempts as a successful game journey.
+Next executable work: attach the optional scoped controller to the normal Versus
+UI through a deliberately configured, narrow host route. Existing normal browser
+proxy/default still targets61290, packet-only; do not silently redirect or restart
+it. Source owner Desktop/hapa-verseUs-prototype; optional roleBinding is already
+implemented. Reuse the passed live game/replay/fence evidence and correct provider
+transport; no more prompt-tuning or unchanged canary calls. Complete the normal
+role-switch/post-match-memory/return-conversation journey and fullT19/T29, keeping
+human acceptance and other release gates separate. Full release resource and
+second-real-Avatar namespace grants remain pending; no card closed by one Tick.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all

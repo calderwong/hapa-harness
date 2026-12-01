@@ -1,0 +1,24 @@
+✔ options() is side-effect free: the heuristic plan is unchanged by asking for its shortlist (15.310208ms)
+✔ an admitted proposal: one request, an immutable bound packet, and a plan the shared validator accepts (21.378916ms)
+✔ invalid output never plays: unknown keys, a repeated decision and a mismatched receipt fall back (55.80375ms)
+✔ late: the host deadline plays the fallback, cancels, and a later reply is receipted and ignored (373.032083ms)
+✔ unavailable: a Harness that cannot be reached plays the fallback (11.408ms)
+✔ stale and duplicate: a reset during the request, or a consumed request, is fenced out (27.011916ms)
+✔ joint selections that cannot all be funded are not admitted: the stored fallback plays with a reason (141.526542ms)
+✔ malformed and empty proposals use the exact stored fallback, with a receipt (38.471125ms)
+✔ responses are bound like plans: input digest, exactly one recognized choice, prepared fallback otherwise (36.998875ms)
+✔ dispose cancels an outstanding request at once; the result is the stored fallback, never admitted (41.752042ms)
+✔ a successful HTTP reply that is not a JSON object (null, a list, a number, unparsable) settles through the stored fallback (R11-03) (160.206583ms)
+✔ a null wrapper for a response choice returns the prepared counter; a late null after the deadline is ignored quietly (292.275292ms)
+✔ optional role binding routes one legal model proposal without copying owner memory (29.419583ms)
+✔ changing role while a provider ignores cancellation never admits its old proposal (11.429959ms)
+✔ wrong role/epoch refuses dispatch and a mismatched role receipt cannot be admitted (19.630417ms)
+✔ matching provider refusals retain their real cause and cannot admit a proposal (24.559167ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1269.650417

@@ -1,0 +1,144 @@
+{
+  "harness_revision": "a61e401",
+  "versus_revision": "43352c3",
+  "pid": 88599,
+  "saved_turns": 15,
+  "saved_tasks": 5,
+  "match_id": "harness-red-role-20261201-v4",
+  "profile": "hapa_open_10x9_v3_07",
+  "model_requests": 1,
+  "outcome": "admitted",
+  "commands": 4,
+  "chosen_destinations": 2,
+  "proposal": {
+    "choices": [
+      {
+        "decision": "d1",
+        "option": "o4"
+      }
+    ],
+    "remark": "Moving to R9C9 (cost 1) to pick up the Pawn and advance toward the enemy Capital at R1C5."
+  },
+  "receipt": {
+    "api_reasoning_effort": null,
+    "avatar_id": "red-reaper",
+    "context_digest": "aaadfbbcd48f64c24fd02dd1f111ed283de4c4b7fdf2e8eeddf4c627be310bb7",
+    "context_profile": {
+      "compiler_provenance": {
+        "entrypoint": {
+          "bytes": 10349,
+          "path": "scripts/pack-context.py",
+          "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+        },
+        "harness_build": {
+          "attestation": "local host observation; not a signed build",
+          "contract_version": "hapa.harness.v0_2",
+          "digest": "409f8ef344f700bce9a8c08fe4e31d24aa9d038b0b41cd8459cf78de2cf34c1b",
+          "node_version": "v25.2.1",
+          "schema": "hapa.source-manifest/v1",
+          "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+        },
+        "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+        "transport": "persistent-jsonl/v1",
+        "worker_pid": 88827
+      },
+      "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+      "id": "qwen27-worker-64k",
+      "tokenizer_pins": {
+        "chat_template.jinja": {
+          "bytes": 8952,
+          "file": "chat_template.jinja",
+          "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+        },
+        "tokenizer.json": {
+          "bytes": 19989325,
+          "file": "tokenizer.json",
+          "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+        },
+        "tokenizer_config.json": {
+          "bytes": 10404,
+          "file": "tokenizer_config.json",
+          "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+        }
+      },
+      "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+    },
+    "context_selection": {
+      "context_budget": 8192,
+      "context_tokens": 7727,
+      "mandatory_count": 6,
+      "omitted_for_budget": 12,
+      "selected_count": 2
+    },
+    "deadline_ms": 120000,
+    "decision_state_hash": "47c0f775e297e880700b43ce0617fc4ccb923efd71694e8f1c3bf797c7f31e9c",
+    "error": null,
+    "input_hash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+    "input_tokens": 8666,
+    "kind": "plan",
+    "latency_ms": 64506,
+    "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+    "match_id": "harness-red-role-20261201-v4",
+    "model_requests": 1,
+    "outcome": "proposal",
+    "output_hash": "e8cab368534346f27131d78e63de713004a29a3b0607753e6c3724e3b118dc03",
+    "provider": {
+      "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+      "model": "hapa-harness-qwen27-worker-64k"
+    },
+    "readiness": {
+      "context_limit": 65536,
+      "observed_at": 1796115973785,
+      "served_id": "hapa-harness-qwen27-worker-64k"
+    },
+    "repair_attempts": 0,
+    "request_digest": "8d1aab73b87347d806fbd6a06cb73e5af8dd55a5d305464dbbc97edf38e06bc2",
+    "request_id": "5f70ebe3-3e90-48ee-8003-213f0fb386a3",
+    "response_shape": {
+      "content_bytes": 152,
+      "finish_reason": "stop",
+      "reasoning_bytes": 0,
+      "tool_call_count": 0
+    },
+    "role_scope": {
+      "generation": 1,
+      "id": "game-role:d5fb037a32b5a44d680d6a9669e5424cc606697256643a0474affc0981458902",
+      "view": {
+        "match_id": "harness-red-role-20261201-v4",
+        "mode": "participant",
+        "project_id": "hapa-versus",
+        "role": "opponent"
+      }
+    },
+    "schema": "hapa.game-role-decision-receipt/v1",
+    "seat": "B",
+    "session_epoch": 1,
+    "source_fingerprint": "034e58a9f001e07e5c62f0e29a933409408b14b5898a96a101e12bfbea8cbfee",
+    "template_variables": {
+      "enable_thinking": false,
+      "preserve_thinking": false,
+      "reasoning_effort": "medium"
+    },
+    "tick": 1,
+    "usage": {
+      "completion_tokens": 52,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens": 8666,
+      "total_tokens": 8718
+    },
+    "wire_digest": "390e8f89c36782db49349adb036b1908083c35c5c5e5e9a891a2e94330b22409"
+  },
+  "duplicate_rejected": "duplicate",
+  "after_tick_rejected": "stale-state",
+  "role_result_after_switch": "game_role_stale",
+  "replay_verified": true,
+  "replay_ticks": 1,
+  "replay_sha256": "c11e58037a26bfbef857a444fc6f1711f4c6026b150f9221ee0f48acd360baf7",
+  "limitations": [
+    "One model-assisted Tick; remaining actions and responses are heuristic.",
+    "Not a completed match, normal UI journey, full T19/T29 or human acceptance.",
+    "Synthetic opponent identity; actual Red memory and local model."
+  ]
+}
