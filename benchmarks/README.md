@@ -3,7 +3,7 @@
 The private release corpus is frozen at 2026-11-23T14:11:42.481Z; its public
 metadata is in `../evidence/release-workload-freeze.json`. Exact private corpus,
 receipt, source IDs and answers remain in the existing development checkout's
-ignored `work/release-workload-frozen/`. Do not regenerate or publish them.
+ignored `work/tokenizer-residency/work/release-workload-frozen/` relative to the chat root. Do not regenerate or publish them.
 
 The designed mix contains559 source-backed fictional-lore retrieval tasks and
 432 constructed planning tasks. This is not observed real traffic or biography.
@@ -70,3 +70,7 @@ Next improve the reviewer’s explicit knowledge of what the two settings can
 change and what evidence supports a hypothesis. Do not weaken the unchanged
 behavior oracles or confuse constrained syntax with valid reasoning. Two measured
 optimizer improvements and all-cost/amortized acceptance remain open.
+
+The separate T29 persona prerequisite now has a ten-scenario rubric and an offline
+assessment reducer. See ../docs/PERSONA_QUALIFICATION.md. Its current30-cell matrix
+is27not_run/3blocked, not a passing cohort. Source bodies and ratings stay private.

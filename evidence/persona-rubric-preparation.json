@@ -1,0 +1,42 @@
+{
+  "schema": "hapa.persona-rubric-preparation/v1",
+  "rubric_digest": "11b606aaacec203b0c656bcb1d66120557281b4bdff8ddcab3d3a02c14207f6b",
+  "frozen_at": "2026-12-01T19:18:38.321Z",
+  "source_digest": "bc481efb22428693670827b1d630b5cc6d80fa53e601aec4d5b666f0b928dc59",
+  "mandatory_records": 6,
+  "profiles": [
+    {
+      "id": "raon-nano",
+      "digest": "d6a2673b916477e8129045a4c49954119476bf311525d79ba29f951f06381c8c"
+    },
+    {
+      "id": "raon-mini",
+      "digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea"
+    },
+    {
+      "id": "qwen27-conversation-64k",
+      "digest": "564fdb30927a8462d51858414ec2f7cbbcb2ad40ce1c1da8fd069fa7a541785c"
+    }
+  ],
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "blocked": 3,
+    "unsupported": 0,
+    "not_run": 27,
+    "pending_review": 0
+  },
+  "qualified": false,
+  "model_calls": 0,
+  "owner_writes": 0,
+  "voice_examples": "authored evaluation anchors, not source quotes or canon",
+  "shared_namespace": "missing permitted second namespace;3cases blocked",
+  "next": "Bind permitted shared source before final30-case cohort; execute exact native profiles with retained receipts, then independent ratings and disagreements.",
+  "storage": {
+    "source_bytes": 46301,
+    "rubric_bytes": 8032,
+    "source_and_rubric_cap": 131072,
+    "assessment_cap": 1048576,
+    "existing_control_cap": 33554432
+  }
+}

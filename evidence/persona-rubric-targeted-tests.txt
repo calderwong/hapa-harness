@@ -1,0 +1,14 @@
+✔ persona matrix preserves missing and blocked cases without inventing scores (3.586625ms)
+✔ persona accepts at least eight voice cases per profile only when every hard invariant passes (7.956583ms)
+✔ persona disagreements and unknowns remain reviewable until independent reasoned adjudication (5.22875ms)
+✔ persona refuses self-rating, changed bindings, missing required context and duplicate runs (8.9855ms)
+✔ persona failed, blocked and unsupported native runs retain their actual category (3.223291ms)
+✔ persona evaluator revision is pinned independently of the authored rubric digest (1.779084ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.267625

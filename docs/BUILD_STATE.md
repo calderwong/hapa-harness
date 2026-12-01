@@ -112,14 +112,10 @@ Pressure was unmeasured at this earlier milestone; the new observation is below.
 See DIAGNOSTICS.md. Browser download-event tool disconnected; supported link
 retrieval succeeded. No need to repeat that tool wait or download.
 
-Live UI exposed a Vision atomic-rename race in Journal.bytes.37a3b3b retries one
-whole scan; repeated failure yields typed503, never a partial count/zero/raw path.
-Timer retains bounded normal progression after a transient measurement hold.
-194tests passed0skip; storage-scan-runtime-tests.txt. Graceful deployment closed
-PID50489/session40376 with exit0, nowPID18339/session1338 on61237,58files492704B,
-no models/reviews restarted. Browser report/UI code unchanged; use existing proof.
-Pressure observation/capture-profile deployment is below. Remaining lifecycle
-and full benchmark gates are open; the latter need the pending resource decision.
+37a3b3b fixed a Vision atomic-rename race in Journal.bytes: one whole-scan
+retry, then typed503 rather than a partial count/zero/path.194tests passed;
+storage-scan-runtime-tests.txt. Historical deployment details remain in Git;
+current owner and subsequent pressure/capture deployment are recorded below.
 
 ## Pressure and capture deployed — 2026-12-01
 
@@ -165,6 +161,18 @@ Reuse only after a newly verified free boundary; no retry loop. Evidence:
 native-stop-fence-deployment-held.json. FullT11/T20,
 shared backend quiescence, second-Avatar/resource decisions remain open.
 
+## Persona qualification preparation — 2026-12-01
+
+PERSONA_QUALIFICATION.md and benchmarks/persona.mjs provide the missing10-case
+rubric and offline reviewer reducer, exact3profile/source/evaluator bindings,
+all30hard-invariant/8-of-10voice acceptance, retained independent ratings and
+disagreement adjudication. Current private rubric-v2 digestf6f29d9e…; one46,301B
+owner read, no inference/write.27not_run/3shared-namespace-blocked; no actual
+ratings/profile qualification.214regression tests plus6final targeted tests pass;
+final evaluator pin was covered by the targeted delta. No card closed. Final
+cohort needs permitted shared source, trusted native receipt collection and ratings.
+One deployment --if-free check found Vision52321; no attempt or worker interruption.
+
 ## Reusable post-match and role evidence
 
 Calder approved the separate avatar:red-reaper writer in this chat: explicit
@@ -188,7 +196,7 @@ owner evidence; unrelated broad-owner smoke Circular reference remains distinct.
    must not rerun. Zero owned descendants is not shared-backend quiescence proof.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
-   once in development work/release-workload-frozen. See benchmarks/README.md and
+   once in chat work/tokenizer-residency/work/release-workload-frozen. See benchmarks/README.md and
    evidence/release-workload-freeze.json. This designed mix is not real traffic.
    Source-reference retrieval is repaired and input-preflight verified; actual
    model quality, first improvement and stronger linked second loop remain open.
@@ -320,16 +328,12 @@ canonical storage/durable requirements. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
 
-## Versus integration — current owner resolved
+## Versus owner
 
 Authoritative owner: `/Users/calderwong/Desktop/hapa-verseUs-prototype`.
-Existing participant-game decision/review adapters and owner-approved strategy
-capsules are source-built; separate Versus supervisor uses61290 and its own state.
-See [preserved integration history](GAME_INTEGRATION_HISTORY.md) and
-[participant contract](GAME_PARTICIPANT.md). Owner fixture reports126/130/133tests
-are implementation evidence; live receipts are retained by Versus. hh014 requires
-fresh owner evidence against the original game journey; do not close from these
-fixture counts or reuse the stale missing-owner blocker. Do not restart61290.
+Participant/strategy adapters are source-built;61290 uses separate state and must
+not restart. Preserve GAME_INTEGRATION_HISTORY; current normal-browser evidence
+is above. FullT19/T29 remain open; missing-owner descriptions are obsolete.
 
 ## Dreamer Ornith format repair — December 1, 2026
 
