@@ -28,6 +28,7 @@ test('actual Pi SDK native tool loop has durable exact artifact, original result
  assert.deepEqual(f.payloads[0].tools.map(t=>t.function.name).sort(),['read_result','write_result']);assert.equal(f.payloads[0].chat_template_kwargs.enable_thinking,false);
  assert.equal(readFileSync(join(f.root,f.input.runId,'result.txt'),'utf8'),'qualified\n');assert(existsSync(result.native_checkpoint));
  assert(events.findIndex(e=>e.type==='tool_intent')<events.findIndex(e=>e.type==='tool_receipt'));
+ assert.equal(result.capture_completeness.mode,'limited');assert.equal(result.capture_completeness.full_audit,false);for(const [type,count] of Object.entries(result.capture_completeness.captured))assert.equal(count,events.filter(e=>e.type===type).length);assert.equal(result.capture_completeness.captured.model_request,3);assert.equal(result.capture_completeness.captured.native_result,undefined);assert.deepEqual(result.capture_completeness.failures,{});
  assert.deepEqual(await w.run(f.input),result);assert.equal(f.calls,3);
  await assert.rejects(w.run({...f.input,expectedText:'changed'}),{code:'native_run_conflict'});
 });
@@ -104,7 +105,7 @@ test('resume refuses changed bindings, ambiguous tools and exhausted lifetime be
 });
 test('credential output is excluded before native tools, checkpoints and capture',{skip:!available},async t=>{
  const canary='sk-proj-'+'CREDENTIALCANARY'.repeat(3);const f=await fixture(t,({event,finish})=>{tool(event,'write_result',{text:canary},'forbidden-write');finish();});const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
- const result=await w.run(f.input);assert.equal(result.state,'failed',JSON.stringify(result));assert.equal(result.tool_calls,0);assert.equal(f.calls,1);assert(!existsSync(join(f.root,f.input.runId,'result.txt')));assert(!JSON.stringify(events).includes(canary));assert(events.some(e=>e.type==='capture_exclusion'&&e.payload.content_retained===false));
+ const result=await w.run(f.input);assert.equal(result.state,'failed',JSON.stringify(result));assert.equal(result.tool_calls,0);assert.equal(f.calls,1);assert(!existsSync(join(f.root,f.input.runId,'result.txt')));assert(!JSON.stringify(events).includes(canary));assert(events.some(e=>e.type==='capture_exclusion'&&e.payload.content_retained===false));assert.equal(result.capture_completeness.exclusions.credential_output_excluded,1);assert.equal(result.capture_completeness.captured.capture_exclusion,1);
  const inspect=path=>{for(const f of readdirSync(path,{withFileTypes:true})){const p=join(path,f.name);if(f.isDirectory())inspect(p);else assert(!readFileSync(p).includes(Buffer.from(canary)),p);}};inspect(join(f.root,f.input.runId));
  writeFileSync(join(f.root,f.input.runId,'result.json'),JSON.stringify({...result,body:canary}));
  await assert.rejects(w.run(f.input),{code:'credential_content_excluded'});assert.equal(f.calls,1);
@@ -128,4 +129,8 @@ test('native unavailable grammar returns a retained failure without unstructured
  const input={...f.input,fileTools:false,structuredOutput:{mode:'omlx-json-schema/v1',schema}};const result=await w.run(input);
  assert.equal(result.state,'failed');assert.equal(f.calls,1);assert.deepEqual(f.payloads[0].structured_outputs,{json:schema});assert.equal(f.payloads[0].response_format,undefined);
  assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);assert.equal(events.filter(e=>e.type==='model_request').length,1);
+});
+
+test('failed capture remains a retained limited report and replay does not repeat the model',{skip:!available},async t=>{
+ const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'A bounded permitted response.'});event({},'stop');finish();});let attempts=0;const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type,payload)=>{if(type==='message_end'&&payload.message?.role==='assistant'){attempts++;throw Error('injected capture failure');}}});t.after(()=>w.close());const input={...f.input,fileTools:false},result=await w.run(input);assert.equal(result.state,'stopped');assert.equal(result.reason,'native_capture_failed');assert.equal(result.capture_completeness.failures['message_end:emitter_failed'],1);assert.equal(result.capture_completeness.captured.message_end,1);assert.equal(result.capture_completeness.full_audit,false);assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);assert.equal(attempts,1);
 });

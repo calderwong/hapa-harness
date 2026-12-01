@@ -1,0 +1,27 @@
+✔ capture profile declares limited access and ledger counts accepted, failed and excluded events without payloads (0.600709ms)
+(node:31144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ native SDK result sums reported usage across the tool loop instead of the last response (504.074208ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (91.06225ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (35.616625ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (97.275042ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (49.145083ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (89.068417ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (50.24ms)
+✔ native resume survives two settled interruptions without repeating an artifact or resetting budgets (202.62475ms)
+✔ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (77.169084ms)
+✔ credential output is excluded before native tools, checkpoints and capture (36.726917ms)
+✔ native structured reviewer transport captures exact schema without changing measured messages (37.753792ms)
+✔ native unavailable grammar returns a retained failure without unstructured fallback or retry (37.259916ms)
+✔ failed capture remains a retained limited report and replay does not repeat the model (34.148583ms)
+✔ credential canaries are excluded before fixture admission and never enter durable journal (6.117541ms)
+✔ excluded provider metadata never survives sanitized messages; genuine numeric usage survives without invented zero cost (0.336084ms)
+✔ final response bound applies even without growing stream events; secret fragments never forward (0.294792ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1372.625417

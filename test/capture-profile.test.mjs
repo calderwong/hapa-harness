@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {captureLedger,NATIVE_CAPTURE_PROFILE,NATIVE_CAPTURE_PROFILE_DIGEST} from '../src/capture-profile.mjs';import {hash} from '../src/contract.mjs';
+test('capture profile declares limited access and ledger counts accepted, failed and excluded events without payloads',()=>{
+ assert.equal(NATIVE_CAPTURE_PROFILE.full_audit,false);assert(NATIVE_CAPTURE_PROFILE.opaque.length);assert.equal(NATIVE_CAPTURE_PROFILE_DIGEST,hash(NATIVE_CAPTURE_PROFILE));const c=captureLedger();c.captured('model_request');c.captured('model_request');c.failed('message_end','emitter_failed');c.excluded('credential_output_excluded');c.failed('SECRET_CANARY','SECRET_CANARY');const report=c.snapshot();assert.equal(report.captured.model_request,2);assert.equal(report.failures['message_end:emitter_failed'],1);assert.equal(report.exclusions.credential_output_excluded,1);assert(!JSON.stringify(report).includes('SECRET_CANARY'));report.captured.model_request=99;assert.equal(c.snapshot().captured.model_request,2);
+});

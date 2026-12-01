@@ -22,12 +22,15 @@ export async function guardedNativeResponse(stream,notify,cancel=()=>{}){
  // Admit one complete bounded response only after checking content/tool arguments.
  let detected=new Set(),overflow=false,cancelled=false;
  for await(const event of stream){for(const k of secretKinds(event))detected.add(k);if(Buffer.byteLength(JSON.stringify(event))>65536)overflow=true;if((detected.size||overflow)&&!cancelled){cancelled=true;cancel();}}
- const result=await stream.result();for(const k of secretKinds(result))detected.add(k);
+ const result=await stream.result();for(const k of secretKinds(result))detected.add(k);if(Buffer.byteLength(JSON.stringify(result))>65536)overflow=true;
  let message=result;
  if(detected.size||overflow){
   const reason=overflow?'native_response_bound':'credential_output_excluded';
-  const usage={cost:{input:0,output:0,cacheRead:0,cacheWrite:0,total:0}};for(const key of ['input','output','cacheRead','cacheWrite','totalTokens'])if(Number.isFinite(result?.usage?.[key]))usage[key]=result.usage[key];
-  message={role:'assistant',content:[{type:'text',text:'Response excluded by the host capture boundary.'}],api:result.api,provider:result.provider,model:result.model,stopReason:'error',errorMessage:reason,usage,timestamp:Date.now()};
+  const usage={};for(const key of ['input','output','cacheRead','cacheWrite','totalTokens'])if(Number.isSafeInteger(result?.usage?.[key])&&result.usage[key]>=0)usage[key]=result.usage[key];
+  const costs={};for(const key of ['input','output','cacheRead','cacheWrite','total'])if(Number.isFinite(result?.usage?.cost?.[key])&&result.usage.cost[key]>=0)costs[key]=result.usage.cost[key];if(Object.keys(costs).length)usage.cost=costs;
+  // Provider-controlled identifiers and diagnostics can themselves contain the
+  // excluded value. Actual configured model identity remains in the host receipt.
+  message={role:'assistant',content:[{type:'text',text:'Response excluded by the host capture boundary.'}],api:'openai-completions',provider:'capture-excluded',model:'capture-excluded',stopReason:'error',errorMessage:reason,usage,timestamp:Date.now()};
   notify({reason,kinds:[...detected],content_retained:false,usage});
  }
  const terminal=message.stopReason==='error'||message.stopReason==='aborted'?{type:'error',reason:message.stopReason,error:message}:{type:'done',reason:message.stopReason,message};

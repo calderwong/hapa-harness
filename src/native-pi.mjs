@@ -8,6 +8,7 @@ import {structuredOutputParameters} from './structured-output.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 import {writeNativeResult,inspectNativeEffects} from './native-effects.mjs';
 import {nativeUsage} from './native-usage.mjs';
+import {captureLedger} from './capture-profile.mjs';
 import {nativeTransport} from './native-transport.mjs';
 
 export const PI_VERSION='0.80.2';
@@ -65,7 +66,12 @@ export class NativePi {
   durable(intentPath,intent);
   const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,modelRequests:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
   let timer;let result;let transport=null;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
-  const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
+  const capture=captureLedger();
+  const send=(type,payload)=>{
+   if(++active.events>100){capture.failed(type,'event_bound');throw Error('native_event_bound');}
+   try{assertSecretFree(payload);}catch(error){capture.failed(type,error.code==='credential_content_excluded'?'credential_excluded':'content_scan_failed');throw error;}
+   try{this.emit(input.runId,type,payload);capture.captured(type);}catch(error){capture.failed(type,'emitter_failed');throw error;}
+  };
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
   const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
   try{
@@ -132,12 +138,12 @@ export class NativePi {
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
     await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
     transport.permit(payload);active.modelRequests++;return payload;
-   }}),receipt=>{active.responseExcluded=true;send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
+   }}),receipt=>{active.responseExcluded=true;capture.excluded(receipt.reason);send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
    session.subscribe(event=>{
     try{
      if(event.type==='turn_start'&&++active.turns>maxTurns){stop('native_turn_budget');return;}
      if(['message_end','tool_execution_start','tool_execution_end'].includes(event.type)){
-      if(Buffer.byteLength(canonical(event))>65536){stop('native_event_payload_bound');return;}
+      if(Buffer.byteLength(canonical(event))>65536){capture.failed(event.type,'payload_bound');stop('native_event_payload_bound');return;}
       send(event.type,event);
      }
     }catch{stop('native_capture_failed');}
@@ -162,12 +168,12 @@ export class NativePi {
     run_consumption:{attempts:(resumed?.consumed.attempts??0)+1,turns:(resumed?.consumed.turns??0)+Math.min(active.turns,maxTurns),tools:(resumed?.consumed.tools??0)+active.tools,duration_ms:(resumed?.consumed.duration_ms??0)+Date.now()-started},
     reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,...nativeUsage(session.messages.slice(initialMessageCount),active.modelRequests),duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped||active.responseExcluded||bad?'unverified; SDK transport ended only':'response completed'};
    if(session.sessionFile){chmodSync(session.sessionFile,0o600);const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
-   durable(resultPath,result);
+   result.capture_completeness=capture.snapshot();durable(resultPath,result);
   }catch(error){
    // A completion file may already exist if a post-rename durability operation
    // failed. Never replace its body/verification with a generic failure record.
    if(existsSync(resultPath)){result=JSON.parse(readFileSync(resultPath,'utf8'));completionHoldReason='completion_durability_unknown';}
-   else{result={run_id:input.runId,harness_build:BUILD_REFERENCE,adapter_digest:adapterDigest,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?(secretKinds(error.message).length?'Credential-bearing diagnostic excluded':error.message.slice(0,300)):'unknown',duration_ms:Date.now()-started};durable(resultPath,result);}
+   else{result={run_id:input.runId,harness_build:BUILD_REFERENCE,adapter_digest:adapterDigest,state:active.stopped?'stopped':'failed',reason:active.reason??error.code??'native_execution_failed',diagnostic:typeof error.message==='string'?(secretKinds(error.message).length?'Credential-bearing diagnostic excluded':error.message.slice(0,300)):'unknown',duration_ms:Date.now()-started,capture_completeness:capture.snapshot()};durable(resultPath,result);}
   }finally{
    clearTimeout(timer);
    try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
