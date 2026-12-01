@@ -98,3 +98,16 @@ $('#game-memory-save').onclick=async()=>{const b=$('#game-memory-save');b.disabl
 $('#game-memory-step').onclick=async()=>{const b=$('#game-memory-step');b.disabled=true;$('#game-memory-status').textContent='Reconciling one source or memory commitment…';try{const r=await api('/v1/harness/game-memory-step',{job_id:gameMemoryJob.id});gameMemoryJob=r;$('#game-memory-status').textContent=JSON.stringify(r,null,2);}catch(e){$('#game-memory-status').textContent=e.message;}finally{b.disabled=gameMemoryJob?.state==='committed';}};
 
 $('#game-context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#game-context-result').textContent='Reading current role permissions and preparing fresh memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/game-context',{mount_id:ownerMount.id,...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value,view:{mode:'participant',project_id:$('#game-context-project').value,match_id:$('#game-context-match').value,role:$('#game-context-role').value}});const {messages,...receipt}=r;$('#game-context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#game-context-result').textContent=e.message;}finally{b.disabled=false;}};
+
+// The same committed owner records can begin a fresh author conversation.
+// This action prepares a prompt; only the existing Send form dispatches inference.
+$('#game-memory-list').onclick=async()=>{
+ const b=$('#game-memory-list'),box=$('#game-memory-records');b.disabled=true;box.textContent='Reading saved review memories…';
+ try{const status=await api('/v1/harness/game-memory-status',{});box.replaceChildren();const jobs=status.jobs.filter(j=>j.state==='committed'&&j.avatar_id==='red-reaper'&&j.namespace_id==='avatar:red-reaper'&&j.memory_record?.record_id);
+  if(!jobs.length){box.textContent='No committed Red review memories are available.';return;}
+  for(const job of jobs){const card=document.createElement('section'),title=document.createElement('p'),note=document.createElement('p');title.textContent=`Saved review: ${job.match_id}`;note.textContent='Generated proposal with linked evidence; not established fact.';
+   const discuss=button('Discuss this review with Red',async()=>{discuss.disabled=true;note.textContent='Checking Red’s current memory access…';try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});redConversation=null;$('#red-prompt').value=`From saved post-match record ${job.memory_record.record_id} for match ${job.match_id}, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.`;$('#red-status').textContent='A new conversation about the saved review is prepared. Review the prompt, then send it.';note.textContent='Prompt prepared in Talk with Red. Sending is a separate action.';$('#red-prompt').scrollIntoView({block:'center'});$('#red-prompt').focus();}catch(e){note.textContent=e.message;}finally{discuss.disabled=false;}});
+   card.append(title,note,discuss);box.append(card);
+  }
+ }catch(e){box.textContent=e.message;}finally{b.disabled=false;}
+};
