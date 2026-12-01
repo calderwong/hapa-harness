@@ -13,6 +13,13 @@ export class Application {
    if(this.ownerBusy||this.capture?.busy||this.owner?.active||this.conversation?.active)fail('owner_busy',undefined,503);
    this.ownerBusy=true;try{return await this.gameSession.open(input);}finally{this.ownerBusy=false;}
   }
+  if(['game-role-review','game-role-review-result','game-role-review-cancel','game-role-memory','game-role-memory-step'].includes(operation)){
+   if(!this.gameRoleReview)fail('game_review_unconfigured',undefined,503);
+   if(operation==='game-role-review-cancel')return this.gameRoleReview.cancel(input);
+   if(operation==='game-role-review-result')return this.gameRoleReview.result(input);
+   if(this.ownerBusy||this.capture?.busy||this.owner?.active||this.conversation?.active)fail('owner_busy',undefined,503);
+   this.ownerBusy=true;try{return await (operation==='game-role-review'?this.gameRoleReview.review(input):operation==='game-role-memory'?this.gameRoleReview.retain(input):this.gameRoleReview.step(input));}finally{this.ownerBusy=false;}
+  }
   if(operation==='game-role-bind'){
    if(!this.gameRole||!this.game)fail('game_role_unconfigured',undefined,503);
    if(this.conversation?.active||this.capture?.busy||this.owner?.active||(this.ownerBusy&&!this.roleDecision?.active.size))fail('owner_busy',undefined,503);

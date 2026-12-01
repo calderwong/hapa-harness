@@ -106,3 +106,24 @@ The gameplay was heuristic-controlled, not model-controlled; broader T19/T29 and
 full release acceptance remain open. The approved writer is active with the
 32MiB cap and unchanged ordinary read binding; no repeated grant is needed for
 this same scoped task unless revoked or materially changed.
+
+## Normal game result UI (source, deployment pending)
+
+The Versus result screen now exposes Review this match, Check saved review,
+Retain proposal in Red’s memory and Continue memory sync as separate actions.
+The consumer wrapper accepts only the same closed Red role session; match, seat,
+identity revision, review ID and original digest remain bound. Review intents
+survive pre-admission interruption and cannot be redispatched automatically.
+Scoped saved-result reads include any existing memory job metadata, so reload
+recovery can distinguish pending source, pending append and committed memory.
+No arbitrary mount, job, namespace, memory text or author route is forwarded.
+
+The page verifies the terminal replay before review and supplies bounded public
+result/statistics and explicitly partial controller attribution. It retains at
+most8 metadata-only recovery shortcuts,8192bytes total, in existing browser
+storage; no source body, replay, token or review text is copied there. Full storage
+refuses new admission; removing a shortcut is explicit and retains owner records.
+Pending memory operations must be resolved first. No automatic model load, retry,
+source sync, append, worker or timer is added. This fits existing32MiB control and
+256MiB Harness limits; reviews use existing1MiB/2event and memory2MiB/4event holds.
+Normal runtime/game publication qualification is still pending for this addition.

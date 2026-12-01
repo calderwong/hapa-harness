@@ -1,0 +1,31 @@
+(node:12187) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart (4208.525667ms)
+✔ unconfigured memory and a foreign participant cannot acquire Red memory authority (5.290458ms)
+(node:12188) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ scoped decisions retain permitted history, exact token evidence, and recover without redispatch (34.11925ms)
+✔ role switch during dispatch aborts and fences an uncooperative late response and its retrieval (13.291625ms)
+✔ oversized context and unavailable loaded profile refuse before model dispatch (16.380292ms)
+✔ source-policy changes during dispatch suppress the response before it is retained (9.160208ms)
+✔ interrupted admission remains held on scoped lookup and never replays (10.142083ms)
+✔ empty provider answer retains response shape without accepting or storing reasoning (10.105458ms)
+(node:12189) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closed-session review is once-only across restart and result recovery never re-infers (13.892333ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (8.661334ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (8.093708ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (7.745625ms)
+(node:12190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ narrow session opens once, returns only metadata and closes durably without source replay (19.935292ms)
+✔ leaving during an owner read or before dispatch fences late setup without an orphan role (10.088375ms)
+✔ session grant cannot choose coaching/shared context and close cannot replace a newer author role (9.164375ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4272.194667

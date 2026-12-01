@@ -1,3 +1,4 @@
+import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
 import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
@@ -47,6 +48,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  application.gameRole=avatarOwner&&modelContext&&application.game?new GameRole(rt,{reader:avatarOwner,compiler:modelContext,onChange:role=>application.roleDecision?.changed(role)}):null;
  application.roleDecision=new RoleGameDecision({game:application.game,roles:application.gameRole,compiler:modelContext,modelStatus});
  application.gameSession=new GameRoleSession(rt,{reader:avatarOwner,game:application.game,roles:application.gameRole});
+ application.gameRoleReview=new GameRoleReview(rt,{game:application.game,memory:application.gameMemory});
  const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
  let optimizer,optimizerController;
  try{
@@ -63,6 +65,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
   '/v1/harness/game-role-open':'game-role-open','/v1/harness/game-role-close':'game-role-close','/v1/harness/game-role-bind':'game-role-bind','/v1/harness/game-role-decision':'game-role-decision','/v1/harness/game-role-result':'game-role-result',
+  '/v1/harness/game-role-review':'game-role-review','/v1/harness/game-role-review-result':'game-role-review-result','/v1/harness/game-role-review-cancel':'game-role-review-cancel','/v1/harness/game-role-memory':'game-role-memory','/v1/harness/game-role-memory-step':'game-role-memory-step',
   '/v1/harness/game-context':'game-context','/v1/harness/game-memory':'game-memory','/v1/harness/game-memory-step':'game-memory-step','/v1/harness/game-memory-status':'game-memory-status',
   '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status','/v1/harness/game-review':'game-review','/v1/harness/game-result':'game-result',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
