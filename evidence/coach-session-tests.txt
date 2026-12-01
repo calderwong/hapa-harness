@@ -1,0 +1,14 @@
+✔ narrow session opens once, returns only metadata and closes durably without source replay (13.244958ms)
+✔ leaving during an owner read or before dispatch fences late setup without an orphan role (7.348416ms)
+✔ session grant refuses arbitrary context and close cannot replace a newer author role (4.767291ms)
+✔ coach must close before another seat becomes opponent; reopen advances the durable fence (8.3845ms)
+(node:40554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.843375

@@ -19,6 +19,7 @@ export class GameRole {
   const roleId='game-role:'+hash({avatar_id:mount.avatar_id,project_id:input.project_id,match_id:input.match_id,seat:input.seat});
   const result=this.rt.j.transaction(()=>this.rt.j.once('game-role:'+input.request_id,hash(input),()=>{
    const old=this.rt.j.get('game-role',roleId);
+   if(view.role!=='closed'&&this.rt.j.all('game-role').some(r=>r.id!==roleId&&r.avatar_id===mount.avatar_id&&r.view.project_id===input.project_id&&r.view.match_id===input.match_id&&r.view.role!=='closed'))fail('game_role_other_seat_active',undefined,409);
    if((old?.generation??0)!==input.expected_generation)fail('game_role_generation_conflict',undefined,409);
    if(old&&input.session_epoch<old.session_epoch)fail('game_role_epoch_regression',undefined,409);
    this.rt.j.capacity({bytes:32768,events:1});

@@ -26,8 +26,20 @@ test('leaving during an owner read or before dispatch fences late setup without 
  release();await assert.rejects(opening,{code:'game_role_session_closed'});assert.equal(f.rt.j.all('game-role').length,0);assert.equal(f.rt.j.all('mount').length,0);
  f.reopen();await assert.rejects(f.app.execute('game-role-open',f.input),{code:'game_role_session_closed'});
 });
-test('session grant cannot choose coaching/shared context and close cannot replace a newer author role',async t=>{
- const f=fixture(t);await assert.rejects(f.app.execute('game-role-open',{...f.input,role:'coach'}));await assert.rejects(f.app.execute('game-role-open',{...f.input,avatar_id:'blue'}),{code:'game_role_session_unavailable'});assert.equal(f.reads,0);
+test('session grant refuses arbitrary context and close cannot replace a newer author role',async t=>{
+ const f=fixture(t);await assert.rejects(f.app.execute('game-role-open',{...f.input,role:'author'}));await assert.rejects(f.app.execute('game-role-open',{...f.input,avatar_id:'blue'}),{code:'game_role_session_unavailable'});assert.equal(f.reads,0);
  const s=await f.app.execute('game-role-open',f.input);const newer={...s.role,generation:2,view:{...s.role.view,role:'coach'}};f.rt.j.put('game-role',newer);
  await f.app.execute('game-role-close',{request_id:'close-old',session_id:s.id});assert.deepEqual(f.rt.j.get('game-role',s.role.id),newer);
+});
+
+
+test('coach must close before another seat becomes opponent; reopen advances the durable fence',async t=>{
+ const f=fixture(t),coach=await f.sessions.open({...f.input,seat:'A',role:'coach'});assert.equal(coach.role.view.role,'coach');
+ await assert.rejects(f.sessions.open({...f.input,request_id:'opponent',seat:'B'}),{code:'game_role_other_seat_active'});
+ await f.sessions.close({request_id:'close-coach',session_id:coach.id});
+ assert.throws(()=>f.roles.current(coach.role.id,coach.role.generation),{code:'game_role_stale'});
+ const opponent=await f.sessions.open({...f.input,request_id:'opponent',seat:'B'});assert.equal(opponent.role.view.role,'opponent');assert.notEqual(opponent.role.mount_id,coach.role.mount_id);
+ await f.sessions.close({request_id:'close-opponent',session_id:opponent.id});f.reopen();
+ const next=await f.sessions.open({...f.input,request_id:'coach-again',seat:'A',role:'coach'});assert.equal(next.role.generation,3);
+ assert.throws(()=>f.roles.current(coach.role.id,coach.role.generation),{code:'game_role_stale'});
 });

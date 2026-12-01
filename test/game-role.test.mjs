@@ -11,6 +11,7 @@ test('role generations persist, old retry cannot restore coaching, and source ch
  let roles=new GameRole(rt,{reader,compiler,onChange:r=>observed.push(r.generation)});
  const input={request_id:'bind-coach',mount_id:'m',project_id:'game',match_id:'match1',seat:'B',session_epoch:1,role:'coach',expected_generation:0};
  const coach=await roles.bind(input);assert.equal(coach.generation,1);
+ await assert.rejects(roles.bind({...input,request_id:'other-seat',seat:'A',role:'opponent'}),{code:'game_role_other_seat_active'});
  const ref={avatar_id:'red',match_id:'match1',seat:'B',session_epoch:1};
  const prepared=await roles.prepare(coach.id,1,ref,'Recall allowed history.','fixture');await roles.fresh(prepared,ref);assert.equal(calls,1);
  const next=await roles.bind({...input,request_id:'opponent',role:'opponent',expected_generation:1});assert.equal(next.generation,2);

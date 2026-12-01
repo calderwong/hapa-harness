@@ -6,10 +6,11 @@ export class GameRoleSession {
  constructor(rt,{reader,game,roles}){this.rt=rt;this.reader=reader;this.game=game;this.roles=roles;}
  configured(){return Boolean(this.reader&&this.game&&this.roles);}
  async open(input){
-  exact(input,['request_id','avatar_id','match_id','seat','session_epoch']);
+  exact(input,['request_id','avatar_id','match_id','seat','session_epoch','role']);
   for(const k of ['request_id','avatar_id','match_id'])identifier(input[k]);
   if(!['A','B'].includes(input.seat)||!Number.isSafeInteger(input.session_epoch)||input.session_epoch<0)fail('game_role_scope_invalid');
   if(!this.configured()||input.avatar_id!==this.reader.config.avatarId||!this.game.admitted(input.avatar_id))fail('game_role_session_unavailable',undefined,503);
+  const knowledgeRole=input.role??'opponent';if(!['coach','opponent'].includes(knowledgeRole))fail('game_role_scope_invalid');
   const digest=hash(input),saved=this.rt.j.get('game-role-session',input.request_id);
   if(saved?.state==='closed')fail('game_role_session_closed',undefined,409);
   if(saved){if(saved.request_digest!==digest)fail('request_conflict',undefined,409);this.roles.current(saved.role.id,saved.role.generation);return saved;}
@@ -21,9 +22,11 @@ export class GameRoleSession {
    const now=this.rt.j.get('game-role-session',input.request_id);
    if(now?.state==='closed')fail('game_role_session_closed',undefined,409);
    if(now){if(now.request_digest!==digest)fail('request_conflict',undefined,409);return now;}
-   if(this.rt.j.get('game-role',roleId))fail('game_role_generation_conflict',undefined,409);
+   const prior=this.rt.j.get('game-role',roleId);if(prior&&prior.view.role!=='closed')fail('game_role_generation_conflict',undefined,409);
+   if(this.rt.j.all('game-role').some(r=>r.avatar_id===input.avatar_id&&r.view.project_id==='hapa-versus'&&r.view.match_id===input.match_id&&r.view.role!=='closed'))fail('game_role_other_seat_active',undefined,409);
+   if(prior&&input.session_epoch<prior.session_epoch)fail('game_role_epoch_regression',undefined,409);
    const mount={id:id('mount'),avatar_id:input.avatar_id,actor_instance:id('actor'),namespace_id:memory.namespace.namespace_id,fixture:false,identity_status:'exact-owner-index',policy_revision:memory.access_policy.digest,memory_status:'available',owner_revision:memory.owner_revision,source_watermark:memory.source_watermark,identity,pack_digest:hash({identity,memory}),source_dependencies:memory.records.map(r=>({id:r.record_id,sequence:r.sequence,digest:r.digest})),integration:this.reader.config.integration};
-   const role={id:roleId,mount_id:mount.id,avatar_id:mount.avatar_id,namespace_id:mount.namespace_id,policy_revision:mount.policy_revision,view:{mode:'participant',project_id:'hapa-versus',match_id:input.match_id,role:'opponent'},seat:input.seat,session_epoch:input.session_epoch,generation:1,shared_namespace_ids:[],updated_at:this.rt.clock()};
+   const role={id:roleId,mount_id:mount.id,avatar_id:mount.avatar_id,namespace_id:mount.namespace_id,policy_revision:mount.policy_revision,view:{mode:'participant',project_id:'hapa-versus',match_id:input.match_id,role:knowledgeRole},seat:input.seat,session_epoch:input.session_epoch,generation:(prior?.generation??0)+1,shared_namespace_ids:[],updated_at:this.rt.clock()};
    const session={id:input.request_id,state:'open',request_digest:digest,role,identity_revision:String(identity.revision??'unknown')};
    if(Buffer.byteLength(JSON.stringify({mount,role,session}))>32768)fail('game_role_session_metadata_bound');
    this.rt.j.capacity({bytes:131072,events:1});this.rt.j.put('mount',mount);this.rt.j.put('game-role',role);this.rt.j.put('game-role-session',session);
