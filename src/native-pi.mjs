@@ -7,6 +7,7 @@ import {captureInput} from './input-capture.mjs';
 import {structuredOutputParameters} from './structured-output.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 import {writeNativeResult,inspectNativeEffects} from './native-effects.mjs';
+import {nativeUsage} from './native-usage.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
@@ -61,7 +62,7 @@ export class NativePi {
   if(!Number.isSafeInteger(input.profile.maxTokens)||input.profile.maxTokens<1||input.profile.maxTokens>1024)fail('native_output_bound');
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
-  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
+  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,modelRequests:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
   let timer;let result;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
@@ -128,7 +129,7 @@ export class NativePi {
     const wire={parameters:wireParameters,messages:input.fileTools?{captured_base:wireBase.manifest,tail:wireMessages.slice(2)}:{base_digest:input.context.messages_digest,tail:wireMessages.slice(2)}};
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
     await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
-    return payload;
+    active.modelRequests++;return payload;
    }}),receipt=>{active.responseExcluded=true;send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
    session.subscribe(event=>{
     try{
@@ -140,6 +141,7 @@ export class NativePi {
     }catch{stop('native_capture_failed');}
    });
    timer=setTimeout(()=>stop('native_timeout'),executionTimeout);
+   const initialMessageCount=session.messages.length;
    await guard('prompt');await session.prompt(resumed?'Resume the preserved task from its native checkpoint. Completed effects must not be repeated. Operator instruction:\n'+input.resumeInstruction:input.context.messages[1].content,{expandPromptTemplates:false});
    const last=session.messages.filter(m=>m.role==='assistant').at(-1);
    const body=last?.content?.filter(c=>c.type==='text').map(c=>c.text).join('')??'';
@@ -156,7 +158,7 @@ export class NativePi {
    result={run_id:input.runId,harness_build:BUILD_REFERENCE,adapter_digest:adapterDigest,native_session_id:session.sessionId,native_checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`,profile:input.profile.id,context_digest:input.context.messages_digest,
     resume_binding:hash(resumeBinding),state:active.stopped?'stopped':bad?'failed':!allowed?'held':'worker-finished',body,verification,generation:active.generation,artifact_root_run_id:resumed?.artifactRun??input.runId,native_resume:resumed?.receipt??null,
     run_consumption:{attempts:(resumed?.consumed.attempts??0)+1,turns:(resumed?.consumed.turns??0)+Math.min(active.turns,maxTurns),tools:(resumed?.consumed.tools??0)+active.tools,duration_ms:(resumed?.consumed.duration_ms??0)+Date.now()-started},
-    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,usage:last?.usage??null,duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped||active.responseExcluded?'unverified; SDK transport ended only':'response completed'};
+    reason:active.reason??(bad?last?.stopReason:!allowed?'authority_changed':null),turns:active.turns,tool_calls:active.tools,...nativeUsage(session.messages.slice(initialMessageCount),active.modelRequests),duration_ms:Date.now()-started,execution_timeout_ms:executionTimeout,backend_quiescence:active.stopped||active.responseExcluded?'unverified; SDK transport ended only':'response completed'};
    if(session.sessionFile){chmodSync(session.sessionFile,0o600);const fd=openSync(session.sessionFile,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
    durable(resultPath,result);
   }catch(error){

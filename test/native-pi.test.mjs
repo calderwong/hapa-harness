@@ -7,7 +7,7 @@ async function fixture(t,behavior,{status=200}={}){
  const server=createServer(async(req,res)=>{let raw='';for await(const b of req)raw+=b;const body=JSON.parse(raw);payloads.push(body);calls++;
   res.writeHead(status,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});
   const event=(delta,finish_reason=null)=>res.write('data: '+JSON.stringify({id:'fixture-'+calls,object:'chat.completion.chunk',created:1,model:'fixture-model',choices:[{index:0,delta,finish_reason}]})+'\n\n');
-  const finish=()=>{res.write('data: [DONE]\n\n');res.end();};behavior({calls,body,event,finish,res});
+  const finish=usage=>{if(usage)res.write('data: '+JSON.stringify({id:'fixture-'+calls,object:'chat.completion.chunk',created:1,model:'fixture-model',choices:[],usage})+'\n\n');res.write('data: [DONE]\n\n');res.end();};behavior({calls,body,event,finish,res});
  });await new Promise(r=>server.listen(0,'127.0.0.1',r));
  t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));rmSync(root,{recursive:true,force:true});});
  const messages=[{role:'system',content:'Synthetic native SDK lifecycle qualification. Use only supplied tools.'},{role:'user',content:'Write exactly qualified followed by a newline to result.txt, read it, and report.'}];
@@ -15,6 +15,10 @@ async function fixture(t,behavior,{status=200}={}){
  return {root,input,payloads,get calls(){return calls;}};
 }
 function tool(event,name,args,id){event({role:'assistant',tool_calls:[{index:0,id,type:'function',function:{name,arguments:JSON.stringify(args)}}]});event({},'tool_calls');}
+test('native SDK result sums reported usage across the tool loop instead of the last response',{skip:!available},async t=>{
+ const f=await fixture(t,({calls,event,finish})=>{if(calls===1)tool(event,'write_result',{text:'qualified\n'},'write');else{event({role:'assistant',content:'Saved.'});event({},'stop');}finish({prompt_tokens:calls===1?100:120,completion_tokens:calls===1?2:5,total_tokens:calls===1?102:125});});
+ const w=new NativePi(f.root,{authorize:async()=>true,emit:()=>{}});t.after(()=>w.close());const result=await w.run(f.input);assert.equal(result.state,'worker-finished');assert.equal(result.usage_status,'reported');assert.equal(result.usage.input,220);assert.equal(result.usage.output,7);assert.equal(result.usage_calls.length,2);
+});
 test('actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools',{skip:!available},async t=>{
  const f=await fixture(t,({calls,event,finish})=>{if(calls===1)tool(event,'write_result',{text:'qualified\n'},'call-write');else if(calls===2)tool(event,'read_result',{},'call-read');else {event({role:'assistant',content:'Created and read result.txt.'});event({},'stop');}finish();});
  const events=[];const w=new NativePi(f.root,{authorize:async()=>true,emit:(_r,type,payload)=>events.push({type,payload})});t.after(()=>w.close());
@@ -33,6 +37,7 @@ test('native stop aborts same SDK request, retains durable stopped result and do
  const work=w.run({...f.input,fileTools:false});let deadline;try{await Promise.race([waiting,work.then(r=>{throw Error('run settled before dispatch: '+JSON.stringify(r));}),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('fixture dispatch deadline')),4000);})]);}finally{clearTimeout(deadline);}
  const start=Date.now();assert.equal(w.stop(f.input.runId),true);
  const result=await work;assert.equal(result.state,'stopped');assert(Date.now()-start<2500);assert.equal(f.calls,1);assert.equal(w.active,null);
+ assert.equal(result.usage,null);assert.equal(result.usage_status,'unknown');assert.equal(result.usage_calls.length,1);
 });
 test('native steering fences the old generation before a stale write and delivers guidance through Pi',{skip:!available},async t=>{
  let ready,release;const waiting=new Promise(r=>ready=r);
