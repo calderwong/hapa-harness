@@ -48,7 +48,11 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  if(hash(evaluator.boundary)!==hash(boundary))fail('optimizer_native_corpus_boundary_changed');
  if(initial.mandatory_records.some(r=>!evaluator.requiredEveryCase.includes(r.record_id)))fail('optimizer_native_mandatory_oracle_missing');
  if(evidenceIds.some(id=>!evaluator.proposalSources.includes(id)))fail('optimizer_native_proposal_source_not_frozen');
- reviewerAdapter=reviewerFactory({root:j.root,owner,compiler,profile:reviewerProfile,emit,authorize:async()=>{await refresh();return Boolean(active&&!active.signal.aborted&&allowed());}});
+ reviewerAdapter=reviewerFactory({root:j.root,owner,compiler,profile:reviewerProfile,emit,authorize:async()=>{
+  const admitted=active;await refresh();
+  if(!admitted||admitted.signal.aborted||!allowed()||(admitted.authorize&&!await admitted.authorize()))return false;
+  return active===admitted&&!admitted.signal.aborted&&allowed();
+ }});
  const manifest={version:1,integration:'live-owner',evaluator_digest:EVALUATOR_DIGEST,policy_digest:hash(REVIEW_POLICY),grants_digest:boundary.grants_digest,
   budget_digest:hash({policy:REVIEW_POLICY,reviewer:reviewerProfile,reviewerTier,evaluation:evaluationProfile}),proposal_ids:[...evaluator.ids.proposal],offline_ids:[...evaluator.ids.offline],shadow_ids:[...evaluator.ids.shadow],holdout_ids:[...evaluator.ids.acceptance],canary_ids:[...evaluator.ids.canary],case_families:{...evaluator.families},dataset_digest:corpusDigest,task_fingerprints:{...evaluator.taskFingerprints},oracle_contract_digest:ORACLE_CONTRACT_DIGEST};
  const runEvaluation=async(method,input,options)=>{
@@ -72,7 +76,8 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
   async review(packet,options){
    if(active||closed)fail('optimizer_native_host_busy');const job=unit(options.unit_id);if(packet.job_id!==job.id||options.signal.aborted||!allowed())fail('optimizer_native_dispatch_denied');
    if(packet.review_kind!==job.review_kind||packet.review_kind!==(reviewerTier==='stronger'?'stronger':'cheap')||options.reviewer?.id!==reviewer.id||options.reviewer?.digest!==reviewer.digest)fail('optimizer_native_review_kind_unqualified');
-   active={kind:'review',job,unitId:options.unit_id,signal:options.signal,run:'optimizer-'+options.unit_id,events:0};
+   if(hash(options.procedure??null)!==hash(job.proposal_procedure??null)||(job.proposal_procedure&&typeof options.authorize!=='function'))fail('optimizer_native_procedure_not_admitted');
+   active={kind:'review',job,unitId:options.unit_id,signal:options.signal,run:'optimizer-'+options.unit_id,events:0,authorize:options.authorize};
    try{const result=await reviewerAdapter.review(packet,{...options,mount,timeout_ms:job.inflight.timeout_ms});await refresh();return result;}
    catch(error){if(active.dispatched&&!active.quiescent)fail('optimizer_native_settlement_unknown',error.code??'Native review settlement remains unknown.',409);throw error;}
    finally{active=null;}

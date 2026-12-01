@@ -1,0 +1,46 @@
+{
+  "schema": "hapa.optimizer-procedure-assembly/v1",
+  "phase": "Assemble/Fit",
+  "integration": "source-built; disposable transport/owner fixtures",
+  "delivered": [
+    "Promoted procedure pinned at ordinary review admission and retained across recovery",
+    "Native reviewer applies evidence prefix and subordinate heuristic within existing budgets",
+    "Original/effective packet and selected/omitted evidence lineage; exact application receipt",
+    "Selected-source-only schema/parser/workflow validation",
+    "Dependency checks before dispatch and result acceptance; stale promotion restores previous configuration"
+  ],
+  "verification": {
+    "distinct_affected_tests_passed": 38,
+    "first_run": {
+      "passed": 35,
+      "failed": 2,
+      "failure": "sandbox EPERM loopback listen, not product assertion failure",
+      "report": "evidence/optimizer-procedure-tests.txt"
+    },
+    "affected_followup": {
+      "passed": 4,
+      "failed": 0,
+      "report": "evidence/optimizer-procedure-boundary-tests.txt",
+      "scope": "two sandbox-blocked tests, changed native dispatch guard and added late-result/receipt/ref fence"
+    },
+    "actual_model_calls": 0,
+    "live_service_changes": 0,
+    "live_owner_capture_writes": 0
+  },
+  "remaining": [
+    "resumable matched original/revised trial runner",
+    "independent inner acceptance-receipt verification",
+    "private linked-host composition and fresh cohorts",
+    "actual first and linked improvements; full F06/M22/M25",
+    "release and human acceptance"
+  ],
+  "source_sha256": {
+    "src/optimizer-procedure.mjs": "9435f507a25ebea0bef2534d67b245119e4bc060020fd7b1112f719058cec9dc",
+    "src/optimizer-reviewer.mjs": "a09e45ba3641c03f9bc757ffcaefd2249597269c1e154b2aa26eb7838af8fbbe",
+    "src/optimizer-workflow.mjs": "d062d26d3e83e450505bb2faf9bb3c295d24d7a5126bc92fdb47730c7e6bf1cd",
+    "src/optimizer-native-host.mjs": "2242704e27987cb350c1de8794cc3ff6e721f15f10261ecabf946e185d6987d9",
+    "test/optimizer-reviewer.test.mjs": "6b2aef9c023022967d7c7dcb9fa73d4a1464d20dc3abaee8731d62e49775ee22",
+    "test/optimizer-linked.test.mjs": "28d76a03d8abbfb9d0d47488f6f6ae4ba5fb618521fd36986622115d133dab29",
+    "test/optimizer-workflow.test.mjs": "b06baadb9cf1ae35e95371be2bb519beb043819294ba9d877ecf0a720c23e47e"
+  }
+}

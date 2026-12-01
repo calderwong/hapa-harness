@@ -3,6 +3,7 @@ import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import
 import {Runtime} from '../src/runtime.mjs';import {OptimizerWorkflow,REVIEW_POLICY} from '../src/optimizer-workflow.mjs';
 import {OptimizerController} from '../src/optimizer-controller.mjs';import {startServer} from '../src/server.mjs';
 import {validateLinkedBinding,assertLinkedObservation,pairedLinkedInterval,LINKED_OBJECTIVE} from '../src/optimizer-linked.mjs';import {hash} from '../src/contract.mjs';
+import {applyProposalProcedure} from '../src/optimizer-procedure.mjs';
 function manifest(prefix){
  const m={version:1,integration:'disposable-fixture',evaluator_digest:hash('frozen-independent-evaluator'),oracle_contract_digest:hash('same-oracle-contract'),policy_digest:hash(REVIEW_POLICY),grants_digest:hash('same-grants'),budget_digest:hash('same-caps'),dataset_digest:hash(prefix),proposal_ids:[prefix+'-proposal'],offline_ids:Array.from({length:200},(_,i)=>prefix+'-offline-'+i),shadow_ids:Array.from({length:5},(_,i)=>prefix+'-shadow-'+i),holdout_ids:Array.from({length:5},(_,i)=>prefix+'-acceptance-'+i),canary_ids:Array.from({length:50},(_,i)=>prefix+'-canary-'+i)};
  const ids=['proposal_ids','offline_ids','shadow_ids','holdout_ids','canary_ids'].flatMap(k=>m[k]);
@@ -43,7 +44,7 @@ async function attached(t){
  parent=w.require(parent.id);assert.equal(parent.state,'promoted');assert.equal(hash(w.parentManifest(parent)),parent.manifest_digest);
  const fresh=manifest('fresh'),stronger={id:'stronger',digest:hash('stronger'),qualified:true,tier:'stronger',stronger_than:reviewer.digest};
  fresh.linked={parent_job_id:parent.id,parent_manifest_digest:parent.manifest_digest,parent_trajectory_digest:hash(w.trajectory(parent)),objective:LINKED_OBJECTIVE,resource_limits_digest:first.policy_digest};
- const linked={manifest:fresh,revision:hash('host-linked'),reviewer:stronger,current:()=>({...host.current(),revision:0,reviewer:stronger,settings:{selection_limit:8,procedure_text:'Original evidence selection procedure'}}),review:async packet=>{calls.push(packet);assert.equal(packet.parent_trajectory.job_id,parent.id);assert(!JSON.stringify(packet).includes('fresh-offline'));return {candidates:[{hypothesis:'fixture procedure improvement',diff:{selection_limit:4,procedure_text:'Select measured relevant evidence before drafting'},source_refs:[source.id],expected_benefit:'fixture',risks:'fixture'}],usage:{input:70,output:30},call_receipt:{id:'second-proposal',profile_digest:stronger.digest}};},evaluate:async({case_id},o)=>{assert(case_id.startsWith('fresh-'));return {case_id,receipt_id:o.unit_id,evaluator_digest:fresh.evaluator_digest,invariants:true,quality_baseline:1,quality_candidate:1,cost_baseline:100,cost_candidate:75,usage:{linked:measurement(o.unit_id)}};},canaryReceipt:(task,job)=>({...host.canaryReceipt(task,job),configuration_digest:hash({...job.base_settings,...job.candidates[0].diff}),linked_measurement:measurement(task)})};
+ const linked={manifest:fresh,revision:hash('host-linked'),reviewer:stronger,current:()=>({...host.current(),revision:rt.j.get('review-configuration','optimizer-selection:'+mount.id)?.revision??0,reviewer:stronger,settings:rt.j.get('review-configuration','optimizer-selection:'+mount.id)?.settings??{selection_limit:8,procedure_text:'Original evidence selection procedure'}}),review:async packet=>{calls.push(packet);assert.equal(packet.parent_trajectory.job_id,parent.id);assert(!JSON.stringify(packet).includes('fresh-offline'));return {candidates:[{hypothesis:'fixture procedure improvement',diff:{selection_limit:4,procedure_text:'Select measured relevant evidence before drafting'},source_refs:[source.id],expected_benefit:'fixture',risks:'fixture'}],usage:{input:70,output:30},call_receipt:{id:'second-proposal',profile_digest:stronger.digest}};},evaluate:async({case_id},o)=>{assert(case_id.startsWith('fresh-'));return {case_id,receipt_id:o.unit_id,evaluator_digest:fresh.evaluator_digest,invariants:true,quality_baseline:1,quality_candidate:1,cost_baseline:100,cost_candidate:75,usage:{linked:measurement(o.unit_id)}};},canaryReceipt:(task,job)=>({...host.canaryReceipt(task,job),configuration_digest:hash({...job.base_settings,...job.candidates[0].diff}),linked_measurement:measurement(task)})};
  linked.admission={mount_id:mount.id,target:'optimizer-selection',parent_job_id:parent.id,review_kind:'stronger'};
  host.linkedHost=linked;w=new OptimizerWorkflow(rt,{host,clock:()=>now});
  return {rt,w,host,linked,parent,mount,advance:ms=>now+=ms,calls,clock:()=>now};
@@ -55,6 +56,22 @@ test('fresh target runs the linked stage engine against its own corpus and retai
  s.advance(3600000);for(let n=0;s.w.require(job.id).state==='canary'&&n<2000;n++)if(s.w.canaryLane(job.id,'fresh-task-'+n))s.w.observe(job.id,'fresh-task-'+n);
  assert.equal(s.w.require(job.id).state,'promoted');assert.equal(s.rt.j.get('review-configuration','optimizer-selection:'+s.mount.id).job_id,job.id);
  assert.equal(s.w.require(s.parent.id).state,'promoted');assert.equal(s.rt.j.all('review-manifest').length,2);
+ // The promotion must affect the next proposal, not just a configuration row.
+ const procedure=s.w.proposalProcedure(s.mount.id);assert.equal(procedure.job_id,job.id);assert.equal(procedure.settings.selection_limit,4);
+ let reviews=0,authorizations=0;
+ s.host.review=async(packet,options)=>{reviews++;assert.deepEqual(options.procedure,procedure);assert(await options.authorize());authorizations++;
+  const applied=applyProposalProcedure(packet,options.procedure);assert.equal(applied.application.procedure.settings.procedure_text,'Select measured relevant evidence before drafting');
+  return {candidates:[],usage:{input:40,output:8},call_receipt:{id:'future-proposal',profile_digest:s.host.reviewer.digest,procedure_application_digest:hash(applied.application)}};};
+ s.advance(60001);let future=s.w.admit({request_id:'future-with-procedure',mount_id:s.mount.id,target:'context-selection'});assert.deepEqual(future.proposal_procedure,procedure);
+ for(let i=0;i<2;i++)s.w=new OptimizerWorkflow(s.rt,{host:s.host,clock:s.clock});
+ future=await s.w.step({job_id:future.id});assert.equal(future.reason,'reviewer_abstained');assert.equal(reviews,1);assert.equal(authorizations,1);assert.equal(future.usage[0].receipt.procedure_application_digest.length,64);
+ assert.equal((await s.w.step({job_id:future.id})).state,'rejected');assert.equal(reviews,1);
+ // A stale host rolls back only the promoted optimizer procedure. Admission
+ // restores the original path in a separate transaction, without nesting.
+ s.linked.revision=hash('changed-linked-implementation');s.advance(60001);
+ const fallback=s.w.admit({request_id:'future-after-invalidation',mount_id:s.mount.id,target:'context-selection'});
+ assert.equal(fallback.proposal_procedure,undefined);assert.equal(s.w.require(job.id).state,'rolled-back');assert.equal(s.w.proposalProcedure(s.mount.id),null);assert.equal(s.w.require(s.parent.id).state,'promoted');
+ await s.w.stop({request_id:'finish-fixture',job_id:fallback.id});
 });
 test('parent rollback fences the linked job before another native unit',async t=>{
  const s=await attached(t),input={request_id:'linked',mount_id:s.mount.id,target:'optimizer-selection',parent_job_id:s.parent.id,review_kind:'stronger'};

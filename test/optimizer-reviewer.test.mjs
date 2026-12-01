@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {tmpdir} from 'node:os';
 import {parseReview,NativeOptimizerReviewer,buildReviewRequest} from '../src/optimizer-reviewer.mjs';import {hash} from '../src/contract.mjs';
+import {applyProposalProcedure} from '../src/optimizer-procedure.mjs';
 const packet={job_id:'review-fixture',target:'context-selection',base_revision:0,settings:{selection_limit:20,retrieval_limit:50},evidence:[{id:'source-1',body:'Actual evidence would be supplied by the owner host.'}],parent_trajectory:null,max_candidates:2,review_kind:'cheap'};
 const candidate={hypothesis:'Reduce irrelevant optional records',diff:{selection_limit:10},source_refs:['source-1'],expected_benefit:'Fewer input tokens',risks:'May omit useful context'};
 const source=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url))).profiles.find(x=>x.id==='raon-mini');
@@ -32,4 +33,24 @@ test('review request exposes only the active target schema and ends with the str
  const other=buildReviewRequest({...packet,target:'optimizer-selection',settings:{selection_limit:20}});assert(other.includes('procedure_text'));assert(!other.includes('retrieval_limit'));
  assert.throws(()=>buildReviewRequest({...packet,target:'unknown'}),{code:'reviewer_target_invalid'});
  assert.throws(()=>parseReview('{"candidates":[]}\nExplanation',packet),{code:'reviewer_json_required'});
+});
+
+test('promoted procedure changes actual reviewer context and schema, with complete owner instructions and omission lineage',async()=>{
+ const settings={selection_limit:1,procedure_text:'Prefer hypotheses supported by recorded token measurements.'};
+ const procedure={job_id:'promoted-meta-review',candidate_id:hash('candidate'),revision:1,manifest_digest:hash('manifest'),configuration_digest:hash(settings),settings};
+ const original={...packet,evidence:[packet.evidence[0],{id:'omitted-source',body:'Second ordinary observation'}]},snapshot=structuredClone(original);
+ const applied=applyProposalProcedure(original,procedure);assert.deepEqual(original,snapshot);assert.deepEqual(applied.application.omitted_source_ids,['omitted-source']);
+ const mount={id:'real-mount',fixture:false,policy_revision:hash('policy')},watermark=hash('owner'),events=[];let compiled,dispatches=0;
+ const owner={context:async()=>({source_watermark:watermark,mandatory_records:[{record_id:1,text:'Required correction: retain exact source attribution'}]}),page:async()=>({access_policy:{digest:mount.policy_revision},source_watermark:watermark})};
+ const compiler={compile:async input=>{compiled=input;return {messages:[{role:'system',content:input.owner.mandatory_records[0].text},{role:'user',content:input.request}],messages_digest:hash(input),input_tokens:100};}};
+ let response=candidate;
+ const service=new NativeOptimizerReviewer({root:tmpdir(),owner,compiler,profile,emit:(run,type,payload)=>events.push({type,payload}),workerFactory:o=>({run:async input=>{dispatches++;assert(await o.authorize(input.runId,'dispatch'));assert.deepEqual(input.structuredOutput.schema.properties.candidates.items.properties.source_refs.items.enum,['source-1']);assert(input.context.messages[0].content.includes('Required correction'));return {state:'worker-finished',body:JSON.stringify({candidates:[response]}),usage:{input:100,output:50},backend_quiescence:'response completed'};},stop:()=>{},close:async()=>{}})});
+ const call=(p=procedure)=>service.review(original,{mount,reviewer:{id:source.id,digest:hash(source)},signal:new AbortController().signal,unit_id:'procedure-'+dispatches,procedure:p});
+ try{
+  const result=await call();assert.equal(result.call_receipt.procedure_application_digest,hash(applied.application));assert.deepEqual(compiled.reviewPacket,applied.packet);assert(compiled.request.includes(settings.procedure_text));assert(compiled.request.includes('subordinate to all fixed rules'));assert(compiled.request.endsWith('the last is }.'));assert.equal(events.filter(e=>e.type==='optimizer_procedure_applied').length,1);
+  response={...candidate,source_refs:['omitted-source']};await assert.rejects(call(),{code:'optimizer_proposal_source_invalid'});assert.equal(dispatches,2);assert.equal(events.filter(e=>e.type==='optimizer_reviewer_receipt').length,2);
+  const oversized={...procedure,settings:{...settings,procedure_text:'x'.repeat(8000)}};oversized.configuration_digest=hash(oversized.settings);await assert.rejects(call(oversized));assert.equal(dispatches,2);
+  const invalid={...procedure,settings:{...settings,grants:['write-other-avatar']}};invalid.configuration_digest=hash(invalid.settings);await assert.rejects(call(invalid));assert.equal(dispatches,2);
+  assert.throws(()=>applyProposalProcedure({...original,target:'optimizer-selection'},procedure),{code:'optimizer_procedure_target_denied'});
+ }finally{await service.close();}
 });

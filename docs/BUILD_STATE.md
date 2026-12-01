@@ -22,8 +22,8 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: attach the resumable real matched-trial runner and procedure
-application to the linked contract; select measured ordinary context observations. The first real
+Next ready work: attach the resumable real matched-trial runner to the linked
+contract; select measured ordinary context observations. The first real
 UI/API/CLI proposal completed and abstained; do not replay unchanged evidence
 to force a candidate. See OPTIMIZER_BINDING.md. Full cohorts, namespace
 and resource gates remain open; maintenance is no longer the current blocker.
@@ -42,13 +42,10 @@ question asks for an existing permitted Avatar namespace/read grant beyond Red.
 A third asks for the exact bounded release storage allocation in
 RELEASE_RESOURCE_PLAN.md. It is prepared, not approved/applied.
 
-This file is the current working handoff. Earlier implementation history and
-superseded observations remain in Git at
+Earlier history remains in Git at
 [the prior complete build history](https://github.com/calderwong/hapa-harness/blob/18ae8dd/docs/BUILD_STATE.md)
 and in the append-only board and evidence files. Do not preload that history as
-mandatory model instructions. This removes stale introductory claims and growing
-historical context without deleting source evidence or canonical memories.
-
+mandatory model instructions. 
 ## Current coach, opponent and memory journey — 2026-12-01
 
 Live owner original61237 nowPID92289/session58371, same authoritative.runtime,
@@ -179,33 +176,35 @@ and shared-backend quiescence remain unproved. No cards closed.
 
 Next: select/project relevant measured ordinary context/retrieval observations
 with exact source references; preserve the abstention rather than tuning it away.
-Second linked-loop engine is now source-built below; its real host/trial runner
-and procedure application remain missing. Full resource grant pending.
+Second linked-loop engine and procedure application are source-built below;
+real host/trial runner remain missing. Full resource grant pending.
 
 ## Linked optimizer assembly — 2026-12-01
 
-Source now supports two target hosts under one workflow/supervisor. Each job saves
-its immutable manifest once within its existing reservation; parent/source/host/
-configuration/trajectory binding is rechecked. New native manifests retain oracle
-contract and normalized request fingerprints. Linked admission rejects reused
-cases/families/requests, altered rules/grants/caps and an unqualified stronger
-reviewer. The ordinary-source daily off-peak controller can route a prepared
-linked admission; optimizer output still cannot self-trigger. Both hosts close
-under the existing supervisor cleanup; no new service or timer.
+e5be8ff/8679b21 attaches separately bound hosts, immutable manifests, fresh cohorts,
+parent/dependency fences and independent controller routing. M25 uses aggregate
+optimizer time per accepted proposal, including failures/abstention and matched
+uncertainty.55synthetic passes retained; optimizer-linked-assembly.json has details.
 
-M25 uses aggregate total optimizer time per independently accepted proposal,
-including failed/abstaining work, with matched-family uncertainty. Zero yield
-retains overhead and an undefined denominator. It does not reuse median task
-latency.55distinct affected tests pass with retained evidence; synthetic full
-first→second promotion, parent rollback fence and controller/cleanup are proven.
-Initial fixture underpopulation and an old API test-double were corrected; only
-affected checks reran. No model calls, live source sync or deployment this batch.
+Procedure application is now attached in source: a promoted optimizer config is
+pinned at future proposal admission; native review applies its ordinary-evidence
+prefix and subordinate textual heuristic within unchanged budgets. Required
+owner instructions/corrections/history/skills remain complete. Original/effective
+packet digests, selected/omitted IDs and application receipts retain lineage;
+only selected evidence may support returned proposals. Checks before dispatch
+and accepting any reply fence changes; stale promoted dependencies restore the
+previous optimizer configuration. Recovery keeps the same admitted procedure.
 
-See OPTIMIZER_LINKED.md,src/optimizer-linked.mjs and optimizer-linked-assembly.json.
-Still build: resumable matched original/revised proposal trials, independently
-verified inner acceptance receipts, actual application of procedure/settings,
-private linked-host composition and fresh cohorts. F06/M22/M25 and two actual
-improvements remain unpassed. Current61237 remains0032798/v45; no card closed.
+38distinct affected checks pass: adapter context/schema, synthetic promotion→
+future proposal→stale rollback, recovery and late-result/source/receipt fences.
+First35passed;2sandbox-blocked listen checks passed with scoped permission plus
+2affected guards. No broad rerun. optimizer-procedure-{assembly.json,tests.txt,
+boundary-tests.txt} preserves evidence and initial EPERM results.
+0model calls, live source sync or deployment;61237 stays0032798/v45. No card closed.
+
+Next: resumable matched original/revised proposal trials with independently
+verified inner acceptance receipts, private linked host and untouched cohorts.
+See OPTIMIZER_LINKED.md. Actual F06/M22/M25/two improvements remain unpassed.
 
 ## Reusable post-match and role evidence
 

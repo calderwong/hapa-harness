@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {Runtime} from '../src/runtime.mjs';import {Application} from '../src/application.mjs';
 import {OptimizerWorkflow,REVIEW_POLICY,proposalDiff} from '../src/optimizer-workflow.mjs';import {hash} from '../src/contract.mjs';
+import {applyProposalProcedure} from '../src/optimizer-procedure.mjs';
 function setup(t,{unconfigured=false}={}){
  const root=mkdtempSync(join(tmpdir(),'hapa-review-workflow-')),rt=new Runtime(root);t.after(()=>{rt.close();rmSync(root,{recursive:true,force:true});});
  const mount=rt.dispatch('mount',{avatar_id:'fixture-avatar-red'});let now=100000,watermark=hash('fixture-watermark'),foreground=false;const receipts=new Map(),calls=[];
@@ -39,6 +40,22 @@ test('one durable reviewer call stamps identity, excludes holdout packets and re
  await s.workflow.step({job_id:job.id});assert.equal(s.rt.j.all('review-observation').length,1);assert.equal(s.calls.length,1);
  s.stale();assert.equal((await s.workflow.step({job_id:job.id})).reason,'optimizer_dependencies_changed');
  const s2=setup(t),original=s2.host.review;s2.host.review=async(...args)=>({...await original(...args),quality_score:1});const j2=s2.start();const out=await s2.workflow.step({job_id:j2.id});assert.equal(out.state,'held');assert.equal(out.candidates.length,0);
+});
+test('procedure use requires an exact application receipt and fences stale late replies including abstention',async t=>{
+ for(const mode of ['missing-receipt','omitted-reference','changed-during-review']){
+  const s=setup(t),settings={selection_limit:1,procedure_text:'Use recorded timings'};
+  const procedure={job_id:'promoted-fixture',candidate_id:hash('candidate'),revision:1,manifest_digest:hash('manifest'),configuration_digest:hash(settings),settings};
+  let selected=procedure;s.workflow.proposalProcedure=()=>selected;
+  const original=s.host.current;s.host.current=(...args)=>({...original(...args),evidence:[{id:'source-1',body:'Recorded timing'},{id:'source-2',body:'Omitted timing'}]});
+  s.host.review=async(packet,o)=>{
+   assert.deepEqual(o.procedure,procedure);assert(await o.authorize());const applied=applyProposalProcedure(packet,o.procedure);
+   if(mode==='changed-during-review'){selected=null;await assert.rejects(o.authorize(),{code:'optimizer_procedure_changed'});}
+   return {candidates:mode==='omitted-reference'?[{hypothesis:'Test omitted evidence',diff:{selection_limit:8},source_refs:['source-2'],expected_benefit:'Fixture',risks:'Fixture'}]:[],usage:{input:123,output:8},call_receipt:{id:'result-'+mode,profile_digest:s.host.reviewer.digest,...(mode!=='missing-receipt'?{procedure_application_digest:hash(applied.application)}:{})}};
+  };
+  const job=s.start(),out=await s.workflow.step({job_id:job.id});assert.equal(out.state,'held');assert.equal(out.candidates.length,0);
+  assert.equal(out.reason,{'missing-receipt':'optimizer_procedure_receipt_invalid','omitted-reference':'optimizer_proposal_source_invalid','changed-during-review':'optimizer_procedure_changed'}[mode]);
+  assert.equal(s.rt.j.all('review-unit-account')[0].usage.input,123);assert.equal(out.model_calls,1);
+ }
 });
 test('full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks',async t=>{
  const s=setup(t),job=await toCanary(s),tasks=sampled(s.workflow,job.id);

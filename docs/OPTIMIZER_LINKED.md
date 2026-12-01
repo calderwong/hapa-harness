@@ -44,9 +44,25 @@ family bootstrap uncertainty. Offline and canary promotion require the declared
 10% improvement with an interval excluding zero, preserved task-quality floor
 and all authority invariants. Receipt reuse or task-latency substitution refuses.
 
+A promoted optimizer procedure now affects later context-selection proposals.
+Admission pins its exact job, candidate, configuration and manifest. The native
+reviewer applies selection_limit to the host-ordered prefix of ordinary proposal
+evidence and includes procedure_text as a bounded subordinate heuristic. It
+preserves mandatory owner context, corrections, history, skills and fixed review
+rules. The existing request/context/model budgets remain; oversized instructions
+refuse before dispatch. It cannot modify the stronger meta-review itself.
+
+Full original evidence remains in the admitted job/source event. Application
+receipts retain original/effective packet hashes and selected/omitted source IDs;
+review schemas and returned source refs are restricted to selected evidence.
+The workflow verifies the application digest, checks dependencies before native
+dispatch and accepting results (including abstention), and restores the previous
+optimizer configuration when its promoted dependencies become stale. Recovered
+jobs retain the admitted procedure; changed configuration holds further work.
+No new scheduler, model request or live deployment is implied by this source path.
+
 Still required: the resumable real matched-trial runner, validation of referenced
-acceptance receipts against the same frozen oracle, bounded application of the
-selected procedure to future proposal generation, its private host configuration,
-and fresh independently designed cohorts. Those are assembly work. Full F06,
+acceptance receipts against the same frozen oracle, private linked-host
+composition, and fresh independently designed cohorts. Those are assembly work. Full F06,
 M22/M25, two actual improvements, regressions/rollback and human acceptance follow;
 passing synthetic workflow tests cannot substitute for them.

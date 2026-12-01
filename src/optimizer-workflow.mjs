@@ -3,6 +3,7 @@ import {pairedFamilyInterval} from './optimizer-evaluator.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 import {OptimizerBudget} from './optimizer-budget.mjs';
 import {validateLinkedBinding,assertLinkedObservation,pairedLinkedInterval} from './optimizer-linked.mjs';
+import {applyProposalProcedure,validateProposalProcedure} from './optimizer-procedure.mjs';
 
 // These are host acceptance rules, never fields supplied by a reviewer or API.
 export const REVIEW_POLICY=Object.freeze({version:2,reservationAccounting:'peak-root-growth-and-pending-source/v1',candidates:2,proposalMs:20000,
@@ -63,7 +64,10 @@ export class OptimizerWorkflow {
   if(target==='optimizer-selection')return {host:this.linkedHost,manifest:this.linkedManifest};
   fail('optimizer_target_denied');
  }
- async refresh(target){await this.binding(target).host?.refresh?.();}
+ async refresh(target){
+  await this.binding(target).host?.refresh?.();
+  if(target==='context-selection'&&this.j.all('review-configuration').some(c=>c.id.startsWith('optimizer-selection:')&&c.job_id))await this.linkedHost?.refresh?.();
+ }
  parentManifest(job){
   const record=this.j.get('review-manifest',job.manifest_digest);
   if(!record||hash(record.manifest)!==job.manifest_digest)fail('optimizer_parent_manifest_unavailable');
@@ -75,6 +79,24 @@ export class OptimizerWorkflow {
   const selected=parent.candidates.find(c=>c.id===parent.selected_candidate);
   if(parent.state!=='promoted'||parent.target!=='context-selection'||parent.mount_id!==job.mount_id||config?.job_id!==parent.id||config.manifest_digest!==parent.manifest_digest||config.revision!==parent.base_revision+1||!selected||hash(config.settings)!==hash({...parent.base_settings,...selected.diff})||this.host?.revision!==parent.host_revision||hash(this.manifest)!==parent.manifest_digest||hash(this.host.manifest)!==parent.manifest_digest||parent.watermark!==current.watermark||parent.source_policy_digest!==current.policy_digest)fail('optimizer_parent_unqualified');
   return validateLinkedBinding({parent,parentManifest:this.parentManifest(parent),manifest,reviewer:current.reviewer,trajectoryDigest:hash(this.trajectory(parent))});
+ }
+ proposalProcedure(mountId,{reconcile=false}={}){
+  const config=this.j.get('review-configuration','optimizer-selection:'+mountId);
+  if(!config?.job_id)return null;
+  const job=this.require(config.job_id),{host,manifest}=this.binding('optimizer-selection');
+  try{
+   const candidate=job.candidates.find(c=>c.id===job.selected_candidate);
+   if(job.state!=='promoted'||job.target!=='optimizer-selection'||job.mount_id!==mountId||!host||host.revision!==job.host_revision||hash(manifest)!==job.manifest_digest||hash(host.manifest)!==job.manifest_digest||config.manifest_digest!==job.manifest_digest||config.revision!==job.base_revision+1||!candidate||hash(config.settings)!==hash({...job.base_settings,...candidate.diff}))fail('optimizer_procedure_stale');
+   const current=host.current('optimizer-selection',mountId,{review_kind:job.review_kind});
+   if(current.revision!==config.revision||hash(current.settings)!==hash(config.settings)||current.watermark!==job.watermark||current.policy_digest!==job.source_policy_digest||this.linkedBinding(job,manifest,current)!==job.linked_binding_digest)fail('optimizer_procedure_stale');
+   const procedure={job_id:job.id,candidate_id:candidate.id,revision:config.revision,manifest_digest:job.manifest_digest,configuration_digest:hash(config.settings),settings:copy(config.settings)};
+   validateProposalProcedure(procedure);return procedure;
+  }catch(error){
+   // Called outside an admission/settlement transaction. Historical records
+   // stay intact; restore the actual previous configuration before new work.
+   if(!reconcile||job.state!=='promoted')throw error;
+   this.rollback({request_id:'auto-procedure-rollback:'+job.id,job_id:job.id,reason:'Promoted optimizer procedure dependency changed: '+(error.code??'unavailable')});return null;
+  }
  }
  status(){return {schema:'hapa.optimizer-workflow/v1',configured:Boolean(this.host),integration:this.manifest?.integration??null,
   targets:{'context-selection':{configured:Boolean(this.host),manifest_digest:this.manifest?hash(this.manifest):null},'optimizer-selection':{configured:Boolean(this.linkedHost),manifest_digest:this.linkedManifest?hash(this.linkedManifest):null,admission:this.linkedHost?.admission??null}},
@@ -100,6 +122,7 @@ export class OptimizerWorkflow {
   const c=host.current(job.target,job.mount_id,{review_kind:job.review_kind??'cheap'});
   if(c.revision!==job.base_revision||c.watermark!==job.watermark||c.policy_digest!==job.source_policy_digest)fail('optimizer_dependencies_changed',undefined,409);
   if(job.parent_job_id&&this.linkedBinding(job,manifest,c)!==job.linked_binding_digest)fail('optimizer_linked_parent_changed');
+  if(job.target==='context-selection'&&hash(job.proposal_procedure??null)!==hash(this.proposalProcedure(job.mount_id)))fail('optimizer_procedure_changed');
   return c;
  }
  admit(input){
@@ -107,6 +130,7 @@ export class OptimizerWorkflow {
   if(!['context-selection','optimizer-selection'].includes(input.target))fail('optimizer_target_denied');
   const {host,manifest}=this.binding(input.target);
   if(!host)fail('qualified_optimizer_host_unavailable',undefined,503);
+  if(input.target==='context-selection')this.proposalProcedure(input.mount_id,{reconcile:true});
   return this.j.transaction(()=>this.j.once(input.request_id,hash({operation:'optimizer-start',...input}),()=>{
    if(this.closed)fail('optimizer_closed');if(this.j.all('review-job').some(j=>active.has(j.state)||j.interrupted_unit))fail('optimizer_capacity',undefined,409);
    const mount=this.rt.mount(input.mount_id);if((manifest.integration==='disposable-fixture')!==mount.fixture)fail('optimizer_integration_mismatch');
@@ -124,11 +148,12 @@ export class OptimizerWorkflow {
     if(!parent||input.review_kind!=='stronger')fail('optimizer_parent_unqualified');
     linkedBinding=this.linkedBinding({parent_job_id:parent.id,mount_id:mount.id},manifest,current);
    }else if(parent)fail('optimizer_recursive_trigger_denied');
-   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,review_kind:input.review_kind??'cheap',parent:parent?.id??null,host_revision:host.revision,manifest_digest:hash(manifest)});
+   const procedure=input.target==='context-selection'?this.proposalProcedure(mount.id):null;
+   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,review_kind:input.review_kind??'cheap',parent:parent?.id??null,host_revision:host.revision,manifest_digest:hash(manifest),...(procedure?{proposal_procedure:hash(procedure)}:{})});
    const prior=this.j.all('review-job').find(j=>j.dedupe_key===key);if(prior)return this.publicJob(prior);
    if(this.j.all('review-job').some(j=>j.mount_id===mount.id&&this.clock()-j.created_at<60000))fail('optimizer_debounce');
    const job={id:id('review'),admission_request_id:input.request_id,review_kind:input.review_kind??'cheap',target:input.target,mount_id:mount.id,state:'queued',base_revision:current.revision,base_settings:copy(current.settings),watermark:current.watermark,
-    ...(linkedBinding?{linked_binding_digest:linkedBinding}:{}),source_policy_digest:current.policy_digest,source_evidence:copy(current.evidence),reviewer:copy(current.reviewer),manifest_digest:hash(manifest),host_revision:host.revision,
+    ...(linkedBinding?{linked_binding_digest:linkedBinding}:{}),...(procedure?{proposal_procedure:procedure}:{}),source_policy_digest:current.policy_digest,source_evidence:copy(current.evidence),reviewer:copy(current.reviewer),manifest_digest:hash(manifest),host_revision:host.revision,
     dedupe_key:key,parent_job_id:parent?.id??null,created_at:this.clock(),candidates:[],selected_candidate:null,cursors:{offline:0,shadow:0,acceptance:0},
     model_calls:0,review_ms:0,evaluation_ms:0,usage:[],trigger_depth:0,integration:manifest.integration};
    if(Buffer.byteLength(JSON.stringify(job))>16384)fail('optimizer_evidence_bound');
@@ -150,7 +175,7 @@ export class OptimizerWorkflow {
   if(terminal.has(job.state)||this.closed)return this.publicJob(job);
   if(this.busy)fail('optimizer_busy',undefined,409);
   this.j.transaction(()=>this.budget.reconcile(job));
-  try{await host?.refresh?.();const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
+  try{await this.refresh(job.target);if(job.target==='context-selection')this.proposalProcedure(job.mount_id,{reconcile:true});const current=this.current(job);if(current.foreground_waiting)return {...this.publicJob(job),parked_reason:'foreground_waiting'};}
   catch(e){return this.j.transaction(()=>this.closeState(job,'held',e.code??'optimizer_dependency_unavailable'));}
   if(job.state==='canary'){
    if(this.clock()-job.canary.started_at>=REVIEW_POLICY.canaryExpiryMs)return this.j.transaction(()=>this.closeState(job,'held','insufficient_canary_evidence'));
@@ -185,13 +210,16 @@ export class OptimizerWorkflow {
      parent_trajectory:job.parent_job_id?this.trajectory(this.require(job.parent_job_id)):null,max_candidates:REVIEW_POLICY.candidates,review_kind:job.review_kind??'cheap'};
     if(job.review_kind==='stronger')packet.prior_trajectories=this.j.all('review-job').filter(j=>j.id!==job.id&&j.mount_id===job.mount_id&&terminal.has(j.state)).slice(-2).map(j=>this.trajectory(j));
     if(Buffer.byteLength(JSON.stringify(packet))>16384)fail('optimizer_review_input_bound');
-    this.j.transaction(()=>this.save(job,'optimizer_review_input',{unit_id:unitId,packet}));
-    const result=await call(()=>host.review(packet,{reviewer:copy(job.reviewer),signal:controller.signal,unit_id:unitId}));
+    const applied=applyProposalProcedure(packet,job.proposal_procedure??null);
+    this.j.transaction(()=>this.save(job,'optimizer_review_input',{unit_id:unitId,packet,...(applied.application?{procedure_application:applied.application}:{})}));
+    const result=await call(()=>host.review(packet,{reviewer:copy(job.reviewer),signal:controller.signal,unit_id:unitId,procedure:copy(job.proposal_procedure??null),authorize:async()=>{await this.refresh(job.target);this.current(job);return !controller.signal.aborted&&!this.closed;}}));
     assertSecretFree(result);if(Buffer.byteLength(JSON.stringify(result))>24576)fail('optimizer_proposal_bound');exact(result,['candidates','usage','call_receipt']);unitUsage=result.usage??null;
     if(!result.call_receipt?.id||result.call_receipt.profile_digest!==job.reviewer.digest)fail('optimizer_reviewer_receipt_invalid');
+    if(applied.application&&result.call_receipt.procedure_application_digest!==hash(applied.application))fail('optimizer_procedure_receipt_invalid');
+    this.current(job);if(controller.signal.aborted)fail('optimizer_unit_cancelled');
     if(!Array.isArray(result.candidates)||result.candidates.length>REVIEW_POLICY.candidates)fail('optimizer_candidate_bound');
     job.candidates=result.candidates.map(p=>{exact(p,['hypothesis','diff','source_refs','expected_benefit','risks']);text(p.hypothesis,'hypothesis',4000);text(p.expected_benefit,'expected_benefit',2000);text(p.risks,'risks',2000);
-     if(!Array.isArray(p.source_refs)||!p.source_refs.length||p.source_refs.some(ref=>!job.source_evidence.some(e=>e.id===ref)))fail('optimizer_proposal_source_invalid');
+     if(!Array.isArray(p.source_refs)||!p.source_refs.length||p.source_refs.some(ref=>!applied.packet.evidence.some(e=>e.id===ref)))fail('optimizer_proposal_source_invalid');
      return {id:hash(p),...copy(p),diff:proposalDiff(p.diff,job.target,job.base_settings),reviewer:job.reviewer,parent_job_id:job.parent_job_id,state:'proposed'};});
     if(new Set(job.candidates.map(c=>c.id)).size!==job.candidates.length)fail('optimizer_duplicate_candidate');
     job.review_ms+=this.clock()-started;job.usage.push({stage:'review',unit_id:unitId,usage:result.usage??null,accounting:result.usage?'reported':'unknown-reserved',receipt:result.call_receipt});

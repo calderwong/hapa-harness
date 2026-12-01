@@ -1,0 +1,75 @@
+✔ linked cohort rejects reused or renamed tasks/families and changed parent, oracle or authority (7.828375ms)
+✔ linked metric includes failed proposal costs and refuses zero-yield or task-latency substitution (0.737ms)
+✔ M25 uses total work per accepted proposal, preserves zero-yield overhead and paired family uncertainty (5.041667ms)
+✔ fresh target runs the linked stage engine against its own corpus and retains the first promotion (2830.913333ms)
+✔ parent rollback fences the linked job before another native unit (900.784375ms)
+✔ independent controller selects the linked host only from eligible ordinary off-peak signals (868.603834ms)
+(node:16573) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ supervisor closes both target hosts once and rejects recursive host graphs (887.285625ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (104.99525ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (159.170625ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (100.003334ms)
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (70.053375ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (206.89025ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (85.255541ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (99.533292ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (94.175458ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (82.232792ms)
+✔ native canary waits for a full bounded unit lease before creating an intent (71.055625ms)
+✔ concurrent canary step requests admit only one frozen task across async owner refresh (86.644916ms)
+✔ native host refuses a corpus whose oracle omits any current mandatory owner source (103.643542ms)
+✔ a native host pins the external owner implementation across asynchronous refresh (95.536459ms)
+✔ a qualified stronger native reviewer uses its full lease and cannot enter the cheap path (83.018208ms)
+✔ native reviewer tier is an exact host binding, not caller-selected expanded authority (95.106625ms)
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (0.370584ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (3.262ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.27225ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.103ms)
+✔ promoted procedure changes actual reviewer context and schema, with complete owner instructions and omission lineage (1.455ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (6.478375ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (4.99225ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (21.626125ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (674.647083ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (592.251417ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (20017.873292ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (605.524833ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (14.577042ms)
+✔ explicit admission under a repaired host preserves old receipts and deduplicates the new revision (15.367583ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (8.069542ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 35
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29072.132917
+
+✖ failing tests:
+
+test at test/optimizer-linked.test.mjs:92:1
+✖ supervisor closes both target hosts once and rejects recursive host graphs (887.285625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/optimizer-native-host.test.mjs:48:1
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (70.053375ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
