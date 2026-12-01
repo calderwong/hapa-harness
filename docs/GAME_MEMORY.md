@@ -94,3 +94,15 @@ The complete T29 journey still needs live model/game/owner evidence and the
 other release gates; a retained review by itself does not satisfy it. The original
 Versus milestone says its34-Tick match was heuristic-controlled and its later
 model-assisted111-Tick run was unfinished. Keep those distinctions in any review.
+
+
+Live activation and continuity are recorded in `evidence/postmatch-memory-live.json`:
+404aa38 on61237, one49-Tick heuristic game with verified terminal replay, one local
+Qwen review, canonical source405, generated-proposal memory1087, and a Mini answer
+that cited the source and retained uncertainty. Source events through418 committed;
+subscriber delivery remains separate. This used exactly two model calls and one
+76753B retained qualification root. The separate61290 supervisor was untouched.
+The gameplay was heuristic-controlled, not model-controlled; broader T19/T29 and
+full release acceptance remain open. The approved writer is active with the
+32MiB cap and unchanged ordinary read binding; no repeated grant is needed for
+this same scoped task unless revoked or materially changed.

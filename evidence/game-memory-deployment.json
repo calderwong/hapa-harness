@@ -1,0 +1,20 @@
+{
+  "revision": "404aa38",
+  "pid": 43471,
+  "url": "http://127.0.0.1:61237",
+  "chat_turns": 14,
+  "fixture_tasks": 5,
+  "saved_states_preserved": true,
+  "game": true,
+  "memory_configured": true,
+  "memory_jobs": 0,
+  "local_models": [
+    {
+      "id": "qwen/qwen3.8-27b",
+      "state": "loaded",
+      "loaded_context_length": 4096
+    }
+  ],
+  "model_calls": 0,
+  "separate_versus_supervisor_untouched": true
+}

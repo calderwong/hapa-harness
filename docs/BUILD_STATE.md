@@ -50,8 +50,7 @@ replay; pre-upgrade in-flight IDs cannot be reconstructed. Same local journal,
 140tests pass,0skips,26.543s including two real admission-boundary SIGKILLs with
 fixture transport, repeated duplicate refusal, exact saved results across two
 restarts, quota/commit failures and HTTP authentication. See GAME_PARTICIPANT.md
-and evidence/game-recovery-runtime-tests.txt. Source-built, not deployed to61237
-or the separate61290 Versus service. No live model call or restart this change.
+and evidence/game-recovery-runtime-tests.txt. Deployed subsequently in404aa38 on61237; the separate61290 Versus service is untouched.
 
 Post-match memory source now connects the saved Red review to canonical capture,
 then a separate generated-proposal Avatar record. Exact receipt lookup recovers
@@ -64,13 +63,42 @@ participant-game:http/v1; historical source events are untouched.
 Calder approved scoped Red memory writes in this chat after the explicit grant
 question: separate avatar:red-reaper writer, generated post-match proposals only,
 no hard canon/other Avatar writes/scheduler/quota expansion, existing32MiB cap.
-Standing authorization persists for this same task. Proposed files are prepared
-under work/proposed-game-memory; current read binding remains unchanged. Next
-activate the approved writer and bounded game config on the original idle61237
-supervisor, record current revision/capture epoch, and prove a real saved review
-through source capture, memory append and conversation retrieval. Reuse the source
-and disposable tests; do not repeat them for deployment alone.61290 stays separate.
-No live write or deployment of this delta is claimed yet. See GAME_MEMORY.md.
+Standing authorization persists for this same task. Activated separate
+.runtime/private/game-memory-access.json and game-memory-service.json; existing
+avatar-access.json remained byte-identical. Epoch harness-red-postmatch-memory-20261130-v1,
+write_avatar_ids=[red-reaper], canon_write_avatar_ids=[], origin imported. Original
+61237 was verified idle; PID25712/session65171 exited0 before404aa38 started as
+PID43471/session59044. Capture epochv25 names404aa38. Existing14turns/5fixture tasks
+preserved. Game config now admits onlyRed with the existing local Qwen provider;
+no extra participants or strategy capsules. Optimizer/schedule remain disabled.
+
+Live proof delivered: one existing-rules headless game, two heuristic controllers,
+Red seatB versus a labelled synthetic opponent, seed1/current07profile.49Ticks,
+B lost by Commander death; replay recomputation matched exact terminal outcome
+and fingerprint. One Qwen review:520input/113output tokens,41076ms, correctly
+retained heuristic attribution and insufficient tactical evidence. The review
+source committed at capturesequence405. Explicit approved memory append is
+sequence1087, digest6d455e575511391dca666732b69f01284c116056b2d3ae0de70d1072c14d825c,
+record game-memory:66fb9faad0fcb3b31ac6f21cc9ababb85cddef3b8c1c4112a1fa25df19fcf078.
+Exact source/memory readback and author-context retrieval passed. No hard canon.
+
+Actual return conversation: Mini selected that record in7867prepared tokens and
+answered with the record/event citation, loss, uncertainty and heuristic/Qwen
+reviewer distinction.7867input/206output tokens,59468ms. This is slow experimental
+continuity evidence, not F01 or human acceptance.13queued Red source events44885B
+committed through capturehead418; unrelated fixture/unassigned events untouched.
+Subscriber acknowledgment remainsnot_dispatched. Full retained evidence is once
+in work/postmatch-memory-live-v1 (76753B within2MiB); public summaries:
+evidence/postmatch-memory-live.json and postmatch-source-sync.json. No media copy.
+See GAME_MEMORY.md; no need to repeat the passing source/memory recovery fixtures.
+
+Next execute the remaining real game journey: model-controlled legal/versioned
+actions and stale rejection, then T19 role switching across coaching-only inputs,
+shared summaries/decks/screenshots/native resume while ordinary shared history
+remains accessible. The current participant packet still denies all owner memory;
+this is not the complete required role-aware memory envelope. The source-linked
+review path now works but does not closehh014 or fullT29. Preserve the exact
+existing owner contracts, separate61290 service and source receipts.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all
@@ -103,19 +131,18 @@ the later111-Tick model-assisted run is unfinished. Do not relabel either.
    packaging where independent of the pending grant/namespace/Versus answers.
    Mark complete only after the actual board/release outcomes are fulfilled.
 
-Runtime:98b01de restored on61237, PID25712/session65171 on2026-11-30.
-Prior87737/session36820 exited0 after the verified idle shutdown. All14saved turns,
-5fixture tasks and resumed artifact digest ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5
-survived exact API readback. Snapshot uses9,573,885B with0reserved;48unrelated
-fixture/unassigned events stay pending. Native recovery routes are now deployed;
-optimizer/schedule and game config remain disabled on this original supervisor.
-Versus61290 is separate and untouched. Capture epochv24 names98b01de.
-Browser verification is open: IAB failed localhost navigation while the owned
-process handle remained live and escalated HTTP health/API succeeded. Do not
-restart from that failed observation. No new model call was made by deployment.
-README remains under16384B; dated handoff evidence was preserved in linked companion docs
-so the scoped3document packet remains under64KiB.14procedure sources re-pinned;
-changed handoffs need the final explicit re-pin before the next file task.
+Runtime:404aa38 on61237, PID43471/session59044. Current15saved turns and5fixture
+tasks include the new return conversation; all prior states survived deployment.
+Earlier resumed artifact digest ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5
+was verified in prior deployment evidence; no artifact was changed by this work.
+Native recovery and game memory routes are deployed; optimizer/schedule disabled.
+Separate Versus61290 untouched. No model service was loaded/restarted; existing
+Qwen reported loaded4096context. Exactly two new local model calls are recorded
+above. Browser visual verification remains open after the prior IAB localhost
+failure; successful HTTP does not prove rendered acceptance.
+14procedure sources were re-pinned before launch. Final handoff edits need explicit
+source re-pinning/requalification before the next native file task; do not restart
+solely for a documentation refresh. README stays within the16KiB source bound.
 
 Native manifest and Wiki source are registered through the existing Second Brain
 owner. Exact native check and3document catalog readback passed. Node identity is
