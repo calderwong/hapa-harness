@@ -69,16 +69,14 @@ no additional inference or retry. Not an OS sandbox for hostile host code.
 Installed SDK rejects shell/network/MCP/delegation/arbitrary paths, allows assigned
 source. Game/CLI redirects also refuse.174runtime tests passed0skip.
 
-First real cold49.5K task failed300939ms,0effects,usageunknown;16events235309B
-committed through531. Explicit saved-checkpoint continuation then succeeded:
-147905ms,4requests3tools,exact80Bartifact fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc.
-All transport payload digests match actual requests; provider209602input194output
-versus host209618input are separately retained. Lifetime448844ms/2attempts;
-44events390614B committed through575, subscriber not_dispatched. Evidence:
-native-transport-{live,resumed,source-sync,resume-source-sync,final-runtime-tests}.
-Private work/native-transport-live consumed; do not rerun. Shared backend
-quiescence remains unqualified; the older failed result's response-completed
-label is not proof. Current failed paths explicitly report unknown.
+Real cold49.5K task initially failed300939ms,0effects,usageunknown; its explicit
+saved-checkpoint continuation completed147905ms,4requests3tools,80Bartifact.
+All transport digests matched actual requests; provider209602input194output and
+host209618input remain separate. Lifetime448844ms/2attempts.44events390614B
+committed through575, subscriber not_dispatched. See native-transport-{live,
+resumed,source-sync,resume-source-sync,final-runtime-tests}. Consumed helper must
+not rerun. Shared backend quiescence remains unqualified; current failed paths
+report unknown, and older response-completed labels are not proof.
 
 ## Versioned state recovery and retention — 2026-12-01
 
@@ -95,12 +93,10 @@ not_dispatched. state-backup-live.json; work/state-recovery-live is consumed.
 Digest458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0.
 Same-volume restoration is not independent disk-failure protection.
 
-Initial signal stop left a stale lock and a Vision writer race; qualifier refused
-before effects. Authenticated lease-backed quiesce fixed the handoff:PID37912
-exited0 and released its lock before copying. Source preflight permits owned0755
-SDK subdirectories; offline capture still rejects unsettled WAL/SHM/locks. No
-Vision stop/resume. Restore check returned61237 toPID39065/session75958 (current owner above); optimizer disabled,61290unchanged. Full183tests passed0skip;
-installed-owner revocation/regrant and4actual backup/restore SIGKILLs passed.
+Lease-backed quiesce fixed the stale-lock/Vision-writer handoff; actual copy waits
+for supervisor exit and rejects unsettled WAL/SHM/locks. Owned0755 SDK source
+subdirectories are admitted beneath the private root. No Vision stop/resume.
+183tests plus installed-owner revocation/regrant and4backup/restore SIGKILLs passed.
 
 New explicit retire-plan/retire verifies the replacement's actual restore proof,
 protects shared objects and unfinished plans, excludes readers under one store
@@ -136,6 +132,25 @@ no models/reviews restarted. Browser report/UI code unchanged; use existing proo
 Next: qualify the missing actual memory-pressure observation and remaining
 capture/lifecycle gates; full benchmarks still need the pending resource decision.
 
+## Host pressure source; deployment held — 2026-12-01
+
+6e7e533 adds explicit macOS kernel pressure to model status/UI/diagnostics with
+raw dispatch code (1normal/2warning/4critical), age/staleness and unknown handling.
+One fixed sysctl child,1s query,4096B cap,250ms TERM→KILL/1000ms cleanup reserve;
+unconfirmed cleanup excludes new children. No automatic probe/model call/archive.
+See MODEL_AVAILABILITY.md.12targeted/200final tests pass0skip (45.187s), including
+actual native query/confirmed child exit. Final suite includes spawn-failure fix.
+
+work/deploy-memory-pressure.mjs twice refused state_operation_locked before
+quiesce/effects. Actual Vision holder26826 exited before one bounded retry;
+next lease was occupied. No more retries or worker interruption. Original61237
+PID18339/session1338 remains37a3b3b/v42; live pressure UI/export unverified.
+Prepared helper expects exact owner/overlay/binding. After a safe deployment and
+one UI Check local models, work/qualify-memory-pressure.mjs verifies readback
+without refreshing. evidence/memory-pressure-deployment-held.json records hold.
+Next independent work: declared capture/privacy and native lifecycle coverage.
+Second-Avatar/resource decisions and full release remain open; package unchanged.
+
 ## Reusable post-match and role evidence
 
 Calder approved the separate avatar:red-reaper writer in this chat: explicit
@@ -144,28 +159,19 @@ writes/scheduler/quota expansion;32MiB cap. Private game-memory bindings are act
 ordinary Avatar binding remains read-only. Epoch harness-red-postmatch-memory-20261130-v1.
 This approval is persistent task authority, not a recurring permission request.
 
-Prior headless review/return evidence remains in postmatch-memory-live.json and
-postmatch-source-sync.json (source405/proposal1087); normal browser coach/opponent/
-review/return evidence is above. Consumed private units must not rerun inference.
-Second Brain local8ac50b4 attenuates current/historical/transitive role reads;
-Harness persists role generations, checks current source/provider/wire, bounds
-mandatory game context to8192tokens, fences late work and preserves receipts.
-FullT19/T29/persona/human gates remain open. See GAME_INTEGRATION_HISTORY.md,
-GAME_PARTICIPANT.md, GAME_CONTEXT.md and retained role-* evidence for exact history.
-142Harness/21owner prior checks remain reusable; unrelated owner broad smoke's
-Circular reference detected remains distinct from its7passing steps.
+Prior headless source405/proposal1087 receipts remain in postmatch-memory-live.json
+and postmatch-source-sync.json; normal browser source462/proposal1089 evidence is
+above. No consumed inference helper should rerun. Second Brain8ac50b4 enforces
+current/historical/transitive role reads. Harness fences role generations and
+late work with mandatory8192-token context. FullT19/T29/persona/human gates stay
+open. See GAME_INTEGRATION_HISTORY, GAME_PARTICIPANT and GAME_CONTEXT for prior
+owner evidence; unrelated broad-owner smoke Circular reference remains distinct.
 
-1. Earlier native outcomes remain reusable: actual publication SIGKILL retained
-   published_receipt_missing/native_outcome_unknown with0owned descendants;
-   do not replay work/native-live-kill-v1. See native-live-kill-{timeout,resumed}.
-   Real normal-UI steering fenced obsolete generation1 and verified generation2's
-   103Bartifact,3calls/1effect,192399ms;35events293935B committed through499.
-   Independent queued Stop used0calls. UI66aff8e preserves saved selection/artifact
-   across Refresh; evidence native-task-selection-browser.json. Actual prefill
-   Stop fenced in7.165ms, settled1877ms,0effects,usageunknown;16events231471B
-   committed through515. One sample is not p95 or backend-quiescence proof.
-   native-steering-live/source-sync and native-prefill-stop-live/source-sync are
-   consumed, no replay.164tests remain valid for those changes; reviewer v6 stopped.
+1. Native publication/steering/prefill-stop/continuation evidence remains in
+   native-live-kill-*, native-steering-live/source-sync, native-prefill-stop-live/
+   source-sync and native-transport-* receipts. Exact failed/continued costs and
+   canonical heads remain there and in prior Git history. These consumed helpers
+   must not rerun. Zero owned descendants is not shared-backend quiescence proof.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -210,12 +216,10 @@ and human acceptance remain outstanding; unknown values never become zero.
 
 ## Source installation and rollback — 2026-12-01
 
-cf8e724 adds reviewed source-only pack/install/inspect/run/rollback/recover via
-scripts/release.mjs. Same state root, atomic publication, exclusive locks, explicit
-dead-manager recovery; no dependency/model install, GUI or implicit migration.
-Two slots/64receipts,4MiB source/8MiB bundle/16MiB install.167tests proved UI
-upgrade/rollback preserving task/private binding and2serial SIGKILLs with file
-reuse and0survivors. Hash/path/symlink guards remain. See PACKAGING.md.
+cf8e724 source-only pack/install/inspect/run/rollback/recover preserves state and
+requires explicit dead-manager recovery.167tests covered UI rollback/state reuse
+and2SIGKILLs. Two slots/64receipts,4MiBsource/8MiBbundle/16MiBinstall; no model or
+dependency installation. Exact contracts and proof remain in PACKAGING.md.
 
 Latest frozen transport package:work/release-package-v2/hapa-harness-transport.package.json;
 receipt transport-package-receipt.json, evidence/native-transport-package.json.
@@ -305,7 +309,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch24 freshly read Shared Grounding→Agent Start, implementation
+Context epoch25 freshly read Shared Grounding→Agent Start, implementation
 standards, boardkeeper skill and applicable process/storage/durable gates with
 canonical storage/durable requirements. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

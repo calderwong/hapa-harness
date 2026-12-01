@@ -1,0 +1,22 @@
+{
+  "schema": "hapa.pressure-deployment-held/v1",
+  "source_revision": "6e7e533",
+  "attempts": 2,
+  "outcomes": [
+    "state_operation_locked",
+    "state_operation_locked"
+  ],
+  "first_observed_holder": {
+    "pid": 26826,
+    "role": "vision-analyze",
+    "confirmed_exited_before_retry": true
+  },
+  "quiesce_sent": false,
+  "deployment_performed": false,
+  "original_supervisor_pid": 18339,
+  "runtime_revision": "37a3b3b-storage-overlay",
+  "capture_epoch": "harness-red-storage-scan-20261201-v42",
+  "live_ui_acceptance": "pending",
+  "worker_interruption": false,
+  "further_automatic_retry": false
+}
