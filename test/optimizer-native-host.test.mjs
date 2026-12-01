@@ -5,7 +5,7 @@ import {NativeOptimizerReviewer} from '../src/optimizer-reviewer.mjs';
 import {NativeEvaluationRunner,evaluationBoundary} from '../src/optimizer-native-evaluation.mjs';
 import {createNativeOptimizerHost} from '../src/optimizer-native-host.mjs';import {OptimizerWorkflow} from '../src/optimizer-workflow.mjs';import {startServer} from '../src/server.mjs';
 const source=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url))).profiles.find(p=>p.id==='raon-mini'),profile={id:source.id,modelId:source.served_id,contextWindow:source.context_window,maxTokens:256,baseUrl:'http://127.0.0.1:8011/v1'};
-async function setup(t){
+async function setup(t,reviewerTier='ordinary'){
  const root=mkdtempSync(join(tmpdir(),'hapa-native-host-')),rt=new Runtime(root),mount={id:'test-owner-mount',avatar_id:'fixture-red',namespace_id:'avatar:fixture-red',actor_instance:'fixture-host-instance',policy_revision:hash('policy'),identity:{id:'fixture-identity'},fixture:false};
  let foreground=false,mode='complete',reviewCalls=0,evaluationCalls=0,now=1000;
  let data={namespace:{namespace_id:mount.namespace_id,owner_avatar_id:mount.avatar_id},access_policy:{digest:mount.policy_revision,view:{mode:'author'}},source_watermark:{sequence:1,digest:hash('source')},mandatory_records:[{record_id:'protected',digest:hash('unfinished'),sequence:1}]};
@@ -16,7 +16,7 @@ async function setup(t){
  rt.j.transaction(()=>{rt.j.put('mount',mount);rt.j.append({id:'ordinary-evidence',type:'conversation_answered',payload:{task:'Fixture ordinary trajectory',outcome:'unfinished'},provenance:{owner_namespace:mount.namespace_id,acting_avatar:mount.avatar_id}});rt.j.db.prepare("UPDATE outbox SET state='acknowledged',receipt=?").run(JSON.stringify({fixture:true}));});
  const compiler={compile:async args=>({profile_digest:hash(source),policy_digest:mount.policy_revision,source_watermark:data.source_watermark,dependencies:mode==='missing-record'?[]:[{id:'protected'}],messages:[{role:'system',content:'Fixture required context'},{role:'user',content:args.request}],messages_digest:hash(args.request),input_tokens:42})};
  const worker=(kind,o)=>({run:async input=>{assert(await o.authorize(input.runId,'dispatch'));assert(!JSON.stringify(input.context).includes('ORACLE_MUST_NOT_BE_SENT'));o.emit(input.runId,'model_request',{tools:[]});if(kind==='review')reviewCalls++;else evaluationCalls++;if(mode==='unknown-'+kind)throw Error('fixture lost response');return {state:'worker-finished',body:kind==='review'?JSON.stringify({candidates:[{hypothesis:'Use fewer optional fixture records',diff:{selection_limit:20,retrieval_limit:20},source_refs:['ordinary-evidence'],expected_benefit:'Lower context cost',risks:'Independent evaluator must check omissions'}]}):mode==='wrong-answer'?'{"status":"wrong"}':'{"status":"unfinished"}',usage:{input:42,output:8,cacheRead:0},turns:1,backend_quiescence:'response completed'};},stop:()=>{},close:async()=>{}});
- const options={runtime:rt,owner,compiler,mount,evaluationProfile:profile,reviewerProfile:profile,corpusPath:path,corpusDigest:hash(raw),qualification:{profile_digest:hash(source),evidence_digest:hash('explicit synthetic reviewer qualification'),passed:true},evidenceIds:['ordinary-evidence'],foreground:()=>foreground,clock:()=>now,
+ const options={runtime:rt,owner,compiler,mount,reviewerTier,evaluationProfile:profile,reviewerProfile:profile,corpusPath:path,corpusDigest:hash(raw),qualification:{profile_digest:hash(source),evidence_digest:hash('explicit synthetic reviewer qualification'),passed:true},evidenceIds:['ordinary-evidence'],foreground:()=>foreground,clock:()=>now,
   reviewerFactory:o=>new NativeOptimizerReviewer({...o,workerFactory:x=>worker('review',x)}),runnerFactory:o=>new NativeEvaluationRunner({...o,workerFactory:x=>worker('evaluation',x)})};
  const host=await createNativeOptimizerHost(options),workflow=new OptimizerWorkflow(rt,{host,clock:()=>now});
  t.after(async()=>{await workflow.close();await host.close();rt.close();rmSync(root,{recursive:true,force:true});});
@@ -108,4 +108,33 @@ test('native host refuses a corpus whose oracle omits any current mandatory owne
 test('a native host pins the external owner implementation across asynchronous refresh',async t=>{
  const s=await setup(t),script=join(s.root,'owner-fixture.py');writeFileSync(script,'# fixture owner implementation v1\n');const owner={...s.options.owner,config:{script}};
  const host=await createNativeOptimizerHost({...s.options,owner});t.after(()=>host.close());await host.refresh();writeFileSync(script,'# fixture owner implementation v2\n');await assert.rejects(host.refresh(),{code:'optimizer_native_owner_implementation_changed'});
+});
+
+
+test('a qualified stronger native reviewer uses its full lease and cannot enter the cheap path',async t=>{
+ const s=await setup(t,'stronger');
+ assert.throws(()=>s.start(),{code:'optimizer_native_review_kind_unqualified'});
+ assert.equal(s.calls.review,0);
+ let job=s.workflow.admit({request_id:'stronger-start',mount_id:s.mount.id,target:'context-selection',review_kind:'stronger'});
+ assert.equal(job.reviewer.tier,'stronger');
+ s.workflow.controller={unitBudget:()=>({allowed:true,timeout_ms:20000})};
+ let parked=await s.workflow.step({job_id:job.id});assert.equal(parked.parked_reason,'insufficient_native_unit_lease');
+ assert.equal(s.rt.j.all('review-unit-account').length,0);assert.equal(s.calls.review,0);
+ s.workflow.controller=null;job=await s.workflow.step({job_id:job.id});
+ assert.equal(job.state,'offline');assert.equal(s.calls.review,1);
+ assert.equal(s.rt.j.all('review-unit-account')[0].lease_ms,300000);
+ job=await s.workflow.step({job_id:job.id});assert.equal(job.cursors.offline,1);assert.equal(s.calls.evaluation,2);
+ assert.equal(s.rt.j.all('review-unit-account')[1].lease_ms,30000);
+});
+
+test('native reviewer tier is an exact host binding, not caller-selected expanded authority',async t=>{
+ const s=await setup(t);
+ assert.throws(()=>s.workflow.admit({request_id:'force-stronger',mount_id:s.mount.id,target:'context-selection',review_kind:'stronger'}),{code:'optimizer_native_review_kind_unqualified'});
+ await assert.rejects(createNativeOptimizerHost({...s.options,reviewerTier:'unbounded'}),{code:'optimizer_native_reviewer_tier_invalid'});
+ const stronger=await createNativeOptimizerHost({...s.options,reviewerTier:'stronger'});t.after(()=>stronger.close());
+ assert.notEqual(stronger.manifest.budget_digest,s.host.manifest.budget_digest);
+ assert.notEqual(stronger.revision,s.host.revision);
+ assert.throws(()=>stronger.current('optimizer-selection',s.mount.id,{review_kind:'stronger'}),{code:'optimizer_native_scope_unqualified'});
+ await assert.rejects(createNativeOptimizerHost({...s.options,reviewerTier:'stronger',qualification:{...s.options.qualification,passed:false}}),{code:'optimizer_native_reviewer_qualification_required'});
+ assert.deepEqual(s.calls,{review:0,evaluation:0});
 });

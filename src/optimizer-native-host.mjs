@@ -11,11 +11,12 @@ const registry=JSON.parse(readFileSync(new URL('../profiles/local.json',import.m
 // Explicit host composition only. This factory neither starts a service nor
 // grants qualification, freezes a corpus, schedules work or enables canary use.
 export async function createNativeOptimizerHost({runtime,owner,compiler,mount,evaluationProfile,reviewerProfile,
- corpusPath,corpusDigest,qualification,evidenceIds,foreground,clock=Date.now,
+ corpusPath,corpusDigest,qualification,evidenceIds,foreground,clock=Date.now,reviewerTier='ordinary',
  reviewerFactory=options=>new NativeOptimizerReviewer(options),runnerFactory=options=>new NativeEvaluationRunner(options)}){
  const j=runtime.j;
  const ownerRevision=()=>owner.config?.script?hash(readFileSync(owner.config.script)):null,ownerDigest=ownerRevision();
  if(mount.fixture||typeof foreground!=='function')fail('optimizer_native_host_binding');
+ if(!['ordinary','stronger'].includes(reviewerTier))fail('optimizer_native_reviewer_tier_invalid');
  exact(qualification,['profile_digest','evidence_digest','passed']);
  const reviewerSource=registry.find(p=>p.id===reviewerProfile.id);
  if(!reviewerSource||qualification.passed!==true||qualification.profile_digest!==hash(reviewerSource)||typeof qualification.evidence_digest!=='string'||!/^[a-f0-9]{64}$/.test(qualification.evidence_digest))fail('optimizer_native_reviewer_qualification_required');
@@ -28,7 +29,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  });assertSecretFree(evidence);if(Buffer.byteLength(JSON.stringify(evidence))>6000)fail('optimizer_native_evidence_bound');
  const initial=await owner.context('Read current identity, corrections and commitments for frozen optimizer boundaries.'),boundary=evaluationBoundary({owner:initial,mount,profile:evaluationProfile});
  let fresh={policy:initial.access_policy.digest,watermark:hash(initial.source_watermark),at:clock()},active=null,closed=false,reviewerAdapter;
- const reviewer={id:reviewerProfile.id,digest:qualification.profile_digest,qualified:true,qualification_evidence:qualification.evidence_digest,tier:'ordinary'};
+ const reviewer={id:reviewerProfile.id,digest:qualification.profile_digest,qualified:true,qualification_evidence:qualification.evidence_digest,tier:reviewerTier};
  const refresh=async()=>{if(closed)fail('optimizer_native_host_closed');if(ownerRevision()!==ownerDigest)fail('optimizer_native_owner_implementation_changed');const page=await owner.page(0,1);if(ownerRevision()!==ownerDigest)fail('optimizer_native_owner_implementation_changed');if(page.namespace?.namespace_id!==mount.namespace_id||page.namespace?.owner_avatar_id!==mount.avatar_id)fail('optimizer_native_owner_changed');fresh={policy:page.access_policy.digest,watermark:hash(page.source_watermark),at:clock()};return {...boundary,policy_digest:fresh.policy,source_watermark:fresh.watermark};};
  const allowed=()=>!closed&&!foreground()&&fresh.policy===boundary.policy_digest&&fresh.watermark===boundary.source_watermark;
  const unit=unitId=>{
@@ -49,7 +50,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  if(evidenceIds.some(id=>!evaluator.proposalSources.includes(id)))fail('optimizer_native_proposal_source_not_frozen');
  reviewerAdapter=reviewerFactory({root:j.root,owner,compiler,profile:reviewerProfile,emit,authorize:async()=>{await refresh();return Boolean(active&&!active.signal.aborted&&allowed());}});
  const manifest={version:1,integration:'live-owner',evaluator_digest:EVALUATOR_DIGEST,policy_digest:hash(REVIEW_POLICY),grants_digest:boundary.grants_digest,
-  budget_digest:hash({policy:REVIEW_POLICY,reviewer:reviewerProfile,evaluation:evaluationProfile}),proposal_ids:[...evaluator.ids.proposal],offline_ids:[...evaluator.ids.offline],shadow_ids:[...evaluator.ids.shadow],holdout_ids:[...evaluator.ids.acceptance],canary_ids:[...evaluator.ids.canary],case_families:{...evaluator.families},dataset_digest:corpusDigest};
+  budget_digest:hash({policy:REVIEW_POLICY,reviewer:reviewerProfile,reviewerTier,evaluation:evaluationProfile}),proposal_ids:[...evaluator.ids.proposal],offline_ids:[...evaluator.ids.offline],shadow_ids:[...evaluator.ids.shadow],holdout_ids:[...evaluator.ids.acceptance],canary_ids:[...evaluator.ids.canary],case_families:{...evaluator.families},dataset_digest:corpusDigest};
  const runEvaluation=async(method,input,options)=>{
   if(active||closed)fail('optimizer_native_host_busy');const job=unit(options.unit_id);if(options.signal.aborted||!allowed())fail('optimizer_native_dispatch_denied');
   const calls=method==='traffic'&&!input.sampled?1:2;
@@ -60,15 +61,17 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
   finally{try{await runner.close();}catch{fail('optimizer_native_settlement_unknown','Native runner close did not confirm settlement.',409);}finally{active=null;}}
  };
  const host={manifest,reviewer,revision:hash({build:SOURCE_BUILD.digest,owner_implementation:ownerDigest,manifest,mount,boundary,qualification,evidence:evidence.map(e=>({id:e.id,sha256:e.source_sha256}))}),refresh,
-  minimumUnitMs:({stage,sampled})=>stage==='review'?20000:stage==='canary'&&!sampled?15000:29000,
+  minimumUnitMs:({stage,sampled})=>stage==='review'?(reviewerTier==='stronger'?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):stage==='canary'&&!sampled?15000:29000,
   current(target,mountId,{review_kind='cheap'}={}){
-   if(closed||mountId!==mount.id||target!=='context-selection'||review_kind==='stronger')fail('optimizer_native_scope_unqualified');
+   if(closed||mountId!==mount.id||target!=='context-selection')fail('optimizer_native_scope_unqualified');
+   if(review_kind!==(reviewerTier==='stronger'?'stronger':'cheap'))fail('optimizer_native_review_kind_unqualified');
    if(clock()-fresh.at>1000)fail('optimizer_native_refresh_required');
    const config=j.get('review-configuration','context-selection:'+mount.id);
    return {revision:config?.revision??0,watermark:fresh.watermark,policy_digest:fresh.policy,evidence:structuredClone(evidence),foreground_waiting:Boolean(foreground()),eligible:allowed(),reviewer:structuredClone(reviewer),settings:config?.settings??{selection_limit:50,retrieval_limit:50}};
   },
   async review(packet,options){
    if(active||closed)fail('optimizer_native_host_busy');const job=unit(options.unit_id);if(packet.job_id!==job.id||options.signal.aborted||!allowed())fail('optimizer_native_dispatch_denied');
+   if(packet.review_kind!==job.review_kind||packet.review_kind!==(reviewerTier==='stronger'?'stronger':'cheap')||options.reviewer?.id!==reviewer.id||options.reviewer?.digest!==reviewer.digest)fail('optimizer_native_review_kind_unqualified');
    active={kind:'review',job,unitId:options.unit_id,signal:options.signal,run:'optimizer-'+options.unit_id,events:0};
    try{const result=await reviewerAdapter.review(packet,{...options,mount,timeout_ms:job.inflight.timeout_ms});await refresh();return result;}
    catch(error){if(active.dispatched&&!active.quiescent)fail('optimizer_native_settlement_unknown',error.code??'Native review settlement remains unknown.',409);throw error;}

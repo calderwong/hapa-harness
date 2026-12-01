@@ -1,0 +1,20 @@
+{
+  "scope": "exact reviewer diagnostic source commitment; no reviewer qualification or improvement claim",
+  "namespace": "avatar:red-reaper",
+  "events": 70,
+  "source_bytes": 396966,
+  "attempts": 1,
+  "owner_head_before": {
+    "digest": "fed58bc80d02f6ee49163c65a373e86c7d5c29e72d9c7c9592975f2b395274a1",
+    "sequence": 576
+  },
+  "owner_head_after": {
+    "digest": "45b0f3b8ce7bc8273b9c7a4b4a9ec0b6dfea6de0242e6d1add4b6d8db6b64962",
+    "sequence": 646
+  },
+  "commit_ms": 27141,
+  "readback_ms": 8705,
+  "canonical_bodies_verified": 70,
+  "pending": 0,
+  "overwind": "not_dispatched"
+}

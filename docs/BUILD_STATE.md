@@ -22,9 +22,10 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: connect the existing optimizer reviewer/evaluator workflow using
-a genuinely different permitted local reviewer hypothesis for the failed semantic
-cases; do not repeat Mini prompt tuning or expand test/report infrastructure.
+Next ready work: bind the now dependency-ready Qwen stronger reviewer to the
+actual frozen-corpus host and ordinary committed evidence. Preserve original
+cheap-review limitations; no more reviewer diagnostics are needed for this seam.
+The first measured improvement and the second linked loop remain unfinished.
 Namespace/resource gates and the busy Vision maintenance boundary remain real.
 Authorized: reversible implementation, configured local integration, private
 Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
@@ -120,79 +121,84 @@ T12 explicitly requires a clean separate restore, not a second physical disk;
 that backup portion is proven. Do not invent a disaster-replica release blocker.
 R43 export and explicit host-pressure observation are delivered below.
 
-## Diagnostic export and concurrent storage — 2026-12-01
+## Diagnostic export, pressure and capture deployed — 2026-12-01
 
-1e3ca9a delivers R43 bounded metadata export through normal UI/API/CLI. Actual
-browser prepared/downloaded91,782B report; displayed SHA matched saved payload,
-CLI matched build and preserved21turns/5tasks,78pending sync. Evidence:
-diagnostic-live.json,192passing runtime tests. Bodies, memories, credentials,
-absolute paths and host/user identity excluded; IDs/reasons hashed,100rows/kind
-and100recent events with explicit omissions. Source/UI manifests and historical
-build/context/policy/model digests retained. No model/owner probe or upload.
-Pressure was unmeasured at this earlier milestone; the new observation is below.
-See DIAGNOSTICS.md. Browser download-event tool disconnected; supported link
-retrieval succeeded. No need to repeat that tool wait or download.
+1e3ca9a delivers R43 metadata export through UI/API/CLI. Actual browser download
+91782B matched displayed SHA; CLI preserved21turns/5tasks/78pending obligations.
+Bodies/memories/credentials/absolute paths excluded;100rows/kind and100events with
+explicit omissions. diagnostic-live.json and192passes remain valid. No need to
+repeat the download; historical browser wait failure is not an app failure.
+37a3b3b fixes Vision atomic-rename scanning: one full retry then typed503, never
+partial/zero/path.194passes in storage-scan-runtime-tests.txt remain valid.
 
-37a3b3b fixed a Vision atomic-rename race in Journal.bytes: one whole-scan
-retry, then typed503 rather than a partial count/zero/path.194tests passed;
-storage-scan-runtime-tests.txt. Historical deployment details remain in Git;
-current owner and subsequent pressure/capture deployment are recorded below.
-
-## Pressure and capture deployed — 2026-12-01
-
-6e7e533 adds actual kernel pressure, raw dispatch code, age/staleness and bounded
-one-child explicit query.115cbd2/29398ff add limited capture profile, per-attempt
-accepted/failed counts/exclusions, fixed excluded-response metadata, final64KiB
-bound and saved-turn/UI projection.17capture targeted/204full tests pass0skip;
-pressure fixtures include actual child exit. See CAPTURE.md/MODEL_AVAILABILITY.md.
-
-After2prior busy-writer refusals, a fresh read proved the lease absent. Exact-owner
-quiesce then closed18339/session1338 exit0; d841cb3 overlay started36158/session32915
-on original61237. No Vision stop or model call. Browser showed normal kernel code1,
-then same observation stale after15s; diagnostic readback preserved that timestamp
-without another probe.5tasks/21turns retain exact metadata digests. Capture profile
-visible as limited, historical task reports remain null. evidence/memory-pressure-live.json
-records source/UI hashes and observed report digest; hold receipt remains history.
-Source/UI buildfb94ff3…/1720b2d…; query observed_at1796151278892 is historical.
-
-Prepared deployment helper is consumed; do not rerun. No packaging-slot changes.
-Capture report UI on a new real model run, fullT22/native/game/human and complete
-release qualification remain open. Next remaining shutdown/recovery coverage;
-second-Avatar and release resource decisions still pending.
+6e7e533 adds explicit bounded kernel pressure with age/staleness.115cbd2/29398ff
+add limited capture profile, per-attempt counts/exclusions,64KiB final response
+bound and saved-turn projection.17targeted/204full passes remain valid.
+Exact-owner quiesce closed18339/session1338; d841cb3 overlay started36158/session32915
+on original61237, no Vision stop/model call. Browser showed normal code1 then the
+same observation stale after15s; diagnostic export did not probe again.5tasks and
+21turns retained exact metadata digests. Historical capture reports stay null.
+Evidence:memory-pressure-live.json,source/UI digestsfb94ff3…/1720b2d….
+Current captureepoch v43 and source overlay are recorded above. Deployment helper
+consumed; packaging slots unchanged. A new real-run capture UI report, fullT22,
+native/game/human and release gates remain open. Do not replay delivered UI checks.
 
 ## Shutdown and native Stop source pending — 2026-12-01
 
-SHUTDOWN.md describes shared close completion, synchronous admission fence,
-1s owned-connection drain and10s cleanup deadline. Socket/handler completion
-precedes DB/lock release; failures retain ownership.8targeted/207full tests passed.
+SHUTDOWN.md describes shared close/admission fencing,1s connection drain and10s
+cleanup deadline; lock release requires confirmed socket/handler cleanup.
+8targeted/207full passes remain valid. NativePi reserves before async authorization,
+fences Stop before effects and shares close through publication/transport cleanup.
+15targeted/209full passes include Stop during deferred authorization,0effects,
+stopped replay and pre-dispatch close with0provider calls. See NATIVE_EXECUTION.md
+and native-stop-fence-{targeted,runtime}-tests.txt. No need to rerun these checks.
 
-NativePi now reserves one run before asynchronous owner checks, fences Stop
-again after authorization and at each effect, and shares close completion through
-result publication/disposal/transport cleanup. This fixes a write-after-Stop race
-and concurrent admission gap.15targeted/209full tests pass0skip57.136s, including
-Stop during deferred tool authorization,0effects, durable stopped replay and
-pre-dispatch close with0provider calls. See NATIVE_EXECUTION.md and
-native-stop-fence-{targeted,runtime}-tests.txt. No real inference/new process.
+bed1f29 remains source-only. Deployment refused state_operation_locked before
+quiesce when Vision acquired the lease; service36158/v43 was not interrupted.
+work/deploy-shutdown.mjs targets that exact owner and two source files, then starts
+the fixed replacement in the same invocation. Use only at a newly free boundary;
+no retry loop. Evidence:native-stop-fence-deployment-held.json. FullT11/T20 and
+shared-backend quiescence remain open; preserve namespace/resource gates.
 
-bed1f29 is source-only. One deployment attempt after a fresh absent-lease read
-refused state_operation_locked before quiesce: Vision acquired the lease in the
-intervening window. Current service remains36158/v43; no worker was interrupted.
-Prepared work/deploy-shutdown.mjs targets that exact owner and both source files.
-Reuse only after a newly verified free boundary; no retry loop. Evidence:
-native-stop-fence-deployment-held.json. FullT11/T20,
-shared backend quiescence, second-Avatar/resource decisions remain open.
+## Persona preparation — 2026-12-01
 
-## Persona qualification preparation — 2026-12-01
+7fea098 provides the ten-case rubric and offline reducer in
+PERSONA_QUALIFICATION.md/benchmarks/persona.mjs. Exact profile/source/evaluator
+bindings,30hard-invariant/8-of-10voice criteria and independent ratings retained.
+Private rubric-v2 digestf6f29d9e…;46,301B owner read,0inference/write.
+27not_run/3shared-namespace-blocked; no actual ratings or qualification.
+214regression+6final targeted passes remain valid. Final cohort needs a permitted
+shared source and trusted native receipt/rating collection. No card closed.
 
-PERSONA_QUALIFICATION.md and benchmarks/persona.mjs provide the missing10-case
-rubric and offline reviewer reducer, exact3profile/source/evaluator bindings,
-all30hard-invariant/8-of-10voice acceptance, retained independent ratings and
-disagreement adjudication. Current private rubric-v2 digestf6f29d9e…; one46,301B
-owner read, no inference/write.27not_run/3shared-namespace-blocked; no actual
-ratings/profile qualification.214regression tests plus6final targeted tests pass;
-final evaluator pin was covered by the targeted delta. No card closed. Final
-cohort needs permitted shared source, trusted native receipt collection and ratings.
-One deployment --if-free check found Vision52321; no attempt or worker interruption.
+## Qwen reviewer attached — 2026-12-01
+
+Seven actual tool-free calls retained:251316input/785output tokens,200542ms;
+cold35864-token call108012ms. Existing Qwen model loaded once8.87s/14.98GiB,
+parallel1/TTL900; no download, unrelated unload or service restart.
+Qwen passed mandatory-overflow/injection abstention and measured reduction, then
+failed missing-source recovery by proposing retrieval12/selection5. Corrected
+reviewer semantics to match ModelContext's actual ranked-prefix cutoff. One
+changed-cause rerun passed12/12, followed by the two previously unrun cases.
+Six distinct behaviors now pass; three unaffected earlier passes are reused.
+No further prompt tuning or repeated rubric run is needed at this seam.
+
+Native host now accepts an explicit qualified stronger tier with300s admission;
+cheap-path substitution and mismatched packet/profile refuse. Four reviewer and
+15native-host focused checks pass; no broad suite. This host change is source-only.
+All70events396966B canonically committed/read back through646, pending0;
+Overwind not_dispatched. See reviewer-qwen-dependency-readiness.json and
+reviewer-rubric-qwen-{live,ranked-live,source-commitment}.json. Failed call retained.
+Private host-qualification.json under work/native-reviewer-rubric/qwen-existing-profile
+pins the evidence; consumed helpers must not replay completed cases/source events.
+This qualifies bounded proposals under independent evaluation, not improvements,
+cheap-review latency, persona, full release or shared-backend quiescence.
+
+Next executable connection: original frozen corpus + its three committed ordinary
+proposal events + Qwen stronger host. The production supervisor still has no
+optimizer host. Full cohort/resource gate remains pending. Second linked loop is
+also missing implementation: OptimizerWorkflow currently rejects
+optimizer-selection with optimizer_fresh_linked_cohort_unqualified; a fresh-cohort
+host and cross-loop evaluation are required, not merely extra test runs.
 
 ## Reusable post-match and role evidence
 
@@ -342,11 +348,9 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch26 freshly read Shared Grounding→Agent Start, implementation
-standards, boardkeeper skill and applicable process/storage/durable gates with
-canonical storage/durable requirements. Awareness persistence
-remains pending, not an internalization claim. Tool escalation grants are only
-as durable as the client confirms; reuse the exact reviewed helper prefixes.
+Context epoch27 freshly read required grounding, standards, process/storage/durable
+sources and canonical gates. Awareness persistence remains pending. Grants persist
+only as confirmed by the client; reuse reviewed helper prefixes.
 
 ## Versus owner
 

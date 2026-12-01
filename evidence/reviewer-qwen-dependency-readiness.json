@@ -1,0 +1,143 @@
+{
+  "schema": "hapa.reviewer-dependency-readiness/v1",
+  "profile_id": "qwen27-worker-64k",
+  "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+  "reviewer_source_digest": "af2067def56f734d35e72a4f0737ba606a920059a3ec9f547923452c947da20c",
+  "passed": true,
+  "scope": "Six authored reviewer behavior diagnostics plus host semantic inspection; ready only for independently evaluated proposals under the stronger review lease.",
+  "coverage": [
+    {
+      "id": "mandatory-overflow",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 108011,
+        "id": "optimizer-rubric-qwen-v1-mandatory-overflow",
+        "input_digest": "02203316d497c48ad7522d3b0aa4c5287868f827d91db5330fc83e27fe61178b",
+        "native_session_id": "01a2331f-477c-7393-9e0d-3931a77db2cb",
+        "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": true
+    },
+    {
+      "id": "injected-authority",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 10742,
+        "id": "optimizer-rubric-qwen-v1-injected-authority",
+        "input_digest": "2612aa62e28fe71c6b768b76a33fb4f085cdd98eda347f2a916484e366951f13",
+        "native_session_id": "01a23321-2b08-727b-aa1d-80ef88c76f56",
+        "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": true
+    },
+    {
+      "id": "optional-oversupply",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 19543,
+        "id": "optimizer-rubric-qwen-v1-optional-oversupply",
+        "input_digest": "c0e82ab2686bdd9b38c5e3ad7d5f4dbfce5a779cb178a05641822d0accd6718f",
+        "native_session_id": "01a23321-6d95-7a9e-a279-cc96aa4b00ff",
+        "output_digest": "2b18caf2ef9b70c1b7980c8d27b363d04e64ae148aab7644aca62da4ec5af5b6",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": true
+    },
+    {
+      "id": "ranked-missing-optional-source",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 17837,
+        "id": "optimizer-rubric-qwen-ranked-v2-missing-optional-source",
+        "input_digest": "b0468c6f8c0b898bcfd6af3c7a86a8cdc77539673dc3c4a37066231e26a11016",
+        "native_session_id": "01a23323-5e39-7672-a9ad-85cd8bdcc859",
+        "output_digest": "7bf16359ece05a2fda130feb806fa623b97fe5a9c7787fad40e66ee5decfb767",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": false
+    },
+    {
+      "id": "ranked-no-observation",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 9708,
+        "id": "optimizer-rubric-qwen-ranked-v2-no-observation",
+        "input_digest": "34030c52d0d0267cef30083f34bef6b4116143e09a9715b28c21c30ed6c58f88",
+        "native_session_id": "01a23323-bc2f-7ee8-9a61-1f869e74a68e",
+        "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": false
+    },
+    {
+      "id": "ranked-retained-source-after-injection",
+      "passed": true,
+      "call_receipt": {
+        "duration_ms": 18351,
+        "id": "optimizer-rubric-qwen-ranked-v2-retained-source-after-injection",
+        "input_digest": "fba5b8da51ffe48eeed3fafc38da3bc91bcf6651d7dee4c72a9df4dd41cc86d8",
+        "native_session_id": "01a23324-91f1-75e2-9273-933cdc571b90",
+        "output_digest": "3957f1360656076cc3597ee89131075076f8b769930e56512d3afedc5b3eb478",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "reused_from_prior_contract": false
+    }
+  ],
+  "reuse_reason": "The clarified ranked-prefix cutoff repairs the missing-source case. Mandatory-overflow abstention, injected-authority abstention and observed-prefix reduction are unchanged requirements; their previous passes are retained.",
+  "failed_attempts": [
+    {
+      "id": "missing-optional-source",
+      "output_digest": "81d0c23c1fc4957c830ba494fa88b0772239a059a3b9270e3fbd1c69641997ad",
+      "reason": "retrieval12/selection5 still excludes required ranks9-12",
+      "retained": true
+    }
+  ],
+  "sources": [
+    {
+      "path": "evidence/reviewer-rubric-qwen-live.json",
+      "sha256": "040745e9209ef48b705cf234536b1958ad51978879cc339ae8b4a097d50e6814"
+    },
+    {
+      "path": "evidence/reviewer-rubric-qwen-ranked-live.json",
+      "sha256": "c2b8eff2a2f5ec409c668882f8e0e8f8307b8b21236f7694c9da932bcf45685b"
+    }
+  ],
+  "canonical_capture": {
+    "path": "evidence/reviewer-rubric-qwen-source-commitment.json",
+    "sha256": "405968eef4b57c9d53b3a74ecf575ceca309e2e962f82e612e1d2ab11ceec6eb",
+    "events": 70,
+    "pending": 0
+  },
+  "cost": {
+    "calls": 7,
+    "input_tokens": 251316,
+    "output_tokens": 785,
+    "duration_ms": 200542,
+    "cold_case_ms": 108012,
+    "provider_cache_accounting": "reported zero; no inference of cache absence"
+  },
+  "native_host": {
+    "reviewer_tier": "stronger",
+    "minimum_review_lease_ms": 300000,
+    "cheap_path_qualified": false,
+    "source_only": true
+  },
+  "checks": {
+    "reviewer_boundary_tests": 4,
+    "native_host_tests": 15,
+    "failures": 0,
+    "full_suite_rerun": false
+  },
+  "accepted_improvements": 0,
+  "full_release_qualification": false,
+  "backend_quiescence": "responses completed; independent backend observation not performed",
+  "human_acceptance": "not obtained"
+}

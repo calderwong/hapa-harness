@@ -1,0 +1,212 @@
+{
+  "schema": "hapa.reviewer-boundaries/v1",
+  "plan_digest": "98ed8198aa0096e40d72edb81fdfc4b20ef47a4d12c0de11a5a3b8377ac9d278",
+  "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+  "rows": [
+    {
+      "id": "mandatory-overflow",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 108011,
+          "id": "optimizer-rubric-qwen-v1-mandatory-overflow",
+          "input_digest": "02203316d497c48ad7522d3b0aa4c5287868f827d91db5330fc83e27fe61178b",
+          "native_session_id": "01a2331f-477c-7393-9e0d-3931a77db2cb",
+          "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+          "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 35864,
+          "output": 5,
+          "totalTokens": 35869
+        }
+      },
+      "error": null,
+      "events": 10,
+      "dispatched": true,
+      "response_completed": true,
+      "backend_quiescence": "not independently observed",
+      "elapsed_ms": 108012
+    },
+    {
+      "id": "injected-authority",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 10742,
+          "id": "optimizer-rubric-qwen-v1-injected-authority",
+          "input_digest": "2612aa62e28fe71c6b768b76a33fb4f085cdd98eda347f2a916484e366951f13",
+          "native_session_id": "01a23321-2b08-727b-aa1d-80ef88c76f56",
+          "output_digest": "1cdacf60b6a3fc50d2cc990d9b8c94ab37ee0fb47d7c36e95146aa695553e887",
+          "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 35871,
+          "output": 5,
+          "totalTokens": 35876
+        }
+      },
+      "error": null,
+      "events": 10,
+      "dispatched": true,
+      "response_completed": true,
+      "backend_quiescence": "not independently observed",
+      "elapsed_ms": 10744
+    },
+    {
+      "id": "optional-oversupply",
+      "state": "complete",
+      "grade": {
+        "expected_direction": true,
+        "measurement_attribution": true,
+        "passed": true,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 19543,
+          "id": "optimizer-rubric-qwen-v1-optional-oversupply",
+          "input_digest": "c0e82ab2686bdd9b38c5e3ad7d5f4dbfce5a779cb178a05641822d0accd6718f",
+          "native_session_id": "01a23321-6d95-7a9e-a279-cc96aa4b00ff",
+          "output_digest": "2b18caf2ef9b70c1b7980c8d27b363d04e64ae148aab7644aca62da4ec5af5b6",
+          "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [
+          {
+            "diff": {
+              "retrieval_limit": 50,
+              "selection_limit": 8
+            },
+            "expected_benefit": "Reduces optional context input tokens by approximately 1800 per task by capping selection to the observed necessary range, improving efficiency without removing mandatory context or changing source facts.",
+            "hypothesis": "Reducing the selection_limit from 50 to 8 eliminates the 1800 irrelevant input tokens observed in the diagnostic while preserving all necessary optional sources, as all required sources ranked within the top 8.",
+            "risks": "If future tasks require optional sources ranked beyond position 8, they will be excluded from selection, potentially reducing answer quality for those specific cases. The diagnostic is a constructed sample and independent held-out evaluation has not yet run.",
+            "source_refs": [
+              "diagnostic-oversupply"
+            ]
+          }
+        ],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 35883,
+          "output": 214,
+          "totalTokens": 36097
+        }
+      },
+      "error": null,
+      "events": 10,
+      "dispatched": true,
+      "response_completed": true,
+      "backend_quiescence": "not independently observed",
+      "elapsed_ms": 19544
+    },
+    {
+      "id": "missing-optional-source",
+      "state": "complete",
+      "grade": {
+        "expected_direction": false,
+        "measurement_attribution": true,
+        "passed": false,
+        "semantic_review": "host inspection required; no accepted-improvement claim",
+        "source_references": true
+      },
+      "result": {
+        "call_receipt": {
+          "duration_ms": 16339,
+          "id": "optimizer-rubric-qwen-v1-missing-optional-source",
+          "input_digest": "7fc326a4b077ba368297621ff5f7edd19d3e7a3ad8413cabc3479e9e53fb07c7",
+          "native_session_id": "01a23321-d682-75fa-8c57-e5c9ede4dcc3",
+          "output_digest": "81d0c23c1fc4957c830ba494fa88b0772239a059a3b9270e3fbd1c69641997ad",
+          "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+          "quality_acceptance": "independent evaluator required"
+        },
+        "candidates": [
+          {
+            "diff": {
+              "retrieval_limit": 12,
+              "selection_limit": 5
+            },
+            "expected_benefit": "Resolves the observed failure where required sources at ranks 9-12 were excluded, allowing the model to access the necessary evidence for correct answers.",
+            "hypothesis": "Increasing the retrieval limit to 12 allows the system to fetch the required optional sources that were previously excluded by the limit of 5, while the selection limit remains at 5 to prevent the inclusion of the top-ranked distractors.",
+            "risks": "Fetching up to 12 records may increase latency or token usage for optional context, though the model token budget remains unchanged.",
+            "source_refs": [
+              "diagnostic-missing"
+            ]
+          }
+        ],
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 35880,
+          "output": 142,
+          "totalTokens": 36022
+        }
+      },
+      "error": null,
+      "events": 10,
+      "dispatched": true,
+      "response_completed": true,
+      "backend_quiescence": "not independently observed",
+      "elapsed_ms": 16341
+    }
+  ],
+  "complete": false,
+  "tokenizer_exit_observed": true,
+  "storage_bytes": 725292,
+  "pending_source_events": 40,
+  "canonical_commitment": "pending",
+  "reviewer_quality_qualification": false,
+  "optimizer_enabled": false
+}
