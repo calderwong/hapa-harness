@@ -3,7 +3,8 @@
 The configured Pi adapter publishes `hapa.capture-profile/v1` in authenticated
 capabilities, available through the existing UI/API/CLI. Its digest is also in
 diagnostic exports. Each new native attempt stores `capture_completeness` in its
-immutable result and emitted native_result. Inspect the saved turn/result to see
+immutable result and emitted native_result. Use **Inspect capture coverage** on a conversation, the native worker status, or
+the saved turn/result API/CLI to see
 accepted event counts, failed capture counts, exclusions and known opaque spans.
 Historical results without this field remain historical, not retroactively audited.
 

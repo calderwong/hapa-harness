@@ -18,13 +18,14 @@ test('durable real-identity conversation preserves history across restart, attri
  const input={request_id:'chat-1',mount_id:'mount-real-test',profile_id:'auto',text:'Remember the unresolved promise.',correction:'Do not say it is complete.'};
  const first=conversation.admit(input);assert.equal(calls,0);assert.equal(first.route.mode,'automatic');assert.equal(first.route.profile_id,'raon-nano');conversation.config.routing.default_profile='temporarily-unavailable';assert.deepEqual(conversation.admit(input),first);conversation.config.routing.default_profile='raon-nano';
  await conversation.pump();const done=conversation.inspect(first.turn_id);assert.equal(done.state,'answered',JSON.stringify(done));assert.equal(done.response,'Synthetic response 1');assert.equal(calls,1);
+ assert.equal(done.capture_completeness.mode,'limited');assert.equal(done.capture_completeness.captured.model_request,1);assert.deepEqual(done.capture_completeness,rt.j.events().find(e=>e.type==='pi_native_result').payload.capture_completeness);
  const compiled=restoreInput(rt.j.events().find(e=>e.type==='conversation_context_compiled').payload,rt.j.events().filter(e=>e.type==='conversation_context_compiled_chunk').map(e=>e.payload));
  const wire=rt.j.events().find(e=>e.type==='pi_model_request').payload;
  assert.equal(compiled.messages_digest,wire.wire.messages.base_digest);
  assert.equal(hash({...wire.wire.parameters,messages:[...compiled.messages,...wire.wire.messages.tail]}),wire.payload_digest);
  const event=rt.j.events().find(e=>e.type==='conversation_answered');assert.equal(event.provenance.acting_avatar,'red-test');assert.equal(event.provenance.producer_model.value,'raon-nano');assert.equal(event.provenance.worker,'pi:0.80.2');assert.equal(event.provenance.run_id,done.run_id);assert.equal(event.payload.content_acceptance,'not independently evaluated');
  await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);
- assert.equal(conversation.inspect(first.turn_id).response,'Synthetic response 1');
+ assert.equal(conversation.inspect(first.turn_id).response,'Synthetic response 1');assert.deepEqual(conversation.inspect(first.turn_id).capture_completeness,done.capture_completeness);
  const second=conversation.admit({...input,request_id:'chat-2',conversation_id:first.conversation_id,text:'What did I ask you to keep unresolved?'});await conversation.pump();assert.equal(conversation.inspect(second.turn_id).state,'answered');assert.equal(builds[1].history.length,1);assert.equal(builds[1].history[0].correction,input.correction);
  const interrupted=conversation.admit({...input,request_id:'chat-3',conversation_id:first.conversation_id});rt.j.put('chat-turn',{...conversation.inspect(interrupted.turn_id),state:'running'});
  await conversation.close();rt.close();rt=new Runtime(join(root,'state'));conversation=new Conversation(rt,owner,compiler,config);assert.equal(conversation.inspect(interrupted.turn_id).state,'outcome-unknown');await conversation.pump();assert.equal(calls,2);

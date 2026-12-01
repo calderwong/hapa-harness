@@ -144,7 +144,7 @@ export class Conversation {
    this.rt.j.capacity({control:true});
    turn.state=turn.stop_requested?'stopped':result.state==='worker-finished'&&turn.kind==='worker'?'worker-finished':result.state==='worker-finished'&&result.body?'answered':result.state==='worker-finished'?'failed':result.state;
    turn.reason=result.reason??null;turn.native_session_id=result.native_session_id??null;turn.native_checkpoint=result.native_checkpoint??null;turn.finished_at=Date.now();turn.usage=result.usage??null;turn.usage_status=result.usage_status??'unknown';turn.known_usage=result.known_usage??null;turn.usage_calls=result.usage_calls??null;turn.verification=result.verification??null;
-   turn.native_capture=result.capture??null;turn.resume_binding=result.resume_binding??null;turn.run_consumption=result.run_consumption??null;turn.native_resume=result.native_resume??null;
+   turn.native_capture=result.capture??null;turn.capture_completeness=result.capture_completeness??null;turn.resume_binding=result.resume_binding??null;turn.run_consumption=result.run_consumption??null;turn.native_resume=result.native_resume??null;
    turn.backend_quiescence=result.backend_quiescence??'unverified';turn.execution_timeout_ms=result.execution_timeout_ms??null;
    if(['answered','worker-finished'].includes(turn.state))turn.response=result.body;
    this.rt.j.put('chat-turn',turn);
