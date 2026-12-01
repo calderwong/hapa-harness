@@ -1,0 +1,39 @@
+(node:39298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart (2266.655708ms)
+✔ unconfigured memory and a foreign participant cannot acquire Red memory authority (4.518417ms)
+✔ decision and review results survive two restarts with exact receipts and zero redispatch (12.445417ms)
+✔ two real admission-boundary SIGKILLs retain unknown holds; repeated restarted requests never dispatch (263.751708ms)
+✔ admission quota and result commit failures never permit a duplicate model call (5.916333ms)
+✔ legacy receipts fence replay, current identity policy protects retained results, oversized output is bounded (6.46875ms)
+✔ authenticated HTTP recovery uses retained results and serves the human lookup control (22.843625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2608.965625
+
+✖ failing tests:
+
+test at test/game-memory.test.mjs:39:1
+✖ real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart (2266.655708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'pending_source'
+  - 'outcome_unknown'
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/game-memory.test.mjs:50:62)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pending_source',
+    expected: 'outcome_unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

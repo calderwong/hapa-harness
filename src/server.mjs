@@ -1,5 +1,6 @@
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
+import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
 import {GameParticipant} from './game-participant.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
@@ -19,9 +20,10 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if(optimizerHostFactory&&(typeof optimizerHostFactory!=='function'||optimizerHost))fail('optimizer_host_factory_conflict');
+ const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
  const captureOwner=captureConfig?new CaptureOwner(captureConfig):null;
  const avatarOwner=avatarConfig?new AvatarOwner(avatarConfig):null;
@@ -36,6 +38,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  }
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
+ application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;application.vision=new Vision(root);
  const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
@@ -44,7 +47,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   if(optimizerHostFactory)optimizerHost=await optimizerHostFactory({runtime:rt,owner:avatarOwner,compiler:modelContext,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
  }catch(error){
-  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.close?.(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
+  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
   if(!incomplete)unlinkSync(lock);throw error;
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
@@ -53,6 +56,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
+  '/v1/harness/game-memory':'game-memory','/v1/harness/game-memory-step':'game-memory-step','/v1/harness/game-memory-status':'game-memory-status',
   '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status','/v1/harness/game-review':'game-review','/v1/harness/game-result':'game-result',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
@@ -105,11 +109,11 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
  let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});optimizerController.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
- const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await modelStatus.close();await optimizerController.close();await optimizer.close();await optimizerHost?.close?.();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ const close=async()=>{if(closed)return;closed=true;clearInterval(timer);await modelStatus.close();await optimizerController.close();await optimizer.close();await optimizerHost?.close?.();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await gameMemoryOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null});
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }

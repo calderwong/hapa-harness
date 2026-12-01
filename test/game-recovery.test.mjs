@@ -36,6 +36,7 @@ test('decision and review results survive two restarts with exact receipts and z
     assert.equal(saved.result.receipt.request_digest,hash(input));
    }
    assert.equal(rt.j.reservations().bytes,0);assert.equal(calls,2);
+   for(const event of rt.j.events().filter(e=>['game_decision','game_review'].includes(e.type))){assert.equal(event.provenance.worker,'participant-game:http/v1');assert.match(event.provenance.authored_by,/^model:participant-game:/);}
   }finally{rt.close();}
  }
 });

@@ -175,7 +175,7 @@ export class GameParticipant {
     request_schema:request.schema,...(v3?{capsule:{id:request.capsule.id,revision:request.capsule.revision,hash:request.capsule.hash}}:{}),policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
    :{schema:'hapa.game-decision-receipt/v1',...base,avatar_id:request.ref.avatar_id};
   const who=v2?request.ref.participant_id:request.ref.avatar_id;
-  return this.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${who}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+  return this.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${who}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 
  /** Validate a completed-game review packet: bounded evidence, its own citation list, no memory. */
@@ -223,7 +223,7 @@ export class GameParticipant {
   const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,request_digest:admission.request_digest,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
    evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
    provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort},served,model_requests:1,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
-  return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+  return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 
  result(input){return this.requests.read(input,{admitted:id=>this.admitted(id),capsules:this.config.approved_capsules??[],active:this.active});}

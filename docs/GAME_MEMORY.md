@@ -1,0 +1,96 @@
+# Source-linked post-match review memory
+
+The explicit `game-memory` path retains a completed Red game review through
+Second Brain. It first commits the exact review and producer receipt as a
+canonical source event, then appends an Avatar memory record classified
+`generated_proposal`. It never turns the model's interpretation or the host's
+claimed result into independently verified facts, accepted lessons or hard canon.
+The game host remains responsible for legal actions, outcomes and claim checks.
+
+## User path and authority
+
+Read a completed review using **Saved game results**. For a Red review, choose
+**Retain review in Red's memory**, then **Continue memory sync**. Each press
+performs one bounded source sync or memory reconciliation step; there is no
+automatic queue, timer or retry. Existing pending source events are processed in
+order. The UI shows source and memory commitment separately.
+
+API and CLI share the same operations:
+
+```sh
+node src/cli.mjs game-memory '{"request_id":"NEW_INTENT","mount_id":"RED_MOUNT","review_id":"REVIEW_ID","request_digest":"ORIGINAL_REVIEW_INPUT_SHA256"}'
+node src/cli.mjs game-memory-step '{"job_id":"RETURNED_JOB_ID"}'
+node src/cli.mjs game-memory-status
+```
+
+The write operation accepts references only, never user-supplied memory text.
+The saved review must have completed successfully, belong to the mounted Avatar
+and match its exact digest. Current read policy and participant/capsule admission
+are checked again. A new mount may be supplied to `game-memory-step` after an
+explicit remount; its Avatar and namespace must match the original job.
+
+The ordinary Avatar binding stays read-only. A separate private mode0600 binding
+uses `HAPA_HARNESS_GAME_MEMORY_CONFIG` (or the equivalent `startServer` option).
+Its fields are the standard owner transport fields plus exact `avatarId`:
+`python`, `script` (owner `avatar_memory.py`), `accessFile`, `db`, `namespaceId`,
+`principalId`, `integration`, `avatarId`. No namespace is provisioned. The game,
+read owner, capture owner and write owner must agree on the exact mounted identity.
+Without all bindings, the operation refuses as unconfigured.
+
+Calder explicitly approved the prepared separate Red write binding in this chat
+after being told the current binding had no write grant. This grant persists for
+the same task: explicit post-match reviews in `avatar:red-reaper`, as source-linked
+generated proposals, within the existing32MiB namespace cap. No hard-canon or
+other-Avatar writes, automatic schedule or quota increase was granted. The prepared
+private files are under `work/proposed-game-memory/`; activation and live proof
+are recorded in BUILD_STATE. Never treat preparation alone as deployed permission.
+
+The host write binding marks these records as imported source material, preserving
+the actual model/provider receipt in content. A generated review is not a new
+authenticated human statement. Records share within the Hapa domain under
+`project_id:hapa-versus`, the specific `match_id`, and `allowed_roles:[post-match]`.
+Author conversation can retrieve them; an opponent role cannot import them into
+that match. This does not qualify T19's complete coaching/screenshot/resume matrix.
+
+## Durability and storage
+
+One durable job is keyed by namespace and review ID; changed content conflicts.
+Canonical source commitment precedes a prepared immutable memory append request.
+The request preserves the owner's original sequence/digest CAS. After uncertain
+acknowledgment, lookup recovers the exact record before another append is considered.
+Conflicts remain held; there is no blind rebase or overwrite. Three append attempts
+are the lifetime limit, and explicit steps do not reset it. Repeated completion
+returns the saved record reference. Subscriber acknowledgement remains separate.
+
+The supervisor uses its existing local journal and aggregate256MiB/10000pending
+event cap. Each review-memory job reserves2MiB/4events for the bounded source,
+immutable prepared request, journal/WAL updates and reconciliation. The original
+game result stays in its existing object; the job references its digest. Unknown
+jobs keep their reservations. Successful commit releases unused space. The owner
+enforces its existing namespace/capture caps. No database, media, model or backup
+copy is created by this feature; no existing evidence is pruned.
+
+Production process graph reuses `OwnerCommandTransport`: one explicit Python
+owner command, isolated flags/environment, no shell, descendants, GUI or retries,
+15s deadline plus750ms kill grace, bounded262KiB input/512KiB output. Calls are
+serial behind the application owner boundary. The stage adds no supervisor timer
+or provider call. Existing service shutdown owns the optional writer transport.
+
+## Evidence and remaining integration
+
+`test/game-memory.test.mjs` uses the actual installed Second Brain owner against
+one disposable database, a synthetic review provider and a32MiB fixture ceiling.
+It proves ordered source/memory commitment, lost append acknowledgement and
+restart reconciliation, one exact memory record, canonical source readback,
+conversation retrieval, opponent exclusion, policy-change refusal, unconfigured
+and foreign-Avatar refusal. It does not claim live Red writes or complete gameplay.
+`evidence/game-memory-runtime-tests.txt`:142passes,0skips,29.611s.
+
+Game HTTP source events now name `participant-game:http/v1`, correcting the
+inherited Pi worker label for future events. Existing historical events are not
+rewritten. Native Pi events retain their actual worker identifier.
+
+The complete T29 journey still needs live model/game/owner evidence and the
+other release gates; a retained review by itself does not satisfy it. The original
+Versus milestone says its34-Tick match was heuristic-controlled and its later
+model-assisted111-Tick run was unfinished. Keep those distinctions in any review.

@@ -275,4 +275,4 @@ Dreamer backup, local analysis and dreaming use separate durable queues.
 See [the preserved operating contract](docs/DREAMER_VISION.md). No worker is
 resumed by enabling these local adapters.
 
-Game decisions and reviews retain results across restarts. See [game recovery and its limits](docs/GAME_PARTICIPANT.md#durable-requests-and-result-recovery--30-november-2026).
+Game results survive restarts. See [game recovery](docs/GAME_PARTICIPANT.md) and [explicit post-match review memory](docs/GAME_MEMORY.md), which requires a separate owner write grant.

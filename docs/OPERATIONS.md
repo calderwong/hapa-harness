@@ -522,3 +522,5 @@ and canonical drain remain necessary before scale. Ordinary user selection stays
 unchanged during this controlled test; promotion still requires all independent
 gates. UI/API cannot choose cases, lanes or grades. Stronger linked review,
 production corpus/qualification and total amortized accounting remain open.
+
+Post-match review retention uses the separately granted [game memory adapter](GAME_MEMORY.md). It commits canonical sources before generated-proposal memory, with2MiB/4event reservations inside the existing aggregate cap. No automatic canon promotion or scheduler is enabled.

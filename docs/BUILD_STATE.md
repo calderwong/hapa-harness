@@ -53,15 +53,29 @@ restarts, quota/commit failures and HTTP authentication. See GAME_PARTICIPANT.md
 and evidence/game-recovery-runtime-tests.txt. Source-built, not deployed to61237
 or the separate61290 Versus service. No live model call or restart this change.
 
-Next game outcome: read the existing complete-match owner evidence and original
-T19/T29 criteria; integrate the missing canonical match-memory journey through
-the authorized owner route, preserving participant-versus-author separation.
-Do not repeat the now-passing durability fixtures or restart61290 by implication.
-Live cancellation/quiescence, play quality, complete match acceptance and human
-review remain open. The observed native provenance label for game HTTP calls is
-inherited as pi:0.80.2 in Runtime.event; correct that affected attribution before
-claiming new live canonical game records (actual game transport does not use Pi).
+Post-match memory source now connects the saved Red review to canonical capture,
+then a separate generated-proposal Avatar record. Exact receipt lookup recovers
+lost append acknowledgements without duplicate memory. Current owner policy and
+participant admission are rechecked; post-match role restriction excludes opponents.
+Actual installed owner/disposable DB proof includes author-context retrieval.
+142tests pass,0skip,29.611s. Game HTTP provenance is corrected prospectively to
+participant-game:http/v1; historical source events are untouched.
 
+Calder approved scoped Red memory writes in this chat after the explicit grant
+question: separate avatar:red-reaper writer, generated post-match proposals only,
+no hard canon/other Avatar writes/scheduler/quota expansion, existing32MiB cap.
+Standing authorization persists for this same task. Proposed files are prepared
+under work/proposed-game-memory; current read binding remains unchanged. Next
+activate the approved writer and bounded game config on the original idle61237
+supervisor, record current revision/capture epoch, and prove a real saved review
+through source capture, memory append and conversation retrieval. Reuse the source
+and disposable tests; do not repeat them for deployment alone.61290 stays separate.
+No live write or deployment of this delta is claimed yet. See GAME_MEMORY.md.
+
+The original game journey remains larger: live legal/versioned moves, rejected
+stale action, role switching and source-linked return to conversation, plus all
+other T29 gates. Existing34-Tick full-match evidence is heuristic-controlled;
+the later111-Tick model-assisted run is unfinished. Do not relabel either.
 
 1. Continue native interruption/recovery qualification. Source now publishes the
    isolated artifact atomically after durable effect intent, and UI/API/CLI can
@@ -222,7 +236,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch16 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch16 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
