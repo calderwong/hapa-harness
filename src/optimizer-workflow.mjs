@@ -55,7 +55,7 @@ export class OptimizerWorkflow {
   }});
  }
  status(){return {schema:'hapa.optimizer-workflow/v1',configured:Boolean(this.host),integration:this.manifest?.integration??null,
-  policy:REVIEW_POLICY,manifest_digest:this.manifest?hash(this.manifest):null,reviewer:this.host?.reviewer??null,
+  policy:REVIEW_POLICY,manifest_digest:this.manifest?hash(this.manifest):null,reviewer:this.host?.reviewer??null,admission:this.host?.admission??null,
   automatic_reviews:this.controller?.enabled?'host-enabled bounded scheduling':'disabled pending qualified host and explicit schedule',controller:this.controller?.status()??null,native_test_traffic:typeof this.host?.traffic==='function',runtime_selection:this.host&&this.manifest.integration==='live-owner'?'host-bound':'disabled',
   promoted_configurations:this.j.all('review-job').filter(j=>j.state==='promoted').length,measured_release_improvements:null,
   jobs:this.j.all('review-job').map(j=>this.publicJob(j)),busy:this.busy?.jobId??null};}

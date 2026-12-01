@@ -1,5 +1,6 @@
 import {readFileSync,openSync,fstatSync,closeSync,constants} from 'node:fs';
 import {performance} from 'node:perf_hooks';
+import {isAbsolute,resolve} from 'node:path';
 import {exact,identifier,text,hash,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 
@@ -9,6 +10,19 @@ const splits=['proposal','offline','shadow','acceptance','canary'];
 function readCorpus(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{
  const st=fstatSync(fd);if(!st.isFile()||st.size>1048576||(st.mode&0o077)||st.uid!==process.getuid())fail('private_optimizer_corpus_required');return readFileSync(fd,'utf8');
 }finally{closeSync(fd);}}
+// A new owner watermark references the same immutable cases/oracles. Only the
+// operator can pin this private binding; it is not a proposal-controlled rebase.
+function loadCorpus(path){
+ const raw=readCorpus(path),value=JSON.parse(raw);
+ if(value.schema!=='hapa.optimizer-corpus-binding/v1')return {raw,corpus:value,base:null};
+ exact(value,['schema','frozen_at','base_path','base_digest','boundary','source_validation_digest']);
+ if(typeof value.base_path!=='string'||!isAbsolute(value.base_path)||resolve(path)===resolve(value.base_path)||!isDigest(value.base_digest)||!isDigest(value.source_validation_digest)||!Number.isFinite(Date.parse(value.frozen_at)))fail('optimizer_corpus_binding_invalid');
+ const original=readCorpus(value.base_path);if(hash(original)!==value.base_digest)fail('optimizer_corpus_changed');
+ const base=JSON.parse(original);validateCorpus(base); // No recursive bindings.
+ exact(value.boundary,['profile_digest','policy_digest','grants_digest','mandatory_digest','source_watermark']);
+ if(Object.keys(value.boundary).length!==5||Object.values(value.boundary).some(x=>!isDigest(x))||['profile_digest','policy_digest','grants_digest','mandatory_digest'].some(k=>base.boundary[k]!==value.boundary[k]))fail('optimizer_corpus_rebind_denied');
+ return {raw,corpus:{...base,frozen_at:value.frozen_at,boundary:value.boundary},base:{path:value.base_path,digest:value.base_digest}};
+}
 export function validateCorpus(corpus){
  const shared=corpus.schema==='hapa.optimizer-corpus/v2';
  exact(corpus,['schema','frozen_at','objective','boundary','cases',...(shared?['mandatory_record_ids']:[])]);
@@ -64,15 +78,15 @@ export class FrozenOptimizerEvaluator {
  #cases;
  constructor({journal,path,corpusDigest,evaluatorDigest,runCase,currentBoundary,clock=Date.now,elapsedClock=()=>performance.now()}){
   if(!isDigest(corpusDigest)||evaluatorDigest!==EVALUATOR_DIGEST||typeof runCase!=='function'||typeof currentBoundary!=='function')fail('optimizer_evaluator_binding');
-  this.j=journal;this.path=path;this.corpusDigest=corpusDigest;this.raw=readCorpus(path);if(hash(this.raw)!==corpusDigest)fail('optimizer_corpus_changed');
-  const corpus=JSON.parse(this.raw);validateCorpus(corpus);this.#cases=new Map(corpus.cases.map(c=>[c.id,structuredClone(c)]));this.boundary=Object.freeze(structuredClone(corpus.boundary));
+  this.j=journal;this.path=path;this.corpusDigest=corpusDigest;const loaded=loadCorpus(path);this.raw=loaded.raw;this.baseBinding=loaded.base;if(hash(this.raw)!==corpusDigest)fail('optimizer_corpus_changed');
+  const corpus=loaded.corpus;validateCorpus(corpus);this.#cases=new Map(corpus.cases.map(c=>[c.id,structuredClone(c)]));this.boundary=Object.freeze(structuredClone(corpus.boundary));
   this.mandatoryRecordIds=Object.freeze([...(corpus.mandatory_record_ids??[])]);
   this.requiredEveryCase=Object.freeze([...new Set([...this.mandatoryRecordIds,...corpus.cases[0].oracle.required_record_ids])].filter(id=>this.mandatoryRecordIds.includes(id)||corpus.cases.every(c=>c.oracle.required_record_ids.includes(id))));
   this.ids=Object.freeze(Object.fromEntries(splits.map(s=>[s,Object.freeze(corpus.cases.filter(c=>c.split===s).map(c=>c.id))])));
   this.proposalSources=Object.freeze([...new Set(corpus.cases.filter(c=>c.split==='proposal').flatMap(c=>c.source_refs))]);
   this.families=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,c.family_id])));this.runCase=runCase;this.currentBoundary=currentBoundary;this.clock=clock;this.elapsedClock=elapsedClock;this.busy=false;
  }
- async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}
+ async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest||this.baseBinding&&hash(readCorpus(this.baseBinding.path))!==this.baseBinding.digest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}
  // Ordinary canary traffic incurs one baseline call. Sampled traffic uses the
  // paired evaluator: candidate is the task, baseline is an additional control.
  async traffic({case_id,baseline,candidate,target,sampled},options){

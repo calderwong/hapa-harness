@@ -60,7 +60,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
   catch(error){const unknown=['baseline','candidate'].some(lane=>{const record=j.get('native-evaluation-call',options.unit_id+':'+lane);return record?.dispatch_started&&record.backend_quiescence!=='response completed';});if(unknown)fail('optimizer_native_settlement_unknown',error.code??'Native evaluation settlement remains unknown.',409);throw error;}
   finally{try{await runner.close();}catch{fail('optimizer_native_settlement_unknown','Native runner close did not confirm settlement.',409);}finally{active=null;}}
  };
- const host={manifest,reviewer,revision:hash({build:SOURCE_BUILD.digest,owner_implementation:ownerDigest,manifest,mount,boundary,qualification,evidence:evidence.map(e=>({id:e.id,sha256:e.source_sha256}))}),refresh,
+ const host={manifest,reviewer,admission:{mount_id:mount.id,target:'context-selection',review_kind:reviewerTier==='stronger'?'stronger':'cheap'},revision:hash({build:SOURCE_BUILD.digest,owner_implementation:ownerDigest,manifest,mount,boundary,qualification,evidence:evidence.map(e=>({id:e.id,sha256:e.source_sha256}))}),refresh,
   minimumUnitMs:({stage,sampled})=>stage==='review'?(reviewerTier==='stronger'?REVIEW_POLICY.strongerMs:REVIEW_POLICY.proposalMs):stage==='canary'&&!sampled?15000:29000,
   current(target,mountId,{review_kind='cheap'}={}){
    if(closed||mountId!==mount.id||target!=='context-selection')fail('optimizer_native_scope_unqualified');

@@ -92,7 +92,7 @@ async function optimizerStatus(){
 }
 $('#optimizer-refresh').onclick=optimizerStatus;
 
-$('#optimizer-start').onclick=async()=>{const b=$('#optimizer-start');b.disabled=true;$('#optimizer-status').textContent='Admitting context review…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});await api('/v1/harness/optimizer-start',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,target:'context-selection'});await optimizerStatus();}catch(e){$('#optimizer-status').textContent=e.message;}};
+$('#optimizer-start').onclick=async()=>{const b=$('#optimizer-start');b.disabled=true;$('#optimizer-status').textContent='Admitting context review…';try{const status=await api('/v1/harness/optimizer-status',{});if(!status.configured||!status.admission)throw Error('The configured reviewer is not ready to admit a review.');await api('/v1/harness/optimizer-start',{request_id:crypto.randomUUID(),...status.admission});await optimizerStatus();}catch(e){$('#optimizer-status').textContent=e.message;}};
 
 function renderModelStatus(status){
  const pressure=status.system_memory_pressure;$('#system-memory-pressure').textContent=pressure?.observed_at!==null&&pressure?.observed_at!==undefined?`Host memory pressure: ${pressure.level}${pressure.stale?' (stale)':''} · ${Math.round(pressure.age_ms/1000)}s ago · macOS kernel${pressure.reason?' · '+pressure.reason:''}`:`Host memory pressure: unknown · ${pressure?.reason??'not_observed'}`;

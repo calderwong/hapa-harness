@@ -1,0 +1,50 @@
+{
+  "prepared": true,
+  "source_validation": {
+    "schema": "hapa.optimizer-source-rebind-proof/v1",
+    "base_corpus_digest": "5a2651ed0137b402f5ce44aac8e5759af43f74caa65c31037044dc2ad9ad698c",
+    "prior_boundary": {
+      "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+      "policy_digest": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+      "grants_digest": "ab8089bbcd3a0b11eb8070ab6e7b8d35ce4178b4c21701097f28f05cd310a600",
+      "mandatory_digest": "5846fba9018e418856b0f43bc938866e9dd5dd2ce1411b2784fa0c1014c3e3a3",
+      "source_watermark": "ba61163f6093288a0321585c0cb9b30c5ed00eac156b5b1954e8cd07ddf9bdd0"
+    },
+    "current_boundary": {
+      "profile_digest": "14579a61b267278e9c0aec12ce227be3d5e632aab518dde193ad6c5f443474ea",
+      "policy_digest": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+      "grants_digest": "ab8089bbcd3a0b11eb8070ab6e7b8d35ce4178b4c21701097f28f05cd310a600",
+      "mandatory_digest": "5846fba9018e418856b0f43bc938866e9dd5dd2ce1411b2784fa0c1014c3e3a3",
+      "source_watermark": "134de89c1d327c59051311259432e0126bc78cae29f3ad8fa837e1e2dc6b1347"
+    },
+    "unchanged_source_records": 489,
+    "source_record_digest": "defe3a4740d7e4bf0266767466e06afc9ab80eb74dc29017f09742e392741ae6",
+    "pages": 54,
+    "records_observed": 1075,
+    "elapsed_ms": 694,
+    "cases_regenerated": 0,
+    "oracles_changed": 0,
+    "model_calls": 0
+  },
+  "config_digest": "b6b71f0c0a6e9a51edf3bc03377704795ed4a6f5512f09f157ba039461ce1ea1",
+  "manifest_digest": "6c1eb3631f765519e324e0a33515f776cc02d695ec3c072aaadaae35088c98db",
+  "host_revision": "eed070a3833cb35cf709d645b7a23b413dbb3a67475a3537cffd4acb78fbb4c9",
+  "admission": {
+    "mount_id": "mount-c9a8d2f5-2613-4503-952b-5fe6be34e075",
+    "target": "context-selection",
+    "review_kind": "stronger"
+  },
+  "reviewer": {
+    "id": "qwen27-worker-64k",
+    "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+    "qualified": true,
+    "qualification_evidence": "44c49fcc2d9e5ae1d86b9512333d9356ea2f3b0291adc5c1dd9641c164a8949b",
+    "tier": "stronger"
+  },
+  "ordinary_evidence": 3,
+  "corpus_binding_bytes": 911,
+  "corpus_payload_copies": 0,
+  "production_enabled": false,
+  "schedule_enabled": false,
+  "model_calls": 0
+}

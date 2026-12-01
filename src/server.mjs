@@ -13,6 +13,7 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OptimizerController } from './optimizer-controller.mjs';
 import { OptimizerWorkflow } from './optimizer-workflow.mjs';
+import {createConfiguredOptimizerHost} from './optimizer-config.mjs';
 import { Application } from './application.mjs';
 import { CharacterOwner } from './owner.mjs';
 import { CaptureOwner } from './capture-owner.mjs';
@@ -25,13 +26,13 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerConfig=null,optimizerSchedule=null}={}) {
  const recovery=recoveryState(root);
- if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
+ if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerConfig||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
  else assertStateWritable(root);
  if(existsSync(join(root,'state-operation.lock'))&&!['vision-analyze','vision-reconcile'].includes(JSON.parse(readFileSync(join(root,'state-operation.lock'),'utf8')).role))fail('state_operation_locked');
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
- if(optimizerHostFactory&&(typeof optimizerHostFactory!=='function'||optimizerHost))fail('optimizer_host_factory_conflict');
+ if([optimizerHost,optimizerHostFactory,optimizerConfig].filter(Boolean).length>1||optimizerHostFactory&&typeof optimizerHostFactory!=='function')fail('optimizer_host_factory_conflict');
  const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
  const captureOwner=captureConfig?new CaptureOwner(captureConfig):null;
@@ -54,10 +55,11 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  application.roleDecision=new RoleGameDecision({game:application.game,roles:application.gameRole,compiler:modelContext,modelStatus});
  application.gameSession=new GameRoleSession(rt,{reader:avatarOwner,game:application.game,roles:application.gameRole});
  application.gameRoleReview=new GameRoleReview(rt,{game:application.game,memory:application.gameMemory,transport:application.roleDecision});
- const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
+ const foreground=()=>Boolean(conversation?.active||(application.ownerBusy&&!application.optimizerOwnerBusy)||application.game?.active.size||rt.j.all('chat-turn').some(t=>t.state==='queued'));
  let optimizer,optimizerController;
  try{
   if(optimizerHostFactory)optimizerHost=await optimizerHostFactory({runtime:rt,owner:avatarOwner,compiler:modelContext,foreground});
+  if(optimizerConfig)optimizerHost=await createConfiguredOptimizerHost({path:optimizerConfig,runtime:rt,owner:avatarOwner,compiler:modelContext,profiles:conversation?.config.profiles,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
  }catch(error){
   let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
@@ -173,7 +175,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null,optimizerConfig:process.env.HAPA_HARNESS_OPTIMIZER_CONFIG??null});
  app.server.once('quiesced',()=>process.exit(0));
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));

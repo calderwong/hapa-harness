@@ -22,10 +22,9 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: bind the now dependency-ready Qwen stronger reviewer to the
-actual frozen-corpus host and ordinary committed evidence. Preserve original
-cheap-review limitations; no more reviewer diagnostics are needed for this seam.
-The first measured improvement and the second linked loop remain unfinished.
+Next ready work: activate the prepared optimizer binding at the same safe
+supervisor maintenance boundary, then run its first explicit proposal unit.
+See OPTIMIZER_BINDING.md. Full cohorts and the second linked loop remain open.
 Namespace/resource gates and the busy Vision maintenance boundary remain real.
 Authorized: reversible implementation, configured local integration, private
 Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
@@ -170,35 +169,38 @@ Private rubric-v2 digestf6f29d9e…;46,301B owner read,0inference/write.
 214regression+6final targeted passes remain valid. Final cohort needs a permitted
 shared source and trusted native receipt/rating collection. No card closed.
 
-## Qwen reviewer attached — 2026-12-01
+## Qwen reviewer and supervisor binding — 2026-12-01
 
-Seven actual tool-free calls retained:251316input/785output tokens,200542ms;
-cold35864-token call108012ms. Existing Qwen model loaded once8.87s/14.98GiB,
-parallel1/TTL900; no download, unrelated unload or service restart.
-Qwen passed mandatory-overflow/injection abstention and measured reduction, then
-failed missing-source recovery by proposing retrieval12/selection5. Corrected
-reviewer semantics to match ModelContext's actual ranked-prefix cutoff. One
-changed-cause rerun passed12/12, followed by the two previously unrun cases.
-Six distinct behaviors now pass; three unaffected earlier passes are reused.
-No further prompt tuning or repeated rubric run is needed at this seam.
+Seven actual calls:251316input/785output,200542ms; cold35864tokens/108012ms.
+One existing-model load8.87s/14.98GiB,parallel1/TTL900,no download/restart.
+Qwen passed six behaviors after one exact ranked-prefix contract correction;
+three unaffected passes reused, failed retrieval12/selection5 attempt retained.
+No further rubric replay needed. Qualified stronger host uses300s, rejects cheap
+substitution;4reviewer+15host focused passes.70events396966B committed/read back
+through646,pending0,Overwind not_dispatched. Evidence:reviewer-qwen-dependency-readiness.json
+and reviewer-rubric-qwen-{live,ranked-live,source-commitment}.json. Private qualification
+is under work/native-reviewer-rubric/qwen-existing-profile; consumed helpers stay closed.
+No improvements, cheap latency, persona, release or shared-backend quiescence claimed.
 
-Native host now accepts an explicit qualified stronger tier with300s admission;
-cheap-path substitution and mismatched packet/profile refuse. Four reviewer and
-15native-host focused checks pass; no broad suite. This host change is source-only.
-All70events396966B canonically committed/read back through646, pending0;
-Overwind not_dispatched. See reviewer-qwen-dependency-readiness.json and
-reviewer-rubric-qwen-{live,ranked-live,source-commitment}.json. Failed call retained.
-Private host-qualification.json under work/native-reviewer-rubric/qwen-existing-profile
-pins the evidence; consumed helpers must not replay completed cases/source events.
-This qualifies bounded proposals under independent evaluation, not improvements,
-cheap-review latency, persona, full release or shared-backend quiescence.
+New explicit private supervisor binding connects existing profiles, mount,
+qualified reviewer and frozen workload; scheduling remains disabled. UI takes
+host admission rather than creating a different mount. Explicit optimizer units
+share the owner/context lock; Stop remains available. Source-only pending safe
+cutover.4configuration+2application+7controller+15host focused passes; evaluator's
+9existing+1binding passes retained. Test-authoring syntax/error-code mistakes were
+fixed with only affected checks rerun; no broad regression or model call.
 
-Next executable connection: original frozen corpus + its three committed ordinary
-proposal events + Qwen stronger host. The production supervisor still has no
-optimizer host. Full cohort/resource gate remains pending. Second linked loop is
-also missing implementation: OptimizerWorkflow currently rejects
-optimizer-selection with optimizer_fresh_linked_cohort_unqualified; a fresh-cohort
-host and cross-loop evaluation are required, not merely extra test runs.
+Preparation verified all489 original source digests in one current owner snapshot
+(54pages/1075records,694ms). Full-body pagination exceeded transport; switched to
+metadata projection through existing owner APIs, no raw DB bypass or owner edits.
+Profile/policy/grants/mandatory hashes unchanged; only watermark advanced.
+A911B private binding references the existing771641B corpus,0payload copies or
+oracle edits. Actual configured-host preflight passed with3committed ordinary
+events; evidence:optimizer-supervisor-binding-preflight.json. Prepared config:
+.runtime/private/optimizer-service.prepared.json. It is not active yet.
+See OPTIMIZER_BINDING.md. Second linked loop remains unimplemented:
+optimizer-selection refuses optimizer_fresh_linked_cohort_unqualified until a
+fresh-cohort host and cross-loop evaluation exist. Full resource grant pending.
 
 ## Reusable post-match and role evidence
 

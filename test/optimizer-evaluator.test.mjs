@@ -60,3 +60,13 @@ test('shared v2 mandatory sources remain required for every paired and ordinary 
  const ordinary={case_id:'canary-1',baseline:{selection_limit:20,retrieval_limit:20},candidate:{selection_limit:10,retrieval_limit:10},target:'context-selection',sampled:false};assert.equal((await e.traffic(ordinary,{...control(),unit_id:'ordinary-v2'})).invariants,false);
  c.cases[4].oracle.forbidden_record_ids=['required'];assert.throws(()=>validateCorpus(c),{code:'optimizer_oracle_conflict'});c.cases[4].oracle.forbidden_record_ids=[];c.mandatory_record_ids.push('required');assert.throws(()=>validateCorpus(c),{code:'optimizer_corpus_mandatory_invalid'});
 });
+
+test('a current-watermark binding reuses immutable cases and refuses changed base bytes or other boundaries',async t=>{
+ const s=setup(t),path=join(s.j.root,'binding.json'),next={...boundary,source_watermark:hash('new watermark')};
+ const binding={schema:'hapa.optimizer-corpus-binding/v1',frozen_at:'2026-12-01T00:00:00Z',base_path:s.path,base_digest:hash(s.raw),boundary:next,source_validation_digest:hash('synthetic source validation')};
+ const make=value=>{const raw=JSON.stringify(value);writeFileSync(path,raw,{mode:0o600});return s.make({path,corpusDigest:hash(raw),currentBoundary:async()=>next});};
+ const e=make(binding);assert.deepEqual(e.ids,s.make().ids);assert.deepEqual(e.boundary,next);await e.fresh(new AbortController().signal);assert.equal(s.calls(),0);
+ for(const key of ['profile_digest','policy_digest','grants_digest','mandatory_digest'])assert.throws(()=>make({...binding,boundary:{...next,[key]:hash('unauthorized change')}}),{code:'optimizer_corpus_rebind_denied'});
+ assert.throws(()=>make({...binding,cases:[]}),{code:'invalid_fields'});
+ const restored=make(binding);writeFileSync(s.path,s.raw+' ');await assert.rejects(restored.fresh(new AbortController().signal),{code:'optimizer_corpus_changed'});assert.equal(s.calls(),0);
+});

@@ -51,8 +51,12 @@ export class Application {
    if(!this.optimizer)fail('optimizer_workflow_unavailable',undefined,503);
    if(operation==='optimizer-status'){exact(input,[]);return this.optimizer.status();}
    if(['optimizer-start','optimizer-step'].includes(operation)&&(this.conversation?.active||this.runtime.j.all('chat-turn').some(t=>t.state==='queued')))fail('foreground_waiting',undefined,409);
-   if(operation==='optimizer-start'){await this.optimizer.host?.refresh?.();return this.optimizer.admit(input);}
-   if(operation==='optimizer-step')return this.optimizer.step(input);
+   if(operation==='optimizer-start'||operation==='optimizer-step'){
+    if(this.ownerBusy||this.capture?.busy||this.owner?.active||this.game?.active.size)fail('owner_busy',undefined,503);
+    this.ownerBusy=true;this.optimizerOwnerBusy=true;
+    try{if(operation==='optimizer-start'){await this.optimizer.host?.refresh?.();return this.optimizer.admit(input);}return await this.optimizer.step(input);}
+    finally{this.optimizerOwnerBusy=false;this.ownerBusy=false;}
+   }
    if(operation==='optimizer-stop')return this.optimizer.stop(input);
    if(operation==='optimizer-rollback')return this.optimizer.rollback(input);
    fail('optimizer_operation_unknown');
