@@ -1,0 +1,24 @@
+{
+  "schema": "hapa.native-stop-fence-deployment/v1",
+  "source_revision": "bed1f29",
+  "deployed": false,
+  "attempts": 1,
+  "outcome": "state_operation_locked",
+  "quiesce_dispatched": false,
+  "runtime_pid": 36158,
+  "runtime_url": "http://127.0.0.1:61237",
+  "overlay_bytes": 502065,
+  "files": [
+    {
+      "path": "src/server.mjs",
+      "sha256": "f5ae4af15c3efd1acb497e16c19d1f4d43b9bf2e4b5fa8b4c6a53cadca01deb1",
+      "revision": "37a3b3bc15cbd151e6c8284507a6ad1581df982c"
+    },
+    {
+      "path": "src/native-pi.mjs",
+      "sha256": "51d716b8b5445bd6a0626ebc32826958da0533ecc53e808593449619306346b0",
+      "revision": "d841cb3cd26534341a2aa845b306beef425634bd"
+    }
+  ],
+  "next_action": "One exact-owner handoff only at a newly verified free writer boundary; preserve active Vision."
+}

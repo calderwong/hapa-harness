@@ -157,10 +157,12 @@ Stop during deferred tool authorization,0effects, durable stopped replay and
 pre-dispatch close with0provider calls. See NATIVE_EXECUTION.md and
 native-stop-fence-{targeted,runtime}-tests.txt. No real inference/new process.
 
-Deployment remains pending; current service isv43 above. The prior Vision41187
-lease was replaced naturally by subsequent writers; no worker was interrupted.
-Prepared work/deploy-shutdown.mjs targets exactly36158/v43/old source and will
-include both server and native adapter fixes in one safe handoff. FullT11/T20,
+bed1f29 is source-only. One deployment attempt after a fresh absent-lease read
+refused state_operation_locked before quiesce: Vision acquired the lease in the
+intervening window. Current service remains36158/v43; no worker was interrupted.
+Prepared work/deploy-shutdown.mjs targets that exact owner and both source files.
+Reuse only after a newly verified free boundary; no retry loop. Evidence:
+native-stop-fence-deployment-held.json. FullT11/T20,
 shared backend quiescence, second-Avatar/resource decisions remain open.
 
 ## Reusable post-match and role evidence
