@@ -350,3 +350,17 @@ See [preserved integration history](GAME_INTEGRATION_HISTORY.md) and
 are implementation evidence; live receipts are retained by Versus. hh014 requires
 fresh owner evidence against the original game journey; do not close from these
 fixture counts or reuse the stale missing-owner blocker. Do not restart61290.
+
+## Dreamer Ornith format repair — December 1, 2026
+
+Nine of ten held outputs exhausted 512 tokens before closing JSON; one used a
+string-list description. Vision now requests concise typed JSON, preserves the
+old prompt cache identity for reuse, normalizes string lists without changing
+raw evidence, and records the provider finish reason. No model-server/worker
+restart, media replay, paid call or changed token ceiling.
+
+181 fixture tests passed, zero skips (41.18s). The unchanged live Dreamer worker
+loaded the new source naturally: result at 12:54:45Z was valid, stopped normally,
+117 output tokens in 13.89s, zero paid calls. This is one production result, not a
+claimed corpus-wide speed/quality benchmark. Existing ten holds remain for the
+consolidated saved-output review. This does not complete Dreamer or Harness.

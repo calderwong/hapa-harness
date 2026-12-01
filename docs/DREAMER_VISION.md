@@ -44,3 +44,19 @@ existing files once; later calls update a compact usage record and reconcile a
 named interrupted output. Explicit held-attempt reconciliation invalidates that
 counter for a single recount. Successful result replay still makes zero model
 requests. No paid fallback or automatic retry was introduced.
+
+## December 1 output-format repair
+
+Nine of the first ten schema holds reached the 512-token output ceiling before
+closing JSON; one returned description as a list of sentences. New requests
+use explicit field types and concise length guidance within the same ceiling.
+Original result text stays intact; string-list descriptions are joined only in
+the interpreted view. Incomplete JSON is never guessed into valid content.
+Provider finish reason is retained when available.
+
+The previous prompt's exact request identity is checked before new dispatch.
+Saved outputs are reused, including malformed outputs retained for consolidated
+review; held attempts still need their existing reconciliation. This prompt
+change does not reset accepted analyses or launch another inference campaign.
+The existing CLI worker loads it per request, without a service restart.
+Full saved-output review remains a separate end-of-run step.

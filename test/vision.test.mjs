@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readdirSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {Vision,profile} from '../src/vision.mjs';
+import {createHash} from 'node:crypto';
+import {Vision,profile,interpreted,LEGACY_PROMPT,PROMPT} from '../src/vision.mjs';
 const p={id:'fixture',model:'local-vision',base_url:'http://127.0.0.1:1234/v1',adapter:'openai-chat',vision:true,local:true};
 const input={source_revision:'a'.repeat(64),image:'data:image/jpeg;base64,YQ=='};
 test('transport denial is retained and explicit reconciliation permits one later attempt',async t=>{
@@ -26,4 +27,23 @@ test('one bounded tool-free local request; replay uses saved output',async t=>{
  writeFileSync(join(root,'private/vision.json'),JSON.stringify({selected:'fixture',profiles:[p]}));let calls=0;
  const v=new Vision(root,{fetchImpl:async(url,req)=>{calls++;assert.equal(url,p.base_url+'/chat/completions');const b=JSON.parse(req.body);assert.equal(b.max_tokens,512);assert.equal(b.tools,undefined);assert.equal(req.redirect,'error');return new Response(JSON.stringify({model:p.model,choices:[{message:{content:JSON.stringify({description:'A dog on grass.',tags:['dog','grass','outdoors'],visible_text:'',uncertainty:'Location unknown.'})}}]}));}});
  const a=await v.analyze(input),b=await v.analyze(input);assert.equal(calls,1);assert.equal(a.id,b.id);assert.equal(a.paid_api_calls,0);assert.equal(b.reused,true);assert.equal(a.structure_ok,true);
+});
+test('prompt revision reuses historical receipts without inference or rewriting them',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-vision-test-'));t.after(()=>rmSync(root,{recursive:true,force:true}));mkdirSync(join(root,'private'));mkdirSync(join(root,'vision'));
+ writeFileSync(join(root,'private/vision.json'),JSON.stringify({selected:'fixture',profiles:[p]}));
+ const hash=x=>createHash('sha256').update(x).digest('hex');
+ const request={profile:profile(p),source_revision:input.source_revision,input_sha256:hash(Buffer.from('a')),prompt:LEGACY_PROMPT,max_tokens:512,temperature:0};
+ const id=hash(JSON.stringify(request)),file=join(root,'vision',id+'.json');
+ const saved={id,...request,state:'complete',text:'retained original',parsed:{description:['A dog.','It is outside.'],tags:['dog'],visible_text:[],uncertainty:[]}};
+ writeFileSync(file,JSON.stringify(saved));const before=readFileSync(file,'utf8');
+ const v=new Vision(root,{fetchImpl:()=>{throw Error('must not call model');}}),result=await v.analyze(input);
+ assert.equal(result.id,id);assert.equal(result.reused,true);assert.equal(result.structure_ok,true);assert.equal(result.parsed.description,'A dog. It is outside.');assert.equal(readFileSync(file,'utf8'),before);
+ writeFileSync(file,JSON.stringify({...saved,state:'held'}));await assert.rejects(v.analyze(input),/prior_vision_attempt_requires_review/);
+});
+test('truncated JSON stays incomplete and model stop reason survives',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-vision-test-'));t.after(()=>rmSync(root,{recursive:true,force:true}));mkdirSync(join(root,'private'));
+ writeFileSync(join(root,'private/vision.json'),JSON.stringify({selected:'fixture',profiles:[p]}));
+ const v=new Vision(root,{fetchImpl:async(url,req)=>{const b=JSON.parse(req.body);assert.equal(b.messages[0].content[0].text,PROMPT);return new Response(JSON.stringify({choices:[{finish_reason:'length',message:{content:'{"description":"unfinished'}}]}));}});
+ const result=await v.analyze(input);assert.equal(result.structure_ok,false);assert.equal(result.parsed,null);assert.equal(result.finish_reason,'length');
+ assert.equal(interpreted({parsed:{description:[{invented:'not prose'}],tags:['x'],visible_text:'',uncertainty:''}}).structure_ok,false);
 });
