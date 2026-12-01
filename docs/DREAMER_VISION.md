@@ -68,3 +68,16 @@ normalization is labeled. It never closes truncated objects or invents fields.
 183 fixture tests passed, zero skips (41.85s); live worker result at 13:01:04Z
 used v4 and completed with119outputtokens,15.26s,paidAPI0. Saved exceptions remain
 held for consolidated review; this is not full-corpus quality acceptance.
+
+## Compact prompt withdrawn after live results — December 1
+
+The original364-character prompt is again the default for new requests. The
+compact666-character prompt yielded16valid/29outputs versus556valid/566under
+the original (excluding one older receipt without validation metadata). Its
+shorter responses did not justify the malformed-output regression. No further
+prompt experiment is part of this catch-up.
+
+Preserve both prompt cache identities and all results; no accepted item is
+reprocessed because of rollback. Validationv4 and provider finish reasons remain.
+Six affected vision fixtures passed after rollback; unchanged broader183-test
+parser evidence is retained. This does not claim the malformed backlog resolved.

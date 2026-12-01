@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readdirSync,readFileSync} fro
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {Vision,profile,interpreted,LEGACY_PROMPT,PROMPT} from '../src/vision.mjs';
+import {Vision,profile,interpreted,COMPACT_PROMPT,PROMPT} from '../src/vision.mjs';
 const p={id:'fixture',model:'local-vision',base_url:'http://127.0.0.1:1234/v1',adapter:'openai-chat',vision:true,local:true};
 const input={source_revision:'a'.repeat(64),image:'data:image/jpeg;base64,YQ=='};
 test('transport denial is retained and explicit reconciliation permits one later attempt',async t=>{
@@ -32,7 +32,7 @@ test('prompt revision reuses historical receipts without inference or rewriting 
  const root=mkdtempSync(join(tmpdir(),'hapa-vision-test-'));t.after(()=>rmSync(root,{recursive:true,force:true}));mkdirSync(join(root,'private'));mkdirSync(join(root,'vision'));
  writeFileSync(join(root,'private/vision.json'),JSON.stringify({selected:'fixture',profiles:[p]}));
  const hash=x=>createHash('sha256').update(x).digest('hex');
- const request={profile:profile(p),source_revision:input.source_revision,input_sha256:hash(Buffer.from('a')),prompt:LEGACY_PROMPT,max_tokens:512,temperature:0};
+ const request={profile:profile(p),source_revision:input.source_revision,input_sha256:hash(Buffer.from('a')),prompt:COMPACT_PROMPT,max_tokens:512,temperature:0};
  const id=hash(JSON.stringify(request)),file=join(root,'vision',id+'.json');
  const saved={id,...request,state:'complete',text:'retained original',parsed:{description:['A dog.','It is outside.'],tags:['dog'],visible_text:[],uncertainty:[]}};
  writeFileSync(file,JSON.stringify(saved));const before=readFileSync(file,'utf8');
