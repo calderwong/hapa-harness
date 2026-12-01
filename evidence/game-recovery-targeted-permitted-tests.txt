@@ -1,0 +1,27 @@
+(node:31487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ decision v3: an approved capsule reaches the model with the capsule clause; the receipt names it (28.864583ms)
+✔ decision v3: an unapproved or altered capsule is refused before any model call (9.832208ms)
+✔ review v2: structured claims with enums bound to the pack; interpretations separate; out-of-pack refs are invalid output (12.706625ms)
+✔ v2: one request with declared reasons per choice, exact agent/profile identity in the receipt (7.366333ms)
+✔ v2: refusals keep the view bounded; v1 is unchanged (6.001541ms)
+✔ review: a strict cited schema; references outside the pack are invalid output; one consumption per review (10.512667ms)
+✔ review: the evidence pack is bound by hash, bounded, memory-free and admitted (4.628708ms)
+✔ participant-game view: one request, strict option schema, journaled receipt, no memory (7.603083ms)
+✔ a request ID is consumed once; duplicates are refused before any model call (7.0575ms)
+✔ deadline aborts the one request; invalid output is reported, never repaired (164.205583ms)
+✔ the participant view refuses memory, foreign Avatars and tampered packets (4.447625ms)
+✔ an unavailable provider is a receipt, not a crash; cancel aborts an active request (61.911417ms)
+✔ a non-loopback or world-readable provider binding is refused (0.910042ms)
+✔ decision and review results survive two restarts with exact receipts and zero redispatch (11.164ms)
+✔ two real admission-boundary SIGKILLs retain unknown holds; repeated restarted requests never dispatch (279.553542ms)
+✔ admission quota and result commit failures never permit a duplicate model call (6.373209ms)
+✔ legacy receipts fence replay, current identity policy protects retained results, oversized output is bounded (5.158125ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 722.286

@@ -1,0 +1,227 @@
+(node:31274) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ decision v3: an approved capsule reaches the model with the capsule clause; the receipt names it (9.236625ms)
+✖ decision v3: an unapproved or altered capsule is refused before any model call (5.627875ms)
+✖ review v2: structured claims with enums bound to the pack; interpretations separate; out-of-pack refs are invalid output (3.349666ms)
+✖ v2: one request with declared reasons per choice, exact agent/profile identity in the receipt (2.92575ms)
+✖ v2: refusals keep the view bounded; v1 is unchanged (2.564083ms)
+✖ review: a strict cited schema; references outside the pack are invalid output; one consumption per review (2.776791ms)
+✖ review: the evidence pack is bound by hash, bounded, memory-free and admitted (2.387125ms)
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (2.354459ms)
+✖ a request ID is consumed once; duplicates are refused before any model call (2.739584ms)
+✖ deadline aborts the one request; invalid output is reported, never repaired (3.16675ms)
+✖ the participant view refuses memory, foreign Avatars and tampered packets (3.225709ms)
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (12.527667ms)
+✔ a non-loopback or world-readable provider binding is refused (1.033042ms)
+✖ decision and review results survive two restarts with exact receipts and zero redispatch (13.002792ms)
+✔ two real admission-boundary SIGKILLs retain unknown holds; repeated restarted requests never dispatch (274.127625ms)
+✔ admission quota and result commit failures never permit a duplicate model call (5.729208ms)
+✔ legacy receipts fence replay, current identity policy protects retained results, oversized output is bounded (5.651958ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 4
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 375.33175
+
+✖ failing tests:
+
+test at test/game-claims-capsules.test.mjs:43:1
+✖ decision v3: an approved capsule reaches the model with the capsule clause; the receipt names it (9.236625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-claims-capsules.test.mjs:56:1
+✖ decision v3: an unapproved or altered capsule is refused before any model call (5.627875ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-claims-capsules.test.mjs:65:1
+✖ review v2: structured claims with enums bound to the pack; interpretations separate; out-of-pack refs are invalid output (3.349666ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:47:1
+✖ v2: one request with declared reasons per choice, exact agent/profile identity in the receipt (2.92575ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:65:1
+✖ v2: refusals keep the view bounded; v1 is unchanged (2.564083ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:74:1
+✖ review: a strict cited schema; references outside the pack are invalid output; one consumption per review (2.776791ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:90:1
+✖ review: the evidence pack is bound by hash, bounded, memory-free and admitted (2.387125ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:39:1
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (2.354459ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:57:1
+✖ a request ID is consumed once; duplicates are refused before any model call (2.739584ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:65:1
+✖ deadline aborts the one request; invalid output is reported, never repaired (3.16675ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:74:1
+✖ the participant view refuses memory, foreign Avatars and tampered packets (3.225709ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:84:1
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (12.527667ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-recovery.test.mjs:22:1
+✖ decision and review results survive two restarts with exact receipts and zero redispatch (13.002792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      receipt: {
+        agent_config_hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        agent_instance_id: 'agent-1',
+        citations: 1,
+  ...
+          max_tokens: 2400,
+  -       reasoning_effort: undefined,
+          temperature: 0
+        },
+        schema: 'hapa.game-review-receipt/v1',
+        seat: 'A',
+        served: {
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/game-recovery.test.mjs:34:50)
+      at processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

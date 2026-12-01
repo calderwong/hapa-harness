@@ -53,7 +53,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
-  '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status','/v1/harness/game-review':'game-review',
+  '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status','/v1/harness/game-review':'game-review','/v1/harness/game-result':'game-result',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
   '/v1/harness/mounts':'mount','/v1/harness/turns':'turn','/v1/harness/context':'context','/v1/harness/memory':'memory','/v1/harness/owner-memory':'owner-memory',
   '/v1/harness/sync':'sync','/v1/harness/sync-status':'sync-status',

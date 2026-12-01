@@ -6,7 +6,7 @@
 // host (the game) supplies an immutable decision packet that already lists every legal option; this
 // operation asks one configured loopback model once, under the host's deadline, for a choice among
 // those options, and journals a receipt. It never repairs, retries or validates game rules: the
-// game host owns admission. A request ID is consumed once per supervisor.
+// game host owns admission. Request IDs are durably consumed before dispatch across supervisor restarts.
 //
 // v2 (Versus Addendum 13, AI competition): the same bounded view, with a declared short reason per
 // choice (written with the choice, before any result) and an exact agent/profile identity in the
@@ -21,6 +21,7 @@
 import {openSync,closeSync,fstatSync,readFileSync,constants} from 'node:fs';
 import {exact,fail,hash,canonical,identifier} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {GameRequests,gameResponse} from './game-requests.mjs';
 
 export const PARTICIPANT_VIEW=Object.freeze({schema:'hapa.participant-view/v1',mode:'participant-game',memory:'none',author_context:false,shared_context:false,tools:[],export:false,
  repair:false,max_model_requests_per_decision:1,admission:'game host validates and admits; this view only proposes',
@@ -109,12 +110,11 @@ export class GameParticipant {
   if(c.participants!==undefined&&(!Array.isArray(c.participants)||c.participants.some(a=>typeof a!=='string')))fail('game_participants_invalid');
   if(c.approved_capsules!==undefined&&(!Array.isArray(c.approved_capsules)||c.approved_capsules.some(h=>!/^[a-f0-9]{64}$/.test(String(h)))))fail('game_capsules_invalid');
   this.explainedMax=optTokens(c.provider.explained_max_tokens,900,64,2048);this.reviewMax=optTokens(c.provider.review_max_tokens,2400,256,4096);
-  this.reviewsConsumed=new Set();
-  this.config=c;this.rt=runtime;this.fetch=fetchImpl;this.clock=clock;this.consumed=new Set();this.active=new Map();
+  this.config=c;this.rt=runtime;this.fetch=fetchImpl;this.clock=clock;this.active=new Map();this.requests=new GameRequests(runtime);
   this.providerDigest=hash({kind:c.provider.kind,origin:u.origin,model:c.provider.model,reasoning_effort:c.provider.reasoning_effort});
  }
  admitted(id){return this.config.avatars.includes(id)||(this.config.participants??[]).includes(id);}
- status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.consumed.size,
+ status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.requests.count('decision'),reviews_consumed:this.requests.count('review'),recovery:{durable_consumption:true,result_lookup:'game-result',unknown_replay:false,legacy:'recorded receipts fence replay; pre-upgrade in-flight IDs cannot be reconstructed'},
   operations:{'game-decision':{schemas:[REQUEST_SCHEMA,REQUEST_SCHEMA_V2,REQUEST_SCHEMA_V3],capsules:{approved:[...(this.config.approved_capsules??[])],admission:'exact text hash on the owner\'s private approved list',max_chars:600,policy_hash_v3:hash(EXPLAINED_POLICY+CAPSULE_CLAUSE)},explanations:'v2: declared why/expect/risk per choice, a plan summary and one alternative, generated with the choice',deadline_ms_max:{v1:15000,v2:120000},max_tokens:{v1:this.config.provider.max_tokens,v2:this.explainedMax},policy_hash:{v1:hash(PARTICIPANT_POLICY),v2:hash(EXPLAINED_POLICY)}},
    'game-review':{schema:REVIEW_SCHEMA,schemas:[REVIEW_SCHEMA,REVIEW_SCHEMA_V2],policy_hash_v2:hash(REVIEW_POLICY_V2),deadline_ms_max:300000,max_tokens:this.reviewMax,evidence_bytes_max:24576,citations_max:160,policy_hash:hash(REVIEW_POLICY),authority:'none over any match; reads only the supplied evidence pack'}}};}
 
@@ -151,10 +151,9 @@ export class GameParticipant {
   if(!Number.isSafeInteger(deadline_ms)||deadline_ms<100||deadline_ms>(v2?120000:15000))fail('decision_deadline_invalid');
   this.check(request);
   const rid=request.ref.request_id;
-  if(this.consumed.has(rid))fail('decision_duplicate','This decision request was already consumed.',409);
-  this.consumed.add(rid);
+  const admission=this.requests.admit('decision',input,v2?request.ref.participant_id:request.ref.avatar_id);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
-  this.active.set(rid,abort);
+  this.active.set(admission.id,abort);
   const p=this.config.provider;
   const policy=v3?EXPLAINED_POLICY+CAPSULE_CLAUSE:v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?this.explainedMax:p.max_tokens;
   const body={model:p.model,temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort,stream:false,
@@ -164,11 +163,11 @@ export class GameParticipant {
   try{
    const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
-   else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
+   else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
     try{proposal=JSON.parse(raw);if(v2){exact(proposal,['summary','choices','alternative']);if(!Array.isArray(proposal.choices)||proposal.choices.some(c=>!c||typeof c!=='object'||typeof c.why!=='string'))throw new Error('shape');}else exact(proposal,['choices','remark']);if(!Array.isArray(proposal.choices))throw new Error('shape');}catch{outcome='invalid_output';error='not the schema object';proposal=null;}}
   }catch(e){outcome=abort.signal.aborted?(abort.signal.reason?.code==='cancelled'?'cancelled':'deadline'):'provider_unavailable';error=e.cause?.code??e.code??e.message;}
-  finally{clearTimeout(timer);this.active.delete(rid);}
-  const base={request_id:rid,match_id:request.ref.match_id,session_epoch:request.ref.session_epoch,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,
+  finally{clearTimeout(timer);this.active.delete(admission.id);}
+  const base={request_id:rid,request_digest:admission.request_digest,match_id:request.ref.match_id,session_epoch:request.ref.session_epoch,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,
    input_hash:request.ref.input_hash,decision_state_hash:request.ref.decision_state_hash,output_hash:raw==null?null:hash(raw),
    view_digest:hash(PARTICIPANT_VIEW),provider:{kind:p.kind,model:p.model,digest:this.providerDigest},model_requests:1,repair_attempts:0,
    outcome,error,deadline_ms,latency_ms:this.clock()-started,usage};
@@ -176,8 +175,7 @@ export class GameParticipant {
     request_schema:request.schema,...(v3?{capsule:{id:request.capsule.id,revision:request.capsule.revision,hash:request.capsule.hash}}:{}),policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
    :{schema:'hapa.game-decision-receipt/v1',...base,avatar_id:request.ref.avatar_id};
   const who=v2?request.ref.participant_id:request.ref.avatar_id;
-  this.rt?.event('game_decision',receipt,{authority:`participant-game:${who}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
-  return {proposal,receipt};
+  return this.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${who}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 
  /** Validate a completed-game review packet: bounded evidence, its own citation list, no memory. */
@@ -203,10 +201,9 @@ export class GameParticipant {
   if(!Number.isSafeInteger(deadline_ms)||deadline_ms<1000||deadline_ms>300000)fail('review_deadline_invalid');
   this.checkReview(request);
   const rid=request.ref.review_id;
-  if(this.reviewsConsumed.has(rid))fail('review_duplicate','This review request was already consumed.',409);
-  this.reviewsConsumed.add(rid);
+  const admission=this.requests.admit('review',input,request.ref.participant_id);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
-  this.active.set(rid,abort);
+  this.active.set(admission.id,abort);
   const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,schema=v2?reviewSchemaV2(request):reviewSchema(request),policy=v2?REVIEW_POLICY_V2:REVIEW_POLICY;
   const body={model:p.model,temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort,stream:false,
    messages:[{role:'system',content:policy},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
@@ -215,25 +212,26 @@ export class GameParticipant {
   try{
    const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
-   else{const j=await res.json();usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
+   else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
     try{review=JSON.parse(raw);exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');
      const cites=new Set(request.citations),refs=v2?['claims','interpretations','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs)):[...review.decisive_moments.map(m=>m.ref),...['worked','failed','expectation_gaps','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs))];
      if(refs.some(x=>!cites.has(x)))throw new Error('citation');}
     catch{outcome='invalid_output';error='not the cited schema object';review=null;}}
   }catch(e){outcome=abort.signal.aborted?(abort.signal.reason?.code==='cancelled'?'cancelled':'deadline'):'provider_unavailable';error=e.cause?.code??e.code??e.message;}
-  finally{clearTimeout(timer);this.active.delete(rid);}
+  finally{clearTimeout(timer);this.active.delete(admission.id);}
   const r=request.ref;
-  const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
+  const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,request_digest:admission.request_digest,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
    evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
    provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort},served,model_requests:1,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
-  this.rt?.event('game_review',receipt,{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
-  return {review,receipt};
+  return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
+
+ result(input){return this.requests.read(input,{admitted:id=>this.admitted(id),capsules:this.config.approved_capsules??[],active:this.active});}
 
  cancel(input){
   exact(input,['request_id']);identifier(input.request_id);
-  const a=this.active.get(input.request_id);
-  if(a)a.abort(Object.assign(new Error('cancelled'),{code:'cancelled'}));
-  return {request_id:input.request_id,cancelled:Boolean(a)};
+  const requests=['decision','review'].map(k=>this.active.get(this.requests.key(k,input.request_id))).filter(Boolean);
+  for(const a of requests)a.abort(Object.assign(new Error('cancelled'),{code:'cancelled'}));
+  return {request_id:input.request_id,cancelled:requests.length>0};
  }
 }

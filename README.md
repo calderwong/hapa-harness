@@ -274,3 +274,5 @@ remain unpassed. See [current delivery state](docs/BUILD_STATE.md).
 Dreamer backup, local analysis and dreaming use separate durable queues.
 See [the preserved operating contract](docs/DREAMER_VISION.md). No worker is
 resumed by enabling these local adapters.
+
+Game decisions and reviews retain results across restarts. See [game recovery and its limits](docs/GAME_PARTICIPANT.md#durable-requests-and-result-recovery--30-november-2026).

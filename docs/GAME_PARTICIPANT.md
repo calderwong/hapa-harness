@@ -81,8 +81,7 @@ HAPA_HARNESS_STATE=~/.hapa-harness-versus HAPA_HARNESS_PORT=61290 \
   - latency beyond the observed runs;
   - any persona or conversation use;
   - non-loopback providers;
-  - persistence of consumed request IDs across supervisor restarts (the game host also fences by
-    epoch and state).
+  - pre-upgrade interrupted requests without a recorded receipt; see the recovery boundary below.
 
 ## v2 — explained decisions and completed-game reviews (28 November 2026)
 
@@ -107,7 +106,7 @@ Added for the Hapa Versus AI competition (Versus issue #9, Addendum 13). This us
 - review citations constrained, and an out-of-pack reference counted as invalid output;
 - duplicate review, evidence hash mismatch, memory in the pack, foreign participant and size limit.
 
-**Not qualified by these tests:** quality of play or reviews, latency, or persistence of consumed IDs across restarts. The game host fences these and retains unknown calls.
+**Not qualified by these tests:** quality of play or reviews, latency, or live backend quiescence. Durable consumption is covered separately below; the game host still owns match admission.
 
 ## v3 decisions (strategy capsule) and v2 reviews (structured claims) — 28 November 2026
 
@@ -125,3 +124,54 @@ Added for Versus AI competition assignment 02 (issue #10). CJ approved changing 
   - **Validation:** the Harness re-checks that every ref is in the pack, and the receipt names the request schema and policy hash. The game host, not this owner, validates the claims against the recorded game.
 
 **Tests:** `test/game-claims-capsules.test.mjs` (fixture provider). `npm test` 133/133.
+
+
+## Durable requests and result recovery — 30 November 2026
+
+Decision and review admission now commits to the existing supervisor journal before
+any model transport starts. A namespaced request ID binds the complete input
+(including deadline) by `sha256(canonical(input))`; no game packet body is copied
+at admission. The ID remains consumed across restarts. Identical dispatch retries
+retain the existing `decision_duplicate` / `review_duplicate` HTTP409 behavior;
+changed input conflicts. No model retry, repair or automatic resume is added.
+
+The complete bounded proposal/review and receipt commit atomically with the final
+event before acknowledgment. Receipts include `request_digest`. Use the UI
+**Saved game results**, API `POST /v1/harness/game-result`, or CLI:
+
+```sh
+node src/cli.mjs game-result '{"kind":"decision","request_id":"ID","request_digest":"SHA256_OF_ORIGINAL_COMPLETE_INPUT"}'
+```
+
+The authenticated lookup is read-only and returns the original saved result,
+`in_progress`, `outcome_unknown`, or a missing/conflicting-request error. It checks
+the configured participant and capsule allowlists. An unknown admission keeps its
+storage reservation and forbids replay. `completed` means a response was retained,
+not that play was accepted or a cancelled/deadline backend is proven quiescent.
+The host must still enforce epoch, Tick, state and consumption before admission.
+Compute the digest from the retained original input when acknowledgment was lost.
+
+Pre-upgrade `game_decision` / `game_review` events fence their recorded IDs against
+new calls. Their missing bodies cannot be recovered: lookup reports
+`legacy_receipt_only`. Pre-upgrade in-flight IDs without receipts were never
+persisted and cannot be reconstructed. Keep the host's epoch fences in force.
+No destructive journal migration or historical rewrite occurs.
+
+Storage stays in the same local `.runtime/journal.db` and its WAL/SHM under the
+existing aggregate256MiB/10000pending-event quota; no new store, media mirror or
+quota increase. Each admission reserves1MiB/2events including metadata, result,
+SQLite/WAL overhead and commit allowance. Transport JSON is capped at64KiB,
+retained result at128KiB. Settled commits release unused reservation; unknown
+calls retain theirs across recovery. At capacity, refuse before dispatch.
+There is no automatic pruning, sync, independent-backup or backend-stop claim.
+Fixture proof uses bounded temporary roots removed after owned children exit;
+this change adds no inference, service launch, polling or process path in production.
+
+Recovery tests cover exact results after two restarts, real SIGKILL after durable
+admission for decision and review, repeated duplicate refusals, quota and commit
+failures, current participant revocation, digest conflicts, legacy receipt fences,
+oversized provider output and authenticated HTTP lookup. The child proof is serial,
+depth1, explicit Node file/role/environment with no inherited execution flags,
+5s watchdog and observed exit/ESRCH before continuation. No real model is invoked.
+The existing loopback fixture transport tests remain separate from live Versus
+play. HTTP serves the lookup form; actual browser visual acceptance remains open.

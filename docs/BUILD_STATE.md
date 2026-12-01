@@ -41,6 +41,28 @@ historical context without deleting source evidence or canonical memories.
 
 ## Next executable work
 
+Game recovery delta (November30): durable game decision/review admission and
+atomic result+receipt retention are implemented. `game-result` is available in
+source UI/API/CLI; identical redispatch stays409, changed input conflicts, unknown
+admissions remain held across restarts. Existing receipt-only legacy IDs fence
+replay; pre-upgrade in-flight IDs cannot be reconstructed. Same local journal,
+1MiB/2event reservations under existing aggregate caps,64KiB transport bound.
+140tests pass,0skips,26.543s including two real admission-boundary SIGKILLs with
+fixture transport, repeated duplicate refusal, exact saved results across two
+restarts, quota/commit failures and HTTP authentication. See GAME_PARTICIPANT.md
+and evidence/game-recovery-runtime-tests.txt. Source-built, not deployed to61237
+or the separate61290 Versus service. No live model call or restart this change.
+
+Next game outcome: read the existing complete-match owner evidence and original
+T19/T29 criteria; integrate the missing canonical match-memory journey through
+the authorized owner route, preserving participant-versus-author separation.
+Do not repeat the now-passing durability fixtures or restart61290 by implication.
+Live cancellation/quiescence, play quality, complete match acceptance and human
+review remain open. The observed native provenance label for game HTTP calls is
+inherited as pi:0.80.2 in Runtime.event; correct that affected attribution before
+claiming new live canonical game records (actual game transport does not use Pi).
+
+
 1. Continue native interruption/recovery qualification. Source now publishes the
    isolated artifact atomically after durable effect intent, and UI/API/CLI can
    inspect retained effects under current owner/shared policy without replay or
@@ -77,7 +99,7 @@ Versus61290 is separate and untouched. Capture epochv24 names98b01de.
 Browser verification is open: IAB failed localhost navigation while the owned
 process handle remained live and escalated HTTP health/API succeeded. Do not
 restart from that failed observation. No new model call was made by deployment.
-README is16057B; dated handoff evidence was preserved in linked companion docs
+README remains under16384B; dated handoff evidence was preserved in linked companion docs
 so the scoped3document packet remains under64KiB.14procedure sources re-pinned;
 changed handoffs need the final explicit re-pin before the next file task.
 
@@ -125,9 +147,9 @@ all milestones are deployed or that the complete release is accepted.
 
 ## Remaining release outcomes and honest blockers
 
-Board before this writeback:9done,5in_progress,1backlog,3blocked. Done001–008,018.
-Active011,012,013,015,016; backlog017.009shared namespace and010native lifecycle
-remain blocked.014Versus owner is resolved; move to ready for original journey qualification. Historical descriptions
+Board after owner resolution:9done,6in_progress,1backlog,2blocked. Done001–008,018.
+Active011,012,013,014,015,016; backlog017.009shared namespace and010native lifecycle
+remain blocked.014Versus owner is resolved and durable game recovery is implemented. Historical descriptions
 may predate later comments; current evidence above supersedes stale claims.
 
 - hh009: real owned/shared journey needs a second permitted live namespace.
@@ -200,7 +222,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch15 freshly read Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch16 freshly read Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
