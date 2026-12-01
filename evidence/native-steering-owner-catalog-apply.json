@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "contract": "hapa.protocol-index/v1",
+  "applied": true,
+  "changed": 0,
+  "documents": [
+    {
+      "slug": "hapa-avatar-memory-role-reads-v1",
+      "article_id": "article:b9f49fc53f7869ec",
+      "article_type": "protocol",
+      "revision": "448e65f707684ece4d90734732d4eb125f9f7e488d335c06bb39a54329f2e0f7",
+      "body_sha256": "e2e961f5f3a71e6bfb872a60f98e08ed9040eab4e0591c4f2a13d6b058f249d8",
+      "bytes": 7437,
+      "changed": false
+    }
+  ],
+  "fresh": true
+}

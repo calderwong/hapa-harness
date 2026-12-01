@@ -1,0 +1,17 @@
+{
+  "ui_revision": "66aff8e",
+  "supervisor_pid": 60297,
+  "restart_required": false,
+  "source_build_excludes_ui": true,
+  "files": [
+    {
+      "path": "public/app.js",
+      "sha256": "f8da089a2f361f62ca8bf7df10c32c8c60e343555bddea98513beddc83e46228"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "2bbb8430b98be1ef4963583af9efd134c030d473c5da47cfed507b66b4e5f262"
+    }
+  ],
+  "runtime_source_bytes": 468920
+}

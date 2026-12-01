@@ -1,0 +1,170 @@
+{
+  "scope": "One real local Pi/Qwen task steered through the normal Harness UI, with a separate queued task stopped through the owner API; not full release or human acceptance",
+  "supervisor_pid": 60297,
+  "turn_id": "chat-turn-ee21d18e-fd32-4d1a-b6d5-b7c27c9c3cdd",
+  "run_id": "pi-run-15569bc2-5e71-4992-a059-c0e2664da7ce",
+  "state": "worker-finished",
+  "generation": 2,
+  "guidance": {
+    "command_id": "native-control-c110f4b0-3b3f-4a37-be05-259a4486b7b5",
+    "delivery": "native-queued",
+    "text": "Change the file format to JSON. Supersede the old plain-text format. Call write_result once with exactly this single line followed by a newline: {\"project\":\"hapa-harness\",\"start\":\"npm start\",\"test\":\"npm test\",\"semantic_acceptance\":\"not_evaluated\"}. Do not write the old plain-text line. Do not call read_source or read_result; the host will independently verify the file. Finish with one short sentence and preserve semantic_acceptance as not_evaluated."
+  },
+  "usage_status": "reported",
+  "usage": {
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "cost": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "input": 147974,
+    "output": 139,
+    "totalTokens": 148113
+  },
+  "known_usage": {
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "cost": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "input": 147974,
+    "output": 139,
+    "totalTokens": 148113
+  },
+  "usage_calls": [
+    {
+      "request": 1,
+      "status": "reported",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 49140,
+        "output": 39,
+        "totalTokens": 49179
+      }
+    },
+    {
+      "request": 2,
+      "status": "reported",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 49308,
+        "output": 78,
+        "totalTokens": 49386
+      }
+    },
+    {
+      "request": 3,
+      "status": "reported",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 49526,
+        "output": 22,
+        "totalTokens": 49548
+      }
+    }
+  ],
+  "requests": [
+    {
+      "sequence": 403,
+      "generation": 1,
+      "input_tokens": 49140,
+      "payload_digest": "e9c89d005d582a417d1e4bd1a473cb22a2053631602d33aa99e103ae6ca63fbc"
+    },
+    {
+      "sequence": 413,
+      "generation": 2,
+      "input_tokens": 49308,
+      "payload_digest": "047ee7965a410d1e6ab680e78c4acee8dce03125e188e2ae5031b00c76913b5f"
+    },
+    {
+      "sequence": 422,
+      "generation": 2,
+      "input_tokens": 49526,
+      "payload_digest": "60f859157962e680c15b87f3151e3ca66241f09b8dfd8dcf1991a2b30bf35f1f"
+    }
+  ],
+  "tool_errors": [
+    {
+      "sequence": 410,
+      "tool": "write_result",
+      "result": {
+        "content": [
+          {
+            "text": "native_generation_superseded",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      }
+    }
+  ],
+  "effects": [
+    {
+      "sequence": 419,
+      "artifact": "result.txt",
+      "bytes": 103,
+      "content_digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+      "operation_id": "ea80d1e592af399fa5fd7bb36ae6bda9b55610cb50b1deb2b5359a629ebd39d5"
+    }
+  ],
+  "queued": {
+    "id": "chat-turn-a68f7906-7cc7-4067-8ca1-c7ed3cd94356",
+    "state": "stopped",
+    "model_requests": 0
+  },
+  "artifact": {
+    "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+    "bytes": 103,
+    "exact_corrected_json": true,
+    "semantic_acceptance": "not_evaluated"
+  },
+  "human_accepted": false,
+  "consumption": {
+    "attempts": 1,
+    "duration_ms": 192399,
+    "tools": 1,
+    "turns": 3
+  },
+  "source_capture_at_finish": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 32,
+    "counts": {
+      "pending": 32
+    },
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "measured_and_reported_input_equal_per_call": true
+}

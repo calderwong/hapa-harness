@@ -1,0 +1,16 @@
+{
+  "revision": "66aff8e",
+  "surface": "http://127.0.0.1:61237/",
+  "observed_in_browser": true,
+  "completed_turn": "chat-turn-ee21d18e-fd32-4d1a-b6d5-b7c27c9c3cdd",
+  "stopped_turn": "chat-turn-a68f7906-7cc7-4067-8ca1-c7ed3cd94356",
+  "saved_tasks_listed": 8,
+  "completed_task_selectable": true,
+  "selection_and_artifact_survive_refresh": true,
+  "stopped_selection_clears_prior_artifact": true,
+  "stopped_artifact_button_disabled": true,
+  "return_to_completed_artifact": true,
+  "artifact_text": "{\"project\":\"hapa-harness\",\"start\":\"npm start\",\"test\":\"npm test\",\"semantic_acceptance\":\"not_evaluated\"}\n",
+  "inference_dispatched_by_ui_readback": false,
+  "human_acceptance": false
+}

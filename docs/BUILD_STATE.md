@@ -42,9 +42,9 @@ historical context without deleting source evidence or canonical memories.
 ## Current coach, opponent and memory journey — 2026-12-01
 
 Live owner remains original61237, PID60297/session57788, same authoritative.runtime,
-16saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same55-file work/runtime-source,467553B under4MiB: base1f3af9e,
-UI8c090f9, role modules1f14c02 and native accounting eafb434. source-revision.json records this overlay;
+18saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
+source is the same55-file work/runtime-source,468920B under4MiB: base1f3af9e,
+UI66aff8e, role modules1f14c02 and native accounting eafb434. source-revision.json records this overlay;
 concurrent vision implementation is committed but not deployed here. Captureepoch
 harness-red-native-usage-20261201-v37. Reuse start-reviewed-supervisor.mjs and exact
 idle-owner stop helper; current expected stop PID45637 must advance before reuse.
@@ -86,8 +86,8 @@ Actual Harness return UI prepared a new conversation, survived refresh, and Mini
 answered8200input/327output citing that win and separating older loss. See
 role-return-ui-live.json; no repeat of this completed return test is required.
 FullT19/T29, desktop executable and human acceptance remain open. Next finish
-remaining authorized release outcomes, beginning the unsupported native recovery
-boundary and qualification work that fits current budgets; second Avatar/shared
+remaining authorized release outcomes, beginning remaining native Stop/confinement
+qualification and installation work that fits current budgets; second Avatar/shared
 namespace and full release storage expansion remain pending user answers.
 
 ## Reusable post-match and role evidence
@@ -131,12 +131,6 @@ The latest source omits top-level API reasoning effort for non-thinking profiles
 while retaining pinned template variables. Receipts report response shape without
 retaining or treating reasoning text as a final action.
 
-Live runtimea61e401 on original61237/PID88599/session75024, captureepochv30;
-old81559/tokenizer exited before replacement. All15saved turns/5fixture task
-states retained; separate61290 untouched; optimizer/schedule disabled. Existing
-worker was loaded once8.88s/14.98GiB,65536context/parallel1/TTL900, no new weights.
-Read-only SDK reproduced the earlier exact non-thinking template/token count.
-
 Actual fourth attempt succeeded: Versus43352c3 ModelDecider and actual rules,
 Red seatB/opponent versus synthetic heuristicA, one model-assisted Tick,4commands
 including2destinations.8666measured=8666reported input,52output,0reasoning,
@@ -165,26 +159,38 @@ stale action, role switching and source-linked return to conversation, plus all
 other T29 gates. Existing34-Tick full-match evidence is heuristic-controlled;
 the later111-Tick model-assisted run is unfinished. Do not relabel either.
 
-1. Native accounting eafb434 is deployed: aborted/unreported SDK zero placeholders
-   become unknown, complete reported calls are totaled across the attempt, and
-   per-call/known partial usage remains separate.164runtime tests pass. Existing
-   historical raw receipts remain unchanged. First real hard-kill qualification
-   stopped180667ms during49,620-token prefill,0tools/0artifact, usage unknown.
-   Logs show49,619uncached tokens/~58% at169s; provider ended stream after disconnect.
-   Both owned processes exited. Evidence native-live-kill-timeout.json retains it.
-   One explicit settled checkpoint continuation used existing900s lease, unchanged
-   context/grants, one remaining request. It reached atomic publication: exact
-   artifact survived Pi SIGKILL before receipt. Inspection reports published_receipt_missing;
-   replay refuses native_outcome_unknown, original checkpoint remains intact,
-   0owned descendants. Host49,686input versus provider49,682input/34output recorded
-   separately; token equality is not claimed. Same private unit totals662280B,
-   below8MiB within32MiBdiagnostic ceiling. No media/model copies or shared-server kill.
-   Evidence native-live-kill-resumed.json; private work/native-live-kill-v1 is
-   consumed, do not rerun/resume its unknown successor. Source capture is private
-   diagnostic evidence, no canonical commitment claim. Original supervisor kept
-   16turns/5fixture tasks through accounting deployment. Next qualify real native
-   steering and the remaining T07/T11 lifecycle/confinement cases; unknown-effect
-   checkpoint resume remains held. Reviewer v6 stays stopped, no prompt-tuning replay.
+1. Native accounting eafb434 is deployed;164runtime tests pass. Real publication
+   SIGKILL evidence is retained in native-live-kill-{timeout,resumed}.json: first
+  180667ms attempt stopped in prefill, usage unknown; one explicit900s continuation
+   published the exact artifact before SIGKILL. Inspection published_receipt_missing,
+   replay native_outcome_unknown, original checkpoint preserved,0owned descendants.
+   Host49686/provider49682input+34output remain separate. Private662388B unit
+   work/native-live-kill-v1 is consumed; never rerun/resume its unknown successor.
+   No canonical-source commitment or shared-backend quiescence claim for that unit.
+
+   Actual normal-UI steering now passed: turn ee21d18e-fd32-4d1a-b6d5-b7c27c9c3cdd,
+   run15569bc2-5e71-4992-a059-c0e2664da7ce. Generation1 plain-text write was attempted
+   and refused native_generation_superseded. Generation2 wrote the exact corrected
+  103B JSON once; host/API and browser readback verified. Native3calls/1effect,
+  192399ms,147974input/139output; all3measured/reported input counts match.
+   Separate queued turn a68f7906-7cc7-4067-8ca1-c7ed3cd94356 stopped before dispatch,
+  0model requests; original task continued.35events293935B committed through499,
+   subscriber not_dispatched. Evidence native-steering-live.json/source-sync.json;
+   work/native-steering-live is consumed, no inference replay required.
+
+   Refresh exposed inaccessible older task results. UI66aff8e now lists saved file
+   tasks, preserves selection across Refresh, selects own new/resumed admissions,
+   clears another task's artifact and fences late readback/reconciliation display.
+   Actual browser selected completed/stopped tasks, exact artifact survived Refresh,
+   stopped task disabled artifact reads. Updated only2static files on existing
+   supervisor60297; no restart/model call. See native-task-selection-browser.json,
+   deployment.json and runtime-tests.txt:164pass/0skip. Prior sandbox run failed
+   loopback listen EPERM and is retained separately; authorized rerun passed.
+   Remaining: explicit real operator Stop during prefill and other T07/T11
+   lifecycle/confinement gates, independent backup, packaging/full benchmarks.
+   Next qualify bounded real prefill Stop on the same supervisor, preserve unknown
+   usage/backend states, then continue independent release implementation. Reviewer
+   v6 remains stopped; no unchanged prompt-tuning replay. Human acceptance is open.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -327,7 +333,8 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch19 freshly read Shared Grounding→Agent Start; epoch18 retained reads of Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch22 freshly read Shared Grounding→Agent Start and implementation
+standards; retained reads of boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
