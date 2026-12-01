@@ -22,7 +22,7 @@ path allowlist. Symlinks, changed hashes, duplicate members, traversal paths and
 unsupported package/state contracts are refused. Every installed file is checked
 again before activation and launch, including the absence of unexpected files.
 
-The package includes README, AGENTS, operational/packaging/provenance documents,
+The package includes README, AGENTS, the frozen build handoff and project documents,
 application sources, UI, profiles, context/installation entrypoints and all five
 retained upstream notices. Run the test suite from the reviewed checkout; tests
 and their disposable fixtures are not included in the installed runtime package. Pi's MIT license and the installed Raon notices remain

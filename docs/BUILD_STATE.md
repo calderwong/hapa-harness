@@ -42,7 +42,7 @@ historical context without deleting source evidence or canonical memories.
 ## Current coach, opponent and memory journey — 2026-12-01
 
 Live owner remains original61237, PID60297/session57788, same authoritative.runtime,
-18saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
+19saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
 source is the same55-file work/runtime-source,468920B under4MiB: base1f3af9e,
 UI66aff8e, role modules1f14c02 and native accounting eafb434. source-revision.json records this overlay;
 concurrent vision implementation is committed but not deployed here. Captureepoch
@@ -131,33 +131,11 @@ The latest source omits top-level API reasoning effort for non-thinking profiles
 while retaining pinned template variables. Receipts report response shape without
 retaining or treating reasoning text as a final action.
 
-Actual fourth attempt succeeded: Versus43352c3 ModelDecider and actual rules,
-Red seatB/opponent versus synthetic heuristicA, one model-assisted Tick,4commands
-including2destinations.8666measured=8666reported input,52output,0reasoning,
-64506ms. All6mandatory records retained;2optional selected/12omitted. Legal-plan
-admission and replay recomputation passed. Duplicate use and stale state rejected;
-switching to coach generation2 made original saved-result retrieval409game_role_stale.
-Evidence: role-game-live.json; retained once in work/role-game-live-v4 within2MiB.
-No full match, normal browser journey, fullT19/T29 or human acceptance claim.
-
-Three earlier attempts remain consumed and retained, never relabelled/replayed:
-48773measured tokens timed out120003ms; bounded8672tokens/78308ms returned empty
-content; explicit-template8672tokens/67138ms still returned empty content. Both
-latter reported8670input/67output including66reasoning. Their refusal evidence
-is role-game-deadline.json, role-game-wire-mismatch.json and
-role-game-template-refusal.json. The initial template-field hypothesis alone did
-not fix the issue; omitting contradictory API reasoning effort did. Across all
-four attempts329955ms; first usage is unknown, other three report26006input and
-186output tokens. Do not call absent usage zero. Backend shared prompt cache was
-observed2214.8MiB after attempt2; no full-release benchmark batch is admitted.
-
-The current normal UI journey and newer checks are recorded above. Earlier
-controller/source milestones remain in Git and their named evidence files.
-
-The original game journey remains larger: live legal/versioned moves, rejected
-stale action, role switching and source-linked return to conversation, plus all
-other T29 gates. Existing34-Tick full-match evidence is heuristic-controlled;
-the later111-Tick model-assisted run is unfinished. Do not relabel either.
+Earlier model-Tick attempts and retained failures are summarized in
+GAME_INTEGRATION_HISTORY.md and role-game-{live,deadline,wire-mismatch,
+template-refusal}.json. Their source/provenance and consumed attempts remain
+unchanged; do not repeat them to reconstruct the delivered current UI journey.
+Full T19/T29 and model/persona qualification remain open.
 
 1. Native accounting eafb434 is deployed;164runtime tests pass. Real publication
    SIGKILL evidence is retained in native-live-kill-{timeout,resumed}.json: first
@@ -186,11 +164,17 @@ the later111-Tick model-assisted run is unfinished. Do not relabel either.
    supervisor60297; no restart/model call. See native-task-selection-browser.json,
    deployment.json and runtime-tests.txt:164pass/0skip. Prior sandbox run failed
    loopback listen EPERM and is retained separately; authorized rerun passed.
-   Remaining: explicit real operator Stop during prefill and other T07/T11
-   lifecycle/confinement gates, independent backup, packaging/full benchmarks.
-   Next qualify bounded real prefill Stop on the same supervisor, preserve unknown
-   usage/backend states, then continue independent release implementation. Reviewer
-   v6 remains stopped; no unchanged prompt-tuning replay. Human acceptance is open.
+   Real prefill Stop now passed on original supervisor60297: turn119185f1-9d72-
+  4046-a4be-fd77ae07c399, run c6896d9c-9ba5-43c4-bda6-66585b45d9b9. Provider
+   reported0%prefill before Stop; dispatch fence acknowledged7.165ms, settled
+   stopped/operator_stop in1877ms,1request49582input tokens measured,0tools/effects.
+   Usage null/unknown; backend quiescence unverified despite observed disconnect.
+   All prior turn states unchanged.16events231471B committed through515;
+   subscriber not_dispatched. Evidence native-prefill-stop-live/source-sync.json;
+   work/native-prefill-stop consumed, no resume/retry. This is one sample, not p95.
+   Next implement/qualify remaining T07/T11/T20 native confinement and execution
+   boundaries, then remaining release outcomes. Reviewer v6 remains stopped;
+   no unchanged prompt-tuning replay. Human/full release acceptance stays open.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -202,8 +186,8 @@ the later111-Tick model-assisted run is unfinished. Do not relabel either.
    it is a scenario, not a measured cohort. RELEASE_RESOURCE_PLAN.md proposes
    2GiB canonical/4GiB Harness/32GiB whole task including existing recovery.
    Keep current caps; no full benchmark dispatch is admitted. Continue bounded
-   host/qualification work, actual profile benchmarks, native hard-kill and
-   packaging where independent of the pending grant/namespace/Versus answers.
+   host/qualification work, actual profile benchmarks, native confinement and
+   remaining implementation where independent of the pending grant/namespace/Versus answers.
    Mark complete only after the actual board/release outcomes are fulfilled.
 
 Runtime and current limits are recorded above. Earlier resumed artifact digest
@@ -213,23 +197,13 @@ Browser visual/human acceptance stays open. Final handoff edits require explicit
 re-pinning of the14procedure sources before native file tasks, without a restart
 solely for documentation. README remains within16KiB.
 
-Native manifest and Wiki source are registered through the existing Second Brain
-owner. Exact native check and3document catalog readback passed. Node identity is
-`hapa_node:bf2e3c04b279ddec`; current source revision2 corrects an unresolved Wiki
-link. The owner intentionally retains native projection revision1 separately;
-its original row still matches genesis. See `registration-discovery.json`.
-Front-door Node Map resolves the exact Harness root. Local-only front-door
-commitabf19e7 and Wiki commit1abf5cb preserve unrelated edits; neither was pushed.
-Front-door syntax, CLI smoke and desktop feature-spine smoke passed. No GUI or
-services were launched by those bounded checks. The owner routes
-have no service start, model call, grant or broad import side effects. Combined
-source metadata<64KiB; registration/catalog growth forecast<2MiB inside existing
-owner2GiB WAL/control allowances. One finite Python CLI per operation, no children,
-3s lock/15s query deadline, no automatic retry; source/operation IDs stay stable.
-
-Runtime/qualification helpers are in repo`work/`; board helpers are in the chat's
-`work/`, one level above`outputs/`. Reuse exact helpers/process handles, no new
-Terminal/browser per check. Preserve consumed attempts and existing evidence.
+Native identity hapa_node:bf2e3c04b279ddec is registered through Second Brain.
+Source revision2 preserves genesis projection1 separately; native/Wiki/front-door
+checks are in registration-discovery.json. Front-door abf19e7 and Wiki1abf5cb stay
+local-only, unrelated edits preserved. Existing catalog uses3documents≤64KiB;
+owner indexing has3s lock/15s query limits and no automatic retries or inference.
+Reuse repo work/ helpers and exact process handles; no new Terminal/browser per
+check. Native sources must be re-pinned after final handoff edits.
 
 ## Delivered implementation and reusable evidence
 
@@ -254,6 +228,32 @@ all milestones are deployed or that the complete release is accepted.
  optimizer stage engine and registration have evidence at the linked milestone.
  Real second-Avatar access, independent backup and full performance/human gates
  remain open. Unknown values remain unknown, never zero or implicitly accepted.
+
+## Source installation and rollback — 2026-12-01
+
+cf8e724 adds scripts/release.mjs: pack/install/inspect/run/rollback/recover.
+Source-only allowlist and external reviewed digest, bounded atomic file/pointer
+publication, exact same state root, exclusive activation/server locks. Explicit
+recovery only removes own manager locks after its PID exits. No dependency/model
+install, GUI, service restart, state/database/media copy or implicit owner migration.
+Two release slots,64receipts,4MiB source/8MiB bundle/16MiB install bounds; third
+edition holds without deleting recovery. See PACKAGING.md for commands and limits.
+
+167tests passed0skip, including served UI upgrade/rollback with identical accepted
+fixture task/private binding and two actual serial SIGKILLs with file reuse across
+both recoveries,0owned survivors. Changed hashes/paths/file and parent symlinks
+refuse. Initial full-suite launch approval review timed out; its single permitted
+retry ran. Later affected hardening suite passed; no approval denial/safety finding.
+
+The final artifact is retained at work/release-package-v2/hapa-harness.package.json,
+with exact digest/counts in package-receipt.json and evidence/release-package-install-v2.json.
+The initial v1 artifact remains retained; v2 adds the frozen handoff/project docs
+needed by packaged AGENTS/README. This avoids a circular package digest embedded
+in its own handoff. Both editions plus one offline installation per edition remain
+within16MiB preparation allocation. No extra service/model starts or state copies.
+Actual61237 remains on the reviewed runtime overlay; no production cutover/full
+release claim. hh016 depends on hh011/hh015. Reuse the final artifact and its
+receipt; packaging does not qualify models, independent backup or owner migrations.
 
 ## Remaining release outcomes and honest blockers
 
@@ -286,9 +286,10 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh015: arbitrary-secret boundary, production retention/confinement, remaining native
   lifecycle cases, and independent backup/restore remain. Same-volume rollback is not
   independent disaster protection. No full backup recopy or deletion authorized.
-- hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
-  Second Brain indexing/readback are delivered. Complete installation/migration/
-  rollback packaging and linked owner/recovery acceptance remain unfinished.
+- hh016: source packaging, installation with state reuse and rollback are now
+  implemented/verified above; native manifest/Wiki/front-door discovery and owner
+  indexing are delivered. Linked model/confinement/independent-recovery dependencies
+  and configured production cutover remain separate, unfulfilled release gates.
 - hh017: G0–G4 unpassed; M01–M25 remain null/unqualified, not zero. The current passing runtime tests are supporting evidence, not complete v0.2 or human acceptance.
   Original acceptance JSON/Markdown editions were absent; DOCX specs preserved.
 
