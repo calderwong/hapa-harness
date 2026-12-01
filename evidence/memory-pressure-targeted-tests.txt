@@ -1,0 +1,22 @@
+✔ diagnostics exports bounded reproducible versioned metadata without arbitrary secret bodies or paths (13.099875ms)
+✔ diagnostics projects last pressure observation without probing or exporting arbitrary fields (5.564916ms)
+✔ diagnostic row limits report omitted records rather than silently implying complete coverage (12.384375ms)
+(node:24325) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ authenticated API, application and existing CLI share the diagnostic contract without launching another service (82.894459ms)
+✔ pressure maps dispatch flags, bounds output, retains unknown and uses exact isolated command (0.941375ms)
+✔ pressure cancellation coalesces, waits for close and escalates one exact child without retry (253.137333ms)
+✔ pressure timeout and unconfirmed cleanup stay unknown and prevent overlapping children (2255.429708ms)
+✔ model status owns one explicit pressure query, ages it and shutdown cancels without refresh loops (1.663667ms)
+✔ actual macOS kernel query exits its sole native child without files or a watcher (2.655166ms)
+✔ model observations use exact owner states, share endpoint reads, expire and never infer warm capacity (5.264166ms)
+✔ malformed, identity-mismatched and failed observations preserve unknown instead of unloaded/zero (1.546416ms)
+✔ oversized responses, forbidden origins and shutdown never launch or retry an observation (0.934333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2674.5525

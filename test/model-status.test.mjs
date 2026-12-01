@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {ModelStatus} from '../src/model-status.mjs';
+import {ModelStatus as Status} from '../src/model-status.mjs';
+import {unknownPressure} from '../src/memory-pressure.mjs';
+class ModelStatus extends Status {constructor(profiles,options={}){super(profiles,{pressure:{read:async()=>unknownPressure('unsupported_platform'),close:async()=>{}},...options});}}
 const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
 const profiles=Object.fromEntries(manifest.profiles.filter(p=>p.id!=='qwen27-4bit').map(p=>[p.id,{id:p.id,modelId:p.served_id,baseUrl:`http://127.0.0.1:${p.id==='raon-nano'?8012:p.id==='raon-mini'?8011:1234}/v1`,contextWindow:p.context_window,maxTokens:64}]));
 function replies(){return {
@@ -11,7 +13,7 @@ function replies(){return {
 test('model observations use exact owner states, share endpoint reads, expire and never infer warm capacity',async t=>{
  let now=1000,calls=0;const bodies=replies();const owner=new ModelStatus(profiles,{now:()=>now,fetchImpl:async(url,options)=>{calls++;assert.equal(options.method,'GET');assert.equal(options.redirect,'error');assert.deepEqual(options.headers,{Accept:'application/json'});return Response.json(bodies[url.replace('http://127.0.0.1:','')]);}});t.after(()=>owner.close());
  assert.equal(owner.snapshot().profiles[0].residency,'unknown');assert.equal(calls,0);
- const [a,b]=await Promise.all([owner.refresh(),owner.refresh()]);assert.deepEqual(a,b);assert.equal(calls,4);assert.equal(a.refreshing,false);assert.equal(a.profiles[0].residency,'loaded');assert.equal(a.profiles[0].context_compatible,null);assert.equal(a.profiles[0].cache.exact_prefix_hit,null);assert.equal(a.profiles[1].queue.active,1);assert.equal(a.profiles[2].residency,'not_loaded');assert.equal(a.system_memory_pressure,null);assert(!JSON.stringify(a).includes('/private/path'));assert(a.profiles.every(p=>!p.ready_for_latency_claim));
+ const [a,b]=await Promise.all([owner.refresh(),owner.refresh()]);assert.deepEqual(a,b);assert.equal(calls,4);assert.equal(a.refreshing,false);assert.equal(a.profiles[0].residency,'loaded');assert.equal(a.profiles[0].context_compatible,null);assert.equal(a.profiles[0].cache.exact_prefix_hit,null);assert.equal(a.profiles[1].queue.active,1);assert.equal(a.profiles[2].residency,'not_loaded');assert.equal(a.system_memory_pressure.level,'unknown');assert(!JSON.stringify(a).includes('/private/path'));assert(a.profiles.every(p=>!p.ready_for_latency_claim));
  now=9999;await owner.refresh();assert.equal(calls,4);now=11000;assert.equal(owner.snapshot().stale,true);
  bodies['1234/api/v1/models'].models[0].loaded_instances=[{id:profiles['qwen27-worker-64k'].modelId,config:{context_length:8192,parallel:1}}];
  const c=await owner.refresh();assert.equal(calls,8);assert.equal(c.profiles[2].residency,'loaded');assert.equal(c.profiles[2].context_compatible,false);assert.equal(c.profiles[2].memory,null);assert.equal(c.profiles[3].served_id,c.profiles[2].served_id);
@@ -26,5 +28,5 @@ test('oversized responses, forbidden origins and shutdown never launch or retry 
  assert.throws(()=>new ModelStatus({nano:{...profiles['raon-nano'],baseUrl:'http://example.com/v1'}}),{code:'native_loopback_profile_required'});
  const large=new ModelStatus({'raon-nano':profiles['raon-nano']},{fetchImpl:async()=>new Response('x'.repeat(65537))});assert.equal((await large.refresh()).profiles[0].reason,'model_status_response_bound');await large.close();
  let calls=0;const owner=new ModelStatus({'raon-nano':profiles['raon-nano']},{fetchImpl:async(url,{signal})=>{calls++;return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(Error('private diagnostic')), {once:true}));}});
- const pending=owner.refresh();await owner.close();const result=await pending;assert.equal(calls,1);assert.equal(result.profiles[0].reason,'model_status_timeout');assert(!JSON.stringify(result).includes('private diagnostic'));await assert.rejects(owner.refresh(),{code:'model_status_closed'});
+ const pending=owner.refresh();await Promise.resolve();await owner.close();const result=await pending;assert.equal(calls,1);assert.equal(result.profiles[0].reason,'model_status_timeout');assert(!JSON.stringify(result).includes('private diagnostic'));await assert.rejects(owner.refresh(),{code:'model_status_closed'});
 });

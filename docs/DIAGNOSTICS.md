@@ -37,7 +37,7 @@ hashes are host observations, not signed-build attestations. Historical rows kee
 their recorded build references instead of being relabeled with the current build.
 
 Missing observations remain null/unknown. Model status is not refreshed by export;
-its age and stale flag are retained. RSS is not system memory pressure, which is
-currently unmeasured. The maximum observed canonical sequence across local streams
+its age and stale flag are retained. RSS is not system memory pressure. The last explicit macOS kernel pressure
+observation is included separately, with its own timestamp and stale/unknown state. The maximum observed canonical sequence across local streams
 is not proof of contiguous commitment or Overwind acknowledgment. This export does
 not qualify model latency, native containment, full capture or release acceptance.

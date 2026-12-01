@@ -8,7 +8,7 @@ node src/cli.mjs model-status '{"refresh":true}'
 ```
 
 `POST /v1/harness/model-status {"refresh":true}` explicitly reads the configured
-loopback owners. Omit `refresh` to inspect the last observation without network
+loopback owners. Omit `refresh` to inspect the last observation without network or child
 activity. Authentication and same-origin browser rules are the same as other
 Harness operations. There is no caller-controlled endpoint, credential or model
 load action. This is a partial R43 observability implementation, not R27 residency
@@ -39,12 +39,12 @@ Owner contracts:
   or listed models are not loaded instances. Model file size is not resident RAM.
 
 Insufficient loaded context is reported separately from residency. Latency
-qualification and system memory pressure remain explicitly unqualified/unknown.
+qualification and foreground capacity remain explicitly unqualified.
 No model loading/unloading, inference, warming, backend settings change, credential
 lookup, owner write or automatic retry occurs. A failed endpoint preserves a
 bounded error code; arbitrary diagnostics and unrelated model paths are omitted.
 
-Implementation lifecycle: one in-process adapter, no children/windows/services.
+Implementation lifecycle: one in-process adapter and the bounded native query below; no windows or extra services.
 At most8configured profiles; identical URLs share one request per refresh. Requests
 run serially, each with1.5s deadline, redirects disabled,64KiB response cap and8s
 whole-refresh deadline. Close aborts the owned fetch and awaits completion. The
@@ -59,3 +59,36 @@ device bytes. These are distinct metrics and must not be summed as current RAM.
 See `evidence/model-status-live.json` for the exact observation and source profile
 digests. Unit tests cover unavailable/malformed/oversized responses, source-key
 mismatch, shared requests, stale observations, close and forbidden origins.
+
+## Host memory pressure
+
+The same explicit check reads the macOS kernel pressure level, separately from
+process RSS and model allocation. UI/API/CLI expose normal, warning, critical or
+unknown, raw dispatch code, observation time, age and ten-second staleness.
+Diagnostics export the last safe metadata projection without initiating a probe.
+No query runs on startup or periodic UI refresh. Unsupported OS, denied access,
+malformed output, timeout and unmapped codes stay unknown. This is an observation,
+not a capacity guarantee or authorization to load/unload a model.
+
+Upstream mapping: Apple's [XNU sysctl getter and conversion](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_memorystatus_notify.c) returns dispatch flags rather than the internal VM enum.
+Apple's installed macOS SDK dispatch/source.h defines normal=1, warning=2,
+critical=4. Raw codes outside this mapping are retained as unmapped, never normal.
+
+Process gate: ModelStatus owns MemoryPressure, which spawns exactly one
+/usr/sbin/sysctl with fixed argv [-n,kern.memorystatus_vm_pressure_level], depth1,
+shell/detach false and only LC_ALL=C plus a process-role marker in its environment.
+No inherited Node flags, loader environment, subprocess fan-out, GUI, watcher,
+retry or stress allocation. One-second query deadline,4096bytes combined stdout/
+stderr maximum, SIGTERM then250ms SIGKILL, another1000ms cleanup reserve. Results
+wait for close; unconfirmed cleanup reports unknown and retains the child handle,
+blocking further probes until close. Shutdown cancels that same owned query.
+Concurrent refreshes coalesce; the pressure read precedes bounded HTTP reads
+within the existing8s total lease. The ephemeral observation may be lost on
+restart; the next explicit check is new current-state work, not replay of costly
+accepted inference. No persistent query archive or copied corpus.
+
+This addition uses less than16KiB transient query/control memory; code, targeted
+checks and receipts stay under1MiB within the existing whole-task20GiB ceiling.
+Live state/recovery allocations and model/capture quotas are unchanged. One
+file-based actual read verifies native child exit, with deterministic cancellation,
+force-kill and unavailable fixtures before deployment.

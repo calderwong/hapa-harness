@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {fail,hash} from './contract.mjs';
+import {MemoryPressure,pressureSnapshot} from './memory-pressure.mjs';
 
 const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
 const boundedNumber=v=>Number.isFinite(v)&&v>=0?v:null;
@@ -25,16 +26,16 @@ function observation(profile,body,status){
  return unknown('unsupported_status_contract');
 }
 
-// Explicit read only. One serial HTTP request, no model load, polling, child,
+// Explicit read only. Serial HTTP reads plus one owned pressure-query child; no model load, polling,
 // credentials, remote origin, inference, retry or fallback. Last bounded snapshot
 // is ephemeral and never treated as dispatch authority or latency qualification.
 export class ModelStatus {
- constructor(profiles,{fetchImpl=fetch,now=Date.now}={}){
+ constructor(profiles,{fetchImpl=fetch,now=Date.now,pressure=new MemoryPressure({now})}={}){
   this.profiles=Object.values(profiles??{});if(this.profiles.length>8)fail('model_status_profile_bound');
-  this.fetch=fetchImpl;this.now=now;this.pending=null;this.last=null;this.closed=false;
+  this.fetch=fetchImpl;this.now=now;this.pressure=pressure;this.pending=null;this.last=null;this.closed=false;
   for(const p of this.profiles){const u=new URL(p.baseUrl);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||u.username||u.password||u.pathname!=='/v1'||u.search||u.hash)fail('native_loopback_profile_required');if(!manifest.profiles.some(m=>m.id===p.id&&m.served_id===p.modelId))fail('native_profile_binding_mismatch');}
  }
- snapshot(){return {schema:'hapa.model-status/v1',observed_at:this.last?.observed_at??null,age_ms:this.last?Math.max(0,this.now()-this.last.observed_at):null,stale:!this.last||this.now()-this.last.observed_at>=10000,refreshing:Boolean(this.pending),configured:this.profiles.length>0,profiles:this.last?.profiles??this.profiles.map(p=>({profile_id:p.id,...unknown('not_observed')})),qualification:'Residency observation only; F01/F02/F03 and foreground capacity unqualified',system_memory_pressure:null,automatic_load:false,automatic_refresh:false};}
+ snapshot(){return {schema:'hapa.model-status/v1',observed_at:this.last?.observed_at??null,age_ms:this.last?Math.max(0,this.now()-this.last.observed_at):null,stale:!this.last||this.now()-this.last.observed_at>=10000,refreshing:Boolean(this.pending),configured:this.profiles.length>0,profiles:this.last?.profiles??this.profiles.map(p=>({profile_id:p.id,...unknown('not_observed')})),qualification:'Residency observation only; F01/F02/F03 and foreground capacity unqualified',system_memory_pressure:pressureSnapshot(this.last?.pressure,this.now()),automatic_load:false,automatic_refresh:false};}
  async refresh(){
   if(this.closed)fail('model_status_closed',undefined,503);if(this.pending)return this.pending;
   if(this.last&&this.now()-this.last.observed_at<10000)return this.snapshot();
@@ -50,7 +51,7 @@ export class ModelStatus {
     }catch(error){if(requestController.signal.aborted)throw Error('model_status_timeout');throw error;}finally{clearTimeout(timer);controller.signal.removeEventListener('abort',abort);}
    })();cache.set(url,job);return job;
   };
-  const rows=[];try{for(const binding of this.profiles){
+  const rows=[];try{const pressure=await this.pressure.read({signal:controller.signal});for(const binding of this.profiles){
    const profile=manifest.profiles.find(p=>p.id===binding.id),origin=new URL(binding.baseUrl).origin,backend=profile.runtime.backend;let value;
    try{
     if(controller.signal.aborted)throw Error('model_status_timeout');
@@ -60,7 +61,7 @@ export class ModelStatus {
     else value=unknown('unsupported_status_contract');
    }catch(error){value=unknown(/^model_status_(?:timeout|schema|ambiguous|identity_mismatch|response_bound|http_\d{3})$/.test(error.message)?error.message:'model_status_unavailable');}
    rows.push({profile_id:profile.id,profile_digest:hash(profile),served_id:profile.served_id,backend,configured_context_window:binding.contextWindow,prepared_context_budget:profile.context_budget,...value,context_compatible:value.context_limit===null?null:value.context_limit>=binding.contextWindow,ready_for_latency_claim:false});
-  }this.last={observed_at:observedAt,profiles:rows};}finally{clearTimeout(total);}
+  }this.last={observed_at:observedAt,profiles:rows,pressure};}finally{clearTimeout(total);}
  }
- async close(){this.closed=true;this.controller?.abort();await this.pending;}
+ async close(){this.closed=true;this.controller?.abort();await this.pending;await this.pressure.close();}
 }
