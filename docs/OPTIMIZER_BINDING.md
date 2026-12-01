@@ -55,3 +55,18 @@ and disabled controller. Then explicitly start with that mount/target/review_kin
 and advance one bounded unit through `optimizer-step`. Full release cohorts still
 require their pending resource allocation. No automatic retry or scheduler is
 implied by this binding. Current deployment/evidence are in BUILD_STATE.md.
+
+## Packet placement and observed live result
+
+The reviewer passes its complete bounded packet as mandatory `review_packet`
+source data. Only the unchanged review instruction occupies the user message.
+This preserves the profile's user-message limit and counts the evidence against
+the existing mandatory-context/window budgets; no evidence truncation, new tools,
+grant or participant-history carryover. Host revision is part of new-job identity;
+request-ID retries and old held outcomes retain their original receipts.
+
+The first real UI/API/CLI review completed with an abstention, not an improvement.
+Its115.342s/39053input/10output and failed pre-dispatch predecessor are retained
+in optimizer-proposal-live.json and optimizer-packet-context-live.json. All19new
+source events have canonical readbacks through665; subscriber delivery remains
+not_dispatched. Full cohorts and the fresh linked second loop remain open.

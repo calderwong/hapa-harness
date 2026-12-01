@@ -22,10 +22,11 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: activate the prepared optimizer binding at the same safe
-supervisor maintenance boundary, then run its first explicit proposal unit.
-See OPTIMIZER_BINDING.md. Full cohorts and the second linked loop remain open.
-Namespace/resource gates and the busy Vision maintenance boundary remain real.
+Next ready work: attach bounded actual context-selection observations to the
+reviewer and implement the fresh-cohort linked second loop. The first real
+UI/API/CLI proposal completed and abstained; do not replay unchanged evidence
+to force a candidate. See OPTIMIZER_BINDING.md. Full cohorts, namespace
+and resource gates remain open; maintenance is no longer the current blocker.
 Authorized: reversible implementation, configured local integration, private
 Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
 overrides, schedules, expanded identity grants or quota increases by implication.
@@ -50,14 +51,15 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner original61237 nowPID36158/session32915, same authoritative.runtime,
-21saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-work/runtime-source is60files502065B under4MiB, base1f3af9e with existing role/
-transport/game/recovery/storage overlays plus d841cb3 pressure/capture/UI changes.
-source-revision.json pins every changed file. Concurrent Vision parsing remains
-source-only here; shared writer guard deployed. Captureepoch
-harness-red-capture-pressure-20261201-v43. Reuse start-reviewed-supervisor.mjs;
-future maintenance uses authenticated lease-backed quiesce and actual writer exit.
+Live owner original61237 nowPID92289/session58371, same authoritative.runtime,
+21saved turns/5fixture tasks with exact metadata preserved. Optimizer configured,
+scheduler disabled;61290untouched. Runtime overlay61files512709B under4MiB;
+source-revision.json pins each reviewed file.0032798 added the review-packet
+repair after9b04add activated optimizer plus pending shutdown/Stop fixes.
+Captureepoch harness-red-review-packet-20261201-v45; sourcebuildcc26a7d5…,
+UI095be9aa…. Exact predecessors36158 then85563 exited through authenticated
+lease-backed quiesce; no Vision stop. Reuse the existing managed handle.
+Deployment helpers are consumed; do not replay them or launch a second server.
 
 Versus5199 provides human coaching, confirmed closure and a fresh opponent role,
 then post-match review and explicit Red proposal memory. The31Tick normal-browser
@@ -121,11 +123,11 @@ on original61237, no Vision stop/model call. Browser showed normal code1 then th
 same observation stale after15s; diagnostic export did not probe again.5tasks and
 21turns retained exact metadata digests. Historical capture reports stay null.
 Evidence:memory-pressure-live.json,source/UI digestsfb94ff3…/1720b2d….
-Current captureepoch v43 and source overlay are recorded above. Deployment helper
+That historical captureepoch v43 is superseded above. Deployment helper
 consumed; packaging slots unchanged. A new real-run capture UI report, fullT22,
 native/game/human and release gates remain open. Do not replay delivered UI checks.
 
-## Shutdown and native Stop source pending — 2026-12-01
+## Shutdown and native Stop — 2026-12-01
 
 SHUTDOWN.md describes shared close/admission fencing,1s connection drain and10s
 cleanup deadline; lock release requires confirmed socket/handler cleanup.
@@ -135,13 +137,10 @@ fences Stop before effects and shares close through publication/transport cleanu
 stopped replay and pre-dispatch close with0provider calls. See NATIVE_EXECUTION.md
 and native-stop-fence-{targeted,runtime}-tests.txt. No need to rerun these checks.
 
-bed1f29 remains source-only. Deployment refused state_operation_locked before
-quiesce when Vision acquired the lease; service36158/v43 was not interrupted.
-work/deploy-shutdown.mjs now batches these fixes with the optimizer connection
-(nine source/UI files and its prepared binding), then starts the fixed replacement
-in the same invocation; intended captureepoch harness-red-optimizer-binding-20261201-v44. Use only at a newly free boundary;
-no retry loop. Evidence:native-stop-fence-deployment-held.json. FullT11/T20 and
-shared-backend quiescence remain open; preserve namespace/resource gates.
+bed1f29/03344e4 were deployed with the optimizer at the next free lease. Earlier
+state_operation_locked refusals remain historical evidence; no Vision worker was
+interrupted. FullT11/T20/shared-backend quiescence remain open. Reuse existing
+focused checks; source activation does not close the full acceptance gates.
 
 ## Persona preparation — 2026-12-01
 
@@ -166,25 +165,42 @@ and reviewer-rubric-qwen-{live,ranked-live,source-commitment}.json. Private qual
 is under work/native-reviewer-rubric/qwen-existing-profile; consumed helpers stay closed.
 No improvements, cheap latency, persona, release or shared-backend quiescence claimed.
 
-New explicit private supervisor binding connects existing profiles, mount,
-qualified reviewer and frozen workload; scheduling remains disabled. UI takes
-host admission rather than creating a different mount. Explicit optimizer units
-share the owner/context lock; Stop remains available. Source-only; one --if-free deployment check saw Vision82714 holding the state
-lease and returned attempted:false. No process interrupted or model dispatched.4configuration+2application+7controller+15host focused passes; evaluator's
-9existing+1binding passes retained. Test-authoring syntax/error-code mistakes were
-fixed with only affected checks rerun; no broad regression or model call.
+Explicit private supervisor binding now connects existing profiles, mount,
+qualified reviewer and frozen workload; scheduling remains disabled. UI uses the
+same host admission as API/CLI. Start/step shares the owner/context lock; Stop
+remains available.38previous binding/evaluator checks remain valid.
 
-Preparation verified all489 original source digests in one current owner snapshot
-(54pages/1075records,694ms). Full-body pagination exceeded transport; switched to
-metadata projection through existing owner APIs, no raw DB bypass or owner edits.
-Profile/policy/grants/mandatory hashes unchanged; only watermark advanced.
-A911B private binding references the existing771641B corpus,0payload copies or
-oracle edits. Actual configured-host preflight passed with3committed ordinary
-events; evidence:optimizer-supervisor-binding-preflight.json. Prepared config:
-.runtime/private/optimizer-service.prepared.json. It is not active yet.
-See OPTIMIZER_BINDING.md and optimizer-supervisor-deployment-held.json. Second linked loop remains unimplemented:
-optimizer-selection refuses optimizer_fresh_linked_cohort_unqualified until a
-fresh-cohort host and cross-loop evaluation exist. Full resource grant pending.
+All489 frozen source digests matched one current owner snapshot54pages/1075records;
+protected hashes unchanged.911B binding references the existing771641B corpus,
+no case/oracle rewrite or payload copy. See optimizer-supervisor-binding-preflight.json.
+Active config:.runtime/private/optimizer-service.json; configdigest4a13cf26….
+
+First UI job review-aa7068de-f42f-4d19-acd7-093695439beb stopped at user_token_limit
+before dispatch. Its model_calls=1 is a legacy unit-intent count; actual request
+count0 is established in optimizer-packet-context-live.json. History and unknown
+usage label are preserved, not silently converted to a completed call.
+0032798 moves the complete3603B packet into mandatory attributed source data;
+user limit2048, system49152 and window65536 unchanged. All6mandatory records and
+instruction semantics retained. Actual tokenizer37339tokens;30affected checks
+passed, no broad suite or repeated behavioral diagnostics. Admission includes
+host/manifest revision so an explicit repaired job does not replay the old hold.
+
+Normal UI admitted review-419213a8-7ece-497e-81ee-ae171074091f; CLI advanced the
+same API job; UI displayed its settled reviewer_abstained result. One actual
+Qwen request39053input/10output,115342ms;0candidates/evaluation units/improvements.
+Existing model reload8.57s/14.98GiB,parallel1/TTL900; no download/model-server restart.
+19source events99472B committed/read back canonical646→665 in11.366s,1attempt.
+78earlier obligations outside this frozen Red batch remain; Overwind not_dispatched.
+Evidence:optimizer-proposal-live.json,optimizer-proposal-source-commitment.json,
+reviewer-qwen-packet-readiness.json. Raw packet remains private; old/source-reuse
+qualification is explicit. Deployment/task metadata preserved; human acceptance
+and shared-backend quiescence remain unproved. No cards closed.
+
+Next: select/project relevant measured ordinary context/retrieval observations
+with exact source references; preserve the abstention rather than tuning it away.
+Second linked loop remains unimplemented: optimizer-selection refuses
+optimizer_fresh_linked_cohort_unqualified until a fresh-cohort host and cross-loop
+evaluation exist. Full resource grant pending. No automatic inference or retry.
 
 ## Reusable post-match and role evidence
 
@@ -224,7 +240,7 @@ owner evidence; unrelated broad-owner smoke Circular reference remains distinct.
 
 Runtime and current limits are recorded above. Earlier resumed artifact digest
 ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5 is unchanged;
-reuse prior verification. Optimizer/schedule disabled;61290 remains untouched.
+reuse prior verification. Optimizer configured/schedule disabled;61290 remains untouched.
 Browser visual/human acceptance stays open. Only actual stable instruction/source
 changes require repinning; handoff edits do not. README remains within16KiB.
 
@@ -317,7 +333,8 @@ One generation,16GiB checkpoint/20GiB aggregate task ceiling,2GiB ownerWAL,
 Operational shared cap256MiB/10000pending events plus1MiB/128control reserve.
 Native attempt reserves32MiB/160events; unknown interruption retains the hold.
 Optimizer job reserves128MiB/1024events, bounded2candidates/350cases per candidate;
-no production optimizer job currently exists. See OPERATIONS for exact boundaries.
+two production review jobs are retained (one held before dispatch, one abstained).
+See OPERATIONS for exact boundaries.
 Native resume lifetime3attempts/12turns/24tools/2700s; each lease≤4turns/8tools.
 Conversation60s; fileworker900s; no implicit retry. Checkpoints≤1MiB.
 
@@ -325,12 +342,12 @@ Installed Pi0.80.2:`/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-age
 LMStudio0.4.13+1 on1234; SDK1.5.0 in its installed rag-v1 plugin. Task model key
 `hapa/qwen27-worker`, serving ID`hapa-harness-qwen27-worker-64k`,65536context,
 parallel1,TTL900s,14.98GiB measured resident. Same upstream installed4bit weights;
-no download or original-model change. Last task reload8.30s; normal UI scoped request succeeded.
+no download or original-model change. Last task reload8.57s; normal UI scoped request succeeded.
 Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch27 freshly read required grounding, standards, process/storage/durable
+Context epoch28 freshly read required grounding, standards, process/storage/durable
 sources and canonical gates. Awareness persistence remains pending. Grants persist
 only as confirmed by the client; reuse reviewed helper prefixes.
 

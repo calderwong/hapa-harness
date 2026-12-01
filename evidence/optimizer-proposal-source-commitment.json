@@ -1,0 +1,31 @@
+{
+  "schema": "hapa.optimizer-source-commitment/v1",
+  "job_id": "review-419213a8-7ece-497e-81ee-ae171074091f",
+  "frozen_events": 19,
+  "source_bytes": 99472,
+  "canonical_readbacks": 19,
+  "owner_head_before": {
+    "digest": "45b0f3b8ce7bc8273b9c7a4b4a9ec0b6dfea6de0242e6d1add4b6d8db6b64962",
+    "sequence": 646
+  },
+  "owner_head_after": {
+    "digest": "3915d5f542035886a789c867ce7432eb849b1e849307f3cdc5d73559c451ba22",
+    "sequence": 665
+  },
+  "attempts": 1,
+  "elapsed_ms": 11366,
+  "remaining_status": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 78,
+    "counts": {
+      "acknowledged": 443,
+      "pending": 78
+    },
+    "subscriber_acknowledgment": "not_dispatched",
+    "configured": true,
+    "integration": "live-owner"
+  },
+  "subscriber_acknowledgment": "not_dispatched",
+  "complete": true
+}

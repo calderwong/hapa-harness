@@ -1,0 +1,187 @@
+{
+  "schema": "hapa.optimizer-live-proposal/v1",
+  "source_revision": "0032798075506bf12c532c7b94b9c42c2c570001",
+  "pid": 92289,
+  "prior_supervisor_exited": 85563,
+  "source_build": "cc26a7d5e07482a2b603ec24eaaf0021a5cd48495739ff65050608b812cbc027",
+  "ui_manifest": "095be9aa0fdcc824ab0efd28783c03e5c6764c0db558e5599cc3e05804f6c8be",
+  "capture_epoch": "harness-red-review-packet-20261201-v45",
+  "tasks": 5,
+  "turns": 21,
+  "metadata_preserved": true,
+  "job_id": "review-419213a8-7ece-497e-81ee-ae171074091f",
+  "admission_surface": "normal UI",
+  "execution_surface": "CLI through same API",
+  "state": "rejected",
+  "reason": "reviewer_abstained",
+  "candidates": [],
+  "review_ms": 115342,
+  "usage": [
+    {
+      "accounting": "reported",
+      "receipt": {
+        "duration_ms": 115196,
+        "id": "optimizer-b2f6eea6fe307ac8b0acda5f14d422b7e02bf3a3168139eaada6d04ff69ce28a",
+        "input_digest": "8c4097e7a0ecc26680967472e4c547ebadab786780ee8ebcfffb8cfb2ca1468a",
+        "native_session_id": "01a23341-b8f5-7727-a6d1-50a74fc337d4",
+        "output_digest": "fc25c2ea5e68bdac506901971fa0338e01bc3eb373a118728daa04d0d3e10437",
+        "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "quality_acceptance": "independent evaluator required"
+      },
+      "stage": "review",
+      "unit_id": "b2f6eea6fe307ac8b0acda5f14d422b7e02bf3a3168139eaada6d04ff69ce28a",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 39053,
+        "output": 10,
+        "totalTokens": 39063
+      }
+    }
+  ],
+  "dispatched_requests": 1,
+  "reviewer_receipts": [
+    {
+      "automatic_trigger_eligible": false,
+      "backend_quiescence": "response completed",
+      "duration_ms": 114923,
+      "job_id": "review-419213a8-7ece-497e-81ee-ae171074091f",
+      "native_session_id": "01a23341-b8f5-7727-a6d1-50a74fc337d4",
+      "origin": "optimizer",
+      "reason": null,
+      "result_digest": "22be9527eac838f451c897cec2b0168c8fee7623488f7ee7a4e9ee1a83270ed5",
+      "state": "worker-finished",
+      "unit_id": "b2f6eea6fe307ac8b0acda5f14d422b7e02bf3a3168139eaada6d04ff69ce28a",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 39053,
+        "output": 10,
+        "totalTokens": 39063
+      },
+      "usage_status": "reported"
+    }
+  ],
+  "source_events": [
+    {
+      "id": "event-8cfb5f34-0a09-4f16-9966-40bc80213f2f",
+      "sequence": 507,
+      "bytes": 8503,
+      "digest": "14ed792799e6590582d5a66cd21a8e62d2b1c447a92c41238edc4ca647876fa1"
+    },
+    {
+      "id": "event-eb589480-5e12-44c9-9aac-971e6e3474d5",
+      "sequence": 508,
+      "bytes": 1931,
+      "digest": "e19f184b4daba40329851274f41a256d508d9c2008ef5f198ac8aa2748f08611"
+    },
+    {
+      "id": "event-ca0997d7-795f-4a79-83ff-56c761579c72",
+      "sequence": 509,
+      "bytes": 9396,
+      "digest": "32daab4c55c77d3cdc7d891f3c5bca0c4db2fcb0b6b68dbcd0be49ac5d0635ab"
+    },
+    {
+      "id": "event-f173fa46-ea99-4738-a9a7-202b00dbfc49",
+      "sequence": 510,
+      "bytes": 31406,
+      "digest": "587b13a6e270bd51eca21c5b417a427cdba07f15877bb9c854bef77e566f815d"
+    },
+    {
+      "id": "event-445effac-519e-449c-b45e-c5112606a9c8",
+      "sequence": 511,
+      "bytes": 2306,
+      "digest": "8ff95120f36b969ffaf9a6cfb03898a16bec09de7143a62ccae326c58ba33102"
+    },
+    {
+      "id": "event-04a2c89d-5490-4da1-914e-1092bc77d4d1",
+      "sequence": 512,
+      "bytes": 2322,
+      "digest": "0c5dbff6636586592ce73ed6e79a90ba1c307859a1df290f15e745f297881a5d"
+    },
+    {
+      "id": "event-0b412d03-bee5-4f38-9abd-fe159ee58f47",
+      "sequence": 513,
+      "bytes": 5090,
+      "digest": "5b398d6e96815ffc23f6f3cca1ab676cae2c33fb94258960834c2aae0ccc9329"
+    },
+    {
+      "id": "event-0cc0537d-35b5-4cb9-92d0-885ceaaadbd0",
+      "sequence": 514,
+      "bytes": 2549,
+      "digest": "6db631617445e3e35eb520a0499c0def5b102bf071b13c9fc97b8646ffd0e1be"
+    },
+    {
+      "id": "event-0d7ec2f9-2c18-41be-afb9-e6e98e9f1caa",
+      "sequence": 515,
+      "bytes": 2177,
+      "digest": "61146cb268f50eaf9f17237e79a6821cbf8136406a29f378f408991b8bc92425"
+    },
+    {
+      "id": "event-23ea7cfb-29dd-4b5f-a6e4-2eb4caef36d4",
+      "sequence": 516,
+      "bytes": 2028,
+      "digest": "388e991ac4becfdf941a9de565933f90d445b8aba0f36dc834caeab698e614d8"
+    },
+    {
+      "id": "event-2c680096-e349-484e-a949-17f559574f9c",
+      "sequence": 517,
+      "bytes": 2500,
+      "digest": "34e6998641305848fb9f3fa20127563c544e5de1df550c5871505cc63b10d272"
+    },
+    {
+      "id": "event-428e98ce-4675-408a-99b0-3e293608cf28",
+      "sequence": 518,
+      "bytes": 4807,
+      "digest": "dded66b729cec7cf7a53826a20df50fcc0748eaf5985620a773d5af1aa50538e"
+    },
+    {
+      "id": "event-0879391d-e856-4c44-b52b-7f2f24cbd1c4",
+      "sequence": 519,
+      "bytes": 2402,
+      "digest": "a94dcc024f82326a01e18bf5b7965c6aeadeca3955962e4a60ecfc0cdaa32ec3"
+    },
+    {
+      "id": "event-4158d835-0e09-492e-ae73-17baca9260c0",
+      "sequence": 520,
+      "bytes": 2528,
+      "digest": "488ca420485636a25dd7fb80bd70ebe406f2b9999a56aa13ac94f4ee09950336"
+    },
+    {
+      "id": "event-e2756b8a-dd19-456c-878d-97ec45e6f07a",
+      "sequence": 521,
+      "bytes": 1811,
+      "digest": "c01ff429da0ff32c7f7a53c5ba53194c94c3494da89ded1aeb2fd9de7f352e16"
+    }
+  ],
+  "source_bytes": 81756,
+  "scheduler_enabled": false,
+  "evaluation_units": {
+    "acceptance": 0,
+    "offline": 0,
+    "shadow": 0
+  },
+  "accepted_improvements": 0,
+  "canonical_capture": "pending explicit source sync",
+  "human_acceptance": "not obtained",
+  "prior_attempt": {
+    "job_id": "review-aa7068de-f42f-4d19-acd7-093695439beb",
+    "reason": "user_token_limit",
+    "dispatched_requests": 0,
+    "retained": true
+  }
+}

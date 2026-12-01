@@ -1,0 +1,18 @@
+{
+  "schema": "hapa.ui-observation/v1",
+  "surface": "http://127.0.0.1:61237/",
+  "observed_through": "normal browser controls and rendered optimizer panel",
+  "configured": true,
+  "jobs": 2,
+  "held_job": "review-aa7068de-f42f-4d19-acd7-093695439beb",
+  "settled_job": "review-419213a8-7ece-497e-81ee-ae171074091f",
+  "settled_state": "rejected",
+  "reason": "reviewer_abstained",
+  "candidates": 0,
+  "review_ms": 115342,
+  "admission": "normal UI",
+  "execution": "CLI via same API",
+  "refresh": "same job ID/outcome/usage rendered",
+  "scheduler_enabled": false,
+  "human_acceptance": "not obtained"
+}
