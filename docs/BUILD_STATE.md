@@ -41,13 +41,13 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner remains original61237, PID45637/session42749, same authoritative.runtime,
+Live owner remains original61237, PID60297/session57788, same authoritative.runtime,
 16saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same54-file work/runtime-source,465691B under4MiB: base1f3af9e,
-UI8c090f9 and two role modules1f14c02. source-revision.json records this overlay;
+source is the same55-file work/runtime-source,467553B under4MiB: base1f3af9e,
+UI8c090f9, role modules1f14c02 and native accounting eafb434. source-revision.json records this overlay;
 concurrent vision implementation is committed but not deployed here. Captureepoch
-harness-red-coach-role-20261201-v36. Reuse start-reviewed-supervisor.mjs and exact
-idle-owner stop helper; current expected stop PID33580 must advance before reuse.
+harness-red-native-usage-20261201-v37. Reuse start-reviewed-supervisor.mjs and exact
+idle-owner stop helper; current expected stop PID45637 must advance before reuse.
 
 Normal Versus5199 now offers optional coaching under Orders when Red is selected
 with heuristic play. A private planning note goes only in the coach request;
@@ -157,41 +157,34 @@ four attempts329955ms; first usage is unknown, other three report26006input and
 186output tokens. Do not call absent usage zero. Backend shared prompt cache was
 observed2214.8MiB after attempt2; no full-release benchmark batch is admitted.
 
-Runtime qualification:148tests passed before the final effort/diagnostic source.
-The149-test suite then passed148 with one test adapter returning a numeric source
-mutation counter as an HTTP response; fixed that fixture and all7affected role
-tests passed. No unchanged broad rerun. Versus local4d39877 adds truthful provider
-refusal labels, preserving fallback and distinguishing wrong role/request receipts;
-16focused controller tests passed after fixing an initial legacy-null-binding
-guard. Versus changes are not pushed; platform grant covered exactly3files for
-this turn, not a durable filesystem grant. No owner rules or remote service changed.
-
-Next executable work: attach the optional scoped controller to the normal Versus
-UI through a deliberately configured, narrow host route. Existing normal browser
-proxy/default still targets61290, packet-only; do not silently redirect or restart
-it. Source owner Desktop/hapa-verseUs-prototype; optional roleBinding is already
-implemented. Reuse the passed live game/replay/fence evidence and correct provider
-transport; no more prompt-tuning or unchanged canary calls. Complete the normal
-role-switch/post-match-memory/return-conversation journey and fullT19/T29, keeping
-human acceptance and other release gates separate. Full release resource and
-second-real-Avatar namespace grants remain pending; no card closed by one Tick.
+The current normal UI journey and newer checks are recorded above. Earlier
+controller/source milestones remain in Git and their named evidence files.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all
 other T29 gates. Existing34-Tick full-match evidence is heuristic-controlled;
 the later111-Tick model-assisted run is unfinished. Do not relabel either.
 
-1. Continue native interruption/recovery qualification. Source now publishes the
-   isolated artifact atomically after durable effect intent, and UI/API/CLI can
-   inspect retained effects under current owner/shared policy without replay or
-   declaring an unknown backend complete. Two real Pi process SIGKILLs against a
-   synthetic transport pass; actual model-server hard-kill containment and safe
-   checkpoint reconciliation/resume remain open. Next qualify the installed local
-   backend interruption path with exact ownership, bounded calls and no restart.
-   Preserve production state and retained effects; never resume an unknown call.
-   Reviewer v6 still invented an optional-limit change after explicit semantics;
-   stopped after one failed case, five not run. Do not replay prompt-tuning batches
-   or qualify Mini from structural success. Independent host work can continue.
+1. Native accounting eafb434 is deployed: aborted/unreported SDK zero placeholders
+   become unknown, complete reported calls are totaled across the attempt, and
+   per-call/known partial usage remains separate.164runtime tests pass. Existing
+   historical raw receipts remain unchanged. First real hard-kill qualification
+   stopped180667ms during49,620-token prefill,0tools/0artifact, usage unknown.
+   Logs show49,619uncached tokens/~58% at169s; provider ended stream after disconnect.
+   Both owned processes exited. Evidence native-live-kill-timeout.json retains it.
+   One explicit settled checkpoint continuation used existing900s lease, unchanged
+   context/grants, one remaining request. It reached atomic publication: exact
+   artifact survived Pi SIGKILL before receipt. Inspection reports published_receipt_missing;
+   replay refuses native_outcome_unknown, original checkpoint remains intact,
+   0owned descendants. Host49,686input versus provider49,682input/34output recorded
+   separately; token equality is not claimed. Same private unit totals662280B,
+   below8MiB within32MiBdiagnostic ceiling. No media/model copies or shared-server kill.
+   Evidence native-live-kill-resumed.json; private work/native-live-kill-v1 is
+   consumed, do not rerun/resume its unknown successor. Source capture is private
+   diagnostic evidence, no canonical commitment claim. Original supervisor kept
+   16turns/5fixture tasks through accounting deployment. Next qualify real native
+   steering and the remaining T07/T11 lifecycle/confinement cases; unknown-effect
+   checkpoint resume remains held. Reviewer v6 stays stopped, no prompt-tuning replay.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -241,7 +234,7 @@ all milestones are deployed or that the complete release is accepted.
 
 - Native crash-safe file publication and guarded effect inspection:a2a66d5;
  120tests passed across the full suite and four separately configured tokenizer
- checks. Two actual Pi process kills used a synthetic provider. Real backend
+ checks. Two actual Pi process kills used a synthetic provider. Real worker publication SIGKILL is now covered above; shared-backend
  containment and unknown checkpoint reconciliation remain unqualified.
 - Reviewer v6 failed its unchanged mandatory-overflow oracle; one attempt,
  five not run, batch stopped. Eight events41844B were canonically read back,
@@ -268,7 +261,8 @@ may predate later comments; current evidence above supersedes stale claims.
   grant expanded. Owner migration is complete; full contract acceptance is not.
 - hh010: installed Bionic1.1.7+7 differs from specified1.2.1/1.2.2. Native contract
   is unsupported. The spec permits a qualified native local alternative; Pi's
-  hard-kill containment/unknown-outcome reconciliation is still unqualified.
+  publication hard-kill boundary now has real evidence; remaining lifecycle,
+  confinement and unknown-outcome reconciliation are unqualified.
 - hh011/012: three-profile persona rubric, actual residency/readiness and complete
   F01/F02/F03/F05 remain unpassed. F01 requires3runs×2000distinct randomized
   short-answer requests with production8192context; no fake padding/ack metric.
@@ -283,8 +277,8 @@ may predate later comments; current evidence above supersedes stale claims.
 - hh014: Versus owner and participant adapters resolved; inspect current owner
   live receipts and complete the original role-boundary/legal-action/match-memory
   journey. Full game acceptance remains open; missing-owner blocker is stale.
-- hh015: arbitrary-secret boundary, production retention/confinement, real native
-  hard-kill, and independent backup/restore remain. Same-volume rollback is not
+- hh015: arbitrary-secret boundary, production retention/confinement, remaining native
+  lifecycle cases, and independent backup/restore remain. Same-volume rollback is not
   independent disaster protection. No full backup recopy or deletion authorized.
 - hh016: source packaging is partial; native manifest/Wiki/front-door discovery and scoped
   Second Brain indexing/readback are delivered. Complete installation/migration/

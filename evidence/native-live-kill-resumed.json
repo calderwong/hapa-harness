@@ -1,0 +1,77 @@
+{
+  "fixture": false,
+  "qualification": "Real local Qwen/Pi atomic publication survives worker SIGKILL; exact unknown-write replay is refused. Broader hard-stop/unknown-checkpoint resume remains open.",
+  "parent_run_id": "real-native-hard-kill-v1",
+  "run_id": "real-native-hard-kill-v2",
+  "native_resume": {
+    "parent_run_id": "real-native-hard-kill-v1",
+    "checkpoint_digest": "8eeadfbdc4c6c7b5f1eee22b5c1074f270c93c06c1863a798ab9da791d75970f",
+    "checkpoint_bytes": 1590,
+    "original_preserved": true
+  },
+  "exit": {
+    "code": null,
+    "signal": "SIGKILL"
+  },
+  "model_requests_this_attempt": 1,
+  "model_requests_total": 2,
+  "request": {
+    "digest": "521d25309ad6fe519d49d54dbd6f39865fdf934b9ecbd7df7227e045bae80e21",
+    "input_tokens": 49686,
+    "usage": {
+      "input": 49682,
+      "output": 34,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 49716,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+      }
+    }
+  },
+  "effects": [
+    {
+      "operation_id": "8fb5c6dcb1f89d2449b4b699bc256c7f57efde2e85254a67417f95f73992aff1",
+      "intent_digest": "0f13a5e2f69ff64b9e228dd7fac776b8e96972e41c493d6cd7dd1e0ce120b774",
+      "state": "published_receipt_missing",
+      "artifact": "result.txt",
+      "content_digest": "378448224a72cf014e0f1dd0bae45a1fb25f7c2b85a31dc9196dd00bd73b52e6",
+      "bytes": 42,
+      "receipt": null,
+      "semantic_acceptance": "not_evaluated"
+    }
+  ],
+  "artifact_exact": true,
+  "replay_refused": "native_outcome_unknown",
+  "original_checkpoint_preserved": true,
+  "backend_quiescence": "not inferred from worker death",
+  "unknown_resume_allowed": false,
+  "source_capture": "private bounded native evidence; no canonical commitment claimed",
+  "human_acceptance": false,
+  "cleanup": {
+    "owned_pids": [
+      59204,
+      59208
+    ],
+    "alive_pids": [],
+    "aggregate_bytes": 662280,
+    "automatic_retries": 0,
+    "gui_launches": 0,
+    "aggregate_bytes_after_receipt": 662388
+  },
+  "harness_source": "eafb434",
+  "qualifier_sources": {
+    "work/resume-native-live-kill.mjs": "6b842ddc47635e40dc8dda174f0680c713fd88139965b0b216a8b30784fcbe47",
+    "work/native-live-kill-child.mjs": "8bc11c69564c1d09ca7451748e52e9e4b5731d2e31cafaee2800c838df9127d7"
+  },
+  "input_token_comparison": {
+    "host_measured": 49686,
+    "sdk_reported": 49682,
+    "equal": false,
+    "qualification": "Retained discrepancy; no exact-token-equality or performance qualification claim."
+  }
+}

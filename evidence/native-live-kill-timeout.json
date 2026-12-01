@@ -1,0 +1,73 @@
+{
+  "fixture": false,
+  "run_id": "real-native-hard-kill-v1",
+  "outcome": "stopped_before_tool; publication kill not reached",
+  "native_state": "stopped",
+  "reason": "native_timeout",
+  "duration_ms": 180667,
+  "model_requests": 1,
+  "measured_input_tokens": 49620,
+  "usage": null,
+  "usage_status": "unknown",
+  "sdk_placeholder_usage_retained": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "totalTokens": 0,
+    "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    }
+  },
+  "tool_calls": 0,
+  "artifact_present": false,
+  "backend_quiescence": "unverified; SDK transport ended only",
+  "provider_log": {
+    "path": "/Users/calderwong/.lmstudio/server-logs/2026-12/2026-12-01.1.log",
+    "observations": [
+      "[2026-12-01 02:59:59][DEBUG][coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=49619 lifetime_efficiency=0.00%",
+      "[2026-12-01 03:00:09][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 4.1%",
+      "[2026-12-01 03:00:20][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 8.3%",
+      "[2026-12-01 03:00:31][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 12.4%",
+      "[2026-12-01 03:00:42][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 16.5%",
+      "[2026-12-01 03:00:54][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 20.6%",
+      "[2026-12-01 03:01:06][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 24.8%",
+      "[2026-12-01 03:01:18][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 28.9%",
+      "[2026-12-01 03:01:31][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 33.0%",
+      "[2026-12-01 03:01:43][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 37.1%",
+      "[2026-12-01 03:01:56][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 41.3%",
+      "[2026-12-01 03:02:08][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 45.4%",
+      "[2026-12-01 03:02:21][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 49.5%",
+      "[2026-12-01 03:02:34][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 53.7%",
+      "[2026-12-01 03:02:48][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 57.8%",
+      "[2026-12-01 03:02:58][INFO][LM STUDIO SERVER] Client disconnected. Stopping generation... (If the model is busy processing the prompt, it will finish first.)",
+      "[2026-12-01 03:03:01][INFO][hapa-harness-qwen27-worker-64k] Prompt processing progress: 61.9%",
+      "[2026-12-01 03:03:01][INFO][hapa-harness-qwen27-worker-64k] Finished streaming response"
+    ]
+  },
+  "checkpoint": {
+    "path": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/native-live-kill-v1/native/real-native-hard-kill-v1/sessions/2026-12-01T10-59-58-946Z_01a23142-eb62-7ac1-946e-cc5da327ed92.jsonl",
+    "sha256": "8eeadfbdc4c6c7b5f1eee22b5c1074f270c93c06c1863a798ab9da791d75970f"
+  },
+  "cleanup": {
+    "owned_pids": [
+      54514,
+      54485
+    ],
+    "alive_pids": [],
+    "bytes": 331851,
+    "new_gui_windows": 0,
+    "automatic_retries": 0
+  },
+  "preflight_failure": {
+    "error": "Configured model not ready; no implicit load",
+    "model_requests_authorized": 0,
+    "child_pid": null
+  },
+  "correction": "eafb434 treats SDK zero placeholders as unknown and aggregates reported native call usage; historical raw evidence unchanged",
+  "next_action": "One explicit settled checkpoint continuation; same context and grants, zero prior tool effects, verified idle model, configured900s lease, one remaining model call. No unknown checkpoint resumed."
+}

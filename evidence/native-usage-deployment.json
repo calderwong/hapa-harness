@@ -1,0 +1,22 @@
+{
+  "pid": 60297,
+  "port": 61237,
+  "source_overlay": "eafb434",
+  "source": {
+    "revision": "1f3af9e",
+    "files": 55,
+    "bytes": 467553,
+    "ui_revision": "8c090f9",
+    "file_revisions": {
+      "src/game-role.mjs": "1f14c02",
+      "src/game-role-session.mjs": "1f14c02",
+      "src/native-pi.mjs": "eafb434",
+      "src/conversation.mjs": "eafb434",
+      "src/native-usage.mjs": "eafb434"
+    }
+  },
+  "retained_turns": 16,
+  "retained_fixture_tasks": 5,
+  "states_preserved": true,
+  "qualification": "Startup and durable metadata preservation; native accounting covered by164 runtime tests. Independent diagnostic request remained separate."
+}
