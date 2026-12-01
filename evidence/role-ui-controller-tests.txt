@@ -1,0 +1,28 @@
+✔ options() is side-effect free: the heuristic plan is unchanged by asking for its shortlist (15.624959ms)
+✔ an admitted proposal: one request, an immutable bound packet, and a plan the shared validator accepts (22.576ms)
+✔ invalid output never plays: unknown keys, a repeated decision and a mismatched receipt fall back (55.968083ms)
+✔ late: the host deadline plays the fallback, cancels, and a later reply is receipted and ignored (372.354542ms)
+✔ unavailable: a Harness that cannot be reached plays the fallback (12.289125ms)
+✔ stale and duplicate: a reset during the request, or a consumed request, is fenced out (29.188375ms)
+✔ joint selections that cannot all be funded are not admitted: the stored fallback plays with a reason (153.430125ms)
+✔ malformed and empty proposals use the exact stored fallback, with a receipt (43.343875ms)
+✔ responses are bound like plans: input digest, exactly one recognized choice, prepared fallback otherwise (36.608666ms)
+✔ dispose cancels an outstanding request at once; the result is the stored fallback, never admitted (42.482084ms)
+✔ a successful HTTP reply that is not a JSON object (null, a list, a number, unparsable) settles through the stored fallback (R11-03) (164.361458ms)
+✔ a null wrapper for a response choice returns the prepared counter; a late null after the deadline is ignored quietly (294.769541ms)
+✔ optional role binding routes one legal model proposal without copying owner memory (14.617334ms)
+✔ changing role while a provider ignores cancellation never admits its old proposal (9.9415ms)
+✔ wrong role/epoch refuses dispatch and a mismatched role receipt cannot be admitted (17.718417ms)
+✔ matching provider refusals retain their real cause and cannot admit a proposal (23.376917ms)
+✔ normal role controller opens once, uses only scoped routes and closes on disposal (14.224125ms)
+✔ leave during setup sends a tombstone close and never dispatches a late model decision (4.107166ms)
+✔ unavailable role owner falls back without legacy dispatch, setup retry or hidden model load (5.809875ms)
+✔ host routing separates explicit memory owner and refuses author/mutation surfaces (0.501625ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1356.741083

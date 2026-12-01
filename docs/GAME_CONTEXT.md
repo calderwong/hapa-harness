@@ -34,8 +34,8 @@ owner. Results do not authorize execution, remote export or game actions.
 
 Preparation and scoped decisions are deployed on the original61237 supervisor.
 Versus local commit43352c3 adds optional ModelDecider role binding and admission
-fences. The normal browser still uses its existing61290 owner; headless scoped
-qualification explicitly selects61237. Legacy decisions remain packet-only.
+fences. The optional normal UI controller uses an explicitly configured61237host route.
+Its default packet-only controller still uses61290.
 
 `game-role-bind` takes `{request_id,mount_id,project_id,match_id,seat,session_epoch,
 role,expected_generation,shared_namespace_ids?}`. The existing journal persists
@@ -83,11 +83,22 @@ See [live evidence](../evidence/role-game-live.json). Three earlier failed attem
 remain in the handoff/evidence, including the ineffective template-only correction;
 they were not retried under their consumed request IDs or reported as success.
 
-Next attach this role-bound controller through a deliberately configured narrow
-host route in the normal Versus UI. Its existing61290default stays unchanged;
-headless qualification explicitly used61237. One Tick is not a complete match,
-normal UI journey, fullT19/T29 or human acceptance. No additional owner grant,
-model download, automatic model loading or background worker is introduced.
+The normal Versus UI now offers **Red with permitted memory**, using a narrow
+`/harness-memory` host route and `RoleModelDecider`. `game-role-open` accepts only
+request ID, configured Avatar, match, seat and epoch; it creates an exact opponent
+view after the real owner read. Its response contains identity/role metadata only.
+Identical opens reuse their session; changed inputs or closed sessions refuse.
+`game-role-close` persists a tombstone even while opening, invalidates that role
+generation and cancels pending decisions. Closing stays available while the owner
+is busy or unreachable. A late open cannot revive the session. The page closes on
+leave, replacement, completion or **Use heuristic for this match**. No auto-load,
+retry, new grant or background worker is introduced. Host routes exclude author
+mounts, role changes and memory writes; existing61290defaults stay unchanged.
+
+Source verification:152Harness runtime tests pass, including restart/close-race
+coverage;20Versus controller tests pass with real rules and synthetic transport.
+The integrated build and rendered live UI qualification are still pending. The
+successful headless Tick above is not a complete match or fullT19/T29 acceptance.
 
 Qualification: the deployed preparation passed142Harness runtime tests; the
 subsequent role-decision source passed147runtime tests plus6targeted checks

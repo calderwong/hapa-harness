@@ -28,7 +28,9 @@ export class RoleGameDecision {
   if(input.request?.schema!=='hapa.versus.decision-request/v1')fail('game_role_decision_schema');
   this.game.check(input.request);
   if(!Number.isSafeInteger(input.deadline_ms)||input.deadline_ms<100||input.deadline_ms>120000)fail('decision_deadline_invalid');
-  return this.roles.current(input.role_id,input.role_generation,input.request.ref);
+  const role=this.roles.current(input.role_id,input.role_generation,input.request.ref);
+  if(role.view.role==='closed')fail('game_role_session_closed',undefined,409);
+  return role;
  }
  query(request){return canonical({seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions});}
  async ready(){

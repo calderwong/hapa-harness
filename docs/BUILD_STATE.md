@@ -39,6 +39,18 @@ and in the append-only board and evidence files. Do not preload that history as
 mandatory model instructions. This removes stale introductory claims and growing
 historical context without deleting source evidence or canonical memories.
 
+## Current normal UI assembly — 2026-12-01
+
+Added durable game-role-open/close with pending-open tombstones, exact opponent
+scope and metadata-only responses.152Harness tests pass,0skips;20Versus focused
+controller tests pass. New RoleModelDecider, narrow optional host route and normal
+setup selector are implemented locally. Existing61290packet-only default remains.
+Full integrated Versus check is running once with serial tests, isolated peer
+storage and bounded build under work/versus-role-check (128MiB build allocation).
+No new model calls. Next: deploy the tested session API on the existing61237owner,
+verify real open/close, then inspect the rendered normal UI. Fullmatch/T19/T29,
+remaining release gates and human acceptance remain open.
+
 ## Next executable work
 
 Game recovery delta (November30): durable game decision/review admission and
@@ -312,7 +324,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch18 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch19 freshly read Shared Grounding→Agent Start; epoch18 retained reads of Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
