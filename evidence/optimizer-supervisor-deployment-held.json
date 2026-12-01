@@ -1,0 +1,28 @@
+{
+  "schema": "hapa.optimizer-supervisor-deployment-hold/v1",
+  "source_revision": "55eaf7e",
+  "deployed": false,
+  "attempted": false,
+  "reason": "state_operation_locked",
+  "observed_lock": {
+    "pid": 82714,
+    "role": "vision-analyze"
+  },
+  "service_interrupted": false,
+  "binding_activated": false,
+  "model_calls": 0,
+  "ready_source_files": 9,
+  "prepared_binding": "private optimizer-service.prepared.json",
+  "next_action": "Reuse work/deploy-shutdown.mjs --if-free at a newly free maintenance boundary; no retry loop. The same invocation starts the fixed replacement after actual quiesce.",
+  "checks": {
+    "configuration": 4,
+    "application": 2,
+    "controller": 7,
+    "native_host": 15,
+    "evaluator": 10,
+    "failures_remaining": 0,
+    "full_suite_rerun": false
+  },
+  "ui": "handler syntax checked; rendered live acceptance pending activation",
+  "qualification": "source-connected and owner-preflight passed; production connection and first real optimizer proposal not yet delivered"
+}

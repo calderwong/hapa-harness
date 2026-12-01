@@ -88,37 +88,20 @@ resumed,source-sync,resume-source-sync,final-runtime-tests}. Consumed helper mus
 not rerun. Shared backend quiescence remains unqualified; current failed paths
 report unknown, and older response-completed labels are not proof.
 
-## Versioned state recovery and retention — 2026-12-01
+## Verified state recovery and retention — 2026-12-01
 
-403d4e2/55608f0/f67849e deliver frozen CAS backups, interrupted-copy reuse,
-recovery-only restore, current-owner receipt lookup and fenced activation.
-Historical grants quarantine; source64MiB/store128MiB/restore64MiB stays within
-20GiB task allocation. No ownerDB/model/media copies. See STATE_RECOVERY.md.
-
-Actual live restore:705files/14,240,066B,21turns,5tasks,all mounts,4native+4fixture
-artifacts preserved. One maintenance event deliberately lost its local receipt;
-restored/original both reconciled canonical576,0duplicate effects. Red pending0;
-78other obligations retained. Current owner read;0models, no activation, subscriber
-not_dispatched. state-backup-live.json; work/state-recovery-live is consumed.
-Digest458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0.
-Same-volume restoration is not independent disk-failure protection.
-
-Lease-backed quiesce fixed the stale-lock/Vision-writer handoff; actual copy waits
-for supervisor exit and rejects unsettled WAL/SHM/locks. Owned0755 SDK source
-subdirectories are admitted beneath the private root. No Vision stop/resume.
-183tests plus installed-owner revocation/regrant and4backup/restore SIGKILLs passed.
-
-New explicit retire-plan/retire verifies the replacement's actual restore proof,
-protects shared objects and unfinished plans, excludes readers under one store
-lease, and tombstones old request IDs before payload removal. A durable intent
-resumes exact remaining deletions; latest verified generation survives. No live
-backup/owner snapshot deleted.189runtime tests pass0skip, including2additional
-actual retirement SIGKILLs; state-retention-runtime-tests.txt. Read STATE_RECOVERY
-for reviewed CLI usage. Existing frozen installer predates both recovery additions;
-its2slots remain untouched. hh015/hh016 and full release gates remain open.
-T12 explicitly requires a clean separate restore, not a second physical disk;
-that backup portion is proven. Do not invent a disaster-replica release blocker.
-R43 export and explicit host-pressure observation are delivered below.
+403d4e2/55608f0/f67849e provide frozen CAS backups, interrupted-copy reuse,
+recovery-only restore, owner receipt lookup and fenced activation. Historical
+grants quarantine. STATE_RECOVERY.md records64MiBsource/128MiBstore/64MiBrestore
+within the existing20GiB task cap; no ownerDB/model/media copies.
+Actual restore preserved705files/14240066B,21turns,5tasks,all mounts and4native+
+4fixture artifacts. Ambiguous acknowledgment reconciled canonical576 with0duplicate
+effects;78other obligations retained. state-backup-live.json; consumed helper.
+Same-volume restore is not disk-failure protection; T12's separate clean restore
+is proven and does not require a second disk. Explicit retirement preserves the
+latest verified generation and shared references across interruption; no live
+backup was deleted.189passes include owner revocation/regrant and6recovery/
+retirement SIGKILLs. Reuse state-retention-runtime-tests.txt; no repeat proof.
 
 ## Diagnostic export, pressure and capture deployed — 2026-12-01
 
@@ -154,8 +137,9 @@ and native-stop-fence-{targeted,runtime}-tests.txt. No need to rerun these check
 
 bed1f29 remains source-only. Deployment refused state_operation_locked before
 quiesce when Vision acquired the lease; service36158/v43 was not interrupted.
-work/deploy-shutdown.mjs targets that exact owner and two source files, then starts
-the fixed replacement in the same invocation. Use only at a newly free boundary;
+work/deploy-shutdown.mjs now batches these fixes with the optimizer connection
+(nine source/UI files and its prepared binding), then starts the fixed replacement
+in the same invocation; intended captureepoch harness-red-optimizer-binding-20261201-v44. Use only at a newly free boundary;
 no retry loop. Evidence:native-stop-fence-deployment-held.json. FullT11/T20 and
 shared-backend quiescence remain open; preserve namespace/resource gates.
 
@@ -185,8 +169,8 @@ No improvements, cheap latency, persona, release or shared-backend quiescence cl
 New explicit private supervisor binding connects existing profiles, mount,
 qualified reviewer and frozen workload; scheduling remains disabled. UI takes
 host admission rather than creating a different mount. Explicit optimizer units
-share the owner/context lock; Stop remains available. Source-only pending safe
-cutover.4configuration+2application+7controller+15host focused passes; evaluator's
+share the owner/context lock; Stop remains available. Source-only; one --if-free deployment check saw Vision82714 holding the state
+lease and returned attempted:false. No process interrupted or model dispatched.4configuration+2application+7controller+15host focused passes; evaluator's
 9existing+1binding passes retained. Test-authoring syntax/error-code mistakes were
 fixed with only affected checks rerun; no broad regression or model call.
 
@@ -198,7 +182,7 @@ A911B private binding references the existing771641B corpus,0payload copies or
 oracle edits. Actual configured-host preflight passed with3committed ordinary
 events; evidence:optimizer-supervisor-binding-preflight.json. Prepared config:
 .runtime/private/optimizer-service.prepared.json. It is not active yet.
-See OPTIMIZER_BINDING.md. Second linked loop remains unimplemented:
+See OPTIMIZER_BINDING.md and optimizer-supervisor-deployment-held.json. Second linked loop remains unimplemented:
 optimizer-selection refuses optimizer_fresh_linked_cohort_unqualified until a
 fresh-cohort host and cross-loop evaluation exist. Full resource grant pending.
 
@@ -257,18 +241,14 @@ Do not repeat prompt tuning. Frozen workload exists; F06/two improvements remain
 
 ## Source installation and rollback — 2026-12-01
 
-cf8e724 source-only pack/install/inspect/run/rollback/recover preserves state and
-requires explicit dead-manager recovery.167tests covered UI rollback/state reuse
-and2SIGKILLs. Two slots/64receipts,4MiBsource/8MiBbundle/16MiBinstall; no model or
-dependency installation. Exact contracts and proof remain in PACKAGING.md.
-
-Latest frozen transport package:work/release-package-v2/hapa-harness-transport.package.json;
-receipt transport-package-receipt.json, evidence/native-transport-package.json.
-Both slots occupied, prior edition retained. Preparation≤16MiB; no third package,
-state copy or production package cutover. The frozen bundle predates recovery,
-retention and diagnostics. Current61237 uses the reviewed source overlay. Full
-hh016 acceptance still depends on models/confinement and configured production
-installation; do not repeat packaging as proof of those outcomes.
+cf8e724 pack/install/inspect/run/rollback/recover preserves state and requires
+explicit dead-manager recovery.167tests include UI rollback/state reuse and2SIGKILLs.
+See PACKAGING.md. Two slots/64receipts,4MiBsource/8MiBbundle/16MiBinstall; no model
+or dependency installs. Both slots remain occupied; no third package or cutover.
+Frozen work/release-package-v2/hapa-harness-transport.package.json and
+native-transport-package.json predate recovery/retention/diagnostics. Current61237
+uses the reviewed overlay. Fullhh016 still needs models/confinement and actual
+production cutover; prior packaging proof does not close those dependencies.
 
 ## Remaining release outcomes and honest blockers
 
