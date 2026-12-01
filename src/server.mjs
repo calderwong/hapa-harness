@@ -1,3 +1,4 @@
+import {assertStateWritable,recoveryState} from './state-guard.mjs';
 import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
@@ -24,7 +25,11 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerSchedule=null}={}) {
+ const recovery=recoveryState(root);
+ if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
+ else assertStateWritable(root);
+ if(existsSync(join(root,'state-operation.lock')))fail('state_operation_locked');
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if(optimizerHostFactory&&(typeof optimizerHostFactory!=='function'||optimizerHost))fail('optimizer_host_factory_conflict');
  const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;
@@ -40,7 +45,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   try{process.kill(owner,0);fail('supervisor_running','Reuse the existing supervisor; a second process is not admitted.',409);}catch(err){if(err.code!=='ESRCH')throw err;}
   unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
  }
- const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
+ const rt=new Runtime(root,{recoveryOnly});const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
@@ -79,7 +84,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   try{
    if(req.headers.host!==authority)fail('host_rejected',undefined,403);
    const u=new URL(req.url,`http://${authority}`);
-   if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,contract_version:VERSION});
+   if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,contract_version:VERSION,recovery:recoveryOnly?'reconciliation_only':null});
    if(req.method==='GET'&&['/','/app.js','/style.css','/docs'].includes(u.pathname)){
     const f=u.pathname==='/docs'?join(base,'README.md'):join(base,'public',u.pathname==='/'?'index.html':u.pathname.slice(1));
     res.writeHead(200,{'Content-Type':u.pathname==='/app.js'?'text/javascript':u.pathname==='/style.css'?'text/css':u.pathname==='/docs'?'text/plain':'text/html','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'});return res.end(readFileSync(f));
@@ -99,7 +104,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if((browser&&!api)&&req.method!=='GET'&&!firstParty(req))fail('csrf_rejected',undefined,403);
    if(req.headers.origin&&req.headers.origin!==`http://${authority}`)fail('origin_rejected',undefined,403);
    if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
-   if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{storage:{used_bytes:rt.j.bytes(),reserved:rt.j.reservations(),max_bytes:rt.j.maxBytes,pending_events:rt.j.pending(),max_pending:rt.j.maxPending},mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn').map(t=>({...t,canonical_sync:rt.j.syncStatus(null,t.id)})),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
+   if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{recovery:recoveryOnly?recovery:null,storage:{used_bytes:rt.j.bytes(),reserved:rt.j.reservations(),max_bytes:rt.j.maxBytes,pending_events:rt.j.pending(),max_pending:rt.j.maxPending},mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn').map(t=>({...t,canonical_sync:rt.j.syncStatus(null,t.id)})),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
    if(req.method==='GET'&&u.pathname==='/v1/harness/events'){
     const after=Number(u.searchParams.get('after')??req.headers['last-event-id']??0);const result=rt.dispatch('events',{after});
     if(req.headers.accept?.includes('text/event-stream')){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});for(const e of result.events)res.write(`id: ${e.sequence}\nevent: harness\ndata: ${JSON.stringify(e)}\n\n`);res.end(': bounded replay complete\n\n');return;}
@@ -109,6 +114,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(match&&req.method==='GET'&&!match[2])return send(res,200,rt.dispatch('inspect',{task_id:match[1]}));
    const operation=match?.[2]??routes[u.pathname];if(!operation||req.method!=='POST')fail('route_not_found',undefined,404);
    let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
+   if(recoveryOnly&&!['sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
    if(match)input={...input,task_id:match[1]};const result=await application.execute(operation,input);
    return send(res,operation==='turn'?202:200,result);
   }catch(e){send(res,e.status??500,{error:e.code??'internal_error',message:e.code?e.message:'Request failed; inspect local diagnostics.'});}
@@ -118,7 +124,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  authority=`${host}:${server.address().port}`;
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
- let reportedError=null;timer=setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});optimizerController.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
+ let reportedError=null;timer=recoveryOnly?null:setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});optimizerController.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(e.code!=='spool_full')clearInterval(timer);}},interval);
  const close=async()=>{if(closed)return;closed=true;clearInterval(timer);for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));await modelStatus.close();await optimizerController.close();await optimizer.close();await optimizerHost?.close?.();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await gameMemoryOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
  return {url:`http://${authority}`,root,rt,server,close};
 }

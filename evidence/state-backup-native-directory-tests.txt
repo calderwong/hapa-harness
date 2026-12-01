@@ -1,0 +1,13 @@
+(node:24289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (265.131583ms)
+✔ two interrupted backup and restore leases reuse completed objects and files (174.781625ms)
+✔ backup refuses active writers, corruption, symlinks and source advancement before activation (182.021ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 654.886334

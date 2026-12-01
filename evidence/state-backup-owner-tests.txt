@@ -1,0 +1,17 @@
+(node:19368) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ clean restore reconciles an already committed real-owner effect and rechecks current grants before remaining appends (2122.115458ms)
+✔ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (216.453583ms)
+✔ two interrupted backup and restore leases reuse completed objects and files (168.285292ms)
+✔ backup refuses active writers, corruption, symlinks and source advancement before activation (171.366833ms)
+✔ transport denial is retained and explicit reconciliation permits one later attempt (48.825792ms)
+✔ vision rejects cloud/credentials/redirect-like profile configuration (0.161667ms)
+✔ one bounded tool-free local request; replay uses saved output (23.878625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2784.783541

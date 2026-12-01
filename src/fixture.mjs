@@ -1,6 +1,7 @@
+import {resolveStatePath} from './state-guard.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join,dirname } from 'node:path';
 import { canonical, hash, fail } from './contract.mjs';
 // A separate durable receiver: losing a supervisor receipt never repeats an effect.
 // No model, shell, network, child, worker thread or arbitrary path access.
@@ -27,6 +28,6 @@ export class FixtureWorker {
  }
  inspect(id){return this.get(id);}
  cancel(id){const j=this.get(id);if(!j)return {state:'not-started',events:[]};if(j.state==='running'){j.state='cancelled';j.events.push({id:`${id}:cancel`,type:'cancelled',payload:{quiescent:true},observed_at:Date.now()});this.save(j);}return j;}
- verify(run,receipt){if(!receipt)return {ok:false,reason:'missing_effect_receipt'};const allowed=join(this.root,`${run.operation_id}.json`);if(receipt.artifact!==allowed||receipt.operation_id!==run.operation_id)return {ok:false,reason:'artifact_scope_mismatch'};try {const b=readFileSync(allowed,'utf8');const expected=canonical({schema:'hapa.fixture.artifact.v1',operation_id:run.operation_id,objective:run.objective,generation:run.generation});return {ok:b===expected&&hash(b)===receipt.digest,digest:hash(b),expected_digest:hash(expected),artifact:allowed,verifier:'host:fixture-exact-content/v1'};}catch{return {ok:false,reason:'artifact_unavailable'};}}
+ verify(run,receipt){if(!receipt)return {ok:false,reason:'missing_effect_receipt'};const allowed=join(this.root,`${run.operation_id}.json`);if(resolveStatePath(dirname(this.root),receipt.artifact)!==allowed||receipt.operation_id!==run.operation_id)return {ok:false,reason:'artifact_scope_mismatch'};try {const b=readFileSync(allowed,'utf8');const expected=canonical({schema:'hapa.fixture.artifact.v1',operation_id:run.operation_id,objective:run.objective,generation:run.generation});return {ok:b===expected&&hash(b)===receipt.digest,digest:hash(b),expected_digest:hash(expected),artifact:allowed,verifier:'host:fixture-exact-content/v1'};}catch{return {ok:false,reason:'artifact_unavailable'};}}
  close(){this.db.close();}
 }

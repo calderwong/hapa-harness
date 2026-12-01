@@ -1,7 +1,8 @@
+import {assertStateWritable,stateLease} from './state-guard.mjs';
 // Tool-free local vision through Hapa Harness. No agent loop, cloud fallback,
 // downloads, shell, implicit benchmark, or automatic model-selection inference.
 import {readFileSync,writeFileSync,existsSync,mkdirSync,unlinkSync,renameSync,openSync,fsyncSync,closeSync,readdirSync,statSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 function atomicJson(file,value){const temp=file+'.pending';const fd=openSync(temp,'w',0o600);try{writeFileSync(fd,JSON.stringify(value));fsyncSync(fd);}finally{closeSync(fd);}renameSync(temp,file);}
@@ -48,6 +49,12 @@ export class Vision {
  }
  inventory(){if(!existsSync(this.configPath))return {configured:false,profiles:[],paid_fallback:false};const c=this.config();return {configured:true,profiles:c.profiles,selected:c.selected??null,paid_fallback:false,selection_basis:c.selection_basis??'not benchmarked'};}
  reconcile(input){
+  assertStateWritable(dirname(this.root));
+  const lease=join(dirname(this.root),'state-operation.lock');
+  if(existsSync(lease)){const held=JSON.parse(readFileSync(lease,'utf8'));if(held.role!=='vision-analyze')throw Error('state_operation_locked');try{process.kill(held.pid,0);throw Error('vision_owner_still_alive');}catch(e){if(e.code!=='ESRCH')throw e;}unlinkSync(lease);}
+  const release=stateLease(dirname(this.root),'vision-reconcile');try{return this.reconcileHeld(input);}finally{release();}
+ }
+ reconcileHeld(input){
   if(!/^[a-f0-9]{64}$/.test(input.id)||input.disposition!=='not_dispatched'||typeof input.reason!=='string'||input.reason.length<20||input.reason.length>2000)throw Error('explicit_non_dispatch_evidence_required');
   const file=join(this.root,input.id+'.json'),saved=JSON.parse(readFileSync(file,'utf8'));
   if(saved.state!=='held')throw Error('only_held_vision_attempt_can_be_reconciled');
@@ -65,6 +72,9 @@ export class Vision {
   return {id:input.id,state:next.state,attempt_history:history,dispatched:false};
  }
  async analyze(input){
+  assertStateWritable(dirname(this.root));const release=stateLease(dirname(this.root),'vision-analyze');try{return await this.analyzeHeld(input);}finally{release();}
+ }
+ async analyzeHeld(input){
   const c=this.config(),p=c.profiles.find(p=>p.id===(input.profile_id??c.selected));if(!p)throw Error('select_local_vision_profile');
   if(typeof input.source_revision!=='string'||!/^[a-f0-9]{64}$/.test(input.source_revision))throw Error('source_revision_required');
   if(typeof input.image!=='string'||!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(input.image)||input.image.length>2800000)throw Error('bounded_image_required');

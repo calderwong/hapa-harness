@@ -1,3 +1,4 @@
+import {resolveStatePath} from './state-guard.mjs';
 import {openSync,closeSync,fstatSync,readFileSync,realpathSync,readSync,writeFileSync,fsyncSync,constants,mkdirSync} from 'node:fs';import {join,resolve,dirname} from 'node:path';
 import {assertSecretFree} from './secret-boundary.mjs';
 import {identifier,hash,fail} from './contract.mjs';
@@ -8,7 +9,7 @@ export function prepareNativeResume(nativeRoot,parentRunId,newRoot,binding){
  identifier(parentRunId);const parentRoot=join(nativeRoot,parentRunId),parent=JSON.parse(read(join(parentRoot,'result.json'),131072));
  if(!['stopped','failed'].includes(parent.state)||!parent.native_checkpoint)fail('native_resume_state_unqualified',undefined,409);
  if(parent.resume_binding!==hash(binding))fail('native_resume_binding_changed',undefined,409);
- const checkpoint=resolve(parent.native_checkpoint);if(!checkpoint.startsWith(parentRoot+'/sessions/'))fail('native_resume_checkpoint_boundary');
+ const checkpoint=resolve(resolveStatePath(dirname(nativeRoot),parent.native_checkpoint));if(!checkpoint.startsWith(parentRoot+'/sessions/'))fail('native_resume_checkpoint_boundary');
  const bytes=read(checkpoint,1048576);assertSecretFree(bytes.toString('utf8'));if(!Buffer.from(bytes.toString('utf8')).equals(bytes))fail('native_resume_utf8');
  const consumed=parent.run_consumption??{attempts:1,turns:parent.turns??4,tools:parent.tool_calls??8,duration_ms:parent.duration_ms??900000};
  if(!['attempts','turns','tools','duration_ms'].every(k=>Number.isSafeInteger(consumed[k])&&consumed[k]>=0))fail('native_resume_consumption_invalid');

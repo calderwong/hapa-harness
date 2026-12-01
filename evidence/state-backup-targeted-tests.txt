@@ -1,0 +1,75 @@
+✖ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (16.67625ms)
+✖ two interrupted backup and restore leases reuse completed objects and files (12.219208ms)
+✖ backup refuses active writers, corruption, symlinks and source advancement before activation (13.844583ms)
+(node:18014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.198666
+
+✖ failing tests:
+
+test at test/state-backup.test.mjs:9:1
+✖ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (16.67625ms)
+  Error: backup_parent_symlink
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/state-backup.mjs:11:39)
+      at safeRoot (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/state-backup.mjs:14:114)
+      at createBackup (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/state-backup.mjs:46:7)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/state-backup.test.mjs:10:26)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'backup_parent_symlink'
+  }
+
+test at test/state-backup.test.mjs:22:1
+✖ two interrupted backup and restore leases reuse completed objects and files (12.219208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /injected interruption/. Input:
+  
+  'Error: backup_parent_symlink'
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/state-backup.test.mjs:24:29)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: /injected interruption/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/state-backup.test.mjs:31:1
+✖ backup refuses active writers, corruption, symlinks and source advancement before activation (13.844583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   code: 'backup_parent_symlink'
+  -   code: 'state_operation_locked'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/state-backup.test.mjs:32:74)
+      at Test.runInAsyncScope (node:async_hooks:213:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Error],
+    expected: [Object],
+    operator: 'throws',
+    diff: 'simple'
+  }

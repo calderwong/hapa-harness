@@ -1,3 +1,4 @@
+import {assertStateWritable,recoveryState} from './state-guard.mjs';
 import { hostname, userInfo } from 'node:os';
 import {BUILD_REFERENCE,SOURCE_BUILD} from './build-provenance.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
@@ -6,6 +7,7 @@ import { FixtureWorker } from './fixture.mjs';
 import { CAPABILITIES, VERSION, id, hash, identifier, text, exact, fail, terminal, fixtureModes } from './contract.mjs';
 export class Runtime {
  constructor(root,options={}) {
+  this.recoveryOnly=options.recoveryOnly===true;if(this.recoveryOnly){if(recoveryState(root)?.state!=='reconciliation_required')fail('recovery_mode_binding');}else assertStateWritable(root);
   this.j=new Journal(root,options);this.worker=new FixtureWorker(root);this.clock=options.clock||Date.now;
   this.principal=`os-user:${userInfo().uid}`;this.executor=`host:${hostname()}`;
   this.fault=options.fault||(()=>{});this.instance=id('supervisor');
@@ -21,6 +23,7 @@ export class Runtime {
   return sequence;
  }
  dispatch(operation,input={}) {
+  if(this.recoveryOnly&&!['health','capabilities','events','inspect','memory','context'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
   assertSecretFree(input);
   exact(input, {mount:['avatar_id'],turn:['request_id','conversation_id','mount_id','text','kind','task_id','fixture_mode'],inspect:['task_id'],steer:['request_id','task_id','expected_generation','text'],stop:['request_id','task_id'],events:['after'],context:['mount_id','request','correction'],memory:['mount_id','query'],capabilities:[],health:[]}[operation]||[]);
   if(operation==='health')return {ok:true,contract_version:VERSION};
@@ -80,6 +83,7 @@ export class Runtime {
   this.j.put('run',run);
  }
  tick(){
+  if(this.recoveryOnly)return {idle:true,recovery_only:true};
   // One bounded unit, one supervisor timer. No nested dispatch/retries/children.
   const run=this.j.all('run').find(r=>!terminal.has(r.state)&&r.state!=='superseded');if(!run)return {idle:true};
   let task=this.task(run.task_id);

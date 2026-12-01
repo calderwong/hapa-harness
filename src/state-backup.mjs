@@ -1,0 +1,129 @@
+// Offline content-addressed state backup. No child/model/network/GUI, retries or
+// owner database copies. A frozen manifest becomes visible only after all objects
+// verify. A restore reuses complete files after interruption, never a fresh tree.
+import {existsSync,lstatSync,readdirSync,readFileSync,writeFileSync,mkdirSync,openSync,closeSync,fstatSync,ftruncateSync,fsyncSync,renameSync,unlinkSync,realpathSync,constants} from 'node:fs';
+import {join,resolve,dirname,basename,relative,sep} from 'node:path';
+import {createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {stateLease} from './state-guard.mjs';
+export const BACKUP_LIMITS=Object.freeze({source_bytes:64*1048576,store_bytes:128*1048576,file_bytes:32*1048576,manifest_bytes:2*1048576,files:4096,editions:2});
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const fail=code=>{throw Object.assign(Error(code),{code});};
+const ignored=new Set(['operator.token','endpoint.json','supervisor.lock','state-operation.lock']);
+function privateDir(p){const s=lstatSync(p);if(!s.isDirectory()||s.isSymbolicLink()||s.uid!==process.getuid()||(s.mode&0o077))fail('backup_private_directory');}
+function safeRoot(p,{create=false}={}){p=resolve(p);const parent=realpathSync(dirname(p));if(parent!==dirname(p))fail('backup_parent_symlink');if(create&&!existsSync(p))mkdirSync(p,{mode:0o700});privateDir(p);return p;}
+function regular(p,max=BACKUP_LIMITS.file_bytes){const fd=openSync(p,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const st=fstatSync(fd);if(!st.isFile()||st.nlink!==1||st.uid!==process.getuid()||st.size>max)fail('backup_file_bound');const b=readFileSync(fd);if(b.length!==st.size)fail('backup_source_changed');return b;}finally{closeSync(fd);}}
+function flush(p){const fd=openSync(p,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
+function durable(p,b){const part=p+'.pending',fd=openSync(part,constants.O_WRONLY|constants.O_CREAT|constants.O_NOFOLLOW,0o600);try{const st=fstatSync(fd);if(!st.isFile()||st.nlink!==1||st.uid!==process.getuid())fail('backup_pending_type');ftruncateSync(fd,0);writeFileSync(fd,b);fsyncSync(fd);}finally{closeSync(fd);}renameSync(part,p);flush(dirname(p));}
+function json(p,max=BACKUP_LIMITS.manifest_bytes){return JSON.parse(regular(p,max));}
+function safePath(p){return typeof p==='string'&&p.length<=512&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&!p.split('/').some(s=>!s||s==='.'||s==='..');}
+function parent(root,path){let at=root;for(const s of path.split('/').slice(0,-1)){at=join(at,s);if(!existsSync(at))mkdirSync(at,{mode:0o700});privateDir(at);}}
+function scan(root,{source=false}={}){
+ let bytes=0;const files=[];
+ function visit(dir,prefix=''){for(const name of readdirSync(dir).sort()){
+  const path=prefix?prefix+'/'+name:name;if(source&&ignored.has(path))continue;
+  if(!safePath(path))fail('backup_path');const abs=join(dir,name),s=lstatSync(abs);
+  if(s.isSymbolicLink())fail('backup_symlink');if(s.isDirectory()){if(source){if(s.uid!==process.getuid()||(s.mode&0o022))fail('backup_source_directory');}else privateDir(abs);visit(abs,path);}else{
+   if(!s.isFile()||s.nlink!==1)fail('backup_special_file');if(source&&(name.endsWith('.lock')||name.endsWith('.pending')||name.endsWith('-wal')||name.endsWith('-shm')))fail('backup_unsettled_source');
+   bytes+=s.size;files.push({path,bytes:s.size});if(files.length>BACKUP_LIMITS.files||bytes>(source?BACKUP_LIMITS.source_bytes:BACKUP_LIMITS.store_bytes))fail('backup_capacity');
+  }
+ }}visit(root);return {bytes,files};
+}
+function separate(a,b){const r=relative(a,b);return r.startsWith('..'+sep)||r==='..'||r.startsWith(sep);}
+function databaseInfo(root){
+ const path=join(root,'journal.db');if(!existsSync(path))fail('backup_journal_missing');
+ const db=new DatabaseSync(path);try{
+  if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok')fail('backup_journal_integrity');
+  const head=db.prepare('SELECT max(seq) sequence,count(*) count FROM events').get();
+  const pending=db.prepare("SELECT count(*) count FROM outbox WHERE state!='acknowledged'").get().count;
+  const identities=db.prepare("SELECT kind,id,body FROM objects WHERE kind IN ('mount','registry') ORDER BY kind,id").all().map(x=>({kind:x.kind,id:x.id,body_sha256:hash(x.body)}));
+  return {head,pending,identities};
+ }finally{db.close();}
+}
+function sourceInventory(root){const inventory=scan(root,{source:true});const files=inventory.files.map(f=>({...f,sha256:hash(regular(join(root,f.path)))}));return {...inventory,files};}
+function requireIdle(root){if(existsSync(join(root,'supervisor.lock')))fail('backup_supervisor_must_be_closed');if(existsSync(join(root,'vision','worker.lock')))fail('backup_vision_must_be_closed');if(existsSync(join(root,'recovery.json'))||existsSync(join(root,'superseded.json')))fail('backup_source_not_active_edition');}
+export function createBackup({root,store,requestId,fault=()=>{}}){
+ root=safeRoot(root);store=safeRoot(store,{create:true});if(!separate(root,store)||!separate(store,root))fail('backup_root_overlap');if(!/^[a-zA-Z0-9_-]{1,80}$/.test(requestId??''))fail('backup_request_id');
+ const unlock=stateLease(store,'backup-store',{source_root:root});let unlockSource,unlockSupervisor;
+ try{
+  requireIdle(root);unlockSource=stateLease(root,'state-backup');requireIdle(root);
+  const supervisor=join(root,'supervisor.lock');writeFileSync(supervisor,JSON.stringify({pid:process.pid,role:'state-backup'}),{flag:'wx',mode:0o600});unlockSupervisor=()=>unlinkSync(supervisor);
+  for(const dir of ['objects','manifests','requests']){const p=join(store,dir);if(!existsSync(p))mkdirSync(p,{mode:0o700});privateDir(p);}
+  const requestPath=join(store,'requests',requestId+'.json');
+  if(existsSync(requestPath)){const old=json(requestPath);if(old.source_root!==root)fail('backup_request_conflict');return {...inspectBackup({store,digest:old.digest}),replayed:true};}
+  const before=sourceInventory(root),info=databaseInfo(root);
+  const manifest={schema:'hapa.state-backup/v1',state_contract:'hapa.harness-state/v1',source_root:root,created_at:new Date().toISOString(),journal:info,files:before.files,source_bytes:before.bytes,excluded:[...ignored],configuration_policy:'historical configuration only; grants require current owner binding',owner_data:'canonical references only; external owner databases and model/media sources are not copied'};
+  const body=Buffer.from(JSON.stringify(manifest)),digest=hash(body);if(body.length>BACKUP_LIMITS.manifest_bytes)fail('backup_manifest_capacity');
+  const retained=scan(store).bytes,missing=before.files.filter(f=>!existsSync(join(store,'objects',f.sha256)));if(retained+missing.reduce((n,f)=>n+f.bytes,0)+2*body.length+65536>BACKUP_LIMITS.store_bytes)fail('backup_store_capacity');
+  // Freeze the plan before copying; retries use the same plan rather than a new edition.
+  const planPath=join(store,'requests',requestId+'.plan');
+  let plan=manifest;
+  if(existsSync(planPath)){plan=json(planPath);if(plan.source_root!==root||JSON.stringify(plan.journal)!==JSON.stringify(info)||JSON.stringify(plan.files)!==JSON.stringify(before.files))fail('backup_frozen_source_changed');}
+  else durable(planPath,body);
+  if(readdirSync(join(store,'manifests')).filter(p=>p.endsWith('.json')).length>=BACKUP_LIMITS.editions&&!existsSync(join(store,'manifests',hash(JSON.stringify(plan))+'.json')))fail('backup_retention_review_required');
+  for(const f of plan.files){const p=join(store,'objects',f.sha256);if(existsSync(p)){if(hash(regular(p))!==f.sha256)fail('backup_object_corrupt');continue;}const bytes=regular(join(root,f.path));if(hash(bytes)!==f.sha256)fail('backup_source_changed');durable(p,bytes);fault('object_committed',f.path);}
+  if(JSON.stringify(sourceInventory(root).files)!==JSON.stringify(plan.files)||JSON.stringify(databaseInfo(root))!==JSON.stringify(info))fail('backup_source_changed');
+  const finalBody=Buffer.from(JSON.stringify(plan)),finalDigest=hash(finalBody);durable(join(store,'manifests',finalDigest+'.json'),finalBody);fault('manifest_committed');
+  durable(requestPath,JSON.stringify({source_root:root,digest:finalDigest}));durable(join(store,'latest.json'),JSON.stringify({digest:finalDigest}));
+  return {...inspectBackup({store,digest:finalDigest}),replayed:false};
+ }finally{unlockSupervisor?.();unlockSource?.();unlock();}
+}
+export function inspectBackup({store,digest}){
+ store=safeRoot(store);if(!/^[a-f0-9]{64}$/.test(digest??''))fail('backup_digest_required');
+ privateDir(join(store,'manifests'));privateDir(join(store,'objects'));const body=regular(join(store,'manifests',digest+'.json'),BACKUP_LIMITS.manifest_bytes);if(hash(body)!==digest)fail('backup_manifest_digest');const m=JSON.parse(body);
+ if(m.schema!=='hapa.state-backup/v1'||m.state_contract!=='hapa.harness-state/v1'||!Array.isArray(m.files)||m.files.length>BACKUP_LIMITS.files||typeof m.source_root!=='string'||!m.source_root.startsWith('/'))fail('backup_manifest_contract');
+ let bytes=0;const seen=new Set();for(const f of m.files){if(!safePath(f.path)||seen.has(f.path)||ignored.has(f.path)||!Number.isSafeInteger(f.bytes)||f.bytes<0||!/^[a-f0-9]{64}$/.test(f.sha256??''))fail('backup_member');seen.add(f.path);const b=regular(join(store,'objects',f.sha256));if(b.length!==f.bytes||hash(b)!==f.sha256)fail('backup_object_corrupt');bytes+=b.length;}
+ if(bytes!==m.source_bytes||bytes>BACKUP_LIMITS.source_bytes||!seen.has('journal.db'))fail('backup_source_capacity');
+ return {digest,verified:true,files:m.files.length,source_bytes:bytes,journal:m.journal,source_root:m.source_root,store_bytes:scan(store).bytes,manifest:m};
+}
+export function restoreBackup({store,digest,target,fault=()=>{}}){
+ const inspected=inspectBackup({store,digest});store=safeRoot(store);target=safeRoot(target,{create:true});if(!separate(store,target)||!separate(target,store)||!separate(inspected.source_root,target)||!separate(target,inspected.source_root))fail('restore_root_overlap');
+ const lease=stateLease(target,'state-restore',{backup_digest:digest});try{
+  const marker=join(target,'recovery.json');
+  if(existsSync(marker)){const prior=json(marker);if(prior.backup_digest!==digest||prior.state!=='restoring')fail('restore_target_consumed');}
+  else{if(readdirSync(target).some(p=>p!=='state-operation.lock'))fail('restore_target_not_empty');durable(marker,JSON.stringify({schema:'hapa.state-recovery/v1',state:'restoring',backup_digest:digest,source_root:inspected.source_root}));}
+  for(const f of inspected.manifest.files){const path=f.path.startsWith('private/')?'recovery-configuration/'+f.path.slice(8):f.path;if(['recovery.json','superseded.json'].includes(path)||path.startsWith('recovery-configuration/')){if(!f.path.startsWith('private/'))fail('restore_reserved_path');}
+   parent(target,path);const dest=join(target,path);if(existsSync(dest)){if(hash(regular(dest))!==f.sha256)fail('restore_existing_file_changed');continue;}durable(dest,regular(join(store,'objects',f.sha256)));fault('file_restored',path);
+  }
+  // Keep historical absolute paths and immutable event bytes intact. Runtime
+  // resolution uses this origin map; no source identity or owner record is edited.
+  const result={schema:'hapa.state-recovery/v1',state:'reconciliation_required',backup_digest:digest,source_root:inspected.source_root,target_root:target,source_inventory_digest:hash(JSON.stringify(inspected.manifest.files)),journal:databaseInfo(target),configuration:'quarantined; explicit current owner bindings required',automatic_work:false,external_owner_backup:false};
+  if(JSON.stringify(result.journal)!==JSON.stringify(inspected.journal))fail('restore_journal_mismatch');durable(marker,JSON.stringify(result));return result;
+ }finally{lease();}
+}
+
+// Explicit recovery only after the exact owner PID is absent. No process is
+// killed, no ordinary supervisor/vision lock is removed, and no work is retried.
+export function recoverBackup({store,root,target}){
+ const base=safeRoot(target??store),primary=join(base,'state-operation.lock');
+ const held=json(primary,4096),allowed=target?['state-restore','state-activate']:['backup-store'];
+ if(!allowed.includes(held.role)||!Number.isSafeInteger(held.pid)||held.pid<1)fail('backup_lock_not_owned');
+ try{process.kill(held.pid,0);fail('backup_owner_running');}catch(e){if(e.code!=='ESRCH')throw e;}
+ if(!target&&safeRoot(root)!==held.source_root)fail('backup_recovery_scope');
+ const paths=[[primary,held.role]];
+ if(held.role==='backup-store')paths.push([join(root,'state-operation.lock'),'state-backup'],[join(root,'supervisor.lock'),'state-backup']);
+ if(held.role==='state-activate'){
+  paths.push([join(base,'supervisor.lock'),'state-activate']);
+  if(existsSync(held.source_root)){const source=safeRoot(held.source_root);paths.push([join(source,'state-operation.lock'),'state-activate'],[join(source,'supervisor.lock'),'state-activate']);}
+ }
+ const found=[];for(const [path,role] of paths)if(existsSync(path)){const value=json(path,4096);if(value.pid===held.pid&&value.role===role)found.push({path,value});}
+ for(const f of found){if(JSON.stringify(json(f.path,4096))!==JSON.stringify(f.value))fail('backup_lock_changed');unlinkSync(f.path);flush(dirname(f.path));}return {recovered:true,prior_pid:held.pid,locks:found.length,automatic_retry:false};
+}
+export function activateRestore({target,digest}){
+ target=safeRoot(target);const marker=join(target,'recovery.json'),r=json(marker);
+ if(r.backup_digest!==digest||!['reconciliation_required','activated'].includes(r.state))fail('restore_activation_state');if(r.state==='activated')return {...r,replayed:true};
+ const leases=[],supervisors=[];try{
+  leases.push(stateLease(target,'state-activate',{source_root:r.source_root,backup_digest:digest}));
+  const hold=root=>{const p=join(root,'supervisor.lock');try{writeFileSync(p,JSON.stringify({pid:process.pid,role:'state-activate'}),{flag:'wx',mode:0o600});}catch(e){if(e.code==='EEXIST')fail('restore_supervisor_must_be_closed');throw e;}supervisors.push(p);};
+  hold(target);
+  if(existsSync(r.source_root)){
+   const source=safeRoot(r.source_root);leases.push(stateLease(source,'state-activate'));hold(source);
+   if(existsSync(join(source,'vision','worker.lock')))fail('restore_vision_must_be_closed');
+   const current=databaseInfo(source);if(JSON.stringify(current.head)!==JSON.stringify(r.journal.head)||hash(JSON.stringify(sourceInventory(source).files.filter(f=>f.path!=='superseded.json')))!==r.source_inventory_digest)fail('restore_source_advanced');
+   const fence=join(source,'superseded.json'),value={schema:'hapa.state-superseded/v1',target_root:target,backup_digest:digest};
+   if(existsSync(fence)&&JSON.stringify(json(fence))!==JSON.stringify(value))fail('restore_source_already_superseded');durable(fence,JSON.stringify(value));
+  }
+  const active={...r,state:'activated',activated_at:new Date().toISOString(),journal_at_activation:databaseInfo(target),authority:'current external owner bindings required; historical grants are not activated',recovery_gap:'Only the frozen backup edition is restored; later unavailable source work is unknown'};
+  durable(marker,JSON.stringify(active));return active;
+ }finally{for(const p of supervisors.toReversed())unlinkSync(p);for(const release of leases.toReversed())release();}
+}
