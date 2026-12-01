@@ -1,0 +1,141 @@
+{
+  "scope": "One real native Pi/Qwen assigned-source and artifact task through exact-endpoint transport; not full release or human acceptance",
+  "turn_id": "chat-turn-cececd64-7cf6-4451-85b9-edb76ff51d2f",
+  "run_id": "pi-run-7b950c20-cf1b-4817-a7e6-75b6c40c8313",
+  "supervisor_pid": 8397,
+  "source_revision": "627be39",
+  "resume_parent": "chat-turn-a58a8676-a7b3-4d3d-b04a-5d56205afd4c",
+  "state": "worker-finished",
+  "reason": null,
+  "usage_status": "reported",
+  "usage": {
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "cost": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 0,
+      "output": 0,
+      "total": 0
+    },
+    "input": 209602,
+    "output": 194,
+    "totalTokens": 209796
+  },
+  "consumption": {
+    "attempts": 2,
+    "duration_ms": 448844,
+    "tools": 3,
+    "turns": 5
+  },
+  "verification": {
+    "actual_digest": "fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc",
+    "bytes": 80,
+    "method": "host-bounded-artifact-readback/v1",
+    "semantic_acceptance": "not_evaluated",
+    "status": "artifact_readback_verified"
+  },
+  "transport_dispatch": [
+    {
+      "sequence": 471,
+      "destination": "http://127.0.0.1:1234/v1/chat/completions",
+      "payload_digest": "b128c0e7d9532db80cd0c28fce26b892b2c0327c7c29781f436aeba06a50a533",
+      "proxy_environment": "refused",
+      "redirects": "forbidden",
+      "request": 1
+    },
+    {
+      "sequence": 479,
+      "destination": "http://127.0.0.1:1234/v1/chat/completions",
+      "payload_digest": "3ac6ec795402d5bd918653bf0ca6319b8a98b4c87e0620c55d1ad707bb6fb1f8",
+      "proxy_environment": "refused",
+      "redirects": "forbidden",
+      "request": 2
+    },
+    {
+      "sequence": 490,
+      "destination": "http://127.0.0.1:1234/v1/chat/completions",
+      "payload_digest": "7afce2c7c5f9e08cd2da6872438e9ba399dd72656f7b37f3487292e813120225",
+      "proxy_environment": "refused",
+      "redirects": "forbidden",
+      "request": 3
+    },
+    {
+      "sequence": 497,
+      "destination": "http://127.0.0.1:1234/v1/chat/completions",
+      "payload_digest": "b6522065078d22683b918c1f84e34bb397b0bea4355226e19c2614e727783bec",
+      "proxy_environment": "refused",
+      "redirects": "forbidden",
+      "request": 4
+    }
+  ],
+  "transport_complete": [
+    {
+      "sequence": 472,
+      "bytes": 1369,
+      "heartbeat_bytes": 26,
+      "request": 1,
+      "status": 200
+    },
+    {
+      "sequence": 480,
+      "bytes": 1501,
+      "heartbeat_bytes": 39,
+      "request": 2,
+      "status": 200
+    },
+    {
+      "sequence": 491,
+      "bytes": 1361,
+      "heartbeat_bytes": 0,
+      "request": 3,
+      "status": 200
+    },
+    {
+      "sequence": 498,
+      "bytes": 35267,
+      "heartbeat_bytes": 26,
+      "request": 4,
+      "status": 200
+    }
+  ],
+  "model_requests": [
+    {
+      "sequence": 470,
+      "payload_digest": "b128c0e7d9532db80cd0c28fce26b892b2c0327c7c29781f436aeba06a50a533",
+      "input_tokens": 49591
+    },
+    {
+      "sequence": 478,
+      "payload_digest": "3ac6ec795402d5bd918653bf0ca6319b8a98b4c87e0620c55d1ad707bb6fb1f8",
+      "input_tokens": 53198
+    },
+    {
+      "sequence": 489,
+      "payload_digest": "7afce2c7c5f9e08cd2da6872438e9ba399dd72656f7b37f3487292e813120225",
+      "input_tokens": 53390
+    },
+    {
+      "sequence": 496,
+      "payload_digest": "b6522065078d22683b918c1f84e34bb397b0bea4355226e19c2614e727783bec",
+      "input_tokens": 53439
+    }
+  ],
+  "dispatch_payloads_match": true,
+  "source_reads": 1,
+  "effects": 1,
+  "artifact_matches": true,
+  "expected_digest": "fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc",
+  "actual_digest": "fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc",
+  "prior_states_unchanged": true,
+  "source_capture": {
+    "status": "pending",
+    "owner": "second-brain",
+    "pending_events": 44,
+    "counts": {
+      "pending": 44
+    },
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "human_accepted": false
+}

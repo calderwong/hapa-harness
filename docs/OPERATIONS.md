@@ -524,3 +524,6 @@ gates. UI/API cannot choose cases, lanes or grades. Stronger linked review,
 production corpus/qualification and total amortized accounting remain open.
 
 Post-match review retention uses the separately granted [game memory adapter](GAME_MEMORY.md). It commits canonical sources before generated-proposal memory, with2MiB/4event reservations inside the existing aggregate cap. No automatic canon promotion or scheduler is enabled.
+
+Native model transport, game requests and CLI redirects are bounded as described
+in [native execution boundaries](NATIVE_EXECUTION.md).

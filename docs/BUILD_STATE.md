@@ -41,54 +41,64 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner remains original61237, PID60297/session57788, same authoritative.runtime,
-19saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same55-file work/runtime-source,468920B under4MiB: base1f3af9e,
-UI66aff8e, role modules1f14c02 and native accounting eafb434. source-revision.json records this overlay;
+Live owner remains original61237, PID8397/session83179, same authoritative.runtime,
+21saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
+source is the same56-file work/runtime-source,476513B under4MiB: base1f3af9e,
+UI66aff8e, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42. source-revision.json records this overlay;
 concurrent vision implementation is committed but not deployed here. Captureepoch
-harness-red-native-usage-20261201-v37. Reuse start-reviewed-supervisor.mjs and exact
-idle-owner stop helper; current expected stop PID45637 must advance before reuse.
+harness-red-native-keepalive-20261201-v39. Reuse start-reviewed-supervisor.mjs and
+exact idle-owner stop helper; expected stop PID273 must advance before reuse.
 
-Normal Versus5199 now offers optional coaching under Orders when Red is selected
-with heuristic play. A private planning note goes only in the coach request;
-suggestions never submit human orders. Role switch clears note/advice, awaits
-confirmed coaching closure, opens a fresh opponent mount and begins model play
-next Tick. Existing published plan stays intact. Cross-seat concurrent roles are
-refused by both owner entry points; closed seats reopen with increasing generations.
-Explicit retry recovers a failed idempotent close; no automatic retry/load. Stop,
-late result and changed match/state fences remain. Hands and plans in this ruleset
-are public; this is not qualification of hidden-hand/shared/native leakage paths.
+Versus5199 provides human coaching, confirmed closure and a fresh opponent role,
+then post-match review and explicit Red proposal memory. The31Tick normal-browser
+journey and its exact source462/proposal1089 are retained in role-coach-live.json
+and role-coach-memory-live.json. One coach call6968input/43output and one opponent
+call8667input/42output preceded heuristic remaining play; the review retained that
+attribution. Return-to-conversation retrieval is separately proven in
+role-return-ui-live.json. Existing249Versus tests/replay/peer/build evidence remains
+valid; no Versus push or61290restart. FullT19/T29, desktop and human acceptance
+remain open. Reuse these receipts; do not replay this delivered journey.
 
-Live browser match local-hapa_open_10x9_v3_07-1-mx4km07p completed31Ticks:
-coachA one proposal6968input/43output/0reasoning,60150ms; human plan stayed0orders.
-Confirmed closure then fresh opponentB one proposal8667input/42output/0reasoning,
-65809ms; UI showed3legalorders and actual resolution. Explicit heuristic switch
-for remaining play, testAlegal passes and response passes; Bcaptured capitalTick31.
-Downloaded replay25893B verified, no coaching note/coaching_only field. Same
-browser result panel reviewed57030ms/1764input/136output/0reasoning, then explicit
-retain/sync displayed source and Red memory committed. Review preserves partial
-controller/tactical uncertainty, no canon. Source462, proposal1089:
-game-memory:cfdd6b7c1c77d16a517654c8dbef49724c3b16242295cd970801c9875569359d.
-Exact owner source/body/digest and conversation retrieval verified; subscriber
-not_dispatched. Evidence role-coach-live.json and role-coach-memory-live.json.
+## Native endpoint and capability enforcement — 2026-12-01
 
-161Harness runtime tests passed; Versus249serial tests, replay smoke, isolated peer
-agreement and production build passed. Later status-copy correction for explicit
-heuristic switch syntax-checked; no unrelated runtime change. First sandbox lms ps
-could not connect and timed out; read-only elevated status resolved it. One existing
-worker load7.27s/14.98GiB,parallel1,idleTTL900; no downloads/other model changes.
+3885198 fixes a confirmed installed-SDK redirect leak: a local307 caused the
+synthetic prompt to reach another unconfigured local endpoint. Native transport
+now permits only the host-authorized one-use payload at the exact configured
+IP/port/path; redirects and ambient proxies refuse, authority/deadline recheck
+before dispatch, and bounded socket cleanup waits for actual close events.
+Pi still owns its loop/parser/checkpoints; this is not an OS sandbox for hostile
+host code. See NATIVE_EXECUTION.md. Final174runtime tests passed0skip; focused
+installed-SDK tests reject shell/network/MCP/delegation/arbitrary-path requests
+while preserving assigned-source reads. Initial failures and corrected evidence
+remain retained; no narrowed acceptance or silent failure deletion.
 
-Prior evidence remains reusable: role-ui-model-live.json for first admitted model
-Tick, role-postmatch-browser-review.json for retained120s failed review, and
-role-review-timeout-diagnosis.json for compact format correction. Compact API
-review of prior34Tick replay succeeded915input/133output, source443/proposal1088.
-Actual Harness return UI prepared a new conversation, survived refresh, and Mini
-answered8200input/327output citing that win and separating older loss. See
-role-return-ui-live.json; no repeat of this completed return test is required.
-FullT19/T29, desktop executable and human acceptance remain open. Next finish
-remaining authorized release outcomes, beginning remaining native Stop/confinement
-qualification and installation work that fits current budgets; second Avatar/shared
-namespace and full release storage expansion remain pending user answers.
+Reviewed deployments reused the original state/port, confirming prior PID exit
+before replacement. Original19turns/5fixtures are unchanged. The first real
+attempt failed at300939ms during cold prefill,0tools/effects, usage unknown;
+16events235309B committed through531. The SDK header timeout was shorter than
+the existing900s worker lease. 627be39 sends immediate SSE headers and bounded
+15s comment heartbeats without extra provider calls or extending the lease.
+Failed streams now report backend quiescence unverified; the earlier failed
+attempt's legacy response-completed label is not quiescence evidence. e43bf42 also closes
+redirect forwarding in game decisions/reviews and CLI mutations; actual local
+redirect tests observe zero destination requests.
+
+One explicit saved-checkpoint continuation on supervisor8397 read the
+assigned README, wrote the exact80B command JSON once, and read it
+back. 4requests/3tools; lifetime448844ms across
+2attempts, including the retained failure;
+Continuation provider usage209602input/194output; host measurement209618input
+remains distinct (16-token difference). Failed-attempt usage is unknown. Every outbound digest
+matched the authorized captured request and destination127.0.0.1:1234, and each
+stream completed. Evidence native-transport-live.json and native-transport-resumed.json; private unit
+work/native-transport-live consumed, no redispatch. 44events/390614B canonically
+committed through575; subscriber not_dispatched.
+
+Next implement versioned backup/restore into a clean disposable instance with
+pending owner receipt reconciliation (T12/R44); preserve canonical owners and
+existing recovery, no full-owner recopy. Shared-backend quiescence, fullT20,
+real second Avatar, model benchmarks/optimizer improvements and human acceptance
+remain open. Existing resource/identity questions stay pending, not approved.
 
 ## Reusable post-match and role evidence
 
@@ -156,25 +166,12 @@ Full T19/T29 and model/persona qualification remain open.
    subscriber not_dispatched. Evidence native-steering-live.json/source-sync.json;
    work/native-steering-live is consumed, no inference replay required.
 
-   Refresh exposed inaccessible older task results. UI66aff8e now lists saved file
-   tasks, preserves selection across Refresh, selects own new/resumed admissions,
-   clears another task's artifact and fences late readback/reconciliation display.
-   Actual browser selected completed/stopped tasks, exact artifact survived Refresh,
-   stopped task disabled artifact reads. Updated only2static files on existing
-   supervisor60297; no restart/model call. See native-task-selection-browser.json,
-   deployment.json and runtime-tests.txt:164pass/0skip. Prior sandbox run failed
-   loopback listen EPERM and is retained separately; authorized rerun passed.
-   Real prefill Stop now passed on original supervisor60297: turn119185f1-9d72-
-  4046-a4be-fd77ae07c399, run c6896d9c-9ba5-43c4-bda6-66585b45d9b9. Provider
-   reported0%prefill before Stop; dispatch fence acknowledged7.165ms, settled
-   stopped/operator_stop in1877ms,1request49582input tokens measured,0tools/effects.
-   Usage null/unknown; backend quiescence unverified despite observed disconnect.
-   All prior turn states unchanged.16events231471B committed through515;
-   subscriber not_dispatched. Evidence native-prefill-stop-live/source-sync.json;
-   work/native-prefill-stop consumed, no resume/retry. This is one sample, not p95.
-   Next implement/qualify remaining T07/T11/T20 native confinement and execution
-   boundaries, then remaining release outcomes. Reviewer v6 remains stopped;
-   no unchanged prompt-tuning replay. Human/full release acceptance stays open.
+   UI66aff8e preserves saved-task selection and verified artifacts across Refresh;
+   actual browser proof is native-task-selection-browser.json.164tests passed.
+   Actual prefill Stop:7.165ms fence,1877ms stopped/operator_stop,0tools/effects,
+   usage unknown, shared-backend quiescence unverified.16events231471B committed
+   through515; subscriber not_dispatched. See native-prefill-stop-live/source-sync.
+   Both units are consumed; one Stop sample is not p95. Reviewer v6 remains stopped.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -245,8 +242,11 @@ both recoveries,0owned survivors. Changed hashes/paths/file and parent symlinks
 refuse. Initial full-suite launch approval review timed out; its single permitted
 retry ran. Later affected hardening suite passed; no approval denial/safety finding.
 
-The final artifact is retained at work/release-package-v2/hapa-harness.package.json,
-with exact digest/counts in package-receipt.json and evidence/release-package-install-v2.json.
+The updated transport artifact is retained at work/release-package-v2/
+hapa-harness-transport.package.json; exact digest/counts are in its transport-package-
+receipt.json and evidence/native-transport-package.json. It uses the existing
+offline installation second slot and same empty state root. The earlier package
+is retained as the prior edition; it predates the redirect fix and is superseded.
 The initial v1 artifact remains retained; v2 adds the frozen handoff/project docs
 needed by packaged AGENTS/README. This avoids a circular package digest embedded
 in its own handoff. Both editions plus one offline installation per edition remain
@@ -334,10 +334,9 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch22 freshly read Shared Grounding→Agent Start and implementation
-standards; retained reads of boardkeeper skill,
-process/storage/durable gates and canonical storage/durable requirements;
-implementation standards were freshly read in this context. Awareness persistence
+Context epoch23 freshly read Shared Grounding→Agent Start, implementation
+standards, boardkeeper skill and applicable process/storage/durable gates with
+canonical storage/durable requirements. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
 

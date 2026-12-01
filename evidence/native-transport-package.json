@@ -1,0 +1,42 @@
+{
+  "scope": "Updated source-only package with native transport boundary; same offline installation and state root, no production code cutover or full release acceptance",
+  "bundle": {
+    "output": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v2/hapa-harness-transport.package.json",
+    "sha256": "01b49e092a30d16090bfe03a0245c5479f71e29a4df1e48688fafeda8f8b4c79",
+    "files": 75,
+    "source_bytes": 633631,
+    "bundle_bytes": 854989
+  },
+  "prior_current": "cab91c4e9a75c8730dbf764b9f7f39a8c606266adc9d346012df63e7eeb8d9d6",
+  "installation": {
+    "root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v2/installation",
+    "state_root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v2/state",
+    "current": "01b49e092a30d16090bfe03a0245c5479f71e29a4df1e48688fafeda8f8b4c79",
+    "verified": true,
+    "bytes": 1275635,
+    "receipt": {
+      "request_id": "harness-transport-package-install",
+      "intent": "b6aaa1b987dccf7fa43676c5d40f02040e6cf6385846ab904e28dd2033355d14",
+      "action": "install",
+      "release": "01b49e092a30d16090bfe03a0245c5479f71e29a4df1e48688fafeda8f8b4c79",
+      "previous": "cab91c4e9a75c8730dbf764b9f7f39a8c606266adc9d346012df63e7eeb8d9d6",
+      "sequence": 2,
+      "replayed": false
+    }
+  },
+  "aggregate_preparation_bytes": 4234445,
+  "services_started": 0,
+  "model_calls": 0,
+  "state_copies": 0,
+  "limits": {
+    "source_bytes": 4194304,
+    "file_bytes": 1048576,
+    "bundle_bytes": 8388608,
+    "installation_bytes": 16777216,
+    "files": 128,
+    "releases": 2,
+    "operations": 64
+  },
+  "third_party_licenses": "Retained five source notices; no installed runtimes/models redistributed",
+  "human_accepted": false
+}
