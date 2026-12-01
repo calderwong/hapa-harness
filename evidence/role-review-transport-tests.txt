@@ -1,0 +1,18 @@
+(node:20222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart (3845.3735ms)
+✔ unconfigured memory and a foreign participant cannot acquire Red memory authority (4.331208ms)
+(node:20223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closed-session review is once-only across restart and result recovery never re-infers (12.475958ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (5.296666ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (5.559792ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (4.712167ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3907.553125

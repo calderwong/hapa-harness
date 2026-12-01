@@ -3,7 +3,7 @@ import {exact,identifier,fail,hash} from './contract.mjs';
 // Narrow consumer access to existing durable reviews and approved proposal writes.
 // Session references replace arbitrary mounts; no owner body or broader grant is exposed.
 export class GameRoleReview {
- constructor(rt,{game,memory}){this.rt=rt;this.game=game;this.memory=memory;}
+ constructor(rt,{game,memory,transport=null}){this.rt=rt;this.game=game;this.memory=memory;this.transport=transport;}
  session(id){
   identifier(id);const s=this.rt.j.get('game-role-session',id),r=s?.role;
   if(s?.state!=='closed'||!r||r.view.role!=='closed')fail('game_review_requires_closed_session',undefined,409);
@@ -30,7 +30,7 @@ export class GameRoleReview {
   });
   // Intent survives an interruption before provider admission. Recovery reads only;
   // it never automatically repeats a possibly consumed call.
-  return this.game.review(call);
+  return this.game.review(call,this.transport?{templateVariables:this.transport.templateVariables,ready:()=>this.transport.ready()}:{});
  }
  result(input){
   exact(input,['session_id','review_id']);const {s,b}=this.binding(input.session_id,input.review_id);

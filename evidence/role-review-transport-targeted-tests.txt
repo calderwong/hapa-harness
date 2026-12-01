@@ -1,0 +1,15 @@
+(node:20591) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closed-session review is once-only across restart and result recovery never re-infers (12.702292ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (4.777083ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (5.652291ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (4.88575ms)
+✔ scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal (21.585459ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.385125

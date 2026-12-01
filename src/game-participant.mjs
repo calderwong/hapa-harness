@@ -195,7 +195,7 @@ export class GameParticipant {
  }
 
  /** One completed-game review: one model request, a strict cited schema, a journaled receipt. */
- async review(input){
+ async review(input,{templateVariables=null,ready=null}={}){
   exact(input,['request','deadline_ms']);
   const {request,deadline_ms}=input;
   if(!Number.isSafeInteger(deadline_ms)||deadline_ms<1000||deadline_ms>300000)fail('review_deadline_invalid');
@@ -205,11 +205,13 @@ export class GameParticipant {
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(admission.id,abort);
   const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,schema=v2?reviewSchemaV2(request):reviewSchema(request),policy=v2?REVIEW_POLICY_V2:REVIEW_POLICY;
-  const body={model:p.model,temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort,stream:false,
+  const effort=templateVariables?.enable_thinking===false?null:p.reasoning_effort;
+  const body={model:p.model,temperature:0,max_tokens:this.reviewMax,...(effort?{reasoning_effort:effort}:{}),...(templateVariables?{chat_template_kwargs:templateVariables}:{}),stream:false,
    messages:[{role:'system',content:policy},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
    response_format:{type:'json_schema',json_schema:{name:'post_mortem',strict:true,schema}}};
-  let outcome='review',review=null,usage=null,error=null,raw=null,served=null;
+  let outcome='review',review=null,usage=null,error=null,raw=null,served=null,dispatched=0,readiness=null;
   try{
+   if(ready)readiness=await ready();dispatched=1;
    const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
    else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
@@ -222,7 +224,7 @@ export class GameParticipant {
   const r=request.ref;
   const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,request_digest:admission.request_digest,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
    evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
-   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:p.reasoning_effort},served,model_requests:1,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
+   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:effort},template_variables:templateVariables,readiness,served,model_requests:dispatched,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
   return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 

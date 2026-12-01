@@ -36,3 +36,11 @@ test('cancellation and saved-result inspection remain available while review own
  const ref={session_id:'s1',review_id:'r1'};assert.equal((await f.app.execute('game-role-review-cancel',ref)).cancelled,true);assert.equal((await f.app.execute('game-role-review-result',ref)).state,'completed');
  await assert.rejects(f.app.execute('game-role-memory',ref),{code:'owner_busy'});release({});await running;assert.equal(f.app.ownerBusy,false);
 });
+
+test('scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal',async t=>{
+ const {GameParticipant}=await import('../src/game-participant.mjs'),{config,gameInput,gameOutput}=await import('./helpers/game-recovery-fixture.mjs'),{writeFileSync}=await import('node:fs');
+ const root=mkdtempSync(join(tmpdir(),'role-review-wire-')),rt=new Runtime(join(root,'state'));t.after(()=>{rt.close();rmSync(root,{recursive:true,force:true});});writeFileSync(join(root,'game.json'),JSON.stringify(config),{mode:0o600});let sent=null;
+ const game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(_url,o)=>{sent=JSON.parse(o.body);return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(gameOutput('review'))}}]}));}});
+ const input=gameInput('review','review-wire');const result=await game.review(input,{templateVariables:{enable_thinking:false,reasoning_effort:'medium'},ready:async()=>({context_limit:65536})});assert.equal(result.receipt.outcome,'review');assert(!('reasoning_effort' in sent));assert.equal(sent.chat_template_kwargs.enable_thinking,false);assert.equal(result.receipt.sampling.reasoning_effort,null);assert.equal(result.receipt.model_requests,1);
+ sent=null;const held=await game.review(gameInput('review','review-unloaded'),{templateVariables:{enable_thinking:false},ready:async()=>{throw Object.assign(Error('unloaded'),{code:'game_role_model_not_ready'});}});assert.equal(sent,null);assert.equal(held.receipt.model_requests,0);assert.equal(held.receipt.error,'game_role_model_not_ready');assert.equal(game.result({kind:'review',request_id:'review-unloaded',request_digest:held.receipt.request_digest}).state,'completed');
+});

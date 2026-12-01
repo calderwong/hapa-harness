@@ -48,7 +48,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  application.gameRole=avatarOwner&&modelContext&&application.game?new GameRole(rt,{reader:avatarOwner,compiler:modelContext,onChange:role=>application.roleDecision?.changed(role)}):null;
  application.roleDecision=new RoleGameDecision({game:application.game,roles:application.gameRole,compiler:modelContext,modelStatus});
  application.gameSession=new GameRoleSession(rt,{reader:avatarOwner,game:application.game,roles:application.gameRole});
- application.gameRoleReview=new GameRoleReview(rt,{game:application.game,memory:application.gameMemory});
+ application.gameRoleReview=new GameRoleReview(rt,{game:application.game,memory:application.gameMemory,transport:application.roleDecision});
  const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
  let optimizer,optimizerController;
  try{

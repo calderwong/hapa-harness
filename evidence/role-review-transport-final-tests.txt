@@ -1,0 +1,104 @@
+(node:20492) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (10.198417ms)
+✖ a request ID is consumed once; duplicates are refused before any model call (5.80425ms)
+✖ deadline aborts the one request; invalid output is reported, never repaired (3.711834ms)
+✖ the participant view refuses memory, foreign Avatars and tampered packets (3.688625ms)
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (14.11675ms)
+✔ a non-loopback or world-readable provider binding is refused (1.445708ms)
+(node:20493) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closed-session review is once-only across restart and result recovery never re-infers (13.535791ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (5.261416ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (5.305417ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (5.148375ms)
+✖ scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal (5.928375ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.351666
+
+✖ failing tests:
+
+test at test/game-participant.test.mjs:39:1
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (10.198417ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:57:1
+✖ a request ID is consumed once; duplicates are refused before any model call (5.80425ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:65:1
+✖ deadline aborts the one request; invalid output is reported, never repaired (3.711834ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:74:1
+✖ the participant view refuses memory, foreign Avatars and tampered packets (3.688625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:84:1
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (14.11675ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-role-review.test.mjs:40:1
+✖ scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal (5.928375ms)
+  Error: private_game_config_required
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at privateConfig (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/game-participant.mjs:50:103)
+      at new GameParticipant (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/game-participant.mjs:105:11)
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/game-role-review.test.mjs:43:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    code: 'private_game_config_required',
+    status: 400
+  }
