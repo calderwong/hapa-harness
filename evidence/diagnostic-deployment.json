@@ -1,0 +1,17 @@
+{
+  "pid": 18339,
+  "session": 1338,
+  "source_build_digest": "ff44eacfc7ae4bfd3394e29503359bdc259ce404d6cc624a68cd5497f2d433a9",
+  "ui_manifest_digest": "580fe2e321004ec3cd162f2f0c8d53848d2ba59450a56f126144829da6571383",
+  "turns": 21,
+  "tasks": 5,
+  "prior_state_preserved": true,
+  "storage_measurement": {
+    "used_bytes": 16641708,
+    "measurement": "best-effort current scan, not an atomic filesystem snapshot",
+    "max_bytes": 268435456,
+    "max_pending": 10000
+  },
+  "diagnostic_digest": "026666d8df3433aefc266e53f3b5898fad3130af0a546d8836e09052129f74ff",
+  "model_refresh_performed": false
+}

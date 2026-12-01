@@ -529,3 +529,5 @@ Native model transport, game requests and CLI redirects are bounded as described
 in [native execution boundaries](NATIVE_EXECUTION.md).
 
 Versioned recovery and explicit lease-backed shutdown: [STATE_RECOVERY.md](STATE_RECOVERY.md).
+
+Bounded diagnostic export: [DIAGNOSTICS.md](DIAGNOSTICS.md).

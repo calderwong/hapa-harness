@@ -41,12 +41,12 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner remains original61237, PID39065/session75958, same authoritative.runtime,
+Live owner remains original61237, PID18339/session1338, same authoritative.runtime,
 21saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same57-file work/runtime-source,481911B under4MiB: base1f3af9e,
-UI66aff8e, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42 plus recovery55608f0. source-revision.json records this overlay;
+source is the same58-file work/runtime-source,492704B under4MiB: base1f3af9e,
+UI1e3ca9a, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42 plus recovery55608f0, diagnostics1e3ca9a and storage37a3b3b. source-revision.json records this overlay;
 concurrent vision parsing remains source-only here; the shared writer guard is deployed. Captureepoch
-harness-red-state-recovery-20261201-v40. Reuse start-reviewed-supervisor.mjs;
+harness-red-storage-scan-20261201-v42. Reuse start-reviewed-supervisor.mjs;
 prefer the authenticated lease-backed quiesce path for future backup maintenance.
 
 Versus5199 provides human coaching, confirmed closure and a fresh opponent role,
@@ -99,8 +99,7 @@ Initial signal stop left a stale lock and a Vision writer race; qualifier refuse
 before effects. Authenticated lease-backed quiesce fixed the handoff:PID37912
 exited0 and released its lock before copying. Source preflight permits owned0755
 SDK subdirectories; offline capture still rejects unsettled WAL/SHM/locks. No
-Vision stop/resume. Original61237 remains PID39065/session75958, recovery overlay
-57files481911B; optimizer disabled,61290unchanged. Full183tests passed0skip;
+Vision stop/resume. Restore check returned61237 toPID39065/session75958 (current owner above); optimizer disabled,61290unchanged. Full183tests passed0skip;
 installed-owner revocation/regrant and4actual backup/restore SIGKILLs passed.
 
 New explicit retire-plan/retire verifies the replacement's actual restore proof,
@@ -113,7 +112,29 @@ for reviewed CLI usage. Existing frozen installer predates both recovery additio
 its2slots remain untouched. hh015/hh016 and full release gates remain open.
 T12 explicitly requires a clean separate restore, not a second physical disk;
 that backup portion is proven. Do not invent a disaster-replica release blocker.
-Next: implement R43 reproducible diagnostics with exact versions and no secrets.
+R43 diagnostic export is now delivered below; system memory pressure remains unknown.
+
+## Diagnostic export and concurrent storage — 2026-12-01
+
+1e3ca9a delivers R43 bounded metadata export through normal UI/API/CLI. Actual
+browser prepared/downloaded91,782B report; displayed SHA matched saved payload,
+CLI matched build and preserved21turns/5tasks,78pending sync. Evidence:
+diagnostic-live.json,192passing runtime tests. Bodies, memories, credentials,
+absolute paths and host/user identity excluded; IDs/reasons hashed,100rows/kind
+and100recent events with explicit omissions. Source/UI manifests and historical
+build/context/policy/model digests retained. No model/owner probe or upload.
+System pressure remains null; process RSS and stale residency are not substitutes.
+See DIAGNOSTICS.md. Browser download-event tool disconnected; supported link
+retrieval succeeded. No need to repeat that tool wait or download.
+
+Live UI exposed a Vision atomic-rename race in Journal.bytes.37a3b3b retries one
+whole scan; repeated failure yields typed503, never a partial count/zero/raw path.
+Timer retains bounded normal progression after a transient measurement hold.
+194tests passed0skip; storage-scan-runtime-tests.txt. Graceful deployment closed
+PID50489/session40376 with exit0, nowPID18339/session1338 on61237,58files492704B,
+no models/reviews restarted. Browser report/UI code unchanged; use existing proof.
+Next: qualify the missing actual memory-pressure observation and remaining
+capture/lifecycle gates; full benchmarks still need the pending resource decision.
 
 ## Reusable post-match and role evidence
 
@@ -174,56 +195,35 @@ work/helpers/process handles; repin native sources after final handoff edits.
 
 ## Delivered implementation and reusable evidence
 
-The [retained milestone evidence](IMPLEMENTATION_EVIDENCE.md) preserves the prior
-full handoff section, exact receipts and qualification limits. Reuse its passing
-checks unless the relevant source or dependency changed; it is not a claim that
-all milestones are deployed or that the complete release is accepted.
+[IMPLEMENTATION_EVIDENCE.md](IMPLEMENTATION_EVIDENCE.md) retains exact older
+milestones and limits. Native fixture crash proofa2a66d5/120tests remains reusable;
+actual worker publication evidence is above. Canonical capture, namespace migration,
+context, routing, optimizer engine and registration remain delivered with their
+stated qualification limits. No broad acceptance follows from those milestones.
 
-- Native crash-safe file publication and guarded effect inspection:a2a66d5;
- 120tests passed across the full suite and four separately configured tokenizer
- checks. Two actual Pi process kills used a synthetic provider. Real worker publication SIGKILL is now covered above; shared-backend
- containment and unknown checkpoint reconciliation remain unqualified.
-- Reviewer v6 failed its unchanged mandatory-overflow oracle; one attempt,
- five not run, batch stopped. Eight events41844B were canonically read back,
- capturehead403, digest2f37f30e83ee74331951f727b172a2f42bb0d2897949759f3809a70a238e3c5c.
- Across17attempts:136547input/1492output tokens,150123ms; no reviewer qualification
- or optimization acceptance. Do not repeat the stopped prompt-tuning batch.
-- Frozen independent workload and repaired owner source-reference retrieval are
- retained; actual F06 and two linked improvements remain unexecuted. See benchmarks.
-- Canonical capture, Red namespace migration, native worker/settled resume,
- compiled context, shared-memory mechanism, direct routing, model availability,
- optimizer stage engine and registration have evidence at the linked milestone.
- Real second-Avatar access, independent backup and full performance/human gates
- remain open. Unknown values remain unknown, never zero or implicitly accepted.
+Reviewer v6 failed mandatory-overflow:1attempt,5notrun, batch stopped.8events41844B
+committed through403. Across17attempts136547input/1492output/150123ms; no reviewer
+qualification or optimizer acceptance. Do not repeat stopped prompt tuning.
+Frozen independent workload/source-reference retrieval are retained; actualF06
+and2linked improvements remain open. Real second-Avatar access, full performance
+and human acceptance remain outstanding; unknown values never become zero.
 
 ## Source installation and rollback — 2026-12-01
 
-cf8e724 adds scripts/release.mjs: pack/install/inspect/run/rollback/recover.
-Source-only allowlist and external reviewed digest, bounded atomic file/pointer
-publication, exact same state root, exclusive activation/server locks. Explicit
-recovery only removes own manager locks after its PID exits. No dependency/model
-install, GUI, service restart, state/database/media copy or implicit owner migration.
-Two release slots,64receipts,4MiB source/8MiB bundle/16MiB install bounds; third
-edition holds without deleting recovery. See PACKAGING.md for commands and limits.
+cf8e724 adds reviewed source-only pack/install/inspect/run/rollback/recover via
+scripts/release.mjs. Same state root, atomic publication, exclusive locks, explicit
+dead-manager recovery; no dependency/model install, GUI or implicit migration.
+Two slots/64receipts,4MiB source/8MiB bundle/16MiB install.167tests proved UI
+upgrade/rollback preserving task/private binding and2serial SIGKILLs with file
+reuse and0survivors. Hash/path/symlink guards remain. See PACKAGING.md.
 
-167tests passed0skip, including served UI upgrade/rollback with identical accepted
-fixture task/private binding and two actual serial SIGKILLs with file reuse across
-both recoveries,0owned survivors. Changed hashes/paths/file and parent symlinks
-refuse. Initial full-suite launch approval review timed out; its single permitted
-retry ran. Later affected hardening suite passed; no approval denial/safety finding.
-
-The updated transport artifact is retained at work/release-package-v2/
-hapa-harness-transport.package.json; exact digest/counts are in its transport-package-
-receipt.json and evidence/native-transport-package.json. It uses the existing
-offline installation second slot and same empty state root. The earlier package
-is retained as the prior edition; it predates the redirect fix and is superseded.
-The initial v1 artifact remains retained; v2 adds the frozen handoff/project docs
-needed by packaged AGENTS/README. This avoids a circular package digest embedded
-in its own handoff. Both editions plus one offline installation per edition remain
-within16MiB preparation allocation. No extra service/model starts or state copies.
-Actual61237 remains on the reviewed runtime overlay; no production cutover/full
-release claim. hh016 depends on hh011/hh015. Reuse the final artifact and its
-receipt; packaging does not qualify models, independent backup or owner migrations.
+Latest frozen transport package:work/release-package-v2/hapa-harness-transport.package.json;
+receipt transport-package-receipt.json, evidence/native-transport-package.json.
+Both slots occupied, prior edition retained. Preparation≤16MiB; no third package,
+state copy or production package cutover. The frozen bundle predates recovery,
+retention and diagnostics. Current61237 uses the reviewed source overlay. Full
+hh016 acceptance still depends on models/confinement and configured production
+installation; do not repeat packaging as proof of those outcomes.
 
 ## Remaining release outcomes and honest blockers
 
