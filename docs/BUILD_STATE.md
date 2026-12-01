@@ -151,6 +151,18 @@ without refreshing. evidence/memory-pressure-deployment-held.json records hold.
 Next independent work: declared capture/privacy and native lifecycle coverage.
 Second-Avatar/resource decisions and full release remain open; package unchanged.
 
+## Native capture source — 2026-12-01
+
+115cbd2 adds limited per-attempt capture reports: accepted/failed counts,
+exclusions/opaque spans and separate terminal publication. Excluded responses
+use fixed metadata and final64KiB bounds; numeric usage survives without invented
+zero costs.17targeted/204full tests pass0skip41.964s, installed SDK count matching,
+failed-capture replay/metadata canaries. Reports also persist in saved turns and
+UI inspection; final parity checks include restart. See CAPTURE.md. FullT22/live
+acceptance stays open. Deployment remains held as above; prepared pressure helper
+now includes both changes/two new modules, same owner/binding, no new attempt.
+Next: safe writer boundary for deployment; remaining native/game/full gates.
+
 ## Reusable post-match and role evidence
 
 Calder approved the separate avatar:red-reaper writer in this chat: explicit
@@ -199,20 +211,11 @@ genesis1. See registration-discovery.json. Front-door abf19e7/Wiki1abf5cb remain
 local-only. Catalog:3docs≤64KiB,3slock/15squery,no retry/inference. Reuse exact
 work/helpers/process handles; repin native sources after final handoff edits.
 
-## Delivered implementation and reusable evidence
+## Prior implementation evidence
 
-[IMPLEMENTATION_EVIDENCE.md](IMPLEMENTATION_EVIDENCE.md) retains exact older
-milestones and limits. Native fixture crash proofa2a66d5/120tests remains reusable;
-actual worker publication evidence is above. Canonical capture, namespace migration,
-context, routing, optimizer engine and registration remain delivered with their
-stated qualification limits. No broad acceptance follows from those milestones.
-
-Reviewer v6 failed mandatory-overflow:1attempt,5notrun, batch stopped.8events41844B
-committed through403. Across17attempts136547input/1492output/150123ms; no reviewer
-qualification or optimizer acceptance. Do not repeat stopped prompt tuning.
-Frozen independent workload/source-reference retrieval are retained; actualF06
-and2linked improvements remain open. Real second-Avatar access, full performance
-and human acceptance remain outstanding; unknown values never become zero.
+IMPLEMENTATION_EVIDENCE.md retains earlier scope/proofs. Reviewer v6 stopped on
+mandatory-overflow;17attempts136547input/1492output/150123ms, no qualification.
+Do not repeat prompt tuning. Frozen workload exists; F06/two improvements remain.
 
 ## Source installation and rollback — 2026-12-01
 
