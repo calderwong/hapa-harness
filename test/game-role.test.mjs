@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {Runtime} from '../src/runtime.mjs';import {GameRole} from '../src/game-role.mjs';
+import {hash} from '../src/contract.mjs';
+test('role generations persist, old retry cannot restore coaching, and source changes fence prepared context',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'hapa-role-fence-'));let rt=new Runtime(root);t.after(()=>{rt.close();rmSync(root,{recursive:true,force:true});});
+ rt.j.put('mount',{id:'m',fixture:false,avatar_id:'red',namespace_id:'avatar:red',policy_revision:'p'});
+ let sourceRevision=1,policy='p',calls=0;const observed=[];
+ const reader={config:{avatarId:'red',namespaceId:'avatar:red'},page:async()=>({access_policy:{digest:policy,view:{mode:'author'}}}),context:async(q,n,shared,view)=>({namespace:{namespace_id:'avatar:red',owner_avatar_id:'red'},access_policy:{base_digest:policy,digest:hash(view),view},source_watermark:sourceRevision,records:[{id:'allowed-history'}]})};
+ const compiler={compile:async input=>{calls++;assert.deepEqual(Object.keys(input).sort(),['mount','owner','participantView','profileId','request']);return {messages_digest:hash(input.owner),inference_performed:false};}};
+ let roles=new GameRole(rt,{reader,compiler,onChange:r=>observed.push(r.generation)});
+ const input={request_id:'bind-coach',mount_id:'m',project_id:'game',match_id:'match1',seat:'B',session_epoch:1,role:'coach',expected_generation:0};
+ const coach=await roles.bind(input);assert.equal(coach.generation,1);
+ const ref={avatar_id:'red',match_id:'match1',seat:'B',session_epoch:1};
+ const prepared=await roles.prepare(coach.id,1,ref,'Recall allowed history.','fixture');await roles.fresh(prepared,ref);assert.equal(calls,1);
+ const next=await roles.bind({...input,request_id:'opponent',role:'opponent',expected_generation:1});assert.equal(next.generation,2);
+ await assert.rejects(roles.fresh(prepared,ref),{code:'game_role_stale'});
+ assert.equal((await roles.bind(input)).generation,1);assert.equal(roles.current(coach.id,2).view.role,'opponent');assert.equal(observed.at(-1),2);
+ await assert.rejects(roles.bind({...input,request_id:'conflict'}),{code:'game_role_generation_conflict'});
+ await assert.rejects(roles.bind({...input,role:'opponent'}),{code:'request_conflict'});
+ rt.close();rt=new Runtime(root);roles=new GameRole(rt,{reader,compiler});assert.equal(roles.current(coach.id,2).view.role,'opponent');
+ assert.throws(()=>roles.current(coach.id,2,{...ref,session_epoch:2}),{code:'game_role_request_mismatch'});
+ const fresh=await roles.prepare(coach.id,2,ref,'Recall allowed history.','fixture');sourceRevision++;
+ await assert.rejects(roles.fresh(fresh,ref),{code:'game_role_sources_changed'});
+ policy='revoked';await assert.rejects(roles.bind({...input,request_id:'revoked',expected_generation:2}),{code:'policy_changed'});
+ await assert.rejects(roles.fresh(fresh,ref),{code:'policy_changed'});
+ assert(!JSON.stringify(rt.j.events()).includes('allowed-history'));
+});

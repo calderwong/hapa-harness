@@ -1,0 +1,16 @@
+✔ scoped decisions retain permitted history, exact token evidence, and recover without redispatch (25.023459ms)
+✔ role switch during dispatch aborts and fences an uncooperative late response and its retrieval (7.306209ms)
+✔ oversized context and unavailable loaded profile refuse before model dispatch (11.9135ms)
+✔ source-policy changes during dispatch suppress the response before it is retained (6.114209ms)
+✔ interrupted admission remains held on scoped lookup and never replays (6.638667ms)
+✔ role generations persist, old retry cannot restore coaching, and source changes fence prepared context (6.97525ms)
+(node:68091) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.152375

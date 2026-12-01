@@ -102,7 +102,7 @@ export function reviewSchemaV2(request){
 
 export class GameParticipant {
  constructor(configPath,runtime,{fetchImpl=globalThis.fetch,clock=()=>Date.now()}={}){
-  const c=privateConfig(configPath);exact(c,['provider','avatars','participants','approved_capsules']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
+  const c=privateConfig(configPath);exact(c,['provider','avatars','participants','approved_capsules','role_context']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
   const u=new URL(c.provider.url);
   if(c.provider.kind!=='openai-compatible'||u.protocol!=='http:'||u.hostname!=='127.0.0.1'||typeof c.provider.model!=='string'||!c.provider.model)fail('game_provider_invalid','Only a loopback OpenAI-compatible local model is admitted.');
   if(!Number.isSafeInteger(c.provider.max_tokens)||c.provider.max_tokens<16||c.provider.max_tokens>1024)fail('game_provider_invalid');
@@ -226,7 +226,7 @@ export class GameParticipant {
   return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 
- result(input){return this.requests.read(input,{admitted:id=>this.admitted(id),capsules:this.config.approved_capsules??[],active:this.active});}
+ result(input){const saved=this.requests.read(input,{admitted:id=>this.admitted(id),capsules:this.config.approved_capsules??[],active:this.active});if(saved.result?.receipt.role_scope)fail('game_role_result_requires_current_scope','Use game-role-result with the original request and current role.',403);return saved;}
 
  cancel(input){
   exact(input,['request_id']);identifier(input.request_id);

@@ -112,9 +112,24 @@ no model calls. UI control served; rendered/human acceptance remains unverified.
 Evidence: role-context-live.json. Source-only T19 pathways and fixture claims
 remain distinct from the remaining authoritative game-action journey.
 
-Next bind that fresh role pack to the authoritative game role/session and state
-version at actual model dispatch/admission, including stale rejection and native
-resume refusal. The loaded game provider's4096context cannot silently inherit the
+The next scoped-decision source contract is now implemented and tested but not
+deployed: GameRole persists CAS role generations; RoleGameDecision prepares
+fresh memory, measures exact wire/schema tokens, requires the pinned loaded
+provider/context, rechecks source and role before/after one dispatch, suppresses
+late responses, and gates saved-result retrieval. Historical admission stays
+held after interruption.147runtime tests pass34.394s;6focused tests pass after
+final provenance/held-lookup additions. See game-role*.mjs and GAME_CONTEXT.md.
+Live60222 remains5f350d2; no role_context config enabled and zero new model calls.
+
+Next connect the actual Versus ModelDecider to game-role-bind/decision/result and
+fence the same role generation at authoritative legal-action admission. Exact
+owner is Desktop/hapa-verseUs-prototype, clean main ahead1 when read this context.
+README/AGENTS were read; no owner source edited or pushed. Existing controller
+owns immutable v1 packets, fallback, epoch/tick/state/consumption checks and
+legal-plan realization. Extend this connection rather than inventing game rules.
+The current browser proxy points at separate61290; do not silently redirect or
+restart that owner. Complete deliberate source/client/config integration before
+qualifying live model actions. Native resume must not import coaching state. The loaded game provider's4096context cannot silently inherit the
 8192preparation budget; measure the exact wire or select a qualified existing
 profile. T19 and the full T29 journey remain unpassed. The source-linked
 review path now works but does not closehh014 or fullT29. Preserve the exact

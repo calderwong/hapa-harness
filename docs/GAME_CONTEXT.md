@@ -32,15 +32,48 @@ refuses participant memory unless this explicit preparation path is selected.
 Only metadata enters the Harness journal; canonical memory bodies stay with the
 owner. Results do not authorize execution, remote export or game actions.
 
-Preparation is implemented; decisions v1–v3 still use their original packet-only
-view. Do not paste an author context into that view or call this a completed T19
-game journey. The remaining action adapter must bind a fresh permitted pack to
-the authoritative role/session/state version, recheck dependencies before
-dispatch/admission, measure the exact inference wire against the loaded model's
-context window, and reject stale results. Native resume remains a separate
-author workflow, never a way to resume a game participant's old coaching state.
+Preparation is deployed. A separate scoped decision contract is source-built
+and tested, but not yet enabled in the live service or connected to the Versus
+client. Existing decisions v1–v3 retain their packet-only behavior.
 
-Qualification: 142 Harness runtime tests, including installed-owner disposable
+`game-role-bind` takes `{request_id,mount_id,project_id,match_id,seat,session_epoch,
+role,expected_generation,shared_namespace_ids?}`. The existing journal persists
+one role per Avatar/project/match/seat with CAS generations. An identical retry
+returns its original receipt and cannot restore an old role. A role switch
+cancels pending scoped requests and invalidates their contexts and results.
+
+`game-role-decision` takes the existing v1 decision packet and deadline plus
+`role_id` and `role_generation`. It validates the role against the exact Avatar,
+match, seat and epoch; reads fresh filtered owner sources; compiles without
+history/checkpoints; measures the exact messages including the output schema;
+checks the pinned provider's observed loaded context; and makes at most one
+model call. Owner source policy and role generation are checked again before
+returning a proposal. A changed role/source suppresses the response, even if the
+provider ignores cancellation. The game host still owns authoritative board
+state, legal action validation, deadline and single-consumption admission.
+
+`game-role-result` takes that same original input, checks its digest and current
+role/source dependencies, and returns the retained result without inference.
+Unknown interrupted admissions stay held. Ordinary `game-result` refuses scoped
+results so it cannot bypass those checks. Bindings/results share existing
+journal quotas; decision admission retains the1MiB/2event reservation. No native
+checkpoint or previous author session is accepted by any scoped operation.
+
+Activation requires private `role_context:{profile_id,context_window}` in the
+game configuration. Its provider model must equal the pinned profile's served ID
+and match the existing native status binding's loopback origin. The configured
+and observed context must fit the measured wire. This introduces no model load,
+provider fallback, quota expansion or new process. The current live game provider
+has4096context and is not silently treated as the65536worker profile.
+
+Next connect the Versus controller to this role-bound contract and fence the
+same role generation at authoritative action admission; then qualify real model
+moves and stale rejection. Do not paste author memory into the legacy packet or
+claim completed T19/T29 from the source contract or synthetic transport proofs.
+
+Qualification: the deployed preparation passed142Harness runtime tests; the
+subsequent role-decision source passed147runtime tests plus6targeted checks
+after the final interrupted-result/provenance additions. Tests include installed-owner disposable
 DB/API preparation and actual pinned tokenizers; 21 owner tests cover coaching
 secrets, cross-owner summaries, linked deck/screenshot records, historical policy,
 shared history and refusal of grant widening/writes. All fixture identities and
