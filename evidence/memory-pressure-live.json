@@ -1,0 +1,51 @@
+{
+  "schema": "hapa.pressure-deployment/v1",
+  "revision": "d841cb3cd26534341a2aa845b306beef425634bd",
+  "closed_supervisor_pid": 18339,
+  "files": 60,
+  "bytes": 502065,
+  "capture_epoch": "harness-red-capture-pressure-20261201-v43",
+  "before": {
+    "build": "ff44eacfc7ae4bfd3394e29503359bdc259ce404d6cc624a68cd5497f2d433a9",
+    "tasks": 5,
+    "turns": 21,
+    "task_digest": "130304d533c15ba65d27a18644535b02e83c70d53c65b68af1fe7d02f7ae933a",
+    "turn_digest": "f38fbbbb4578b31f4b5cec74e0597bc91f22b1a52e11c3c26bd583dda26b889a"
+  },
+  "current_pid": 36158,
+  "build": "fb94ff3e67881641dce78db7a0941c9d45aa4ebfe2935cc5c0a9d4515eb2b16f",
+  "ui_build": "1720b2d86309bae57f170678ab2b4262f6b242441c884dc870ccdb80bb7d6a8d",
+  "query_source": {
+    "path": "src/memory-pressure.mjs",
+    "bytes": 3690,
+    "sha256": "33e12960b111cb8a69767ddc27de4f5556b78b2863a4d6b83b1a878ccb4ae053"
+  },
+  "system_memory_pressure": {
+    "source": "macos-kern.memorystatus_vm_pressure_level",
+    "level": "normal",
+    "raw_code": 1,
+    "observed_at": 1796151278892,
+    "age_ms": 43613,
+    "stale": true,
+    "reason": null
+  },
+  "readback_observed_at": 1796151322508,
+  "report_digest": "280f449abaf9c94694a341281faadd6340076e3c8ebc22d99aa90ff9859b98bd",
+  "tasks_preserved": 5,
+  "turns_preserved": 21,
+  "pressure_same_as_explicit_ui_check": true,
+  "export_started_no_query": true,
+  "optimizer_enabled": false,
+  "model_calls": 0,
+  "board_release_complete": false,
+  "ui_observation": {
+    "initial_pressure": "normal",
+    "stale_after_seconds": 15,
+    "diagnostic_ready": true,
+    "displayed_report_digest": "6c714e32bbfd0a3787f4197b7014955ca23033da1c6cf32b65295dd6766cd3dc",
+    "capture_profile_digest": "964ba7dcf433f7e305e62077528911ec9519385f1872b5ec8620df61235720db",
+    "capture_mode": "limited",
+    "historical_worker_capture_report": null,
+    "historical_reports_not_rewritten": true
+  }
+}

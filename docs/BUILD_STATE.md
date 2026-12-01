@@ -41,13 +41,14 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner remains original61237, PID18339/session1338, same authoritative.runtime,
+Live owner original61237 nowPID36158/session32915, same authoritative.runtime,
 21saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same58-file work/runtime-source,492704B under4MiB: base1f3af9e,
-UI1e3ca9a, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42 plus recovery55608f0, diagnostics1e3ca9a and storage37a3b3b. source-revision.json records this overlay;
-concurrent vision parsing remains source-only here; the shared writer guard is deployed. Captureepoch
-harness-red-storage-scan-20261201-v42. Reuse start-reviewed-supervisor.mjs;
-prefer the authenticated lease-backed quiesce path for future backup maintenance.
+work/runtime-source is60files502065B under4MiB, base1f3af9e with existing role/
+transport/game/recovery/storage overlays plus d841cb3 pressure/capture/UI changes.
+source-revision.json pins every changed file. Concurrent Vision parsing remains
+source-only here; shared writer guard deployed. Captureepoch
+harness-red-capture-pressure-20261201-v43. Reuse start-reviewed-supervisor.mjs;
+future maintenance uses authenticated lease-backed quiesce and actual writer exit.
 
 Versus5199 provides human coaching, confirmed closure and a fresh opponent role,
 then post-match review and explicit Red proposal memory. The31Tick normal-browser
@@ -108,7 +109,7 @@ for reviewed CLI usage. Existing frozen installer predates both recovery additio
 its2slots remain untouched. hh015/hh016 and full release gates remain open.
 T12 explicitly requires a clean separate restore, not a second physical disk;
 that backup portion is proven. Do not invent a disaster-replica release blocker.
-R43 diagnostic export is now delivered below; system memory pressure remains unknown.
+R43 export and explicit host-pressure observation are delivered below.
 
 ## Diagnostic export and concurrent storage — 2026-12-01
 
@@ -119,7 +120,7 @@ diagnostic-live.json,192passing runtime tests. Bodies, memories, credentials,
 absolute paths and host/user identity excluded; IDs/reasons hashed,100rows/kind
 and100recent events with explicit omissions. Source/UI manifests and historical
 build/context/policy/model digests retained. No model/owner probe or upload.
-System pressure remains null; process RSS and stale residency are not substitutes.
+Pressure was unmeasured at this earlier milestone; the new observation is below.
 See DIAGNOSTICS.md. Browser download-event tool disconnected; supported link
 retrieval succeeded. No need to repeat that tool wait or download.
 
@@ -129,39 +130,42 @@ Timer retains bounded normal progression after a transient measurement hold.
 194tests passed0skip; storage-scan-runtime-tests.txt. Graceful deployment closed
 PID50489/session40376 with exit0, nowPID18339/session1338 on61237,58files492704B,
 no models/reviews restarted. Browser report/UI code unchanged; use existing proof.
-Next: qualify the missing actual memory-pressure observation and remaining
-capture/lifecycle gates; full benchmarks still need the pending resource decision.
+Pressure observation/capture-profile deployment is below. Remaining lifecycle
+and full benchmark gates are open; the latter need the pending resource decision.
 
-## Host pressure source; deployment held — 2026-12-01
+## Pressure and capture deployed — 2026-12-01
 
-6e7e533 adds explicit macOS kernel pressure to model status/UI/diagnostics with
-raw dispatch code (1normal/2warning/4critical), age/staleness and unknown handling.
-One fixed sysctl child,1s query,4096B cap,250ms TERM→KILL/1000ms cleanup reserve;
-unconfirmed cleanup excludes new children. No automatic probe/model call/archive.
-See MODEL_AVAILABILITY.md.12targeted/200final tests pass0skip (45.187s), including
-actual native query/confirmed child exit. Final suite includes spawn-failure fix.
+6e7e533 adds actual kernel pressure, raw dispatch code, age/staleness and bounded
+one-child explicit query.115cbd2/29398ff add limited capture profile, per-attempt
+accepted/failed counts/exclusions, fixed excluded-response metadata, final64KiB
+bound and saved-turn/UI projection.17capture targeted/204full tests pass0skip;
+pressure fixtures include actual child exit. See CAPTURE.md/MODEL_AVAILABILITY.md.
 
-work/deploy-memory-pressure.mjs twice refused state_operation_locked before
-quiesce/effects. Actual Vision holder26826 exited before one bounded retry;
-next lease was occupied. No more retries or worker interruption. Original61237
-PID18339/session1338 remains37a3b3b/v42; live pressure UI/export unverified.
-Prepared helper expects exact owner/overlay/binding. After a safe deployment and
-one UI Check local models, work/qualify-memory-pressure.mjs verifies readback
-without refreshing. evidence/memory-pressure-deployment-held.json records hold.
-Next independent work: declared capture/privacy and native lifecycle coverage.
-Second-Avatar/resource decisions and full release remain open; package unchanged.
+After2prior busy-writer refusals, a fresh read proved the lease absent. Exact-owner
+quiesce then closed18339/session1338 exit0; d841cb3 overlay started36158/session32915
+on original61237. No Vision stop or model call. Browser showed normal kernel code1,
+then same observation stale after15s; diagnostic readback preserved that timestamp
+without another probe.5tasks/21turns retain exact metadata digests. Capture profile
+visible as limited, historical task reports remain null. evidence/memory-pressure-live.json
+records source/UI hashes and observed report digest; hold receipt remains history.
+Source/UI buildfb94ff3…/1720b2d…; query observed_at1796151278892 is historical.
 
-## Native capture source — 2026-12-01
+Prepared deployment helper is consumed; do not rerun. No packaging-slot changes.
+Capture report UI on a new real model run, fullT22/native/game/human and complete
+release qualification remain open. Next remaining shutdown/recovery coverage;
+second-Avatar and release resource decisions still pending.
 
-115cbd2 adds limited per-attempt capture reports: accepted/failed counts,
-exclusions/opaque spans and separate terminal publication. Excluded responses
-use fixed metadata and final64KiB bounds; numeric usage survives without invented
-zero costs.17targeted/204full tests pass0skip41.964s, installed SDK count matching,
-failed-capture replay/metadata canaries. Reports also persist in saved turns and
-UI inspection; final parity checks include restart. See CAPTURE.md. FullT22/live
-acceptance stays open. Deployment remains held as above; prepared pressure helper
-now includes both changes/two new modules, same owner/binding, no new attempt.
-Next: safe writer boundary for deployment; remaining native/game/full gates.
+## Shutdown source pending — 2026-12-01
+
+SHUTDOWN.md describes shared close completion, synchronous admission fence,
+1s owned-connection drain and10s async cleanup deadline. Socket close events and
+request handlers settle before journal/lock release; failures retain ownership.
+8targeted/207full tests pass0skip57.443s, including lost-listener callback and
+post-fence upload rejection. Test caught listener callback preceding socket close;
+implementation now awaits both. No new child/retry/model call. Deployment not
+attempted: fresh lease was held by Vision41187. Current service remainsv43 above.
+Prepared work/deploy-shutdown.mjs expects exactly36158/v43/old server source;
+no retry until the writer boundary is actually available. FullT11/T20 remain open.
 
 ## Reusable post-match and role evidence
 
