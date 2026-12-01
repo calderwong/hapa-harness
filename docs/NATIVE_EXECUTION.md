@@ -31,6 +31,15 @@ attempt destroys requests and sockets and waits for their close events under a
 two-second cleanup limit. Failure to confirm closure leaves the result held.
 No global fetch configuration or model-server setting is changed.
 
+After authorization the local listener sends SSE headers immediately and one
+comment heartbeat every15seconds, at most1KiB over the original lease. This avoids
+the SDK fetch client's shorter idle timeout during a long cold prefill. Comments
+are not model tokens and add no provider requests. Upstream errors terminate the
+stream and retain denial metadata; an HTTP200 from the local listener alone is
+not a provider-success receipt. The interval is owned by the same request cleanup.
+The real five-minute prefill timeout is retained, with unknown usage and no tools;
+an explicit continuation must preserve that consumed attempt and its checkpoint.
+
 Transport receipts contain the destination, payload digest, ordinal, status and
 byte count. Existing canonical model-request events retain the authorized prompt;
 the transport does not create another prompt copy. Native storage reservations,
