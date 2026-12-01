@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);let mount,conversation,cursor=0,busy=false,timer,failures=0;const shown=new Set();let renderedTasks=null,steeringTask=null,ownerMount=null,redConversation=null,redTurn=null,redSignature=null,workerTurn=null;
-let gameReviewRef=null,gameMemoryJob=null,redDraft=false;
+let gameReviewRef=null,gameMemoryJob=null,redDraft=false,workerTurns=[],selectedWorkerId=null,workerOptionsSignature=null;
 let namespaceCursor=null,memoryCursor=null,memoryReadNamespace=null,modelStatusSignature=null;
 function sharedNamespaces(){const values=[...$('#shared-namespaces').selectedOptions].map(o=>o.value);if(values.length>2)throw Error('Select at most two shared sources.');return values.length?{shared_namespace_ids:values}:{};}
 async function session(){const r=await fetch('/session',{method:'POST',headers:{'X-Hapa-Intent':'first-party'}});if(!r.ok)throw Error('Local session could not be established.');}
@@ -7,6 +7,25 @@ async function api(path,body,retried=false){const r=await fetch(path,{method:bod
 function message(who,body){const el=document.createElement('div');el.className=`message ${who==='You'?'human':''}`;const label=document.createElement('small');label.textContent=who;el.append(label,document.createTextNode(body));$('#messages .empty')?.remove();$('#messages').append(el);el.scrollIntoView({block:'nearest'});}
 function button(label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>fn().catch(showError);return b;}
 function showError(e){$('#error').textContent=e.message;}
+function renderWorker(){
+ const prior=workerTurn?.id;
+ workerTurn=workerTurns.find(t=>t.id===selectedWorkerId)??workerTurns.at(-1)??null;
+ selectedWorkerId=workerTurn?.id??null;
+ if(prior!==selectedWorkerId)$('#worker-artifact-body').textContent='';
+ const signature=JSON.stringify(workerTurns.map(t=>[t.id,t.state,t.input]));
+ if(signature!==workerOptionsSignature){
+  const options=workerTurns.toReversed().map(t=>{const option=document.createElement('option');option.value=t.id;option.textContent=`${t.state} · ${t.input.slice(0,140)} · ${t.id.slice(-8)}`;return option;});
+  $('#worker-history').replaceChildren(...options);workerOptionsSignature=signature;
+ }
+ $('#worker-history').disabled=!workerTurns.length;$('#worker-history').value=selectedWorkerId??'';
+ $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
+ $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
+ $('#worker-steer').disabled=workerTurn?.state!=='running';
+ $('#worker-reconcile').disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
+ $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
+ $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
+}
+$('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
 async function refresh(){if(busy)return;busy=true;try{
  const snapshot=await api('/v1/harness/snapshot');mount=snapshot.mounts.find(m=>m.fixture)??mount;conversation=snapshot.conversations.find(c=>c.mount_id===mount?.id)?.id??conversation;
  if(!redDraft)redConversation=snapshot.red_conversations?.filter(c=>(c.kind??'chat')==='chat').at(-1)??redConversation;
@@ -14,13 +33,7 @@ async function refresh(){if(busy)return;busy=true;try{
  const signature=JSON.stringify(chatTurns);
  if(signature!==redSignature){$('#red-messages').replaceChildren();for(const turn of chatTurns){const item=document.createElement('div');item.className='message';const label=document.createElement('small');label.textContent=`You · ${turn.profile_id}${turn.route?' · '+turn.route.mode:''}`;const question=document.createElement('p');question.textContent=turn.input;const answer=document.createElement('p');answer.textContent=turn.response??`${turn.state}${turn.reason?' · '+turn.reason:''}`;item.append(label,question,answer);if(turn.route){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect routing decision';pre.textContent=JSON.stringify(turn.route,null,2);details.append(summary,pre);item.append(details);}$('#red-messages').append(item);}redSignature=signature;}
  const active=redTurn&&!['answered','failed','stopped','held','outcome-unknown'].includes(redTurn.state);$('#red-stop').disabled=!active;$('#red-status').textContent=redDraft?'A new conversation about the saved review is prepared. Review the prompt, then send it.':redTurn?`${redTurn.state} · source capture ${redTurn.canonical_sync?.status??'unknown'}${redTurn.canonical_sync?.pending_events?' ('+redTurn.canonical_sync.pending_events+' pending)':''}${redTurn.native_capture?.status==='held'?' · native capture held':''} · experimental profile`:'Ready for a local conversation when configured.';
- workerTurn=(snapshot.chat_turns??[]).filter(t=>t.kind==='worker').at(-1)??null;
- $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
- $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
- $('#worker-steer').disabled=workerTurn?.state!=='running';
- $('#worker-reconcile').disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
- $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
- $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
+ workerTurns=(snapshot.chat_turns??[]).filter(t=>t.kind==='worker');renderWorker();
  const taskSignature=JSON.stringify(snapshot.tasks);
  if(taskSignature!==renderedTasks){
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));
@@ -52,14 +65,14 @@ $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop
 $('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};
 await poll();
 
-$('#worker-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#worker-status').textContent='Admitting task…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});await api('/v1/harness/native-task',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,...sharedNamespaces(),text:$('#worker-prompt').value});await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=false;}};
+$('#worker-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#worker-status').textContent='Admitting task…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const admitted=await api('/v1/harness/native-task',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,...sharedNamespaces(),text:$('#worker-prompt').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#worker-stop').onclick=async()=>{try{if(workerTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:workerTurn.id});await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
 
-$('#worker-artifact').onclick=async()=>{const b=$('#worker-artifact');b.disabled=true;$('#worker-artifact-body').textContent='Reading verified artifact…';try{const r=await api('/v1/harness/native-artifact',{turn_id:workerTurn.id});$('#worker-artifact-body').textContent=r.body;}catch(e){$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=false;}};
+$('#worker-artifact').onclick=async()=>{const b=$('#worker-artifact'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Reading verified artifact…';try{const r=await api('/v1/harness/native-artifact',{turn_id:turnId});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=r.body;}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=workerTurn?.state!=='worker-finished';}};
 
 $('#worker-steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/v1/harness/native-steer',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,expected_generation:workerTurn.generation??1,text:$('#worker-guidance').value});$('#worker-guidance').value='';await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=workerTurn?.state!=='running';}};
 
-$('#worker-resume-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/v1/harness/native-resume',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,text:$('#worker-resume-text').value});await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
+$('#worker-resume-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const admitted=await api('/v1/harness/native-resume',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,text:$('#worker-resume-text').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
 
 async function discoverNamespaces(more=false){const b=more?$('#memory-more'):$('#memory-discover');b.disabled=true;$('#shared-memory-result').textContent='Reading permitted namespaces…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/memory-namespaces',{mount_id:ownerMount.id,after:more?namespaceCursor:'',limit:20});if(!more){$('#memory-namespace').replaceChildren();$('#shared-namespaces').replaceChildren();}for(const ns of r.namespaces){const option=document.createElement('option');option.value=ns.namespace_id;option.textContent=ns.owner_avatar_id+' · '+ns.namespace_id;$('#memory-namespace').append(option);if(ns.namespace_id!==ownerMount.namespace_id)$('#shared-namespaces').append(option.cloneNode(true));}namespaceCursor=r.next_after;$('#memory-more').disabled=!namespaceCursor;$('#memory-read').disabled=!$('#memory-namespace').options.length;$('#shared-memory-result').textContent=namespaceCursor?'More namespaces are available.':$('#shared-namespaces').options.length?'Selected shared sources will be checked again for each request.':'Only Red’s namespace is available under the current binding. No other Avatar namespace is assumed.';}catch(e){$('#shared-memory-result').textContent=e.message;}finally{b.disabled=more?!namespaceCursor:false;}}
 async function readSharedMemory(next=false){const b=next?$('#memory-next'):$('#memory-read');b.disabled=true;$('#shared-memory-result').textContent='Reading permitted records…';try{const namespace=next?memoryReadNamespace:$('#memory-namespace').value;const r=await api('/v1/harness/shared-memory',{mount_id:ownerMount.id,namespace_id:namespace,after_sequence:next?memoryCursor:0,limit:20});memoryReadNamespace=namespace;memoryCursor=r.next_after_sequence;$('#shared-memory-result').textContent=JSON.stringify(r,null,2);$('#memory-next').disabled=memoryCursor===null;}catch(e){$('#shared-memory-result').textContent=e.message;}finally{b.disabled=next?memoryCursor===null:false;}}
@@ -90,7 +103,7 @@ function renderModelStatus(status){
 }
 $('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
 
-$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile');b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:workerTurn.id,request_id:crypto.randomUUID()});$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);}catch(e){$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=false;}};
+$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:turnId,request_id:crypto.randomUUID()});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);}};
 
 $('#game-result-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;gameReviewRef=null;$('#game-memory-save').disabled=true;$('#game-result-body').textContent='Reading saved game result…';try{const r=await api('/v1/harness/game-result',{kind:$('#game-result-kind').value,request_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value});$('#game-result-body').textContent=JSON.stringify(r,null,2);if($('#game-result-kind').value==='review'&&r.state==='completed'&&r.result?.receipt.participant_id==='red-reaper'&&r.result?.receipt.outcome==='review'){gameReviewRef={review_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value};$('#game-memory-save').disabled=false;}}catch(e){$('#game-result-body').textContent=e.message;}finally{b.disabled=false;}};
 
