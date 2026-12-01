@@ -1,0 +1,94 @@
+{
+  "integration": "real Versus host5199 -> Harness61237 -> configured Red owners",
+  "model_calls": 0,
+  "opened": {
+    "status": 200,
+    "body": {
+      "id": "versus-role-ui-live-20261201-v2",
+      "state": "open",
+      "request_digest": "20ebfd22653ad73dec393f0651a17cdf9400cc439aeaba881f1033a351ca5f18",
+      "role": {
+        "id": "game-role:c1ad1d85e67d541cf329f9667496cddabd2001d0611c6c9323d3776530776167",
+        "mount_id": "mount-76dd594b-5443-4bb8-bc6a-31082984d8d5",
+        "avatar_id": "red-reaper",
+        "namespace_id": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "view": {
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "match_id": "versus-role-ui-live-20261201-v2",
+          "role": "opponent"
+        },
+        "seat": "B",
+        "session_epoch": 1,
+        "generation": 1,
+        "shared_namespace_ids": [],
+        "updated_at": 1796117792271
+      },
+      "identity_revision": "2026-11-23T10:08:14.662Z"
+    }
+  },
+  "duplicate": {
+    "status": 200,
+    "body": {
+      "id": "versus-role-ui-live-20261201-v2",
+      "identity_revision": "2026-11-23T10:08:14.662Z",
+      "request_digest": "20ebfd22653ad73dec393f0651a17cdf9400cc439aeaba881f1033a351ca5f18",
+      "role": {
+        "avatar_id": "red-reaper",
+        "generation": 1,
+        "id": "game-role:c1ad1d85e67d541cf329f9667496cddabd2001d0611c6c9323d3776530776167",
+        "mount_id": "mount-76dd594b-5443-4bb8-bc6a-31082984d8d5",
+        "namespace_id": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "seat": "B",
+        "session_epoch": 1,
+        "shared_namespace_ids": [],
+        "updated_at": 1796117792271,
+        "view": {
+          "match_id": "versus-role-ui-live-20261201-v2",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "state": "open"
+    }
+  },
+  "duplicate_identical": true,
+  "closed": {
+    "status": 200,
+    "body": {
+      "id": "versus-role-ui-live-20261201-v2",
+      "identity_revision": "2026-11-23T10:08:14.662Z",
+      "request_digest": "20ebfd22653ad73dec393f0651a17cdf9400cc439aeaba881f1033a351ca5f18",
+      "role": {
+        "avatar_id": "red-reaper",
+        "generation": 2,
+        "id": "game-role:c1ad1d85e67d541cf329f9667496cddabd2001d0611c6c9323d3776530776167",
+        "mount_id": "mount-76dd594b-5443-4bb8-bc6a-31082984d8d5",
+        "namespace_id": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "seat": "B",
+        "session_epoch": 1,
+        "shared_namespace_ids": [],
+        "updated_at": 1796117792285,
+        "view": {
+          "match_id": "versus-role-ui-live-20261201-v2",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "closed"
+        }
+      },
+      "state": "closed"
+    }
+  },
+  "late": {
+    "status": 409,
+    "body": {
+      "error": "game_role_session_closed",
+      "message": "game_role_session_closed"
+    }
+  },
+  "metadata_only": true
+}

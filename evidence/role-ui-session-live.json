@@ -1,0 +1,67 @@
+{
+  "integration": "real Versus host5199 -> Harness61237 -> configured Red owners",
+  "model_calls": 0,
+  "opened": {
+    "status": 200,
+    "body": {
+      "id": "versus-role-ui-live-20261201",
+      "state": "open",
+      "request_digest": "2f7ff7aa1e2b2803b30e41ad04d0cccc9689ae7a7fdbfb12c511d8873e12ad4d",
+      "role": {
+        "id": "game-role:64c9c6c904cbcc0fca466cdb8ea2d7667169762efd29c48e977b537cf65ff89e",
+        "mount_id": "mount-ee7e7ef7-9ea5-4d6b-a5c7-e552a61798bc",
+        "avatar_id": "red-reaper",
+        "namespace_id": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "view": {
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "match_id": "versus-role-ui-live-20261201",
+          "role": "opponent"
+        },
+        "seat": "B",
+        "session_epoch": 1,
+        "generation": 1,
+        "shared_namespace_ids": [],
+        "updated_at": 1796117596518
+      },
+      "identity_revision": "2026-11-23T10:08:14.662Z"
+    }
+  },
+  "duplicate_identical": false,
+  "closed": {
+    "status": 200,
+    "body": {
+      "id": "versus-role-ui-live-20261201",
+      "identity_revision": "2026-11-23T10:08:14.662Z",
+      "request_digest": "2f7ff7aa1e2b2803b30e41ad04d0cccc9689ae7a7fdbfb12c511d8873e12ad4d",
+      "role": {
+        "avatar_id": "red-reaper",
+        "generation": 2,
+        "id": "game-role:64c9c6c904cbcc0fca466cdb8ea2d7667169762efd29c48e977b537cf65ff89e",
+        "mount_id": "mount-ee7e7ef7-9ea5-4d6b-a5c7-e552a61798bc",
+        "namespace_id": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "seat": "B",
+        "session_epoch": 1,
+        "shared_namespace_ids": [],
+        "updated_at": 1796117596539,
+        "view": {
+          "match_id": "versus-role-ui-live-20261201",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "closed"
+        }
+      },
+      "state": "closed"
+    }
+  },
+  "late": {
+    "status": 409,
+    "body": {
+      "error": "game_role_session_closed",
+      "message": "game_role_session_closed"
+    }
+  },
+  "metadata_only": true
+}

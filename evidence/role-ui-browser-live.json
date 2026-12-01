@@ -1,0 +1,282 @@
+{
+  "qualification": "normal browser UI: choose permitted memory, Start, view attributed fallback, Use heuristic, New match, close tab",
+  "tick": 1,
+  "model_action_admitted": false,
+  "full_match": false,
+  "human_acceptance": false,
+  "receipt": {
+    "causal_parents": [],
+    "id": "event-3aa01d0f-a110-48a9-bd17-f5fd4f08c55c",
+    "occurred_at": 1796117650175,
+    "payload": {
+      "api_reasoning_effort": null,
+      "avatar_id": "red-reaper",
+      "context_digest": "fc44799af1c21abbfda4bc1828f5cced2965a78def8b02a0c09549e7e8c8ae30",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "eb8fcb1bf2b57d13d42f64d08a6f6954b461c7bca14acd6acdd76403bc61063e",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 4544
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "context_selection": {
+        "context_budget": 8192,
+        "context_tokens": 7736,
+        "mandatory_count": 6,
+        "omitted_for_budget": 12,
+        "selected_count": 2
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "7c238cfb57d9a37635134a0c106ac2d773be50c367bf2286fac31993dc9b61e7",
+      "error": "game_role_model_not_ready",
+      "input_hash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+      "input_tokens": 8675,
+      "kind": "plan",
+      "latency_ms": 2160,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "local-hapa_open_10x9_v3_07-1-mx4i2jg2",
+      "model_requests": 0,
+      "outcome": "refused",
+      "output_hash": null,
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": null,
+      "repair_attempts": 0,
+      "request_digest": "d232ca9245dcda0f39c204807bf7c727d89a07d7d4a74de8cb9bbcf2d632d9e3",
+      "request_id": "ba0d5fe4-0d31-4a13-ad3f-eb0abb31fb4f",
+      "response_shape": null,
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:b7cf9020fc614e4eab093a598a8ca135cbd6f204fb97ded5107c5260c437adc6",
+        "view": {
+          "match_id": "local-hapa_open_10x9_v3_07-1-mx4i2jg2",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "B",
+      "session_epoch": 1,
+      "source_fingerprint": "c191000e61a776ea92844bad07901caa1d4389c51b76c62c84da14192e1b7043",
+      "template_variables": {
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "tick": 1,
+      "usage": null,
+      "wire_digest": "1d16a82925452f8f26fbb736dd3711706cbadd7cf4ab63720f9e1f88656cb98a"
+    },
+    "provenance": {
+      "about_entities": [],
+      "acting_avatar": null,
+      "actor_instance": null,
+      "authored_by": "os-user:501",
+      "authority": "participant-game:red-reaper",
+      "executor": "host:Calders-Mac-Studio.local",
+      "for_principals": [
+        "os-user:501"
+      ],
+      "harness": "hapa-harness:0.2.0-prototype.1",
+      "harness_build": {
+        "attestation": "local host observation; not a signed build",
+        "contract_version": "hapa.harness.v0_2",
+        "declaration_event_id": "event-83501b53-771a-4882-a160-e78167b6109d",
+        "digest": "eb8fcb1bf2b57d13d42f64d08a6f6954b461c7bca14acd6acdd76403bc61063e",
+        "node_version": "v25.2.1",
+        "schema": "hapa.source-manifest/v1",
+        "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+      },
+      "operation_id": null,
+      "owner_namespace": null,
+      "policy_revision": "fixture-policy:1",
+      "producer_model": {
+        "reason": "not applicable: host operation",
+        "value": null
+      },
+      "recorded_by": "os-user:501",
+      "run_id": null,
+      "source_revisions": [],
+      "task_id": null,
+      "turn_id": null,
+      "worker": null
+    },
+    "recorded_at": 1796117650175,
+    "type": "game_decision"
+  },
+  "session_events": [
+    {
+      "causal_parents": [],
+      "id": "event-e5849821-5bbf-48f1-949e-628ea13f05a8",
+      "occurred_at": 1796117667746,
+      "payload": {
+        "generation": 2,
+        "pending_open_fenced": false,
+        "role_id": "game-role:b7cf9020fc614e4eab093a598a8ca135cbd6f204fb97ded5107c5260c437adc6",
+        "session_id": "versus-role-2fefeca8-31af-41b7-9f0e-586078dfb18d"
+      },
+      "provenance": {
+        "about_entities": [],
+        "acting_avatar": "red-reaper",
+        "actor_instance": "actor-d8a1d377-ac81-4a14-a0f5-244cbd600352",
+        "authored_by": "os-user:501",
+        "authority": "game-host-role-session",
+        "executor": "host:Calders-Mac-Studio.local",
+        "for_principals": [
+          "os-user:501"
+        ],
+        "harness": "hapa-harness:0.2.0-prototype.1",
+        "harness_build": {
+          "attestation": "local host observation; not a signed build",
+          "contract_version": "hapa.harness.v0_2",
+          "declaration_event_id": "event-37fe17bf-e92c-43d1-8d63-3b5fafa24e21",
+          "digest": "eb8fcb1bf2b57d13d42f64d08a6f6954b461c7bca14acd6acdd76403bc61063e",
+          "node_version": "v25.2.1",
+          "schema": "hapa.source-manifest/v1",
+          "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+        },
+        "operation_id": null,
+        "owner_namespace": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "producer_model": {
+          "reason": "not applicable: host operation",
+          "value": null
+        },
+        "recorded_by": "os-user:501",
+        "run_id": null,
+        "source_revisions": [
+          {
+            "assets": "owner-routed; no filesystem/image capability granted",
+            "avatar_id": "red-reaper",
+            "digest": "ae7d51d48e6767fbe44e8820b91fc987610d7166addb0407192294dbb4716120",
+            "digest_scope": "owner-compact-index-record",
+            "display_name": "Red",
+            "owner": "hapa-avatar-builder",
+            "revision": "2026-11-23T10:08:14.662Z",
+            "source": "http://127.0.0.1:8797/api/avatars?mode=index&offset=0&limit=1"
+          }
+        ],
+        "task_id": null,
+        "turn_id": null,
+        "worker": null
+      },
+      "recorded_at": 1796117667746,
+      "type": "game_role_session_closed"
+    },
+    {
+      "causal_parents": [],
+      "id": "event-8d396606-8fa4-4142-8b9e-9edf2ef41b48",
+      "occurred_at": 1796117644406,
+      "payload": {
+        "session": {
+          "id": "versus-role-2fefeca8-31af-41b7-9f0e-586078dfb18d",
+          "identity_revision": "2026-11-23T10:08:14.662Z",
+          "request_digest": "53e9a77a631f30645a864cfc6b97f16cef908b198da9ded1be7c6c6a5b603b55",
+          "role": {
+            "avatar_id": "red-reaper",
+            "generation": 1,
+            "id": "game-role:b7cf9020fc614e4eab093a598a8ca135cbd6f204fb97ded5107c5260c437adc6",
+            "mount_id": "mount-2da34da0-95c4-4664-b21c-90a81c94e1ba",
+            "namespace_id": "avatar:red-reaper",
+            "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+            "seat": "B",
+            "session_epoch": 1,
+            "shared_namespace_ids": [],
+            "updated_at": 1796117644404,
+            "view": {
+              "match_id": "local-hapa_open_10x9_v3_07-1-mx4i2jg2",
+              "mode": "participant",
+              "project_id": "hapa-versus",
+              "role": "opponent"
+            }
+          },
+          "state": "open"
+        },
+        "source_bodies_copied": false
+      },
+      "provenance": {
+        "about_entities": [],
+        "acting_avatar": "red-reaper",
+        "actor_instance": "actor-d8a1d377-ac81-4a14-a0f5-244cbd600352",
+        "authored_by": "os-user:501",
+        "authority": "game-host-role-session",
+        "executor": "host:Calders-Mac-Studio.local",
+        "for_principals": [
+          "os-user:501"
+        ],
+        "harness": "hapa-harness:0.2.0-prototype.1",
+        "harness_build": {
+          "attestation": "local host observation; not a signed build",
+          "contract_version": "hapa.harness.v0_2",
+          "declaration_event_id": "event-37fe17bf-e92c-43d1-8d63-3b5fafa24e21",
+          "digest": "eb8fcb1bf2b57d13d42f64d08a6f6954b461c7bca14acd6acdd76403bc61063e",
+          "node_version": "v25.2.1",
+          "schema": "hapa.source-manifest/v1",
+          "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+        },
+        "operation_id": null,
+        "owner_namespace": "avatar:red-reaper",
+        "policy_revision": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+        "producer_model": {
+          "reason": "not applicable: host operation",
+          "value": null
+        },
+        "recorded_by": "os-user:501",
+        "run_id": null,
+        "source_revisions": [
+          {
+            "assets": "owner-routed; no filesystem/image capability granted",
+            "avatar_id": "red-reaper",
+            "digest": "ae7d51d48e6767fbe44e8820b91fc987610d7166addb0407192294dbb4716120",
+            "digest_scope": "owner-compact-index-record",
+            "display_name": "Red",
+            "owner": "hapa-avatar-builder",
+            "revision": "2026-11-23T10:08:14.662Z",
+            "source": "http://127.0.0.1:8797/api/avatars?mode=index&offset=0&limit=1"
+          }
+        ],
+        "task_id": null,
+        "turn_id": null,
+        "worker": null
+      },
+      "recorded_at": 1796117644406,
+      "type": "game_role_session_opened"
+    }
+  ]
+}

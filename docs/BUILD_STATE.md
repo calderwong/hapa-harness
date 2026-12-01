@@ -39,30 +39,41 @@ and in the append-only board and evidence files. Do not preload that history as
 mandatory model instructions. This removes stale introductory claims and growing
 historical context without deleting source evidence or canonical memories.
 
-## Current normal UI assembly — 2026-12-01
+## Current normal UI delivery — 2026-12-01
 
-Added durable game-role-open/close with pending-open tombstones, exact opponent
-scope and metadata-only responses.152Harness tests pass,0skips;20Versus focused
-controller tests pass. New RoleModelDecider, narrow optional host route and normal
-setup selector are implemented locally. Existing61290packet-only default remains.
-Full integrated Versus check is running once with serial tests, isolated peer
-storage and bounded build under work/versus-role-check (128MiB build allocation).
-No new model calls. Next: deploy the tested session API on the existing61237owner,
-verify real open/close, then inspect the rendered normal UI. Fullmatch/T19/T29,
-remaining release gates and human acceptance remain open.
+Harness60d39bf deployed on original61237/PID3846/session20797, captureepoch
+harness-red-role-ui-20261201-v31. Durable game-role-open/close provides exact
+opponent scope, metadata-only responses and pending-open tombstones.152Harness
+runtime tests pass. Versus localab2466a integrates the normal selector/controller,
+private optional host route and visible fallback/stop; default61290unchanged.
+241serial owner tests, replay-verified smoke match, two-peer agreement and Vite
+production build pass (equivalent npm check);44,482,560B artifacts under128MiB.
+No Versus push or desktop executable qualification. Real5199host open/retry/close/
+late-reopen passed. The first checker incorrectly compared JSON key order; its
+failed report is retained alongside the corrected structural comparison.
 
-## Next executable work
+Rendered UI: first unloaded-model attempt truthfully fell back, zero model calls.
+Loaded the same task profile once (8.30s/14.98GiB,TTL900). Second UI match admitted
+one model plan:8676input/52output/0reasoning,72629ms;2supply+2movement orders.
+Switched subsequent play to heuristic before advancing, resolved Tick1 and
+observed the moves. Downloaded actual16724B replay verified against owner rules;
+role closed at generation2; returned to setup/closed tab. Evidence:
+role-ui-model-live.json and role-ui-browser-live.json. This is one UI Tick,
+not a complete match, fullT19/T29 or human acceptance. Original private16,724B
+replay remains at the recorded Downloads path; no per-stage copies.
 
-Game recovery delta (November30): durable game decision/review admission and
-atomic result+receipt retention are implemented. `game-result` is available in
-source UI/API/CLI; identical redispatch stays409, changed input conflicts, unknown
-admissions remain held across restarts. Existing receipt-only legacy IDs fence
-replay; pre-upgrade in-flight IDs cannot be reconstructed. Same local journal,
-1MiB/2event reservations under existing aggregate caps,64KiB transport bound.
-140tests pass,0skips,26.543s including two real admission-boundary SIGKILLs with
-fixture transport, repeated duplicate refusal, exact saved results across two
-restarts, quota/commit failures and HTTP authentication. See GAME_PARTICIPANT.md
-and evidence/game-recovery-runtime-tests.txt. Deployed subsequently in404aa38 on61237; the separate61290 Versus service is untouched.
+Next executable outcome: wire explicit post-match review/source-linked proposal
+publication into the normal game result UI and return-to-conversation journey.
+Red's scoped write grant already exists and was live-proven; reuse it. Normal
+session API, actual model action, role closure and fallback are now qualified;
+do not repeat them without changed behavior. Fullmatch and remaining release
+resource/second-namespace/native/benchmark/human gates remain open.
+
+## Reusable post-match and role evidence
+
+Durable game decision/review recovery is implemented and deployed; see
+GAME_PARTICIPANT.md and evidence/game-recovery-runtime-tests.txt. Two real
+admission-boundary SIGKILLs used fixture transport; unknown outcomes remain held.
 
 Post-match memory source now connects the saved Red review to canonical capture,
 then a separate generated-proposal Avatar record. Exact receipt lookup recovers
@@ -78,10 +89,7 @@ no hard canon/other Avatar writes/scheduler/quota expansion, existing32MiB cap.
 Standing authorization persists for this same task. Activated separate
 .runtime/private/game-memory-access.json and game-memory-service.json; existing
 avatar-access.json remained byte-identical. Epoch harness-red-postmatch-memory-20261130-v1,
-write_avatar_ids=[red-reaper], canon_write_avatar_ids=[], origin imported. Original
-61237 was verified idle; PID25712/session65171 exited0 before404aa38 started as
-PID43471/session59044. Capture epochv25 names404aa38. Existing14turns/5fixture tasks
-preserved. Game config now admits onlyRed with the existing local Qwen provider;
+write_avatar_ids=[red-reaper], canon_write_avatar_ids=[], origin imported. Game config now admits onlyRed with the existing local Qwen provider;
 no extra participants or strategy capsules. Optimizer/schedule remain disabled.
 
 Live proof delivered: one existing-rules headless game, two heuristic controllers,
@@ -319,7 +327,7 @@ Installed Pi0.80.2:`/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-age
 LMStudio0.4.13+1 on1234; SDK1.5.0 in its installed rag-v1 plugin. Task model key
 `hapa/qwen27-worker`, serving ID`hapa-harness-qwen27-worker-64k`,65536context,
 parallel1,TTL900s,14.98GiB measured resident. Same upstream installed4bit weights;
-no download or original-model change. Last task reload8.88s; scoped request timed out.
+no download or original-model change. Last task reload8.30s; normal UI scoped request succeeded.
 Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.

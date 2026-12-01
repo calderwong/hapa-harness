@@ -97,8 +97,13 @@ mounts, role changes and memory writes; existing61290defaults stay unchanged.
 
 Source verification:152Harness runtime tests pass, including restart/close-race
 coverage;20Versus controller tests pass with real rules and synthetic transport.
-The integrated build and rendered live UI qualification are still pending. The
-successful headless Tick above is not a complete match or fullT19/T29 acceptance.
+The full Versus check passed241tests, replay-verified heuristic smoke, two-peer
+agreement and production build. Normal UI qualification admitted one model plan:
+8676input/52output/0reasoning,72629ms; two supply and two movement orders resolved
+in Tick1. Its actual browser replay verified; session closed at generation2. An
+earlier unloaded-model UI attempt dispatched zero calls and showed fallback. See
+[normal UI evidence](../evidence/role-ui-model-live.json). Complete match, explicit
+normal post-match publication, fullT19/T29 and human acceptance remain open.
 
 Qualification: the deployed preparation passed142Harness runtime tests; the
 subsequent role-decision source passed147runtime tests plus6targeted checks

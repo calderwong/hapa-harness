@@ -1,0 +1,36 @@
+{
+  "equivalent_to": "npm run check",
+  "test_concurrency": 1,
+  "isolated_peer_storage": true,
+  "build_artifact_budget_bytes": 134217728,
+  "report": [
+    {
+      "label": "tests",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "duration_ms": 233067
+    },
+    {
+      "label": "match",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "duration_ms": 1404
+    },
+    {
+      "label": "peers",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "duration_ms": 3216
+    },
+    {
+      "label": "build",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "duration_ms": 412
+    }
+  ]
+}
