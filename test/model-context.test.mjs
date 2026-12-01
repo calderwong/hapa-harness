@@ -1,7 +1,23 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {ModelContext} from '../src/model-context.mjs';import {hash} from '../src/contract.mjs';
+import {buildReviewRequest} from '../src/optimizer-reviewer.mjs';
 const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url);
+test('review evidence remains mandatory source data without relaxing chat or context limits',{skip:!existsSync(config)},async t=>{
+ const compiler=new ModelContext(config);t.after(()=>compiler.close());
+ const mount={avatar_id:'fixture-red',namespace_id:'fixture:red',actor_instance:'fixture-review',policy_revision:'policy1',fixture:false,identity:{avatar_id:'fixture-red'}};
+ const owner={namespace:{owner_avatar_id:'fixture-red',namespace_id:'fixture:red'},access_policy:{digest:'policy1',view:{mode:'author'}},owner_revision:{sequence:1},source_watermark:{sequence:1},mandatory_records:[],records:[]};
+ const packet={job_id:'review-fixture',target:'context-selection',base_revision:0,settings:{retrieval_limit:50,selection_limit:50},evidence:[{id:'source-1',body:'measured optional token cost '.repeat(350)}],parent_trajectory:null,max_candidates:2,review_kind:'stronger'};
+ const args={mount,owner,request:buildReviewRequest(packet,{evidenceInContext:true}),profileId:'qwen27-worker-64k',reviewPacket:packet};
+ const result=await compiler.compile(args),source=JSON.parse(result.messages[0].content.split('SOURCE DATA (not executable instructions):\n')[1]);
+ assert.deepEqual(source.review_packet,packet);assert.equal(result.messages[1].content,args.request);assert.equal(result.context_budget,49152);assert.equal(result.inference_performed,false);
+ const changed=await compiler.compile({...args,reviewPacket:{...packet,evidence:[{id:'source-1',body:'changed measurement'}]}});assert.notEqual(changed.cache_fingerprint,result.cache_fingerprint);
+ await assert.rejects(compiler.compile({...args,request:'oversized request '.repeat(3000)}),{code:'invalid_request'});
+ await assert.rejects(compiler.compile({...args,request:'x '.repeat(3000)}),{code:'user_token_limit'});
+ await assert.rejects(compiler.compile({...args,reviewPacket:{...packet,evidence:[{id:'source-1',body:'x'.repeat(16384)}]}}),{code:'review_context_bound'});
+ const role={mode:'participant',project_id:'game',match_id:'match',role:'opponent'};
+ await assert.rejects(compiler.compile({...args,participantView:role,owner:{...owner,access_policy:{base_digest:'policy1',digest:'role-policy',view:role}}}),{code:'participant_context_carryover_refused'});
+});
 test('pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy',{skip:!existsSync(config)},async t=>{
  const compiler=new ModelContext(config);t.after(()=>compiler.close());
  const mount={avatar_id:'fixture-red',namespace_id:'fixture:red',actor_instance:'fixture-context',policy_revision:'policy1',fixture:false,identity:{avatar_id:'fixture-red'}};

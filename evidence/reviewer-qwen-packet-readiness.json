@@ -1,0 +1,40 @@
+{
+  "schema": "hapa.reviewer-dependency-readiness/v1",
+  "profile_id": "qwen27-worker-64k",
+  "profile_digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+  "reviewer_source_digest": "44dcf0caa68cd66c22eefd57fe5fcf6668892050d878dc137ecb6090966d2933",
+  "passed": true,
+  "scope": "Dependency readiness for an independently evaluated proposal after evidence placement repair; no measured improvement or full qualification.",
+  "prior_behavior_evidence": {
+    "path": "evidence/reviewer-qwen-dependency-readiness.json",
+    "digest": "44c49fcc2d9e5ae1d86b9512333d9356ea2f3b0291adc5c1dd9641c164a8949b",
+    "passing_behaviors": 6,
+    "replayed": false
+  },
+  "reuse_reason": "Target semantics, output schema and parser remain unchanged. The exact 3603-byte failed live packet and six mandatory owner records now fit as mandatory source data; instruction text is identical except the reference to that data. This does not prove unchanged model behavior for every possible packet.",
+  "changed_seam_evidence": {
+    "path": "evidence/optimizer-packet-context-live.json",
+    "digest": "4bb7e27d7966f1074fafc2535dffe29c7506b03de22c89adad618a96c98a42f1",
+    "tokenizer_only": true,
+    "input_tokens": 37339
+  },
+  "checks": {
+    "affected_tests": 30,
+    "failed": 0,
+    "broader_suite_replayed": false
+  },
+  "native_host": {
+    "reviewer_tier": "stronger",
+    "minimum_review_lease_ms": 300000,
+    "cheap_path_qualified": false
+  },
+  "canonical_capture": {
+    "path": "evidence/reviewer-rubric-qwen-source-commitment.json",
+    "sha256": "405968eef4b57c9d53b3a74ecf575ceca309e2e962f82e612e1d2ab11ceec6eb",
+    "events": 70,
+    "pending": 0
+  },
+  "accepted_improvements": 0,
+  "full_release_qualification": false,
+  "human_acceptance": "not obtained"
+}

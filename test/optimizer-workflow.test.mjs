@@ -79,6 +79,17 @@ test('reviewer abstention is a counted rejected experiment and unchanged setting
  const s=setup(t);s.host.review=async()=>({candidates:[],usage:{input:10,output:5},call_receipt:{id:'abstention',profile_digest:s.host.reviewer.digest}});const job=s.start();const settled=await s.workflow.step({job_id:job.id});assert.equal(settled.state,'rejected');assert.equal(settled.reason,'reviewer_abstained');assert.equal(settled.model_calls,1);assert.equal(s.rt.j.all('review-unit-account')[0].state,'settled');assert.equal(s.rt.j.reservations().bytes,0);
  assert.throws(()=>proposalDiff({selection_limit:10},'context-selection',{selection_limit:10}),{code:'optimizer_noop_proposal'});
 });
+test('explicit admission under a repaired host preserves old receipts and deduplicates the new revision',async t=>{
+ const s=setup(t);s.host.review=async()=>{throw Object.assign(Error('user_token_limit'),{code:'user_token_limit'});};
+ const first=s.start();assert.equal((await s.workflow.step({job_id:first.id})).reason,'user_token_limit');s.advance(60001);
+ const input={request_id:'second-request',mount_id:s.mount.id,target:'context-selection'};
+ assert.equal(s.workflow.admit(input).id,first.id);
+ s.host.revision=hash('host-v2-repaired-evidence');
+ const next=s.workflow.admit({...input,request_id:'repaired-request'});assert.notEqual(next.id,first.id);
+ assert.equal(s.workflow.admit({...input,request_id:'repaired-request'}).id,next.id);
+ assert.equal(s.workflow.require(first.id).state,'held');assert.equal(s.workflow.require(first.id).usage.length,1);
+ assert.equal(s.calls.length,0);assert.equal(s.rt.j.all('review-job').length,2);
+});
 test('live acceptance requires frozen disjoint families and explicit canary cases',t=>{
  const s=setup(t),m={...structuredClone(s.host.manifest),integration:'live-owner',canary_ids:Array.from({length:50},(_,i)=>'canary-'+i)};m.shadow_ids.push('shadow-5');m.holdout_ids.push('held-5');
  m.case_families=Object.fromEntries(['proposal_ids','offline_ids','shadow_ids','holdout_ids','canary_ids'].flatMap(k=>m[k].map(id=>[id,'family-'+id])));

@@ -1,0 +1,75 @@
+{
+  "schema": "hapa.optimizer-deployment-verification/v1",
+  "source_revision": "9b04add1b6c233f34f5379c9e10a446f8fca0e64",
+  "pid": 85563,
+  "url": "http://127.0.0.1:61237",
+  "original_supervisor_exited": 36158,
+  "source_build": "2d12712edb3f0e25ada440c44f821333724f40091386e99dec220d8365413add",
+  "ui_manifest": "095be9aa0fdcc824ab0efd28783c03e5c6764c0db558e5599cc3e05804f6c8be",
+  "tasks": 5,
+  "turns": 21,
+  "task_metadata_unchanged": true,
+  "turn_metadata_unchanged": true,
+  "capture_epoch": "harness-red-optimizer-binding-20261201-v44",
+  "optimizer": {
+    "configured": true,
+    "admission": {
+      "mount_id": "mount-c9a8d2f5-2613-4503-952b-5fe6be34e075",
+      "target": "context-selection",
+      "review_kind": "stronger"
+    },
+    "reviewer": {
+      "id": "qwen27-worker-64k",
+      "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+      "qualified": true,
+      "qualification_evidence": "44c49fcc2d9e5ae1d86b9512333d9356ea2f3b0291adc5c1dd9641c164a8949b",
+      "tier": "stronger"
+    },
+    "manifest_digest": "6c1eb3631f765519e324e0a33515f776cc02d695ec3c072aaadaae35088c98db",
+    "jobs": 0,
+    "scheduler_enabled": false
+  },
+  "model_observation": {
+    "observed_at": 1796155711314,
+    "pressure": {
+      "source": "macos-kern.memorystatus_vm_pressure_level",
+      "level": "normal",
+      "raw_code": 1,
+      "observed_at": 1796155711317,
+      "reason": null,
+      "age_ms": 14,
+      "stale": false
+    },
+    "profiles": [
+      {
+        "id": "raon-nano",
+        "residency": "loaded",
+        "context_compatible": null,
+        "queue": null
+      },
+      {
+        "id": "raon-mini",
+        "residency": "loaded",
+        "context_compatible": true,
+        "queue": {
+          "scope": "entire backend, not this model",
+          "active": 1,
+          "waiting": 0
+        }
+      },
+      {
+        "id": "qwen27-worker-64k",
+        "residency": "not_loaded",
+        "context_compatible": null,
+        "queue": null
+      },
+      {
+        "id": "qwen27-conversation-64k",
+        "residency": "not_loaded",
+        "context_compatible": null,
+        "queue": null
+      }
+    ]
+  },
+  "model_calls": 0
+}

@@ -99,7 +99,7 @@ export class OptimizerWorkflow {
     // improvement required by T31. A qualified fresh-cohort host is still open.
     fail('optimizer_fresh_linked_cohort_unqualified',undefined,503);
    }else if(parent)fail('optimizer_recursive_trigger_denied');
-   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,review_kind:input.review_kind??'cheap',parent:parent?.id??null});
+   const key=hash({target:input.target,mount:mount.id,revision:current.revision,watermark:current.watermark,review_kind:input.review_kind??'cheap',parent:parent?.id??null,host_revision:this.host.revision,manifest_digest:hash(this.manifest)});
    const prior=this.j.all('review-job').find(j=>j.dedupe_key===key);if(prior)return this.publicJob(prior);
    if(this.j.all('review-job').some(j=>j.mount_id===mount.id&&this.clock()-j.created_at<60000))fail('optimizer_debounce');
    const job={id:id('review'),admission_request_id:input.request_id,review_kind:input.review_kind??'cheap',target:input.target,mount_id:mount.id,state:'queued',base_revision:current.revision,base_settings:copy(current.settings),watermark:current.watermark,

@@ -31,7 +31,7 @@ export class ModelContext {
  }
  status(){return {state:this.closed?(this.child?'closing':'closed'):this.fault?'held':this.active?'preparing':this.child?'resident':'cold',reason:this.fault,worker_pid:this.child?.pid??null,requests_started:this.counter,cache_slots:1,automatic_retry:false,peak_rss_bytes:this.lastWorker?.peak_rss_bytes??null};}
  profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
- async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null,participantView=null,contextBudget=null}){
+ async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null,participantView=null,contextBudget=null,reviewPacket=null}){
   if(this.active)fail('context_busy',undefined,503);
   text(request,'request',8000);if(correction!==null)text(correction,'correction',8000);
   if(mount.fixture||owner.namespace?.owner_avatar_id!==mount.avatar_id||owner.namespace?.namespace_id!==mount.namespace_id)fail('context_owner_mismatch');
@@ -39,10 +39,17 @@ export class ModelContext {
    participantViewCheck(participantView);
    if(owner.access_policy.base_digest!==mount.policy_revision)fail('policy_changed','Remount against the current owner policy.',409);
    if(hash(owner.access_policy.view)!==hash(participantView))fail('participant_context_scope_mismatch',undefined,403);
-   if(history.length||tasks.length||skillIds.length||toolGrants.length||correction!==null||selection!==null)fail('participant_context_carryover_refused',undefined,403);
+   if(history.length||tasks.length||skillIds.length||toolGrants.length||correction!==null||selection!==null||reviewPacket!==null)fail('participant_context_carryover_refused',undefined,403);
   }else{
    if(owner.access_policy.digest!==mount.policy_revision)fail('policy_changed','Remount against the current owner policy.',409);
    if(owner.access_policy.view.mode!=='author')fail('participant_context_unqualified',undefined,403);
+  }
+  // Host-only review evidence is required source data, not a larger chat-message
+  // allowance. The unchanged tokenizer counts it against mandatory context.
+  if(reviewPacket!==null){
+   exact(reviewPacket,['job_id','target','base_revision','settings','evidence','parent_trajectory','max_candidates','review_kind','prior_trajectories']);
+   identifier(reviewPacket.job_id);
+   if(!['context-selection','optimizer-selection'].includes(reviewPacket.target)||!Array.isArray(reviewPacket.evidence)||!reviewPacket.evidence.length||reviewPacket.evidence.length>32||Buffer.byteLength(JSON.stringify(reviewPacket))>16384)fail('review_context_bound');
   }
   const baseProfile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
   if(!baseProfile||!binding)fail('context_profile_unavailable',undefined,503);
@@ -62,7 +69,7 @@ export class ModelContext {
   const sharedSources=shared.map(p=>({namespace_id:p.namespace.namespace_id,owner_avatar_id:p.namespace.owner_avatar_id,owner_revision:p.owner_revision,source_watermark:p.source_watermark,policy_digest:p.access_policy.digest,omissions:p.omissions,external_source_freshness:p.external_source_freshness}));
   const envelope={avatar_id:mount.avatar_id,identity:mount.identity,namespace:mount.namespace_id,actor_instance:mount.actor_instance,
    owner_revision:owner.owner_revision,policy_digest:owner.access_policy.digest,source_watermark:owner.source_watermark,
-   ...(sharedSources.length?{shared_sources:sharedSources}:{}),...(participantView?{participant_view:participantView}:{}),correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:skills?.metadata??[],tools:toolGrants,external_source_freshness:owner.external_source_freshness};
+   ...(sharedSources.length?{shared_sources:sharedSources}:{}),...(participantView?{participant_view:participantView}:{}),...(reviewPacket!==null?{review_packet:reviewPacket}:{}),correction,active_tasks:tasks,conversation_history:history,mandatory_records:mandatory,skills:skills?.metadata??[],tools:toolGrants,external_source_freshness:owner.external_source_freshness};
   const policy=participantView?GAME_CONTEXT_POLICY:toolGrants.length?CONTEXT_POLICY.replace('No tools or remote export are granted by this context.','Only the explicitly enumerated host tools are granted for this task. No shell, arbitrary path, network, plugin or remote export authority is granted.'):CONTEXT_POLICY;
   assertSecretFree({envelope,candidates,request,policy,instructions:skills?.documents??[]});
   if(selection){

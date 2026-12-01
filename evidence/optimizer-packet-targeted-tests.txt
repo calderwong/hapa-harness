@@ -1,0 +1,37 @@
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (91.531792ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (121.953625ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (95.398792ms)
+✔ supervisor owns a host factory lifetime and removes its lock after failed initialization (62.212959ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (140.129292ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (63.649167ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (72.943208ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (69.030833ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (74.167708ms)
+✔ native canary waits for a full bounded unit lease before creating an intent (59.364875ms)
+✔ concurrent canary step requests admit only one frozen task across async owner refresh (64.605541ms)
+✔ native host refuses a corpus whose oracle omits any current mandatory owner source (91.116125ms)
+✔ a native host pins the external owner implementation across asynchronous refresh (89.482916ms)
+✔ a qualified stronger native reviewer uses its full lease and cannot enter the cheap path (75.429208ms)
+✔ native reviewer tier is an exact host binding, not caller-selected expanded authority (94.489084ms)
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (0.474792ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (3.450958ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.3345ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.127333ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (5.015875ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (4.298958ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (19.257333ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (525.318ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (466.349458ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.232416ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (413.520167ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.088375ms)
+✔ explicit admission under a repaired host preserves old receipts and deduplicates the new revision (8.088625ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (4.640459ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2774.681125
