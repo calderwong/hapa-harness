@@ -1,0 +1,38 @@
+{
+  "namespace": "avatar:red-reaper",
+  "events": 6,
+  "source_bytes": 39615,
+  "receipts": [
+    {
+      "event_id": "event-ac1d9cdf-7e33-47d7-8688-4ae898c21e7d",
+      "sequence": 422,
+      "digest": "edcdbc02429098c20874b765faa6e25417fdc0df9370550ec57edcf5dc873c1a"
+    },
+    {
+      "event_id": "event-7a1ea865-f4e4-4062-8121-99cdb656b0c2",
+      "sequence": 423,
+      "digest": "412e6c23e29b7912dddb315c23b5ff5160a6daa22b051932d65e9fb94db8015f"
+    },
+    {
+      "event_id": "event-3f4f418f-e779-441a-b105-2bb8cc157906",
+      "sequence": 424,
+      "digest": "b778c1beebf9121dffc0efdf517a43fd3dc2b9782a3880270d1fafc57696c71a"
+    },
+    {
+      "event_id": "event-45c3be5b-0e8c-40c0-90ea-0f952aa59231",
+      "sequence": 425,
+      "digest": "b32a0156da595ce94d226c6869b3203233226056a497367ffb1ab8fdb7cbdc44"
+    },
+    {
+      "event_id": "event-1d940eb1-b254-4985-b0ea-19cee2f75225",
+      "sequence": 426,
+      "digest": "1cc33c546d8ebc25a916e9d19b372c026818cb163adbc751ccf617d127ab7119"
+    },
+    {
+      "event_id": "event-f846af64-1cdc-4c2e-8406-91cbce6f1cbd",
+      "sequence": 427,
+      "digest": "0134aabfcd90bbcbaa5e48deef88ffc116361d43e4c9dae05e91a19603d5f15b"
+    }
+  ],
+  "subscriber_acknowledgment": "not_dispatched"
+}
