@@ -44,7 +44,9 @@ Qualification: 142 Harness runtime tests, including installed-owner disposable
 DB/API preparation and actual pinned tokenizers; 21 owner tests cover coaching
 secrets, cross-owner summaries, linked deck/screenshot records, historical policy,
 shared history and refusal of grant widening/writes. All fixture identities and
-synthetic source assertions remain labelled. Actual live role preparation and
-human acceptance are separate evidence. No new model call, download or grant is
+synthetic source assertions remain labelled. Live Red preparation on61237 includes the saved review for post-match and excludes
+it for opponent while retaining other permitted history; see
+[the live metadata proof](../evidence/role-context-live.json). Human acceptance
+and game-action dispatch remain separate. No new model call, download or grant is
 needed to prepare context. Existing owner transport/transaction/tokenizer bounds
 and Harness256MiB event cap remain; no new cache, DB, process type or timer.

@@ -1,0 +1,57 @@
+{
+  "revision": "5f350d2",
+  "owner_revision": "8ac50b4",
+  "pid": 60222,
+  "url": "http://127.0.0.1:61237",
+  "saved_turns": 15,
+  "saved_fixture_tasks": 5,
+  "saved_states_preserved": true,
+  "ordinary_read_binding_unchanged": true,
+  "ui_control_served": true,
+  "rendered_ui_acceptance": false,
+  "live_owner": true,
+  "model_calls": 0,
+  "reports": [
+    {
+      "role": "post-match",
+      "elapsed_ms": 1900,
+      "input_tokens": 8175,
+      "context_tokens": 8126,
+      "context_budget": 8192,
+      "messages_digest": "e0ebeedae94eef5ea74a6e942ec4a1fd20071f2dc06b3ea970d9116de4788e45",
+      "cache_fingerprint": "c454569c0e08c2ddd3f1cf8e13a2c452807b5a08dc1cd3fd7c3ee9e5649fc4a8",
+      "effective_policy_digest": "5fd903a845ccdff9ba59a358b0c07ffc56cdbcbd6154962359b2b5151a1f3c1b",
+      "owner_revision": {
+        "digest": "6d455e575511391dca666732b69f01284c116056b2d3ae0de70d1072c14d825c",
+        "sequence": 1087
+      },
+      "record_included": true,
+      "other_permitted_dependencies": 13,
+      "context_origin": "fresh-owner-read; no prior history or checkpoint",
+      "model_calls": 0
+    },
+    {
+      "role": "opponent",
+      "elapsed_ms": 691,
+      "input_tokens": 8138,
+      "context_tokens": 8089,
+      "context_budget": 8192,
+      "messages_digest": "8e085f88f9e312e67c4603b197b35966d519350485d532ad051e9ab0e9fb623c",
+      "cache_fingerprint": "8efee213ef97e5bd3757a96453f6ccf04b8354323192559d9709021ef9ed67cc",
+      "effective_policy_digest": "23e304827d1598e6ce068c14663b5da37a054be4840eaed27ae2348829dbd324",
+      "owner_revision": {
+        "digest": "6d455e575511391dca666732b69f01284c116056b2d3ae0de70d1072c14d825c",
+        "sequence": 1087
+      },
+      "record_included": false,
+      "other_permitted_dependencies": 15,
+      "context_origin": "fresh-owner-read; no prior history or checkpoint",
+      "model_calls": 0
+    }
+  ],
+  "limitations": [
+    "Role preparation only; decisions v1-v3 still packet-only.",
+    "No second real Avatar namespace grant; shared-Blue adversarial proof remains disposable-owner evidence.",
+    "No human acceptance or full T19/T29 claim."
+  ]
+}

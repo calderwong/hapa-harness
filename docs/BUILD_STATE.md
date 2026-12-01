@@ -92,7 +92,7 @@ in work/postmatch-memory-live-v1 (76753B within2MiB); public summaries:
 evidence/postmatch-memory-live.json and postmatch-source-sync.json. No media copy.
 See GAME_MEMORY.md; no need to repeat the passing source/memory recovery fixtures.
 
-Role-scoped context preparation is now source-built: game-context UI/API/CLI
+Role-scoped context preparation is deployed as5f350d2: game-context UI/API/CLI
 reads the existing owner with an attenuated participant_view, preserves allowed
 shared history, and builds fresh tokenizer-measured messages without author
 conversation/task/skill/checkpoint carryover. Second Brain checks both current
@@ -102,6 +102,15 @@ old coaching source through a summary/deck/screenshot. No binding/grant changes.
 pass; the broader owner dry-run smoke retains its existing Overwind-content
 Circular reference detected failure (other7steps pass). See GAME_CONTEXT.md. This source
 slice does not dispatch game actions; decisionsv1–v3 remain packet-only.
+Live61237 nowPID60222/session52037; old43471 was idle, receivedSIGTERM, its
+execsession ended143 and process absence was verified before replacement.
+Captureepochv26 names5f350d2.15saved turns/5fixture tasks retained;61290 untouched.
+Live Red post-match pack includes the saved review plus13other dependencies,
+8175input tokens/1900ms. Opponent excludes it and retains15other dependencies,
+8138tokens/691ms. Distinct policy/cache digests, unchanged ordinary read grant,
+no model calls. UI control served; rendered/human acceptance remains unverified.
+Evidence: role-context-live.json. Source-only T19 pathways and fixture claims
+remain distinct from the remaining authoritative game-action journey.
 
 Next bind that fresh role pack to the authoritative game role/session and state
 version at actual model dispatch/admission, including stale rejection and native

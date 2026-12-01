@@ -1,0 +1,23 @@
+{
+  "namespace": "avatar:red-reaper",
+  "events": 3,
+  "source_bytes": 15408,
+  "receipts": [
+    {
+      "event_id": "event-206c6945-1b0c-4fdd-9f9d-327aaaef3af7",
+      "sequence": 419,
+      "digest": "0cbaf75987436003641b401c1bf85568687bbcf89c47bbc53956430cd61a1d8f"
+    },
+    {
+      "event_id": "event-f4e5121b-e77e-4608-84b4-03b4c4349436",
+      "sequence": 420,
+      "digest": "5ea85f2ef39a12335b86125bca6855fbdd6406ebc19bad393a9f3091383bce9e"
+    },
+    {
+      "event_id": "event-a4e9418d-b936-459d-ad7c-a8fd70627467",
+      "sequence": 421,
+      "digest": "9a3442acbe908742bf5d73de0bdc4d003a0d16f4f3892c7a780a0eca3281e87e"
+    }
+  ],
+  "subscriber_acknowledgment": "not_dispatched"
+}
