@@ -1,0 +1,27 @@
+{
+  "schema": "hapa.loose-screws-adoption/v1",
+  "policy_version": "1.0.0",
+  "scope": "Harness implementation instructions and native procedure binding",
+  "removed_mutable_documents": [
+    "readme",
+    "agents",
+    "docs-build_state"
+  ],
+  "previous": {
+    "documents": 14,
+    "declared_bytes": 175285,
+    "manifest_digest": "88b0e2a5a3a7f587a2c5c00f8a3b330ba6d78b3c3f7a2b526cf801c090a16d79"
+  },
+  "current": {
+    "documents": 12,
+    "bytes": 137737,
+    "digest": "d35bd450c2e3bc969dbf2b67bf5d65173c6cda5e136bb51ebe65fdd8b63ac159"
+  },
+  "live_inventory_matches": true,
+  "supervisor_pid": 36158,
+  "model_calls": 0,
+  "restart_performed": false,
+  "old_results_or_checkpoints_rewritten": false,
+  "token_count": "not measured; new exact UTF8 bytes compared to previous manifest byte bounds",
+  "instruction_change_requires_new_context": true
+}

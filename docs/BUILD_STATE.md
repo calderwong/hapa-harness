@@ -1,13 +1,34 @@
 # Hapa Harness current handoff — 2026-11-23
 
-## Objective and scope
+## Objective, phase and Loose Screws alignment
 
-Active user goal: drain the complete v0.2 Overwatch board, then check back when
-complete. The goal is active; this is an unfinished release. Ordinary reversible
-implementation, configured local integration and private Harness GitHub pushes
-are authorized by the pasted assignment and subsequent requests. No paid calls,
-model downloads/upgrades, fleet boot, unrelated repository pushes, pause overrides,
-recurring automation or expanded identity grants are authorized by this handoff.
+Active goal remains the complete agreed v0.2 board, not a smaller demo. Current
+phase: Assemble/Fit; the full assembled-MVP gate is not met. Real Red memory,
+local native artifacts and the coach→opponent→review→memory path are attached.
+Missing live shared-memory participation, a successful actual optimizer loop,
+and the combined cross-interface work/game journey are assembly/fit obligations,
+not merely qualification. Finish those connections before broad tightening.
+
+Adopted Loose Screws1.0.0 at Calder's explicit request. AGENTS replaces the old
+full-suite-after-coherent-change rule. Use focused checks for changed critical
+boundaries, reuse valid evidence, and batch publication/board/catalog work at
+integrated outcomes. Full performance/persona, robustness, packaging and human
+acceptance remain grouped tightening work; keep original criteria intact.
+
+Native procedures now use stable NATIVE_WORKER_INSTRUCTIONS instead of mandatory
+README/AGENTS/BUILD_STATE history:12documents137737B, live inventory verified,
+0model calls/restarts. Progress notes no longer trigger repinning. Actual changed
+instructions still require exact pins; historical contexts/checkpoints stay intact.
+The prepared maintenance helper starts its fixed replacement in the same managed
+invocation after successful quiesce; no later model turn decides how to restart.
+
+Next ready work: connect the existing optimizer reviewer/evaluator workflow using
+a genuinely different permitted local reviewer hypothesis for the failed semantic
+cases; do not repeat Mini prompt tuning or expand test/report infrastructure.
+Namespace/resource gates and the busy Vision maintenance boundary remain real.
+Authorized: reversible implementation, configured local integration, private
+Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
+overrides, schedules, expanded identity grants or quota increases by implication.
 
 Repo: `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`.
 Source originals: `/Users/calderwong/Desktop/hapa-harness`; preserve them.
@@ -212,14 +233,13 @@ owner evidence; unrelated broad-owner smoke Circular reference remains distinct.
 Runtime and current limits are recorded above. Earlier resumed artifact digest
 ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5 is unchanged;
 reuse prior verification. Optimizer/schedule disabled;61290 remains untouched.
-Browser visual/human acceptance stays open. Final handoff edits require explicit
-re-pinning of the14procedure sources before native file tasks, without a restart
-solely for documentation. README remains within16KiB.
+Browser visual/human acceptance stays open. Only actual stable instruction/source
+changes require repinning; handoff edits do not. README remains within16KiB.
 
 Native identity hapa_node:bf2e3c04b279ddec is registered; revision2 preserves
 genesis1. See registration-discovery.json. Front-door abf19e7/Wiki1abf5cb remain
 local-only. Catalog:3docs≤64KiB,3slock/15squery,no retry/inference. Reuse exact
-work/helpers/process handles; repin native sources after final handoff edits.
+work/helpers/process handles; reuse valid checks and keep progress out of native instructions.
 
 ## Prior implementation evidence
 
@@ -335,37 +355,10 @@ Participant/strategy adapters are source-built;61290 uses separate state and mus
 not restart. Preserve GAME_INTEGRATION_HISTORY; current normal-browser evidence
 is above. FullT19/T29 remain open; missing-owner descriptions are obsolete.
 
-## Dreamer Ornith format repair — December 1, 2026
+## Independent Dreamer vision
 
-Nine of ten held outputs exhausted 512 tokens before closing JSON; one used a
-string-list description. Vision now requests concise typed JSON, preserves the
-old prompt cache identity for reuse, normalizes string lists without changing
-raw evidence, and records the provider finish reason. No model-server/worker
-restart, media replay, paid call or changed token ceiling.
-
-181 fixture tests passed, zero skips (41.18s). The unchanged live Dreamer worker
-loaded the new source naturally: result at 12:54:45Z was valid, stopped normally,
-117 output tokens in 13.89s, zero paid calls. This is one production result, not a
-claimed corpus-wide speed/quality benchmark. Existing ten holds remain for the
-consolidated saved-output review. This does not complete Dreamer or Harness.
-
-Follow-up: some naturally occurring complete responses escaped structural JSON
-quotes partway through the object. Validation v4 can remove that single quote
-escape layer only when the entire object then parses; raw text is preserved and
-normalization is labeled. It never closes truncated objects or invents fields.
-183 fixture tests passed, zero skips (41.85s); live worker result at 13:01:04Z
-used v4 and completed with119outputtokens,15.26s,paidAPI0. Saved exceptions remain
-held for consolidated review; this is not full-corpus quality acceptance.
-
-## Compact prompt withdrawn after live results — December 1
-
-The original364-character prompt is again the default for new requests. The
-compact666-character prompt yielded16valid/29outputs versus556valid/566under
-the original (excluding one older receipt without validation metadata). Its
-shorter responses did not justify the malformed-output regression. No further
-prompt experiment is part of this catch-up.
-
-Preserve both prompt cache identities and all results; no accepted item is
-reprocessed because of rollback. Validationv4 and provider finish reasons remain.
-Six affected vision fixtures passed after rollback; unchanged broader183-test
-parser evidence is retained. This does not claim the malformed backlog resolved.
+Dreamer uses the original364-character prompt for new requests; the compact
+experiment regressed valid outputs and was withdrawn. Preserve both cache
+identities, accepted results, validationv4 and finish reasons. No worker restart
+or replay. Exact prior ratios/receipts remain in Git7fea098 and DREAMER_VISION.md;
+this separate source addition does not complete either release.
