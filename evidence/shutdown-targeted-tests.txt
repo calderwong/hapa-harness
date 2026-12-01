@@ -1,0 +1,18 @@
+(node:39251) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ UI/API auth, exact origin, private cookies, replay and common task contract (40.059708ms)
+✔ shutdown shares completion, fences a partial admitted upload, drains owned sockets and preserves state (1011.780542ms)
+✔ failed durable cleanup retains ownership and every close caller receives the same failure (4.452083ms)
+✔ unconfirmed listener cleanup reaches its deadline without releasing ownership or retrying (10006.820833ms)
+✔ versioned restore preserves accepted task, immutable events, artifact and identity while fencing automatic work (232.342708ms)
+✔ two interrupted backup and restore leases reuse completed objects and files (189.911167ms)
+✔ backup refuses active writers, corruption, symlinks and source advancement before activation (165.982667ms)
+✔ idle supervisor quiescence hands the same source lease to backup without a signal or admission gap (95.613041ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11775.553208

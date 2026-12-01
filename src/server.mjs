@@ -65,7 +65,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
- const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false;
+ const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false,closing=null;const requests=new Set(),sockets=new Set();
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
@@ -80,8 +80,9 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  };
  const send=(res,status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  const firstParty=req=>req.headers.host===authority&&req.headers.origin===`http://${authority}`&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['x-hapa-intent']==='first-party';
- const server=createServer(async(req,res)=>{
+ const handle=async(req,res)=>{
   try{
+   if(closed)return send(res,503,{error:'supervisor_closing',pre_dispatch:true});
    if(req.headers.host!==authority)fail('host_rejected',undefined,403);
    const u=new URL(req.url,`http://${authority}`);
    if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,contract_version:VERSION,recovery:recoveryOnly?'reconciliation_only':null});
@@ -90,6 +91,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
     res.writeHead(200,{'Content-Type':u.pathname==='/app.js'?'text/javascript':u.pathname==='/style.css'?'text/css':u.pathname==='/docs'?'text/plain':'text/html','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'});return res.end(readFileSync(f));
    }
    let data=Buffer.alloc(0);for await(const chunk of req){data=Buffer.concat([data,chunk]);if(data.length>(u.pathname==='/v1/harness/vision-analyze'?2850000:32768))fail('request_too_large',undefined,413);}
+   if(closed)fail('supervisor_closing',undefined,503);
    if(req.method==='POST'&&u.pathname==='/session'){
     if(!firstParty(req)||data.length)fail('session_origin_rejected',undefined,403);
     const now=Date.now();for(const [key,expiry] of sessions)if(expiry<=now)sessions.delete(key);
@@ -132,15 +134,42 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(recoveryOnly&&!['sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
    if(match)input={...input,task_id:match[1]};const result=await application.execute(operation,input);
    return send(res,operation==='turn'?202:200,result);
-  }catch(e){send(res,e.status??500,{error:e.code??'internal_error',message:e.code?e.message:'Request failed; inspect local diagnostics.'});}
- });
+  }catch(e){if(!res.destroyed&&!res.writableEnded)send(res,e.status??500,{error:e.code??'internal_error',message:e.code?e.message:'Request failed; inspect local diagnostics.'});}
+ };
+ const server=createServer((req,res)=>{const pending=handle(req,res);requests.add(pending);pending.finally(()=>requests.delete(pending)).catch(()=>{res.destroy();});});
+ server.on('connection',socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));});
  server.requestTimeout=5000;server.headersTimeout=5000;
  try {await new Promise((yes,no)=>{server.once('error',no);server.listen(port,host,yes);});}catch(e){rt.close();unlinkSync(lock);throw e;}
  authority=`${host}:${server.address().port}`;
  writeFileSync(join(root,'endpoint.json'),JSON.stringify({url:`http://${authority}`,pid:process.pid}),{mode:0o600});
  // A single timer owns bounded fixture progression; no retry launches or GUI side effects.
  let reportedError=null;timer=recoveryOnly?null:setInterval(()=>{try{rt.tick();if(!application.ownerBusy&&!owner?.active&&!application.capture?.busy&&!optimizer.busy)conversation?.pump()?.catch(e=>{process.stderr.write(`Conversation held: ${e.code??'internal_error'}\n`);});optimizerController.tick();reportedError=null;}catch(e){if(e.code!==reportedError){process.stderr.write(`Harness tick held: ${e.code??'internal_error'}\n`);reportedError=e.code;}if(!['spool_full','storage_measurement_unavailable'].includes(e.code))clearInterval(timer);}},interval);
- const close=async()=>{if(closed)return;closed=true;clearInterval(timer);for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));await modelStatus.close();await optimizerController.close();await optimizer.close();await optimizerHost?.close?.();await conversation?.close();await owner?.close();await captureOwner?.close();await avatarOwner?.close();await gameMemoryOwner?.close();await modelContext?.close();await new Promise(r=>server.close(r));server.closeAllConnections();rt.close();unlinkSync(lock);};
+ // All callers observe the same completion. Fence admission before any await;
+ // close only this listener/connections, then await owned work and handlers before
+ // closing the journal. Failure retains the lock and never pretends to be closed.
+ const close=()=>{
+  if(closing)return closing;
+  closed=true;quiescing=true;clearInterval(timer);
+  closing=(async()=>{
+   let grace,deadline;
+   const incomplete=()=>Object.assign(Error('Owned supervisor cleanup could not be confirmed; lock retained.'),{code:'supervisor_shutdown_incomplete',status:503});
+   const listener=new Promise((resolve,reject)=>server.close(error=>error?reject(incomplete()):resolve()));
+   grace=setTimeout(()=>{for(const socket of sockets)socket.destroy();},1000);
+   for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));
+   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
+   const cleanup=(async()=>{
+    const results=await Promise.allSettled([listener,...owned.map(fn=>Promise.resolve().then(fn))]);
+    await Promise.all([...sockets].map(socket=>new Promise(resolve=>socket.once('close',resolve))));
+    await Promise.allSettled([...requests]);
+    if(results.some(r=>r.status==='rejected'))throw incomplete();
+   })();
+   try{
+    await Promise.race([cleanup,new Promise((_,reject)=>{deadline=setTimeout(()=>reject(incomplete()),10000);})]);
+    try{rt.close();unlinkSync(lock);}catch{throw incomplete();}
+   }finally{clearTimeout(grace);clearTimeout(deadline);for(const socket of sockets)socket.destroy();}
+  })();
+  return closing;
+ };
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
