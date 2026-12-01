@@ -1,0 +1,11 @@
+{
+  "revision": "98b01de",
+  "pid": 25712,
+  "capability": "native-reconcile",
+  "route_bound": true,
+  "invalid_request_refused": true,
+  "served_inspection_control": true,
+  "rendered_ui": "unverified; IAB could not reach localhost",
+  "model_calls": 0,
+  "effects": 0
+}

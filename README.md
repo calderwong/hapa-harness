@@ -68,21 +68,10 @@ owner read. Token streaming is not claimed; these are meaningful progress events
 
 ## Verification and scope
 
-```sh
-npm test
-npm run check
-```
-
-Tests use disposable fixture data and no model, paid provider or live owner writes.
-The crash test kills 100 serial child processes at six journal/receiver boundaries;
-all child handles are awaited and temporary directories removed. Read
-[evidence](evidence/RESULTS.json), [build state](docs/BUILD_STATE.md),
-[operations](docs/OPERATIONS.md), and [source decisions](docs/DECISIONS.md).
-
-Fixture tests cover context visibility, corrections, revision conflicts, optimizer
-boundaries, canary requirements and rollback. They do not establish full-release
-recovery, useful-answer benchmarks, two measured improvements, game integration
-or human acceptance. See [current build state](docs/BUILD_STATE.md).
+Run `npm test` and `npm run check`. Tests use disposable fixtures; installed
+integration checks report skips when prerequisites are unavailable. Native
+backend, full-release benchmarks and human acceptance remain separate gates.
+See [current evidence and remaining work](docs/BUILD_STATE.md).
 
 ## Ownership and attribution
 
@@ -280,15 +269,8 @@ measured improvements, native foreground preemption and full cost/amortization
 remain unpassed. See [current delivery state](docs/BUILD_STATE.md).
 
 
-## Independent backup, local analysis and dreaming — 2026-11-30
+## Independent local vision
 
-Backup and local analysis are separate durable queues. Neither requires a running
-dream or completion of the other queue. Dream from available saved editions at
-any time. Backup has priority and never invokes inference. Interpretation routes
-through Hapa Harness local vision profiles, with no paid fallback; review local
-outputs once in aggregate. Preserve accepted work, lane-specific stops, and
-per-item lineage. Do not restart old coupled helpers or rebuild context after
-every batch. See [the implementation and operating contract](/Users/calderwong/Documents/Codex/2026-06-29/can/hapa-dreamer/docs/INDEPENDENT_PIPELINES.md).
-
-This supersedes conflicting serial-flow instructions. It does not resume workers,
-reset historical requests, or claim a complete source inventory or backup.
+Dreamer backup, local analysis and dreaming use separate durable queues.
+See [the preserved operating contract](docs/DREAMER_VISION.md). No worker is
+resumed by enabling these local adapters.

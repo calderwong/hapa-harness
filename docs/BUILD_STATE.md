@@ -27,8 +27,7 @@ Private publication: https://github.com/calderwong/hapa-harness .
 Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
 Board owner: `/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban`.
 Append board events through its owner; do not rewrite history or close unproved
-outcomes. No subagents are active. A pending user question asks for the existing
-Hapa Versus rules-engine checkout/service; no answer has arrived. A second pending
+outcomes. No subagents are active. The Versus owner is now resolved by its integration handoff below. A pending
 question asks for an existing permitted Avatar namespace/read grant beyond Red.
 A third asks for the exact bounded release storage allocation in
 RELEASE_RESOURCE_PLAN.md. It is prepared, not approved/applied.
@@ -68,14 +67,19 @@ historical context without deleting source evidence or canonical memories.
    packaging where independent of the pending grant/namespace/Versus answers.
    Mark complete only after the actual board/release outcomes are fulfilled.
 
-Runtime milestone:4787156 deployed on61237, PID87737/session36820. Prior
-85089/session63276 exited0 before replacement.
-All14prior turns,5fixture tasks and exact resumed artifact preserved. API shows
-model availability and resident-preparation support; no qualified optimizer host/
-automatic review exists. Capture epochv23 names4787156 for future events. Private publication throughc3a0f63 is confirmed; native effect recovery is being published.
-Changed handoffs require explicit host re-pinning before the next file task.
-New file tasks refresh the host-repinned procedure manifest; source-only changes
-refuse and active contexts keep their original pins. No file task is active.
+Runtime:98b01de restored on61237, PID25712/session65171 on2026-11-30.
+Prior87737/session36820 exited0 after the verified idle shutdown. All14saved turns,
+5fixture tasks and resumed artifact digest ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5
+survived exact API readback. Snapshot uses9,573,885B with0reserved;48unrelated
+fixture/unassigned events stay pending. Native recovery routes are now deployed;
+optimizer/schedule and game config remain disabled on this original supervisor.
+Versus61290 is separate and untouched. Capture epochv24 names98b01de.
+Browser verification is open: IAB failed localhost navigation while the owned
+process handle remained live and escalated HTTP health/API succeeded. Do not
+restart from that failed observation. No new model call was made by deployment.
+README is16057B; dated handoff evidence was preserved in linked companion docs
+so the scoped3document packet remains under64KiB.14procedure sources re-pinned;
+changed handoffs need the final explicit re-pin before the next file task.
 
 Native manifest and Wiki source are registered through the existing Second Brain
 owner. Exact native check and3document catalog readback passed. Node identity is
@@ -95,185 +99,35 @@ Runtime/qualification helpers are in repo`work/`; board helpers are in the chat'
 `work/`, one level above`outputs/`. Reuse exact helpers/process handles, no new
 Terminal/browser per check. Preserve consumed attempts and existing evidence.
 
-## Current delivered behavior and evidence
+## Delivered implementation and reusable evidence
 
-- Native effect recovery is source-built: one<=16KiB staged inode, exclusive atomic
-  publication, durable metadata and exact receipt/artifact verification. At most
-  eight intents per attempt, no new process or implicit tool/model retry. Explicit
-  native-reconcile and UI Inspect interrupted work retain effect facts separately
-  from unknown lifecycle/semantic acceptance; current grants and shared watermarks
-  are checked. Exact API retries append one observation. Legacy writes without
-  effect intents remain unattributed; inspection does not retrofit receipts.
-  Installed Pi SDK SIGKILL at pre-publication and post-publication boundaries
-  proves no partial final artifact, preserved published bytes, repeatable readback,
-  no redispatch and observed child exit. Transport is synthetic, not real model
-  containment. Full suite120tests:116pass/4installed-context skips; those four pass separately in4.922s with0skips. See native-effects-* evidence. No new real inference.
-- Reviewer v6 explicit semantics/evidence eligibility failed mandatory-overflow:
-  Mini proposed1->50 while acknowledging it cannot fix the observed problem.
-  One call10447ms,8693input/113output tokens; no acceptance. Batch stopped;
-  original diagnostic oracles and release workload unchanged. Eight events41844B
-  canonically committed/read back, head403 digest
-  2f37f30e83ee74331951f727b172a2f42bb0d2897949759f3809a70a238e3c5c.
-  Seventeen total reviewer attempts136547input/1492output tokens150123ms; energy/
-  currency/amortization remain unqualified. v6live evidence is pre-sync; separate
-  source-commitment receipt proves acknowledgment. No settings or host enabled.
+The [retained milestone evidence](IMPLEMENTATION_EVIDENCE.md) preserves the prior
+full handoff section, exact receipts and qualification limits. Reuse its passing
+checks unless the relevant source or dependency changed; it is not a claim that
+all milestones are deployed or that the complete release is accepted.
 
-
-- Frozen release workload:559source-backed fictional-lore tasks plus432authored
-  planning tasks across24parameterized families;284boilerplate source cases
-  excluded. Whole semantic families stay in one partition.0duplicate normalized
-  requests/0source-record partition overlap.200offline/9shadow/10acceptance/
-  772canary cases;6mandatory records globally enforced. Corpus771641B digest
-  5a2651ed0137b402f5ce44aac8e5759af43f74caa65c31037044dc2ad9ad698c.
-  Avatar head1086 unchanged; proposal pins3acknowledged ordinary Mini events.
-  Private drafts<=2MiB, frozen corpus<=1MiB within existing control allowance.
-  No model calls/canonical writes. V2 shares mandatory IDs without omitting them;
-  v1 remains supported. Public generator has hand-calculated oracle fixtures;
-  parameter variants are not independent statistical replicates. See benchmarks.
-- Actual baseline compilation found both named source records absent despite all
-  mandatory context present. Second Brain owner6167588 now ranks exact stable
-  source IDs before lexical distractors, after permission/tombstone checks.
-  Same four-input preflight now includes both references and all6mandatory IDs;
-  source inputs8042/8148tokens. Owner19tests pass; health/capabilities/syntax pass.
-  Broader owner smoke fails at overwind_content_candidates with Circular reference
-  detected; not qualified by this fix. Owner commit is local, not pushed; existing
-  CLI uses the fix, cached services are not claimed redeployed. Native host pins
-  owner implementation hash before/after refresh to reject experiment drift.
-  Harness112tests pass24.347s,0skips. Evidence:release-reference-* and
-  release-workload-context-{preflight,after-reference-fix}.json. No optimizer
-  improvement, native benchmark or human acceptance claim.
-- Native host/canary source-built, not deployed: exact reviewer qualification,
-  committed ordinary proposal evidence, frozen independent oracles and current
-  owner implementation must match. Async source/authority fences and unknown
-  holds preserve reservations without replay. Explicit steps run ordered test
-  traffic:10%paired, otherwise baseline only; all attempts remain denominator,
-  controls add costs rather than accepted tasks. Atomic cursor/account commit,
-  one-hour pacing, lease/sample admission and two-restart recovery are tested.
-  Earlier99/107test evidence remains in native-host/native-canary files; no live
-  promotion/full amortization/F06 acceptance claimed.
-- Reviewer constrained output is source-built: bounded host-only JSON schema,
-  exact source-ID enums, target-specific fields, both context limits required,
-  and the exact current pair excluded. Strict parser still rejects invalid/no-op
-  proposals. NativePi retains schema/wire input and refuses unsupported grammar
-  without unstructured fallback/retry.118tests pass24.818s,0skips;16transport
-  tests and8actual installed-grammar acceptance/rejection checks passed.
-  One earlier suite's sole incorrect cross-target fixture assertion was repaired;
-  failure evidence retained. See reviewer-structured-*-tests and native-grammar.
-- Installed absent xgrammar0.2.8 and apache-tvm-ffi0.1.11 using official hash-pinned
-  wheels, offline/no-deps. Existing package versions unchanged, no PyTorch/model
-  download/server restart.3,758,679B wheels/12,398,667B unpacked;128MiB preparation
-  cap within existing20GiB task. Existing oMLX torch stub/import/schema check pass.
-  Exact idle Mini model refreshed once via8011 API in5.338s, before0active/0waiting;
-  no unrelated service changed. profiles/omlx-grammar-lock.json and
-  evidence/reviewer-grammar-install.json preserve pins, hashes and scope.
-- Real reviewer development diagnostics preserve every attempted revision:
-  v1six calls2/6pass; v2prompt-onlyfirst abstention failed, batch stopped;
-  v3one HTTP400missing-grammar attempt; v4grammarfixed abstention, then no-op
-  settings rejected; v5non-noop schema6/6structural but4/6behavior pass. Semantic
-  failures above remain open; no settings promoted/reviewer qualified.16attempts
-  total, all settled; exact usage/time in reviewer-structured-summary.json.
-  Original source contexts/checkpoints remain once in work/native-reviewer-rubric
-  and its revision subdirectories, aggregate32MiB. Stop old v2/v4helpers; completed
-  calls and source-sync inventories are never replayed. All128events/572447source bytes
-  committed/read back; capturehead395 digest
-  cb1c610c89602219da544228c946e306fd8e07080b97021dca36cd3705ae089d.
-  See reviewer-rubric[-vN]-source-commitment; Overwind remains separate.
-  Production Harness runtime4787156/host/schedule and canonical32MiB cap unchanged.
-- Earlier deployed compression, storage settlement and compact capture intents
-  remain valid at4787156. Their immutable evidence is input-compression-*,
-  optimizer-budget-* and capture-reference-*; full detail remains in Git history.
-  No history reclaimed, limits increased, or full-cohort admission qualified.
-
-- NativeEvaluationRunner has actual paired Mini qualification;
-  no production host enabled. Current source/policy/identity/grants/mandatory
-  boundary, complete effective input/native I/O capture, exact one-model-call
-  usage, stable completed-call reuse and repeated unknown-call holds implemented.
-  Explicit host foreground callback is required.87tests pass20.390s,0skips.
-  Actual exact owner-identity task: both lanes independently correct/invariants
-  pass,7492input/21output tokens;8119ms baseline/5501ms candidate. Cold/warm confound
-  and identical input totals mean no optimization acceptance. Qualification journal
-  is retained in the source worktree`work/native-evaluation-qualification` (568800B
-  before sync); no daemon or canonical fallback memory store.16source events/
- 138944B committed once6.411s, full readback2.204s; head249→265 digest
- `04026873b6410fb2c37cb5d96c61e79fb4d5d87aef93cba197baed8589e7f8b1`.
-  Reservation released only after canonical verification. Evidence:
-  `native-evaluation-{live-pair,source-commitment}.json`, runtime/targeted test files.
-  Preserve this private evidence root when retiring the worktree; no recopy/delete
-  is authorized by a routine worktree cleanup. This library is source-built; production optimizer host remains absent.
-- Model availability9a55093 deployed: explicit bounded owner reads across UI/API/
-  CLI, no automatic probes/load/inference. Exact source/model keys, unknown/error/
-  expiry and abort verified; actual browser/API saw Nano/Mini loaded and Qwen
-  unloaded. Evidence:model-status-*. This is not total-RAM or latency isolation.
-- Resident tokenizer3bec1c4 is deployed, with exact cache/message equivalence
-  and owned child lifecycle proven in tokenizer-process-* and pack-equivalence.
-  One lazy child/evicting slot, source rehash per hit, latched failure/no restart.
-  Preparation timings are not useful-answer latency or F01 acceptance.
-- Durable fixture supervisor: common authenticated UI/API/CLI, idempotent intents,
-  generations, steering/Stop, replay, independent artifact verification, bounded
-  spool and100actual SIGKILL cases at six fixture boundaries. Fixture results do
-  not qualify native/backend or full-release recovery.
-- Second Brain owns canonical memory/capture. Red's normalized Builder mind was
-  migrated and exact readback verified; Builder write-through is deployed.
-  Avatar namespace head1086,179memories/1075legacy current records. Avatar head
-  and Harness capture head are distinct stores, not interchangeable counts.
-- Exact installed tokenizers/templates and complete pinned skills are mounted.
-  Required persona, history, corrections and procedures remain intact or refuse.
-  Optional memories are budgeted. Host/source policy and shared watermarks fence
-  native effects/presentation; shared records retain original owner/authorship.
-  Actual live namespace discovery exposes onlyRed; disposable real-owner Blue
-  fixtures qualify the mechanism, not a real cross-Avatar journey.
-- Installed Pi0.80.2 owns the native loop; only pinned source read and isolated
-  result write/read tools are exposed. Actual Qwen worker proof and103byte artifact
-  are in native-worker-live-v3.json; human/semantic acceptance remains open.
-- `native-resume-live-v2.json` proves explicit stopped-checkpoint continuation,
-  same native session, one write and unchanged artifact. Settled checkpoints only;
-  unknown effects never replay. SDK Stop does not prove backend quiescence.
-- Original158native Red events and later36routing events remain canonically
-  committed/read back; see native-source-commitment and routing evidence. Never
-  replay completed inventories.48unrelated fixture/unassigned events are untouched.
-- Source-build declarations pin startup source metadata; original event producer
-  and later ingestion binding remain separate. Local observation is not signed
-  build attestation. `build-provenance-*` evidence preserves that boundary.
-- Finite credential patterns refuse known provider tokens, PEM private keys,
-  bearer tokens and labelled secrets before transport/persistence/effects.
-  Legacy credential-bearing outbox events hold before owner calls. Complete
-  native response buffering excludes partial secret deltas. Arbitrary unlabelled
-  secrets and full audit qualification remain open; original sources are not
-  silently rewritten. See`credential-*` and`capture-credential-*` evidence.
-- Direct routing records policy/intent/profile/reason in durable admission.
-  Mini is the conservative default; deeper reasoning selects the distinct Qwen
-  conversation profile directly. No preliminary router model or mandatory chain.
-  Fast-final eligibility is false pending calibration/F01.
-  Original Mini answered Copper Finch/unfinished in8.399s (8208in/14out).
-  Original Qwen wrongly used48,387input tokens and timed out; retained in
-  `direct-routing-live.json`. Repair3ab8809 separates8192conversation context
-  from49152file-worker procedure budget. Corrected Qwen turn
-  `chat-turn-cdd17360-48df-4434-a063-4ae56631094c` answered correctly in24.259s,
-  7959in/18out,7ms admission, identical retry and one captured model request.
-  `direct-routing-live-v2.json` is bounded continuity proof, not F01/F05/persona.
-- Independent optimizer engine18ae8dd: host-controlled proposal→200+offline→
-  disjoint shadow/acceptance→deterministic10%canary,50unique tasks and≥1hour.
-  Immutable receipts, independent evaluator/profile/configuration binding,
-  stale-source fences, held unknown settlement, duplicate rejection, atomic
-  promotion/rollback and optional selection integration. Public API cannot submit
-  scores/candidates/verdicts. UI/API/CLI expose status/start/step/Stop/rollback.
-  Tests use synthetic receipts and controlled time: no real improvement claimed.
-  Production host, automatic reviews and promotion remain disabled; fresh linked
-  second-cohort admission explicitly refuses until qualified.
-- Earlier controller scheduling, native probe and frozen evaluator evidence remains
-  in optimizer-controller-*,local-reviewer-*-probe,reviewer-source-commitment and
-  optimizer-evaluator-*. Historical22reviewer events/159848B were committed/read
-  back separately. No accepted improvement; production schedule remains disabled.
-- Source packaging includes provenance, Hapa/upstream links and5exact notices,
-  16,847bytes, hashes in`upstream-notices.json`. PiMIT0.80.2 and installed Raon
-  Apache/AppleMLX notices are retained. Qwenmodelcard attribution is separate from
-  missing local license files. No weights/runtime binaries or new Hapa public
-  license are bundled. Native private registration and scoped indexing are delivered; full packaging remains open.
+- Native crash-safe file publication and guarded effect inspection:a2a66d5;
+ 120tests passed across the full suite and four separately configured tokenizer
+ checks. Two actual Pi process kills used a synthetic provider. Real backend
+ containment and unknown checkpoint reconciliation remain unqualified.
+- Reviewer v6 failed its unchanged mandatory-overflow oracle; one attempt,
+ five not run, batch stopped. Eight events41844B were canonically read back,
+ capturehead403, digest2f37f30e83ee74331951f727b172a2f42bb0d2897949759f3809a70a238e3c5c.
+ Across17attempts:136547input/1492output tokens,150123ms; no reviewer qualification
+ or optimization acceptance. Do not repeat the stopped prompt-tuning batch.
+- Frozen independent workload and repaired owner source-reference retrieval are
+ retained; actual F06 and two linked improvements remain unexecuted. See benchmarks.
+- Canonical capture, Red namespace migration, native worker/settled resume,
+ compiled context, shared-memory mechanism, direct routing, model availability,
+ optimizer stage engine and registration have evidence at the linked milestone.
+ Real second-Avatar access, independent backup and full performance/human gates
+ remain open. Unknown values remain unknown, never zero or implicitly accepted.
 
 ## Remaining release outcomes and honest blockers
 
-Board:9done,5in_progress,1backlog,3blocked. Done001–008,018. Active011,012,
-013,015,016. Backlog017. Blocked009shared namespace,010Bionic and014Versus. Historical descriptions
+Board before this writeback:9done,5in_progress,1backlog,3blocked. Done001–008,018.
+Active011,012,013,015,016; backlog017.009shared namespace and010native lifecycle
+remain blocked.014Versus owner is resolved; move to ready for original journey qualification. Historical descriptions
 may predate later comments; current evidence above supersedes stale claims.
 
 - hh009: real owned/shared journey needs a second permitted live namespace.
@@ -293,9 +147,9 @@ may predate later comments; current evidence above supersedes stale claims.
   second improvement on fresh matched families remain. Independent oracle,
   holdouts, grants and resource caps cannot be changed by proposals. Regret,
   failed calls, first-use/cache and amortization costs must be retained.
-- hh014: authoritative Hapa Versus owner unresolved after registry/Second Brain/
-  likely local project discovery. Pending user question; do not substitute Arena,
-  GameGeneration or fabricated game observations. No fullgame acceptance claimed.
+- hh014: Versus owner and participant adapters resolved; inspect current owner
+  live receipts and complete the original role-boundary/legal-action/match-memory
+  journey. Full game acceptance remains open; missing-owner blocker is stale.
 - hh015: arbitrary-secret boundary, production retention/confinement, real native
   hard-kill, and independent backup/restore remain. Same-volume rollback is not
   independent disaster protection. No full backup recopy or deletion authorized.
@@ -352,40 +206,13 @@ implementation standards were freshly read in this context. Awareness persistenc
 remains pending, not an internalization claim. Tool escalation grants are only
 as durable as the client confirms; reuse the exact reviewed helper prefixes.
 
-## 2026-11-24 — participant-game view (hh014 answer from the Versus owner)
+## Versus integration — current owner resolved
 
-Added by the Hapa Versus integration (Claude Code). The authoritative Versus rules engine is
-`~/Desktop/hapa-verseUs-prototype`, which stays the authority for admission.
-
-- New `src/game-participant.mjs`, wired as the `game-decision`, `game-decision-cancel` and
-  `game-status` operations. It needs `HAPA_HARNESS_GAME_CONFIG` (private 0600).
-- It is a separate `participant-game` view: no owner or shared memory, history, skills or tools.
-- It makes one loopback model request per decision, under a deadline, and journals receipts as
-  `game_decision` events. It refuses duplicates, tampered packets, foreign Avatars and any memory
-  in the view.
-- `model-context.mjs` is unchanged: the `participant_context_unqualified` author-only refusal
-  stands.
-- Test: `test/game-participant.test.mjs`, fixture provider. `npm test` passes 126/126.
-- Live use ran in a **separate** supervisor, state root `~/.hapa-harness-versus`, port 61290. The
-  production `.runtime` was not touched. Evidence is in Versus,
-  `docs/integrations/evidence/milestone-c-model-decisions.json`.
-- Not qualified: play quality, latency beyond the observed runs, and persona or conversation use.
-  hh014 full-game acceptance stays with CJ.
-
-## 2026-11-28 — participant-game v2 and game reviews (Versus AI competition, issue #9)
-
-- **Why:** the Versus owner requested per-choice explanations, an exact agent/profile identity and a completed-game review operation for Addendum 13. CJ approved changing this repository for it in the Versus session.
-- **What:**
-  - `src/game-participant.mjs`: v2 explained decisions; `game-review` with a pack-bound citation enum; optional `participants` admission; `game-status.operations`.
-  - `src/application.mjs` and `src/server.mjs`: the `game-review` route.
-  - v1 and all memory/author boundaries are unchanged.
-- **Evidence:** `npm test` 130/130, including the new `test/game-competition.test.mjs` (fixture provider, no model).
-- **Live use:** the Versus supervisor root `~/.hapa-harness-versus` on 61290, with the existing loopback `qwen/qwen3.8-27b`. Results are recorded by Versus (its competition journal), not claimed here.
-- **Not claimed:** review quality, play strength, throughput, or ingestion into any memory owner.
-
-## 2026-11-28 — decision v3 (capsule) and review v2 (structured claims)
-
-- **Why:** Versus AI competition assignment 02 (issue #10) needs structured post-mortem claims the host can validate deterministically, and a single owner-approved strategy capsule for a controlled lesson experiment. CJ approved this repository change.
-- **What:** `src/game-participant.mjs` adds `decision-request/v3`, with capsule admission by exact hash from the private `approved_capsules` list, and `game-review-request/v2`, with structured claims, separate interpretations and action-kinded axioms. Status lists both.
-- **Unchanged:** the participant view's memory, tool and author boundaries, and every earlier schema.
-- **Evidence:** `npm test` 133/133, fixture provider only. Live use and results are recorded by Versus; quality is not claimed here.
+Authoritative owner: `/Users/calderwong/Desktop/hapa-verseUs-prototype`.
+Existing participant-game decision/review adapters and owner-approved strategy
+capsules are source-built; separate Versus supervisor uses61290 and its own state.
+See [preserved integration history](GAME_INTEGRATION_HISTORY.md) and
+[participant contract](GAME_PARTICIPANT.md). Owner fixture reports126/130/133tests
+are implementation evidence; live receipts are retained by Versus. hh014 requires
+fresh owner evidence against the original game journey; do not close from these
+fixture counts or reuse the stale missing-owner blocker. Do not restart61290.
