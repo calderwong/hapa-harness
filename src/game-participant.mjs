@@ -177,7 +177,7 @@ export class GameParticipant {
    response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
   let outcome='proposal',proposal=null,usage=null,error=null,raw=null,served=null;
   try{
-   const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
+   const res=await this.fetch(p.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
    else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
     try{proposal=JSON.parse(raw);if(v2){exact(proposal,['summary','choices','alternative']);if(!Array.isArray(proposal.choices)||proposal.choices.some(c=>!c||typeof c!=='object'||typeof c.why!=='string'))throw new Error('shape');}else exact(proposal,['choices','remark']);if(!Array.isArray(proposal.choices))throw new Error('shape');}catch{outcome='invalid_output';error='not the schema object';proposal=null;}}
@@ -229,7 +229,7 @@ export class GameParticipant {
   let outcome='review',review=null,usage=null,error=null,raw=null,served=null,dispatched=0,readiness=null,responseShape=null;
   try{
    if(ready)readiness=await ready();dispatched=1;
-   const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
+   const res=await this.fetch(p.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
    else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';responseShape={content_bytes:typeof raw==='string'?Buffer.byteLength(raw):null,reasoning_bytes:typeof j.choices?.[0]?.message?.reasoning_content==='string'?Buffer.byteLength(j.choices[0].message.reasoning_content):null};served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
     try{if(served.finish_reason==='length')throw new Error('incomplete');review=JSON.parse(raw);if(compact&&!matchesReviewSchema(review,schema))throw new Error('bounds');exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');

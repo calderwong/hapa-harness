@@ -102,3 +102,13 @@ test('a non-loopback or world-readable provider binding is refused',async t=>{
  const open=join(root,'open.json');writeFileSync(open,readFileSync(remote),{mode:0o644});
  assert.throws(()=>new GameParticipant(open,null),e=>e.code==='private_game_config_required');
 });
+
+test('local-only game decisions and reviews refuse redirects before exporting either payload',async t=>{
+ let escaped=0;const destination=await provider((_body,res)=>{escaped++;reply(res,'{}');});t.after(()=>destination.close());
+ const {app,p}=await setup(t,(_body,res)=>{res.writeHead(307,{Location:destination.url});res.end();});
+ const decision=await app.execute('game-decision',{request:packet(),deadline_ms:2000});
+ assert.equal(decision.receipt.outcome,'provider_unavailable');assert.equal(escaped,0);
+ const evidence={summary:'Synthetic private completed-game evidence'},review={schema:'hapa.versus.game-review-request/v1',ref:{run_id:'redirect-proof',match_id:'local-m1',seat:'B',participant_id:'red-reaper',participant_revision:'v1',agent_instance_id:'test-agent',agent_config_hash:'a'.repeat(64),review_id:'redirect-review',evidence_hash:hash(evidence),verified_final_fingerprint:'b'.repeat(64),verified_result:'B won'},evidence,citations:['event:1']};
+ const result=await app.execute('game-review',{request:review,deadline_ms:2000});
+ assert.equal(result.receipt.outcome,'provider_unavailable');assert.equal(escaped,0);assert.equal(p.seen.length,2);
+});

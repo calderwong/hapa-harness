@@ -1,0 +1,17 @@
+(node:4152) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ participant-game view: one request, strict option schema, journaled receipt, no memory (30.5875ms)
+✔ a request ID is consumed once; duplicates are refused before any model call (11.192208ms)
+✔ deadline aborts the one request; invalid output is reported, never repaired (171.900666ms)
+✔ the participant view refuses memory, foreign Avatars and tampered packets (5.968333ms)
+✔ an unavailable provider is a receipt, not a crash; cancel aborts an active request (67.30425ms)
+✔ a non-loopback or world-readable provider binding is refused (1.165916ms)
+✔ local-only game decisions and reviews refuse redirects before exporting either payload (12.454959ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 672.465208

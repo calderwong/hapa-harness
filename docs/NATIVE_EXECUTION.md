@@ -19,6 +19,9 @@ refused; no proxy environment, credentials or private transport header is passed
 upstream. Ambient proxy settings refuse the attempt before a listener opens.
 This fixes the installed SDK's automatic HTTP redirect behavior, which otherwise
 sent an authorized prompt to a second, unconfigured endpoint in a local fixture.
+The ordinary game-decision, post-match-review and CLI paths also refuse HTTP
+redirects. Real loopback redirect fixtures verify that neither game payloads nor
+CLI mutation bodies reach the second endpoint; they use no real owner secrets.
 
 Limits per attempt: one active request, four upstream calls, four connections,
 1MiB request and 1MiB streamed response, five seconds for incoming HTTP headers
