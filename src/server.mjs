@@ -62,7 +62,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   if(optimizerConfig)optimizerHost=await createConfiguredOptimizerHost({path:optimizerConfig,runtime:rt,owner:avatarOwner,compiler:modelContext,profiles:conversation?.config.profiles,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
  }catch(error){
-  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
+  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
   if(!incomplete)unlinkSync(lock);throw error;
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
@@ -158,7 +158,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    const listener=new Promise((resolve,reject)=>server.close(error=>error?reject(incomplete()):resolve()));
    grace=setTimeout(()=>{for(const socket of sockets)socket.destroy();},1000);
    for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));
-   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
+   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
    const cleanup=(async()=>{
     const results=await Promise.allSettled([listener,...owned.map(fn=>Promise.resolve().then(fn))]);
     await Promise.all([...sockets].map(socket=>new Promise(resolve=>socket.once('close',resolve))));

@@ -1,0 +1,15 @@
+✔ linked cohort rejects reused or renamed tasks/families and changed parent, oracle or authority (7.41275ms)
+✔ linked metric includes failed proposal costs and refuses zero-yield or task-latency substitution (0.734083ms)
+✔ M25 uses total work per accepted proposal, preserves zero-yield overhead and paired family uncertainty (4.912084ms)
+✔ fresh target runs the linked stage engine against its own corpus and retains the first promotion (2474.503958ms)
+✔ parent rollback fences the linked job before another native unit (743.073875ms)
+✔ independent controller selects the linked host only from eligible ordinary off-peak signals (733.339875ms)
+✔ supervisor closes both target hosts once and rejects recursive host graphs (658.812959ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4658.853292

@@ -1,0 +1,38 @@
+{
+  "scope": "source-built linked optimizer engine and authority/statistical contract; synthetic integration only",
+  "phase": "Assemble/Fit",
+  "source_only": true,
+  "source_files": {
+    "src/optimizer-linked.mjs": "70f1c9990817b9dbcd4282e75f966252bb92cae80693e42e9c4b907672f303a6",
+    "src/optimizer-workflow.mjs": "f4fa9d94dbebc2d472caa317ace5b7320303b313851da30ba862a667a7c908fc",
+    "src/optimizer-controller.mjs": "0ca112cce6a9b80124a0c587062c0383ae1e52ae766ec8249effb784ea1ef2ca",
+    "src/optimizer-evaluator.mjs": "8ede71af068ae70e85836c473ce6ee0bbd60a4ee24530d5a7ab5582989392986",
+    "src/optimizer-native-host.mjs": "546ebfe0e2f802c11815c3bde43b79bcb3c57704b45873ebc045d6389f21ad32",
+    "src/application.mjs": "9951d2d09d3f93c2409551e4d9394dd990635bccacfda2254b51024ae9416e1a",
+    "src/server.mjs": "8d88dd02a3086abcb0b27a9acb47c38e5dbe45167204d3b6d393397387bfafda",
+    "public/app.js": "60ea90a0ee9ba78e40e794edc83163776a5d81c1a8762f3b60e04868824c3bd4",
+    "public/index.html": "4dc04c618253bd51e6b37e5ca42489a208eacb988a961587e2ff1de7f3a3b33b"
+  },
+  "affected_unique_passing_tests": 55,
+  "latest_linked_boundary_tests": 7,
+  "latest_cleanup_test": 1,
+  "fixture_failures_repaired": [
+    "new fixture lacked enough shadow/acceptance families",
+    "application double lacked target-aware refresh method"
+  ],
+  "model_calls": 0,
+  "live_runtime_changed": false,
+  "live_overlay_revision": "0032798",
+  "live_capture_epoch": "harness-red-review-packet-20261201-v45",
+  "gates_remaining": [
+    "real resumable matched trial runner",
+    "independent inner acceptance receipt verification",
+    "applied optimizer procedure/settings",
+    "private linked host configuration",
+    "fresh untouched cohorts",
+    "F06/M22/M25 real qualification and two improvements"
+  ],
+  "accepted_improvements": 0,
+  "cards_closed": 0,
+  "ui": "source-wired to host-owned linked admission; rendered integration pending"
+}

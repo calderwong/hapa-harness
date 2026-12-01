@@ -54,7 +54,7 @@ export class Application {
    if(operation==='optimizer-start'||operation==='optimizer-step'){
     if(this.ownerBusy||this.capture?.busy||this.owner?.active||this.game?.active.size)fail('owner_busy',undefined,503);
     this.ownerBusy=true;this.optimizerOwnerBusy=true;
-    try{if(operation==='optimizer-start'){await this.optimizer.host?.refresh?.();return this.optimizer.admit(input);}return await this.optimizer.step(input);}
+    try{if(operation==='optimizer-start'){await this.optimizer.refresh(input.target);return this.optimizer.admit(input);}return await this.optimizer.step(input);}
     finally{this.optimizerOwnerBusy=false;this.ownerBusy=false;}
    }
    if(operation==='optimizer-stop')return this.optimizer.stop(input);

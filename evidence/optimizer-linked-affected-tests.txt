@@ -1,0 +1,58 @@
+✔ owner application records host-stamped intent/receipt without cloning canonical content (10.856291ms)
+✖ explicit optimizer units own shared context while Stop remains available and failure releases admission (4.6115ms)
+✔ controller ignores acknowledgments and optimizer output, persists dedupe, coalesces three actual source turns (28.842666ms)
+✔ idle starts from the last substantive input; unchanged timer ticks do not dispatch again (7.290875ms)
+✔ stronger review is host-qualified, daily and off-peak; failure evidence does not recursively retrigger (11.293542ms)
+✔ foreground prevents admission; rolling duty uses conservative occupancy and survives controller restart (10.126042ms)
+✔ unsettled or interrupted calls reserve duty indefinitely; no automatic replay after restart (5.088708ms)
+✔ disabled or absent host never scans or starts work; explicit close prevents future ticks (15.13325ms)
+✔ unknown scheduler faults latch durably rather than retrying every timer tick (4.795375ms)
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (18.461583ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.315875ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (5.825083ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (38.031917ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (50.59975ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (24.8335ms)
+✔ ordinary canary result survives two journal reopens without replay; incomplete input stays held (84.339375ms)
+✔ renamed cases and whitespace changes cannot turn repeated prompts into independent tasks (0.260416ms)
+✔ shared v2 mandatory sources remain required for every paired and ordinary traffic task (21.351875ms)
+✔ a current-watermark binding reuses immutable cases and refuses changed base bytes or other boundaries (126.569292ms)
+✔ linked cohort rejects reused or renamed tasks/families and changed parent, oracle or authority (5.46525ms)
+✔ linked metric includes failed proposal costs and refuses zero-yield or task-latency substitution (0.520458ms)
+✔ fresh target runs the linked stage engine against its own corpus and retains the first promotion (2213.468042ms)
+✔ parent rollback fences the linked job before another native unit (704.664084ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3417.454292
+
+✖ failing tests:
+
+test at test/application.test.mjs:4:1
+✖ explicit optimizer units own shared context while Stop remains available and failure releases admission (4.6115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + Comparison {}
+  - Comparison {
+  -   code: 'owner_unavailable'
+  - }
+  
+      at async TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/application.test.mjs:13:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: this.optimizer.refresh is not a function
+        at Application.execute (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/application.mjs:57:64)
+        at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/application.test.mjs:13:27)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: [Object],
+    operator: 'rejects',
+    diff: 'simple'
+  }

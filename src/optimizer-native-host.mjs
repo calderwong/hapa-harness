@@ -3,7 +3,7 @@ import {hash,fail,identifier,exact} from './contract.mjs';
 import {SOURCE_BUILD} from './build-provenance.mjs';
 import {NativeOptimizerReviewer} from './optimizer-reviewer.mjs';
 import {NativeEvaluationRunner,evaluationBoundary} from './optimizer-native-evaluation.mjs';
-import {FrozenOptimizerEvaluator,EVALUATOR_DIGEST} from './optimizer-evaluator.mjs';
+import {FrozenOptimizerEvaluator,EVALUATOR_DIGEST,ORACLE_CONTRACT_DIGEST} from './optimizer-evaluator.mjs';
 import {REVIEW_POLICY} from './optimizer-workflow.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 const registry=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url))).profiles;
@@ -50,7 +50,7 @@ export async function createNativeOptimizerHost({runtime,owner,compiler,mount,ev
  if(evidenceIds.some(id=>!evaluator.proposalSources.includes(id)))fail('optimizer_native_proposal_source_not_frozen');
  reviewerAdapter=reviewerFactory({root:j.root,owner,compiler,profile:reviewerProfile,emit,authorize:async()=>{await refresh();return Boolean(active&&!active.signal.aborted&&allowed());}});
  const manifest={version:1,integration:'live-owner',evaluator_digest:EVALUATOR_DIGEST,policy_digest:hash(REVIEW_POLICY),grants_digest:boundary.grants_digest,
-  budget_digest:hash({policy:REVIEW_POLICY,reviewer:reviewerProfile,reviewerTier,evaluation:evaluationProfile}),proposal_ids:[...evaluator.ids.proposal],offline_ids:[...evaluator.ids.offline],shadow_ids:[...evaluator.ids.shadow],holdout_ids:[...evaluator.ids.acceptance],canary_ids:[...evaluator.ids.canary],case_families:{...evaluator.families},dataset_digest:corpusDigest};
+  budget_digest:hash({policy:REVIEW_POLICY,reviewer:reviewerProfile,reviewerTier,evaluation:evaluationProfile}),proposal_ids:[...evaluator.ids.proposal],offline_ids:[...evaluator.ids.offline],shadow_ids:[...evaluator.ids.shadow],holdout_ids:[...evaluator.ids.acceptance],canary_ids:[...evaluator.ids.canary],case_families:{...evaluator.families},dataset_digest:corpusDigest,task_fingerprints:{...evaluator.taskFingerprints},oracle_contract_digest:ORACLE_CONTRACT_DIGEST};
  const runEvaluation=async(method,input,options)=>{
   if(active||closed)fail('optimizer_native_host_busy');const job=unit(options.unit_id);if(options.signal.aborted||!allowed())fail('optimizer_native_dispatch_denied');
   const calls=method==='traffic'&&!input.sampled?1:2;

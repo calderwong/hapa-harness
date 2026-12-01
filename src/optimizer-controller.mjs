@@ -89,11 +89,14 @@ export class OptimizerController {
     (strong.filter(s=>s.kind==='substantive').length>=5||strong.some(s=>s.kind==='failure'));
    const ordinary=cheap.some(s=>s.kind==='substantive')&&(cheap.filter(s=>s.kind==='substantive').length>=3||this.clock()-latest.at>=120000);
    if(!stronger&&!ordinary)continue;
-   const kind=stronger?'stronger':'cheap',request_id='scheduled-review:'+hash({key,kind,sequence:latest.sequence,day:stronger?calendar.day:null}),attempt={id:request_id,request_id,avatar_key:key,mount_id:latest.mount_id,sequence:latest.sequence,kind,day:calendar.day,at:this.clock(),state:'intent'};
+   const linked=stronger?this.w.binding('optimizer-selection').host?.admission:null;
+   if(linked&&(linked.target!=='optimizer-selection'||linked.mount_id!==latest.mount_id||linked.review_kind!=='stronger'||!linked.parent_job_id)){this.reason='optimizer_linked_admission_unqualified';return;}
+   const target=linked?'optimizer-selection':'context-selection',parent_job_id=linked?.parent_job_id;
+   const kind=stronger?'stronger':'cheap',request_id='scheduled-review:'+hash({key,kind,target,parent_job_id,sequence:latest.sequence,day:stronger?calendar.day:null}),attempt={id:request_id,request_id,avatar_key:key,mount_id:latest.mount_id,target,...(parent_job_id?{parent_job_id}:{}),sequence:latest.sequence,kind,day:calendar.day,at:this.clock(),state:'intent'};
    // Persist once before admission. Recovery reconciles an already committed
    // job by request ID; an uncertain pre-admission attempt is held, never replayed.
    this.j.transaction(()=>{this.j.capacity({bytes:16384,events:0});this.j.put('review-controller-attempt',attempt);});
-   try{await this.w.host?.refresh?.();const job=this.w.admit({request_id,mount_id:latest.mount_id,target:'context-selection',review_kind:kind});
+   try{await this.w.refresh(target);const job=this.w.admit({request_id,mount_id:latest.mount_id,target,review_kind:kind,...(parent_job_id?{parent_job_id}:{})});
     this.j.transaction(()=>this.j.put('review-controller-attempt',{...attempt,state:'admitted',job_id:job.id}));this.reason=null;
    }catch(e){this.j.transaction(()=>this.j.put('review-controller-attempt',{...attempt,state:'rejected',reason:e.code??'optimizer_admission_failed'}));this.reason=e.code??'optimizer_admission_failed';}
    return;

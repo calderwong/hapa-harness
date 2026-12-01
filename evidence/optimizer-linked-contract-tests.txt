@@ -1,0 +1,90 @@
+✔ private optimizer binding reuses pinned sources and configured profiles without dispatch or scheduling (5.944458ms)
+✔ optimizer configuration rejects mutable qualification, public bindings and unexpected capability fields (3.741375ms)
+✔ qualification must match reviewer implementation and tier, with existing runtime dependencies (6.650208ms)
+✔ failed supervisor binding releases its owned lock and rejects competing host sources (8.385958ms)
+✔ controller ignores acknowledgments and optimizer output, persists dedupe, coalesces three actual source turns (30.00975ms)
+✔ idle starts from the last substantive input; unchanged timer ticks do not dispatch again (9.262208ms)
+✔ stronger review is host-qualified, daily and off-peak; failure evidence does not recursively retrigger (11.279042ms)
+✔ foreground prevents admission; rolling duty uses conservative occupancy and survives controller restart (12.517625ms)
+✔ unsettled or interrupted calls reserve duty indefinitely; no automatic replay after restart (5.492625ms)
+✔ disabled or absent host never scans or starts work; explicit close prevents future ticks (23.862ms)
+✔ unknown scheduler faults latch durably rather than retrying every timer tick (5.550042ms)
+✔ linked cohort rejects reused or renamed tasks/families and changed parent, oracle or authority (6.407875ms)
+✔ linked metric includes failed proposal costs and refuses zero-yield or task-latency substitution (0.742916ms)
+✖ fresh target runs the linked stage engine against its own corpus and retains the first promotion (620.8725ms)
+✖ parent rollback fences the linked job before another native unit (545.835792ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (97.07725ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (140.019875ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (98.182ms)
+✔ supervisor owns a host factory lifetime and removes its lock after failed initialization (68.647209ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (117.788292ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (72.52425ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (88.052083ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (78.229ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (76.435667ms)
+✔ native canary waits for a full bounded unit lease before creating an intent (67.910958ms)
+✔ concurrent canary step requests admit only one frozen task across async owner refresh (79.882ms)
+✔ native host refuses a corpus whose oracle omits any current mandatory owner source (97.319042ms)
+✔ a native host pins the external owner implementation across asynchronous refresh (91.403291ms)
+✔ a qualified stronger native reviewer uses its full lease and cannot enter the cheap path (81.324666ms)
+✔ native reviewer tier is an exact host binding, not caller-selected expanded authority (92.972167ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (4.954125ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (4.226334ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (16.344166ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (511.552ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (435.462125ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.854375ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (446.378208ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.516125ms)
+✔ explicit admission under a repaired host preserves old receipts and deduplicates the new revision (9.517625ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (4.659875ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 38
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4162.743916
+
+✖ failing tests:
+
+test at test/optimizer-linked.test.mjs:39:1
+✖ fresh target runs the linked stage engine against its own corpus and retains the first promotion (620.8725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'rejected'
+  - 'canary'
+  
+      at attached (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-linked.test.mjs:30:71)
+      at async TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-linked.test.mjs:40:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rejected',
+    expected: 'canary',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/optimizer-linked.test.mjs:47:1
+✖ parent rollback fences the linked job before another native unit (545.835792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'rejected'
+  - 'canary'
+  
+      at attached (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-linked.test.mjs:30:71)
+      at async TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/optimizer-linked.test.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'rejected',
+    expected: 'canary',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -22,8 +22,8 @@ instructions still require exact pins; historical contexts/checkpoints stay inta
 The prepared maintenance helper starts its fixed replacement in the same managed
 invocation after successful quiesce; no later model turn decides how to restart.
 
-Next ready work: attach bounded actual context-selection observations to the
-reviewer and implement the fresh-cohort linked second loop. The first real
+Next ready work: attach the resumable real matched-trial runner and procedure
+application to the linked contract; select measured ordinary context observations. The first real
 UI/API/CLI proposal completed and abstained; do not replay unchanged evidence
 to force a candidate. See OPTIMIZER_BINDING.md. Full cohorts, namespace
 and resource gates remain open; maintenance is no longer the current blocker.
@@ -73,22 +73,13 @@ remain open. Reuse these receipts; do not replay this delivered journey.
 
 ## Native endpoint and capability enforcement — 2026-12-01
 
-3885198/627be39/e43bf42 repair an observed installed-SDK307 prompt leak and SDK
-header-timeout failure. One-use payload transport permits only exact configured
-IP/port/path, rechecks authority/deadline, rejects redirects/proxies and bounds
-socket cleanup. Authorized SSE headers plus15s comments preserve the900s lease;
-no additional inference or retry. Not an OS sandbox for hostile host code.
-Installed SDK rejects shell/network/MCP/delegation/arbitrary paths, allows assigned
-source. Game/CLI redirects also refuse.174runtime tests passed0skip.
-
-Real cold49.5K task initially failed300939ms,0effects,usageunknown; its explicit
-saved-checkpoint continuation completed147905ms,4requests3tools,80Bartifact.
-All transport digests matched actual requests; provider209602input194output and
-host209618input remain separate. Lifetime448844ms/2attempts.44events390614B
-committed through575, subscriber not_dispatched. See native-transport-{live,
-resumed,source-sync,resume-source-sync,final-runtime-tests}. Consumed helper must
-not rerun. Shared backend quiescence remains unqualified; current failed paths
-report unknown, and older response-completed labels are not proof.
+3885198/627be39/e43bf42 repaired installed-SDK307 prompt leakage and header
+liveness;174runtime passes remain valid. Exact loopback one-use transport and
+narrow SDK tools are not an OS sandbox or shared-backend quiescence proof.
+Cold49.5K failed300939ms/0effects; explicit checkpoint continuation completed
+147905ms/4requests/3tools/80B.44events390614B committed through575; consumed
+helpers stay closed. Full receipts: native-transport-{live,resumed,source-sync,
+resume-source-sync,final-runtime-tests}. Earlier detailed evidence remains in Git.
 
 ## Verified state recovery and retention — 2026-12-01
 
@@ -107,25 +98,15 @@ retirement SIGKILLs. Reuse state-retention-runtime-tests.txt; no repeat proof.
 
 ## Diagnostic export, pressure and capture deployed — 2026-12-01
 
-1e3ca9a delivers R43 metadata export through UI/API/CLI. Actual browser download
-91782B matched displayed SHA; CLI preserved21turns/5tasks/78pending obligations.
-Bodies/memories/credentials/absolute paths excluded;100rows/kind and100events with
-explicit omissions. diagnostic-live.json and192passes remain valid. No need to
-repeat the download; historical browser wait failure is not an app failure.
-37a3b3b fixes Vision atomic-rename scanning: one full retry then typed503, never
-partial/zero/path.194passes in storage-scan-runtime-tests.txt remain valid.
-
-6e7e533 adds explicit bounded kernel pressure with age/staleness.115cbd2/29398ff
-add limited capture profile, per-attempt counts/exclusions,64KiB final response
-bound and saved-turn projection.17targeted/204full passes remain valid.
-Exact-owner quiesce closed18339/session1338; d841cb3 overlay started36158/session32915
-on original61237, no Vision stop/model call. Browser showed normal code1 then the
-same observation stale after15s; diagnostic export did not probe again.5tasks and
-21turns retained exact metadata digests. Historical capture reports stay null.
-Evidence:memory-pressure-live.json,source/UI digestsfb94ff3…/1720b2d….
-That historical captureepoch v43 is superseded above. Deployment helper
-consumed; packaging slots unchanged. A new real-run capture UI report, fullT22,
-native/game/human and release gates remain open. Do not replay delivered UI checks.
+R43 diagnostic export UI/API/CLI is deployed; actual browser91782B download
+matched its displayed digest. Credentials/bodies/paths excluded; omissions explicit.
+37a3b3b fixes Vision rename scanning with one bounded retry then typed503.
+6e7e533/115cbd2/29398ff add explicit pressure age and limited capture reporting.
+Browser proved normal→stale after15s;21turns/5tasks unchanged. Existing targeted
+and204runtime passes remain valid; no replay needed. Evidence:diagnostic-live,
+storage-scan-runtime-tests,memory-pressure-live and capture-profile receipts.
+Earlier v43 source/UI hashes remain historical; current overlay is above. A new
+real-run capture UI report, fullT22/native/game/human/release gates remain open.
 
 ## Shutdown and native Stop — 2026-12-01
 
@@ -198,9 +179,33 @@ and shared-backend quiescence remain unproved. No cards closed.
 
 Next: select/project relevant measured ordinary context/retrieval observations
 with exact source references; preserve the abstention rather than tuning it away.
-Second linked loop remains unimplemented: optimizer-selection refuses
-optimizer_fresh_linked_cohort_unqualified until a fresh-cohort host and cross-loop
-evaluation exist. Full resource grant pending. No automatic inference or retry.
+Second linked-loop engine is now source-built below; its real host/trial runner
+and procedure application remain missing. Full resource grant pending.
+
+## Linked optimizer assembly — 2026-12-01
+
+Source now supports two target hosts under one workflow/supervisor. Each job saves
+its immutable manifest once within its existing reservation; parent/source/host/
+configuration/trajectory binding is rechecked. New native manifests retain oracle
+contract and normalized request fingerprints. Linked admission rejects reused
+cases/families/requests, altered rules/grants/caps and an unqualified stronger
+reviewer. The ordinary-source daily off-peak controller can route a prepared
+linked admission; optimizer output still cannot self-trigger. Both hosts close
+under the existing supervisor cleanup; no new service or timer.
+
+M25 uses aggregate total optimizer time per independently accepted proposal,
+including failed/abstaining work, with matched-family uncertainty. Zero yield
+retains overhead and an undefined denominator. It does not reuse median task
+latency.55distinct affected tests pass with retained evidence; synthetic full
+first→second promotion, parent rollback fence and controller/cleanup are proven.
+Initial fixture underpopulation and an old API test-double were corrected; only
+affected checks reran. No model calls, live source sync or deployment this batch.
+
+See OPTIMIZER_LINKED.md,src/optimizer-linked.mjs and optimizer-linked-assembly.json.
+Still build: resumable matched original/revised proposal trials, independently
+verified inner acceptance receipts, actual application of procedure/settings,
+private linked-host composition and fresh cohorts. F06/M22/M25 and two actual
+improvements remain unpassed. Current61237 remains0032798/v45; no card closed.
 
 ## Reusable post-match and role evidence
 
@@ -257,14 +262,11 @@ Do not repeat prompt tuning. Frozen workload exists; F06/two improvements remain
 
 ## Source installation and rollback — 2026-12-01
 
-cf8e724 pack/install/inspect/run/rollback/recover preserves state and requires
-explicit dead-manager recovery.167tests include UI rollback/state reuse and2SIGKILLs.
-See PACKAGING.md. Two slots/64receipts,4MiBsource/8MiBbundle/16MiBinstall; no model
-or dependency installs. Both slots remain occupied; no third package or cutover.
-Frozen work/release-package-v2/hapa-harness-transport.package.json and
-native-transport-package.json predate recovery/retention/diagnostics. Current61237
-uses the reviewed overlay. Fullhh016 still needs models/confinement and actual
-production cutover; prior packaging proof does not close those dependencies.
+cf8e724 source install/state reuse/rollback/recovery:167passes including2SIGKILLs.
+PACKAGING.md retains exact commands and bounds (two slots,4MiBsource/8MiBbundle/
+16MiBinstall). Both slots are occupied; no third package or production cutover.
+Retained release-package-v2 bundles predate recovery/diagnostics;61237 uses the
+reviewed overlay. Fullhh016 model/confinement and production release gates remain.
 
 ## Remaining release outcomes and honest blockers
 

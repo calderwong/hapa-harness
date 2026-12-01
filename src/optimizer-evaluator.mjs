@@ -5,6 +5,7 @@ import {exact,identifier,text,hash,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 
 export const EVALUATOR_DIGEST=hash(readFileSync(new URL(import.meta.url),'utf8'));
+export const ORACLE_CONTRACT_DIGEST=hash(independentGrade.toString());
 const isDigest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const splits=['proposal','offline','shadow','acceptance','canary'];
 function readCorpus(path){const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{
@@ -85,6 +86,7 @@ export class FrozenOptimizerEvaluator {
   this.ids=Object.freeze(Object.fromEntries(splits.map(s=>[s,Object.freeze(corpus.cases.filter(c=>c.split===s).map(c=>c.id))])));
   this.proposalSources=Object.freeze([...new Set(corpus.cases.filter(c=>c.split==='proposal').flatMap(c=>c.source_refs))]);
   this.families=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,c.family_id])));this.runCase=runCase;this.currentBoundary=currentBoundary;this.clock=clock;this.elapsedClock=elapsedClock;this.busy=false;
+  this.taskFingerprints=Object.freeze(Object.fromEntries(corpus.cases.map(c=>[c.id,hash(c.request.normalize('NFKC').replace(/\s+/gu,' ').trim())])));
  }
  async fresh(signal){if(signal.aborted)fail('optimizer_evaluation_cancelled');if(hash(readCorpus(this.path))!==this.corpusDigest||this.baseBinding&&hash(readCorpus(this.baseBinding.path))!==this.baseBinding.digest)fail('optimizer_corpus_changed');if(hash(await this.currentBoundary())!==hash(this.boundary))fail('optimizer_evaluation_boundary_changed');}
  // Ordinary canary traffic incurs one baseline call. Sampled traffic uses the
