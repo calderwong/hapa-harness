@@ -134,3 +134,36 @@ test('native unavailable grammar returns a retained failure without unstructured
 test('failed capture remains a retained limited report and replay does not repeat the model',{skip:!available},async t=>{
  const f=await fixture(t,({event,finish})=>{event({role:'assistant',content:'A bounded permitted response.'});event({},'stop');finish();});let attempts=0;const w=new NativePi(f.root,{authorize:async()=>true,emit:(_run,type,payload)=>{if(type==='message_end'&&payload.message?.role==='assistant'){attempts++;throw Error('injected capture failure');}}});t.after(()=>w.close());const input={...f.input,fileTools:false},result=await w.run(input);assert.equal(result.state,'stopped');assert.equal(result.reason,'native_capture_failed');assert.equal(result.capture_completeness.failures['message_end:emitter_failed'],1);assert.equal(result.capture_completeness.captured.message_end,1);assert.equal(result.capture_completeness.full_audit,false);assert.deepEqual(await w.run(input),result);assert.equal(f.calls,1);assert.equal(attempts,1);
 });
+
+// Deferred authorization models an actual async owner check. No children,
+// external endpoints, model inference or arbitrary sleep/retry is involved.
+test('native admission reserves one run before owner authorization and close drains it', {skip:!available,timeout:10000},async t=>{
+ const f=await fixture(t,()=>{assert.fail('stopped admission reached provider');});
+ let entered,release;const ready=new Promise(r=>entered=r),gate=new Promise(r=>release=r);
+ const w=new NativePi(f.root,{authorize:async()=>{entered();await gate;return true;},emit:()=>{}});
+ t.after(async()=>{release();await w.close();});
+ const work=w.run(f.input);const rejected=assert.rejects(work,{code:'native_stopped_before_dispatch'});
+ await ready;await assert.rejects(w.run({...f.input,runId:'second'}),{code:'native_busy'});
+ let settled=false;const closing=w.close();closing.then(()=>settled=true);assert.equal(w.close(),closing);
+ await Promise.resolve();assert.equal(settled,false);assert.equal(w.active.stopped,true);
+ await assert.rejects(w.run({...f.input,runId:'after-close'}),{code:'native_closed'});
+ release();await rejected;await closing;assert.equal(w.active,null);assert.equal(w.pending,null);
+ assert.equal(f.calls,0);assert(!existsSync(join(f.root,f.input.runId,'intent.json')));assert(!existsSync(join(f.root,'second')));
+});
+
+test('Stop while tool authorization is pending fences effects and close awaits durable completion', {skip:!available,timeout:10000},async t=>{
+ const f=await fixture(t,({event,finish})=>{tool(event,'write_result',{text:'must not be written'},'stopped-write');finish();});
+ let entered,release;const ready=new Promise(r=>entered=r),gate=new Promise(r=>release=r);const events=[];
+ const w=new NativePi(f.root,{authorize:async(_id,action)=>{if(action==='write_result'){entered();await gate;}return true;},emit:(_id,type,payload)=>events.push({type,payload}),timeoutMs:3000});
+ t.after(async()=>{release();await w.close();});
+ const work=w.run(f.input);await Promise.race([ready,work.then(r=>{throw Error('tool never reached: '+JSON.stringify(r));})]);
+ assert.equal(w.stop('unrelated-run'),false);assert.equal(w.stop(f.input.runId),true);
+ let closed=false;const closing=w.close();closing.then(()=>closed=true);await Promise.resolve();assert.equal(closed,false);
+ release();const result=await work;await closing;
+ assert.equal(result.state,'stopped');assert.equal(result.reason,'operator_stop');assert.equal(f.calls,1);
+ assert(!existsSync(join(f.root,f.input.runId,'result.txt')));assert.equal(events.filter(e=>e.type==='tool_intent').length,0);
+ assert.equal(events.filter(e=>e.type==='native_result').length,1);assert.equal(w.active,null);
+ assert.deepEqual(JSON.parse(readFileSync(join(f.root,f.input.runId,'result.json'),'utf8')),result);
+ const recovered=new NativePi(f.root,{authorize:async()=>true,emit:()=>{assert.fail('replay emitted new work');}});t.after(()=>recovered.close());
+ assert.deepEqual(await recovered.run(f.input),result);assert.equal(f.calls,1);
+});

@@ -31,11 +31,21 @@ export class NativePi {
   this.root=resolve(root);privateRoot(this.root);this.root=realpathSync(this.root);this.sdkRoot=sdkRoot;
   if(typeof authorize!=='function'||typeof emit!=='function')fail('native_host_callbacks_required');
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>120000)fail('native_timeout_invalid');
-  this.authorize=authorize;this.emit=emit;this.measureWire=measureWire;this.timeoutMs=timeoutMs;this.active=null;
+  this.authorize=authorize;this.emit=emit;this.measureWire=measureWire;this.timeoutMs=timeoutMs;this.active=null;this.pending=null;this.closed=false;this.closing=null;
  }
- async run(input){
-  assertSecretFree(input);
-  if(this.active)fail('native_busy',undefined,503);identifier(input.runId);
+ run(input){
+  if(this.closed)return Promise.reject(Object.assign(Error('native_closed'),{code:'native_closed'}));
+  if(this.pending)return Promise.reject(Object.assign(Error('native_busy'),{code:'native_busy',status:503}));
+  const active={runId:input?.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,modelRequests:0,generation:input?.generation??1,requestGeneration:input?.generation??1,steers:0};
+  // Reserve synchronously, including authorization and SDK initialization.
+  this.active=active;
+  const pending=Promise.resolve().then(()=>this.#runAdmitted(input,active)).finally(()=>{if(this.active===active)this.active=null;if(this.pending===pending)this.pending=null;});
+  this.pending=pending;return pending;
+ }
+ async #runAdmitted(input,active){
+  assertSecretFree(input);identifier(input.runId);
+  const admissionFence=()=>{if(active.stopped||this.closed)fail('native_stopped_before_dispatch',undefined,409);};
+  const admission=async action=>{admissionFence();const allowed=await this.authorize(input.runId,action);admissionFence();if(!allowed)fail('native_authority_revoked',undefined,403);};
   const structuredParameters=structuredOutputParameters(input.structuredOutput,{fileTools:input.fileTools});
   let executionTimeout=input.timeoutMs??this.timeoutMs;
   if(!Number.isSafeInteger(executionTimeout)||executionTimeout<100||executionTimeout>900000)fail('native_timeout_invalid');
@@ -48,7 +58,7 @@ export class NativePi {
    return {...value,worker_state:value.state,state:'held',reason:hold.reason,capture:hold};
   };
   const intent={run_id:input.runId,harness_build:BUILD_REFERENCE,input_digest:hash(input),profile:input.profile,context_digest:input.context.messages_digest,worker:`pi:${PI_VERSION}`};
-  if(!await this.authorize(input.runId,'inspect'))fail('native_authority_revoked',undefined,403);
+  await admission('inspect');admissionFence();
   if(existsSync(intentPath)){
    const old=JSON.parse(readFileSync(intentPath,'utf8'));if(old.input_digest!==intent.input_digest)fail('native_run_conflict',undefined,409);
    if(existsSync(resultPath))return withCaptureHold(JSON.parse(readFileSync(resultPath,'utf8')));
@@ -62,9 +72,8 @@ export class NativePi {
   if(!Number.isSafeInteger(input.context.input_tokens)||input.context.input_tokens+input.profile.maxTokens>input.profile.contextWindow)fail('native_context_budget');
   if(Buffer.byteLength(canonical(input))>524288)fail('native_input_bound');
   if(!Number.isSafeInteger(input.profile.maxTokens)||input.profile.maxTokens<1||input.profile.maxTokens>1024)fail('native_output_bound');
-  if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
+  await admission('dispatch');admissionFence();
   durable(intentPath,intent);
-  const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,modelRequests:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
   let timer;let result;let transport=null;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
   const capture=captureLedger();
   const send=(type,payload)=>{
@@ -72,8 +81,9 @@ export class NativePi {
    try{assertSecretFree(payload);}catch(error){capture.failed(type,error.code==='credential_content_excluded'?'credential_excluded':'content_scan_failed');throw error;}
    try{this.emit(input.runId,type,payload);capture.captured(type);}catch(error){capture.failed(type,'emitter_failed');throw error;}
   };
-  const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
-  const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
+  const assertActive=()=>{if(active.stopped||this.closed)throw Error('native_authority_revoked');};
+  const guard=async action=>{assertActive();const allowed=await this.authorize(input.runId,action);assertActive();if(!allowed)throw Error('native_authority_revoked');};
+  const stop=reason=>{active.stopped=true;active.reason=reason;void Promise.resolve(active.session?.abort()).catch(()=>{});};
   try{
    if(input.resumeFrom&&(!input.fileTools||typeof input.resumeInstruction!=='string'||Buffer.byteLength(input.resumeInstruction)>8000))fail('native_resume_requires_worker');
    resumed=input.resumeFrom?prepareNativeResume(this.root,input.resumeFrom,root,resumeBinding):null;
@@ -81,25 +91,26 @@ export class NativePi {
    const effectRoot=resumed?.artifactRoot??root;privateRoot(effectRoot);
    const {AuthStorage,ModelRegistry,SessionManager,SettingsManager,DefaultResourceLoader,createAgentSession,defineTool}=await import(join(this.sdkRoot,'dist/index.js'));
    const require=createRequire(join(this.sdkRoot,'package.json'));const {Type}=require('typebox');
-   transport=await nativeTransport({baseUrl:url.toString(),timeoutMs:executionTimeout,authorize:()=>this.authorize(input.runId,'model_transport'),emit:send});
+   transport=await nativeTransport({baseUrl:url.toString(),timeoutMs:executionTimeout,authorize:async()=>{await guard('model_transport');return true;},emit:send});
    const auth=AuthStorage.inMemory();auth.setRuntimeApiKey('hapa-local','local-no-secret');
    const registry=ModelRegistry.inMemory(auth);registry.registerProvider('hapa-local',{api:'openai-completions',apiKey:'local-no-secret',baseUrl:transport.baseUrl,authHeader:false,models:[{id:input.profile.modelId,name:input.profile.id,reasoning:false,input:['text'],contextWindow:input.profile.contextWindow,maxTokens:input.profile.maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0},compat:{supportsStore:false,supportsDeveloperRole:false,supportsReasoningEffort:false,maxTokensField:'max_tokens'}}]});
    const model=registry.find('hapa-local',input.profile.modelId);
    const settings=SettingsManager.inMemory({compaction:{enabled:false},retry:{enabled:false,maxRetries:0},enableInstallTelemetry:false,enableAnalytics:false,packages:[],extensions:[],skills:[],prompts:[],themes:[]});
    const loader=new DefaultResourceLoader({cwd:root,agentDir:join(root,'agent'),settingsManager:settings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPrompt:input.context.messages[0].content});await loader.reload();
-   const toolGuard=async action=>{await guard(action);if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');if(active.tools>=maxTools)throw Error('native_tool_budget');active.tools++;};
+   const effectFence=()=>{assertActive();if(active.requestGeneration!==active.generation)throw Error('native_generation_superseded');};
+   const toolGuard=async action=>{await guard(action);effectFence();if(active.tools>=maxTools)throw Error('native_tool_budget');active.tools++;};
    const customTools=input.fileTools?[
     defineTool({name:'write_result',label:'Write result',description:'Write result.txt once in the authorized isolated workspace. No arbitrary paths.',parameters:Type.Object({text:Type.String({maxLength:16384})},{additionalProperties:false}),execute:async(callId,args)=>{
-     await toolGuard('write_result');assertSecretFree(args);if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
+     await toolGuard('write_result');effectFence();assertSecretFree(args);if(typeof args.text!=='string'||Buffer.byteLength(args.text)>16384)throw Error('native_artifact_bound');
      const receipt=writeNativeResult(root,effectRoot,{runId:input.runId,callId,text:args.text},send);
      return {content:[{type:'text',text:canonical(receipt)}],details:receipt};
     }}),
-    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');const body=artifact(join(effectRoot,expectedFile));assertSecretFree(body);return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
+    defineTool({name:'read_result',label:'Read result',description:'Read only result.txt in the isolated authorized workspace.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{await toolGuard('read_result');effectFence();const body=artifact(join(effectRoot,expectedFile));assertSecretFree(body);return {content:[{type:'text',text:body}],details:{artifact:expectedFile,digest:hash(body)}};}})
    ]:[];
    if(input.fileTools&&input.source){
     const source=input.source;if(typeof source.path!=='string'||!source.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(source.sha256))fail('native_source_binding');identifier(source.id);
     customTools.push(defineTool({name:'read_source',label:'Read assigned source',description:'Read the single host-assigned, hash-pinned source. No path or network access is exposed.',parameters:Type.Object({},{additionalProperties:false}),execute:async()=>{
-     await toolGuard('read_source');const body=artifact(source.path);assertSecretFree(body);if(hash(body)!==source.sha256)throw Error('native_source_changed');
+     await toolGuard('read_source');effectFence();const body=artifact(source.path);assertSecretFree(body);if(hash(body)!==source.sha256)throw Error('native_source_changed');
      const receipt={source_id:source.id,digest:source.sha256,bytes:Buffer.byteLength(body)};send('source_read',receipt);return {content:[{type:'text',text:body}],details:receipt};
     }}));
    }
@@ -136,7 +147,7 @@ export class NativePi {
     if(input.fileTools&&hash(wireMessages.slice(0,2))!==hash(wireBase.messages))throw Error('native_wire_base_changed');
     const wire={parameters:wireParameters,messages:input.fileTools?{captured_base:wireBase.manifest,tail:wireMessages.slice(2)}:{base_digest:input.context.messages_digest,tail:wireMessages.slice(2)}};
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
-    await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
+    await guard('model_request');assertActive();active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
     transport.permit(payload);active.modelRequests++;return payload;
    }}),receipt=>{active.responseExcluded=true;capture.excluded(receipt.reason);send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
    session.subscribe(event=>{
@@ -150,7 +161,7 @@ export class NativePi {
    });
    timer=setTimeout(()=>stop('native_timeout'),executionTimeout);
    const initialMessageCount=session.messages.length;
-   await guard('prompt');await session.prompt(resumed?'Resume the preserved task from its native checkpoint. Completed effects must not be repeated. Operator instruction:\n'+input.resumeInstruction:input.context.messages[1].content,{expandPromptTemplates:false});
+   await guard('prompt');assertActive();await session.prompt(resumed?'Resume the preserved task from its native checkpoint. Completed effects must not be repeated. Operator instruction:\n'+input.resumeInstruction:input.context.messages[1].content,{expandPromptTemplates:false});
    const last=session.messages.filter(m=>m.role==='assistant').at(-1);
    const body=last?.content?.filter(c=>c.type==='text').map(c=>c.text).join('')??'';
    const bad=last?.stopReason==='error'||last?.stopReason==='aborted'||last?.stopReason==='length';
@@ -179,7 +190,6 @@ export class NativePi {
    try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
    try{active.session?.dispose();}catch{completionHoldReason='native_cleanup_failed';}
    try{await transport?.close();}catch{completionHoldReason='native_transport_cleanup_failed';}
-   this.active=null;
   }
   try{if(completionHoldReason)throw Error(completionHoldReason);send('native_result',result);}catch{
    // Terminal capture can fail after the native work and checkpoint succeeded.
@@ -190,7 +200,7 @@ export class NativePi {
   }
   return result;
  }
- stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void this.active.session?.abort();return true;}
+ stop(runId){if(this.active?.runId!==runId)return false;this.active.stopped=true;this.active.reason='operator_stop';void Promise.resolve(this.active.session?.abort()).catch(()=>{});return true;}
  canSteer(runId){return Boolean(this.active?.runId===runId&&!this.active.stopped&&this.active.session?.isStreaming&&this.active.steers<3);}
  async steer(runId,text,generation){
   assertSecretFree(text);
@@ -202,5 +212,12 @@ export class NativePi {
  }
  readArtifact(runId){identifier(runId);const result=JSON.parse(readFileSync(join(this.root,runId,'result.json'),'utf8'));const artifactRun=result.artifact_root_run_id??runId;identifier(artifactRun);const body=artifact(join(this.root,artifactRun,expectedFile));assertSecretFree(body);return {name:expectedFile,body,digest:hash(body),bytes:Buffer.byteLength(body)};}
  inspectEffects(runId){if(this.active)fail('native_busy',undefined,409);return inspectNativeEffects(this.root,runId);}
- async close(){if(this.active){this.stop(this.active.runId);await this.active.session?.abort();}}
+ close(){
+  if(this.closing)return this.closing;this.closed=true;
+  if(this.active)this.stop(this.active.runId);
+  // The run owns result publication, SDK disposal and transport teardown.
+  // An admission refusal has no dispatched work; other run errors remain visible
+  // to their caller. Waiting here prevents callbacks after the host journal closes.
+  this.closing=(this.pending??Promise.resolve()).then(()=>undefined,()=>undefined);return this.closing;
+ }
 }

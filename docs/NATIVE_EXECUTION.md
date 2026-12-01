@@ -52,3 +52,31 @@ requests, and continued access to the assigned source. It is not a malicious
 host-process sandbox test or full v0.2 T20 qualification. Real-provider operation,
 independent recovery, arbitrary-secret handling and human acceptance retain their
 separate evidence and open gates in BUILD_STATE.md.
+
+## Admission, Stop and close
+
+The adapter reserves its single run synchronously, before any owner check or SDK
+initialization. Concurrent callers receive native_busy. Stop can fence that
+admission; if no intent was committed, the waiting call refuses with
+native_stopped_before_dispatch and makes no provider request. A closed adapter
+refuses new runs; replay remains available through a new adapter on the same root.
+
+Every tool rechecks Stop after asynchronous authorization and immediately before
+its synchronous read/write. Model payload and transport authorization have the
+same post-await fence. A Stop received while the owner check is waiting therefore
+cannot turn into a newly authorized file effect when that check resolves.
+Completed effects retain their existing durable receipts and resume semantics.
+
+Close returns one shared completion promise, stops admission, requests SDK abort
+and waits for the admitted run through result publication, disposal and owned
+transport cleanup. The supervisor's ten-second cleanup deadline remains the outer
+bound for an unresponsive callback; timeout retains ownership rather than claiming
+completion. No new timer, child, model call, retry or model-server stop is added.
+
+Installed-Pi fixtures defer a real tool authorization callback, issue Stop, then
+release it: no artifact/tool intent is published, one stopped result survives and
+reopening replays it without another request. A separate pre-dispatch fixture
+proves one reserved caller, no second workspace/intent, shared close completion
+and zero provider calls. This qualifies these races, not shared-backend quiescence
+or the complete T11/T20 release matrix. Small fixture roots are removed by their
+existing cleanup owner; receipts/source growth stays below1MiB within20GiB.

@@ -1,15 +1,3 @@
-## Dreamer local vision addition — 2026-11-30
-
-Added tool-free `vision-models`/`vision-analyze` CLI and API source, private local
-profiles, saved-result reuse and bounded model calls. One-photo comparison
-selected Ornith Vision/oMLX provisionally; Qwen27 LM Studio native and Flash/oMLX
-are alternatives. Unsupported host controls and malformed responses retained.
-135tests passed; focused vision checks and one real Raw Library queue publication
-from cache passed. No bulk jobs, cloud inference or model-server restart. Existing
-Harness HTTP server is unchanged; source routes need normal owner deployment.
-Benchmark report: /Users/calderwong/Documents/Codex/2026-06-29/can/outputs/hapa-dreamer/local-vision-benchmark-20261130/REPORT.md
-This does not complete the separate Harness release goal.
-
 # Hapa Harness current handoff — 2026-11-23
 
 ## Objective and scope
@@ -155,17 +143,25 @@ Capture report UI on a new real model run, fullT22/native/game/human and complet
 release qualification remain open. Next remaining shutdown/recovery coverage;
 second-Avatar and release resource decisions still pending.
 
-## Shutdown source pending — 2026-12-01
+## Shutdown and native Stop source pending — 2026-12-01
 
 SHUTDOWN.md describes shared close completion, synchronous admission fence,
-1s owned-connection drain and10s async cleanup deadline. Socket close events and
-request handlers settle before journal/lock release; failures retain ownership.
-8targeted/207full tests pass0skip57.443s, including lost-listener callback and
-post-fence upload rejection. Test caught listener callback preceding socket close;
-implementation now awaits both. No new child/retry/model call. Deployment not
-attempted: fresh lease was held by Vision41187. Current service remainsv43 above.
-Prepared work/deploy-shutdown.mjs expects exactly36158/v43/old server source;
-no retry until the writer boundary is actually available. FullT11/T20 remain open.
+1s owned-connection drain and10s cleanup deadline. Socket/handler completion
+precedes DB/lock release; failures retain ownership.8targeted/207full tests passed.
+
+NativePi now reserves one run before asynchronous owner checks, fences Stop
+again after authorization and at each effect, and shares close completion through
+result publication/disposal/transport cleanup. This fixes a write-after-Stop race
+and concurrent admission gap.15targeted/209full tests pass0skip57.136s, including
+Stop during deferred tool authorization,0effects, durable stopped replay and
+pre-dispatch close with0provider calls. See NATIVE_EXECUTION.md and
+native-stop-fence-{targeted,runtime}-tests.txt. No real inference/new process.
+
+Deployment remains pending; current service isv43 above. The prior Vision41187
+lease was replaced naturally by subsequent writers; no worker was interrupted.
+Prepared work/deploy-shutdown.mjs targets exactly36158/v43/old source and will
+include both server and native adapter fixes in one safe handoff. FullT11/T20,
+shared backend quiescence, second-Avatar/resource decisions remain open.
 
 ## Reusable post-match and role evidence
 
@@ -316,7 +312,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch25 freshly read Shared Grounding→Agent Start, implementation
+Context epoch26 freshly read Shared Grounding→Agent Start, implementation
 standards, boardkeeper skill and applicable process/storage/durable gates with
 canonical storage/durable requirements. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only
