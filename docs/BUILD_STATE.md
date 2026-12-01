@@ -134,10 +134,22 @@ mandatory records or refusing overflow and reporting optional omissions. Exact
 wire measurement still includes packet/schema. Author/file-task budgets remain
 unchanged.148runtime tests pass0skip31.938s, including pinned tokenizer coverage
 for mandatory preservation, optional omission and refusal of budget enlargement.
-Next deploy this repair to the same idle owner and qualify one changed-input
-attempt, at most120s/256output tokens/2MiB retained evidence. No automatic retry.
-Then complete normal UI integration and fullT19/T29; no card is closed by this
-single-Tick qualification. Full source and human acceptance remain separate.
+Deployed repaird8a2bf3 on61237/PID78860/session20405, captureepochv28; old72621
+and tokenizer exited. Second scoped attempt used8672measured input tokens,
+7733context/6mandatory/2selected/12omitted,78308ms. Provider reported8670input,
+67output (66reasoning), emptycontent; no model action admitted. Retained once in
+work/role-game-live-v2 within2MiB; evidence/role-game-wire-mismatch.json. First
+attempt's LMStudio log records disconnect00:44:39 and prediction completion00:44:44.
+
+Root mismatch: tokenizer thinking=false was not sent on the game HTTP request.
+Source now forwards pinned template variables;148runtime tests pass0skip33.566s.
+This matches the established native
+transport. Next deploy this coherent wire fix and admit at most one changed-input
+120s/256output qualification; preserve both consumed attempts, no automatic retry.
+Existing worker cache is backend-owned and shared; logs observed2214.8MiB after
+the second attempt, not a Harness media mirror. Full release resource grant is
+still pending; no benchmark batch admitted. Normal UI integration/fullT19/T29 and
+human acceptance remain open; no card closed by these attempts.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all

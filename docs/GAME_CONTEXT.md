@@ -75,6 +75,12 @@ packet and output schema, and the receipt records both selection and wire totals
 This corrects the first live request's inherited49152file-worker budget:
 48773input tokens timed out after120003ms, one dispatch, no model action admitted.
 Its retained refusal is not retried or relabelled as a successful game move.
+The changed-budget attempt used8672measured tokens (7733context,6mandatory,
+2optional selected,12omitted), completed78308ms, but returned empty content and
+66reasoning tokens. Its model action was also refused. The game HTTP path now
+forwards the profile's pinned thinking/template variables, as the existing native
+transport already does; tokenizer-only settings cannot constrain server behavior.
+Both attempts retain their own receipts and consumed request IDs.
 
 Next qualify real model moves with the bounded game context and complete normal
 UI integration. Do not paste author memory into the legacy packet or

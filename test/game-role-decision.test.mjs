@@ -13,7 +13,7 @@ async function fixture(t){
  let game,roles,decision,app;
  function open(){
   rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'m',fixture:false,avatar_id:'red-reaper',namespace_id:'avatar:red-reaper',policy_revision:'p'});
-  game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(url,options)=>{count++;assert(JSON.parse(options.body).messages[0].content.includes('unrelated permitted shared history'));await intercept?.(options);return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(gameOutput('decision'))}}],usage:{prompt_tokens:tokenCount,completion_tokens:20}}));}});
+  game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(url,options)=>{count++;const body=JSON.parse(options.body);assert(body.messages[0].content.includes('unrelated permitted shared history'));assert.deepEqual(body.chat_template_kwargs,{enable_thinking:false,preserve_thinking:false,reasoning_effort:'medium'});await intercept?.(options);return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(gameOutput('decision'))}}],usage:{prompt_tokens:tokenCount,completion_tokens:20}}));}});
   roles=new GameRole(rt,{reader,compiler,onChange:r=>decision?.changed(r)});decision=new RoleGameDecision({game,roles,compiler,modelStatus});
   app=new Application(rt,null,null,reader,compiler);app.game=game;app.gameRole=roles;app.roleDecision=decision;
  }

@@ -17,6 +17,7 @@ export class RoleGameDecision {
    const url=new URL(game.config.provider.url),bound=modelStatus?.profiles?.find(p=>p.id===config.profile_id);
    if(url.username||url.password||url.search||url.hash||url.pathname!=='/v1/chat/completions'||!bound||bound.modelId!==profile.served_id||bound.baseUrl!==url.origin+'/v1')fail('game_role_provider_binding_mismatch');
    this.binding=config;this.contextBudget=Math.min(8192,profile.context_budget);
+   this.templateVariables={enable_thinking:profile.thinking,...profile.template_variables};
   }
  }
  configured(){return Boolean(this.binding&&this.roles&&this.compiler&&this.modelStatus);}
@@ -51,7 +52,7 @@ export class RoleGameDecision {
    measurement=await this.compiler.measure({profileId:this.binding.profile_id,messages,maxTokens:p.max_tokens});ensure();
    if(measurement.input_tokens+p.max_tokens>this.binding.context_window)fail('game_role_context_window');
    readiness=await this.ready();await this.roles.fresh(prepared,ref);ensure();
-   const body={model:p.model,temperature:0,max_tokens:p.max_tokens,reasoning_effort:p.reasoning_effort,stream:false,messages,response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
+   const body={model:p.model,temperature:0,max_tokens:p.max_tokens,reasoning_effort:p.reasoning_effort,chat_template_kwargs:this.templateVariables,stream:false,messages,response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
    dispatched=1;
    const res=await game.fetch(p.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){await res.body?.cancel();fail('game_role_provider_http_'+res.status);}
