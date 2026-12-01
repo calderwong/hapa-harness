@@ -39,53 +39,56 @@ and in the append-only board and evidence files. Do not preload that history as
 mandatory model instructions. This removes stale introductory claims and growing
 historical context without deleting source evidence or canonical memories.
 
-## Current normal UI and post-match flow — 2026-12-01
+## Current coach, opponent and memory journey — 2026-12-01
 
-Current live source1f3af9e on original61237/PID33580/session24154, captureepoch
-harness-red-compact-review-20261201-v35. Same authoritative.runtime; imports clean
-work/runtime-source (54code/static files,4MiB ceiling), excluding concurrent dirty
-vision changes. Advance reviewed files there; start-reviewed-supervisor.mjs owns
-launch. Predeploy records contain metadata only;15saved turns/5fixture tasks
-retained, optimizer/schedule disabled,61290unchanged.
+Live owner remains original61237, PID45637/session42749, same authoritative.runtime,
+16saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
+source is the same54-file work/runtime-source,465691B under4MiB: base1f3af9e,
+UI8c090f9 and two role modules1f14c02. source-revision.json records this overlay;
+concurrent vision implementation is committed but not deployed here. Captureepoch
+harness-red-coach-role-20261201-v36. Reuse start-reviewed-supervisor.mjs and exact
+idle-owner stop helper; current expected stop PID33580 must advance before reuse.
 
-Prior normal model-play UI:8676input/52output/0reasoning,72629ms,2supply+2moves,
-actual replay verified; role closedgeneration2. First unloaded-model attempt0calls
-with truthful fallback. See role-ui-model-live.json/e2d717d;152runtime/241Versus
-checks remain reusable. Post-match UI binds closed Avatar/match/seat/identity,
-explicit review/recovery/retain/sync,8metadata shortcuts<=8192B.244owner tests,
-smoke/peers/build passed. Native browser fetch receiver and null rendering fixed;
-8client regressions/5status checks,15Harness boundaries/5scope-transport checks.
-Scoped reviews use pinned non-thinking transport; unloaded model records0calls.
+Normal Versus5199 now offers optional coaching under Orders when Red is selected
+with heuristic play. A private planning note goes only in the coach request;
+suggestions never submit human orders. Role switch clears note/advice, awaits
+confirmed coaching closure, opens a fresh opponent mount and begins model play
+next Tick. Existing published plan stays intact. Cross-seat concurrent roles are
+refused by both owner entry points; closed seats reopen with increasing generations.
+Explicit retry recovers a failed idempotent close; no automatic retry/load. Stop,
+late result and changed match/state fences remain. Hands and plans in this ruleset
+are public; this is not qualification of hidden-hand/shared/native leakage paths.
 
-Prior UI evidence: two34-Tick normal games with testAlegal passes/RedBheuristic
-win. First review never dispatched (fetch receiver fixed); second timed out120001ms,
-1call/unknown usage/0memoryjobs. Original saved-result recovery survived reload.
-See role-postmatch-browser-game.json and role-postmatch-browser-review.json;
-Downloads replays remain referenced once. FullT19/T29, desktop and human acceptance
-remain open; compact API qualification below does not replace rendered acceptance.
+Live browser match local-hapa_open_10x9_v3_07-1-mx4km07p completed31Ticks:
+coachA one proposal6968input/43output/0reasoning,60150ms; human plan stayed0orders.
+Confirmed closure then fresh opponentB one proposal8667input/42output/0reasoning,
+65809ms; UI showed3legalorders and actual resolution. Explicit heuristic switch
+for remaining play, testAlegal passes and response passes; Bcaptured capitalTick31.
+Downloaded replay25893B verified, no coaching note/coaching_only field. Same
+browser result panel reviewed57030ms/1764input/136output/0reasoning, then explicit
+retain/sync displayed source and Red memory committed. Review preserves partial
+controller/tactical uncertainty, no canon. Source462, proposal1089:
+game-memory:cfdd6b7c1c77d16a517654c8dbef49724c3b16242295cd970801c9875569359d.
+Exact owner source/body/digest and conversation retrieval verified; subscriber
+not_dispatched. Evidence role-coach-live.json and role-coach-memory-live.json.
 
-Retained provider log diagnosis:1858prompt tokens,~12s prefill,~108s generation;
-exact output/reasoning usage remains unknown. Compact scoped format1f3af9e keeps
-cited fields,<=1entry/array (2uncertainties),120characters/string,140word instruction,
-768output tokens. Local schema/length-cutoff rejection and response byte metadata;
-legacy full reviews remain.7focused and160runtime tests passed; initial sandbox
-listen failures retained separately. See role-review-timeout-diagnosis.json.
-New qualification reused the second terminal replay, no game rerun/copy. Initial
-compact refusal0calls after model TTL expiry retained. Reload9.07s; new API review
-versus-review-compact-20261201-v1-loaded succeeded50728ms,915input/133output/0reasoning.
-Source443 and proposal1088 committed, exact owner readback/retrieval verified:
-game-memory:3ab3674802997607a726c15095e01f4edbfbcc9b53a8c9e9fe34bc0104b8f50a.
-Subscriber not_dispatched. See role-compact-review-live.json, private bounded
-work/compact-postmatch-review; original failure unchanged. This API review of a
-browser match does not establish a successful rendered review/publication action.
-UI8c090f9 is served from the same clean runtime checkout (no server restart):
-Show saved review memories → Discuss this review with Red prepares a fresh prompt;
-refresh preserves the draft. Actual browser tab4/IAB2 now61237; Send admitted new
-chat-turn-965436a8-cd1a-4f1b-a049-b85b44db698f answered on automatic Mini:
-8200input/327output, cites new win and uncertainty, explicitly separates older loss.
-Actual rendered answer checked; new conversation survived refresh, no prior-history
-continuation. See role-return-ui-live.json. Next finish normal Versus rendered
-review/retention and coach journey; no repeat of this completed return test.
+161Harness runtime tests passed; Versus249serial tests, replay smoke, isolated peer
+agreement and production build passed. Later status-copy correction for explicit
+heuristic switch syntax-checked; no unrelated runtime change. First sandbox lms ps
+could not connect and timed out; read-only elevated status resolved it. One existing
+worker load7.27s/14.98GiB,parallel1,idleTTL900; no downloads/other model changes.
+
+Prior evidence remains reusable: role-ui-model-live.json for first admitted model
+Tick, role-postmatch-browser-review.json for retained120s failed review, and
+role-review-timeout-diagnosis.json for compact format correction. Compact API
+review of prior34Tick replay succeeded915input/133output, source443/proposal1088.
+Actual Harness return UI prepared a new conversation, survived refresh, and Mini
+answered8200input/327output citing that win and separating older loss. See
+role-return-ui-live.json; no repeat of this completed return test is required.
+FullT19/T29, desktop executable and human acceptance remain open. Next finish
+remaining authorized release outcomes, beginning the unsupported native recovery
+boundary and qualification work that fits current budgets; second Avatar/shared
+namespace and full release storage expansion remain pending user answers.
 
 ## Reusable post-match and role evidence
 

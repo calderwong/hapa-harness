@@ -1,0 +1,24 @@
+{
+  "source_sequence": 462,
+  "source_event_id": "event-92274bfa-41d0-40e9-8731-13a0a68a05d9",
+  "memory_record": {
+    "digest": "6cfcf2da264d1f7ea84bac77cad336f9d630dab055e2eaa56c8d90028eb30f49",
+    "record_id": "game-memory:cfdd6b7c1c77d16a517654c8dbef49724c3b16242295cd970801c9875569359d",
+    "sequence": 1089
+  },
+  "classification": "generated_proposal",
+  "visibility": {
+    "allowed_roles": [
+      "post-match"
+    ],
+    "excluded_avatar_ids": [],
+    "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+    "project_id": "hapa-versus",
+    "shared": true
+  },
+  "source_exact": true,
+  "conversation_retrieval": true,
+  "subscriber_acknowledgment": "not_dispatched",
+  "rendered_commit_observed": true,
+  "human_acceptance": false
+}

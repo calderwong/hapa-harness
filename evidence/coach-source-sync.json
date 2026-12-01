@@ -1,0 +1,13 @@
+{
+  "namespace": "avatar:red-reaper",
+  "events": 1,
+  "source_bytes": 2011,
+  "receipts": [
+    {
+      "event_id": "event-7b293025-7764-4b0e-9d14-ffa9fe6d57c8",
+      "sequence": 463,
+      "digest": "5e9c705e88555cbd9c968a36031ac5952dbdf49e94a2e37ea036a894182cddb7"
+    }
+  ],
+  "subscriber_acknowledgment": "not_dispatched"
+}

@@ -1,0 +1,370 @@
+{
+  "integration": "Normal rendered Versus5199 to original Harness61237 and configured Red owner",
+  "harness_role_source": "1f14c02",
+  "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+  "model_load": {
+    "seconds": 7.27,
+    "resident_gib": 14.98,
+    "parallel": 1,
+    "idle_ttl_seconds": 900
+  },
+  "decisions": [
+    {
+      "event_id": "event-8d9cdfea-f046-47b1-9b5e-3e9156ee2d27",
+      "sequence": 380,
+      "api_reasoning_effort": null,
+      "avatar_id": "red-reaper",
+      "context_digest": "a4fd6fd586b698bb43726e4f37c57b4a5b04e03400aa810f32cf4d0be165db81",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "e1866591eef18169f7fd31b74c870a6d9cac72a945510840e92e2e2b69fe7082",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 46272
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "context_selection": {
+        "context_budget": 8192,
+        "context_tokens": 5975,
+        "mandatory_count": 6,
+        "omitted_for_budget": 12,
+        "selected_count": 1
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "de55fa2968a4af3d7a3e07fcdd82cdf615b7e35c9f45b6aed2213083da06f3ca",
+      "error": null,
+      "input_hash": "9ac518b5a7ff17365d08e12424e94754950ce2e04a5691135ea8a5281c7db839",
+      "input_tokens": 6968,
+      "kind": "plan",
+      "latency_ms": 60150,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+      "model_requests": 1,
+      "outcome": "proposal",
+      "output_hash": "318242f2e72e92b03570703718984faddc36d19ab1cf2767521160325bc62c43",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796121929404,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "9b2289a181954ae45f2bef21c87bd56974d58e57506798357aeb1bdff7df63fe",
+      "request_id": "8fc6678f-5ceb-4652-9f62-e1e2c9eebcf9",
+      "response_shape": {
+        "content_bytes": 147,
+        "finish_reason": "stop",
+        "reasoning_bytes": 0,
+        "tool_call_count": 0
+      },
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:960706c9c7459aee41341c1e97639e1d986225860512ff7e3f126482957ee3b0",
+        "view": {
+          "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "coach"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "A",
+      "session_epoch": 1,
+      "source_fingerprint": "8750965f6145f9a9685ebdc58d02fd088ba295dc7b748c87ed3d4913fe31c1f5",
+      "template_variables": {
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "tick": 1,
+      "usage": {
+        "completion_tokens": 43,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 6968,
+        "total_tokens": 7011
+      },
+      "wire_digest": "9e816ee17d2d1c84c1884e7ca1625425012a0ad81cc8c691a56b2f4328f3cdf1"
+    },
+    {
+      "event_id": "event-b4485af3-74e8-4600-8db3-eda207652e4b",
+      "sequence": 384,
+      "api_reasoning_effort": null,
+      "avatar_id": "red-reaper",
+      "context_digest": "45e9dbc06b0e5183798b18e5c59ccc912789eded2fb337d657f95500896de529",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "e1866591eef18169f7fd31b74c870a6d9cac72a945510840e92e2e2b69fe7082",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 46272
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "context_selection": {
+        "context_budget": 8192,
+        "context_tokens": 7728,
+        "mandatory_count": 6,
+        "omitted_for_budget": 12,
+        "selected_count": 2
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "aacc21caa039125ee9e2b333dc1a4342ddfc509c7296cd1c3c5718879c75d222",
+      "error": null,
+      "input_hash": "a061dc78b333558e12074f1be04f71b0619ae4fe0be7a99c2ac47e68f5012fbc",
+      "input_tokens": 8667,
+      "kind": "plan",
+      "latency_ms": 65809,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+      "model_requests": 1,
+      "outcome": "proposal",
+      "output_hash": "1555e017fe4e3cb5348fbf645881537a430af0969661d3a030008ec7234352fa",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796122021840,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "8621ad25386480a7dc8d72abee9ad1b169301242e2a50935cca9dccd79cc48af",
+      "request_id": "42125e2a-d018-40d3-bbe5-3a7eddc6c214",
+      "response_shape": {
+        "content_bytes": 128,
+        "finish_reason": "stop",
+        "reasoning_bytes": 0,
+        "tool_call_count": 0
+      },
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:00a25c7ee258a3fb529bd7657762d8ff8b6c425f379c88c811c8e0f685a364d8",
+        "view": {
+          "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "B",
+      "session_epoch": 1,
+      "source_fingerprint": "3c87bc787aa45e69ece61b1328fce54dda978959a08b892e9b9625f02220e2fd",
+      "template_variables": {
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "tick": 2,
+      "usage": {
+        "completion_tokens": 42,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 8667,
+        "total_tokens": 8709
+      },
+      "wire_digest": "723516b541ae2920c1752fdf26d576c6d08bf501f8dd754bae9cdb7174babd72"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "versus-role-dbd8b8ea-360f-4945-896c-b2cfb0fbe501",
+      "state": "closed",
+      "seat": "A",
+      "generation": 2,
+      "mount_id": "mount-a493ee25-a383-4b50-8464-cfc8ac713ada"
+    },
+    {
+      "id": "versus-role-b0f65d14-231a-4e25-8e3a-c8de33aa1ad1",
+      "state": "closed",
+      "seat": "B",
+      "generation": 2,
+      "mount_id": "mount-d32ba404-9eed-464a-a541-d330a63897c8"
+    }
+  ],
+  "reviews": [
+    {
+      "event_id": "event-2fb1f1d6-b15c-4baa-bfd1-df3caa5dbfdb",
+      "sequence": 387,
+      "agent_config_hash": "a328b5700e46b28e944e1fbf21a60b87236d72890f778b580760c1a2f3496e47",
+      "agent_instance_id": "versus-review-f473c36b-b503-4e7e-a91b-20c9d3e1c9e0",
+      "citations": 3,
+      "deadline_ms": 120000,
+      "error": null,
+      "evidence_hash": "2267cc00e2f14e0032cd19d617616f30ee74c28c3e0781c8ec6b5d17b460e407",
+      "latency_ms": 57030,
+      "match_authority": "none",
+      "match_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+      "model_requests": 1,
+      "outcome": "review",
+      "output_hash": "15044e530069dcd3e3ac17ee1e44b976c52234918e93f755b2846c5a80747603",
+      "output_schema_hash": "0fe6e0333d907ec53642047bc149218622887932e73395c1a1be3575bfb237eb",
+      "participant_id": "red-reaper",
+      "participant_revision": "2026-11-23T10:08:14.662Z",
+      "policy_hash": "0ae2b2e035020deeef81f6888318ed876480cf09cf607a03c47182ffbc5c106f",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "kind": "openai-compatible",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796122211190,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "090406f65ac8b421d3aec9cb352049f60de2c7ca3b7e0893337817b14fd03e04",
+      "request_schema": "hapa.versus.game-review-request/v1",
+      "response_shape": {
+        "content_bytes": 506,
+        "reasoning_bytes": 0
+      },
+      "review_format": "compact-v1",
+      "review_id": "versus-review-f473c36b-b503-4e7e-a91b-20c9d3e1c9e0",
+      "run_id": "local-hapa_open_10x9_v3_07-1-mx4km07p",
+      "sampling": {
+        "max_tokens": 768,
+        "reasoning_effort": null,
+        "temperature": 0
+      },
+      "schema": "hapa.game-review-receipt/v1",
+      "seat": "B",
+      "served": {
+        "finish_reason": "stop",
+        "model": "hapa-harness-qwen27-worker-64k",
+        "system_fingerprint": "hapa-harness-qwen27-worker-64k"
+      },
+      "template_variables": {
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "usage": {
+        "completion_tokens": 136,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 1764,
+        "total_tokens": 1900
+      },
+      "verified_final_fingerprint": "sha256:76af331c256d3f800537de70243b4a8af50c3f2ce97de712b03e09324f7ae586",
+      "view_digest": "9d511e4c4dbe9ea3cad1ac0b5fce0acc6fb78269e933aa1ad085923b9672bac8"
+    }
+  ],
+  "replay": {
+    "path": "/Users/calderwong/Downloads/local-hapa_open_10x9_v3_07-1-mx4km07p.replay.json",
+    "bytes": 25893,
+    "sha256": "1220653ec3ba3a49089f97ddd667b26e0868f35e6016d51a7ed61f98c8a00515",
+    "verified": {
+      "ok": true,
+      "ticks": 31,
+      "finalFingerprint": "sha256:76af331c256d3f800537de70243b4a8af50c3f2ce97de712b03e09324f7ae586",
+      "outcome": {
+        "result": "win",
+        "winner": "B",
+        "loser": "A",
+        "tick": 31,
+        "reasons": [
+          {
+            "seat": "A",
+            "reason": "capital_captured",
+            "partyId": "B.mount.C1",
+            "capital": {
+              "column": 5,
+              "row": 1
+            }
+          }
+        ]
+      }
+    },
+    "coaching_note_absent": true
+  },
+  "rendered_observations": [
+    "Coach suggestion showed four orders; human plan stayed at zero.",
+    "Role transition removed note and advice and confirmed fresh opponent memory.",
+    "Tick2 displayed three admitted local-model orders; they resolved in the game.",
+    "Switched later play to heuristic; test human used legal passes and response passes.",
+    "Tick31 result showed B capital capture; requested review from its normal result panel.",
+    "Normal result-panel review completed; explicit retain and sync displayed Source and Red memory committed.",
+    "Reloaded setup, opened the exact saved match shortcut, and Check saved review recovered the same committed record without a new inference."
+  ],
+  "qualification": {
+    "full_normal_browser_match": true,
+    "full_model_match": false,
+    "hidden_hand_scenario": false,
+    "shared_blue_memory": false,
+    "native_resume": false,
+    "human_acceptance": false
+  },
+  "versus_source": "be915a1"
+}
