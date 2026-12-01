@@ -1,3 +1,4 @@
+import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
 import {GameParticipant} from './game-participant.mjs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -36,7 +37,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const rt=new Runtime(root);const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
- const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;
+ const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;application.vision=new Vision(root);
  const foreground=()=>Boolean(conversation?.active||rt.j.all('chat-turn').some(t=>t.state==='queued'));
  let optimizer,optimizerController;
  try{
@@ -50,6 +51,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
  const routes={
+  '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
   '/v1/harness/game-decision':'game-decision','/v1/harness/game-decision-cancel':'game-decision-cancel','/v1/harness/game-status':'game-status','/v1/harness/game-review':'game-review',
   '/v1/harness/optimizer-status':'optimizer-status','/v1/harness/optimizer-start':'optimizer-start','/v1/harness/optimizer-step':'optimizer-step','/v1/harness/optimizer-stop':'optimizer-stop','/v1/harness/optimizer-rollback':'optimizer-rollback',
@@ -68,7 +70,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
     const f=u.pathname==='/docs'?join(base,'README.md'):join(base,'public',u.pathname==='/'?'index.html':u.pathname.slice(1));
     res.writeHead(200,{'Content-Type':u.pathname==='/app.js'?'text/javascript':u.pathname==='/style.css'?'text/css':u.pathname==='/docs'?'text/plain':'text/html','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'});return res.end(readFileSync(f));
    }
-   let data=Buffer.alloc(0);for await(const chunk of req){data=Buffer.concat([data,chunk]);if(data.length>32768)fail('request_too_large',undefined,413);}
+   let data=Buffer.alloc(0);for await(const chunk of req){data=Buffer.concat([data,chunk]);if(data.length>(u.pathname==='/v1/harness/vision-analyze'?2850000:32768))fail('request_too_large',undefined,413);}
    if(req.method==='POST'&&u.pathname==='/session'){
     if(!firstParty(req)||data.length)fail('session_origin_rejected',undefined,403);
     const now=Date.now();for(const [key,expiry] of sessions)if(expiry<=now)sessions.delete(key);

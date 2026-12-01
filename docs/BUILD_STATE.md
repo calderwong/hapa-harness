@@ -1,3 +1,15 @@
+## Dreamer local vision addition — 2026-11-30
+
+Added tool-free `vision-models`/`vision-analyze` CLI and API source, private local
+profiles, saved-result reuse and bounded model calls. One-photo comparison
+selected Ornith Vision/oMLX provisionally; Qwen27 LM Studio native and Flash/oMLX
+are alternatives. Unsupported host controls and malformed responses retained.
+135tests passed; focused vision checks and one real Raw Library queue publication
+from cache passed. No bulk jobs, cloud inference or model-server restart. Existing
+Harness HTTP server is unchanged; source routes need normal owner deployment.
+Benchmark report: /Users/calderwong/Documents/Codex/2026-06-29/can/outputs/hapa-dreamer/local-vision-benchmark-20261130/REPORT.md
+This does not complete the separate Harness release goal.
+
 # Hapa Harness current handoff — 2026-11-23
 
 ## Objective and scope
