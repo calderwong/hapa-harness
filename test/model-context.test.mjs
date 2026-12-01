@@ -37,6 +37,23 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  assert.equal(sharedResult.shared_sources[0].source_watermark.sequence,5);assert.notEqual(sharedResult.cache_fingerprint,result.cache_fingerprint);
  await assert.rejects(compiler.compile({...args,owner:{...owner,shared_contexts:[{...sharedPage,access_policy:{...sharedPage.access_policy,digest:'different-policy'}}]}}),{code:'shared_context_policy_mismatch'});
  await assert.rejects(compiler.compile({...args,owner:{...owner,shared_contexts:[{...sharedPage,records:[{...sharedRecord,owner_avatar_id:'fixture-red'}]}]}}),{code:'shared_record_identity_mismatch'});
+ const participantView={mode:'participant',project_id:'fixture-game',match_id:'match1',role:'opponent'};
+ const scoped={...owner,access_policy:{base_digest:'policy1',digest:'opponent-policy',view:participantView}};
+ const gameArgs={...args,owner:scoped,correction:null,participantView};
+ const game=await compiler.compile(gameArgs);
+ assert(game.messages[0].content.includes('fresh role-scoped game context'));
+ assert(game.messages[0].content.includes('Unfinished task remains unfinished.'));
+ assert(game.messages[0].content.includes('A relevant small source.'));
+ assert.equal(game.base_policy_digest,'policy1');assert.deepEqual(game.participant_view,participantView);
+ for(const carryover of [{history:[{text:'coaching secret'}]},{tasks:[{text:'coaching secret'}]},{skillIds:['old-deck']},{toolGrants:[{name:'read_source'}]},{correction:'old author instruction'},{selection}]){
+  await assert.rejects(compiler.compile({...gameArgs,...carryover}),{code:'participant_context_carryover_refused'});
+ }
+ await assert.rejects(compiler.compile({...gameArgs,owner:{...scoped,access_policy:{...scoped.access_policy,base_digest:'changed'}}}),{code:'policy_changed'});
+ await assert.rejects(compiler.compile({...gameArgs,participantView:{...participantView,role:'coach'}}),{code:'participant_context_scope_mismatch'});
+ await assert.rejects(compiler.compile({...gameArgs,owner:{...scoped,shared_contexts:[sharedPage]}}),{code:'shared_context_policy_mismatch'});
+ const coachView={...participantView,role:'coach'};
+ const coach=await compiler.compile({...gameArgs,participantView:coachView,owner:{...scoped,access_policy:{...scoped.access_policy,digest:'coach-policy',view:coachView}}});
+ assert.notEqual(coach.cache_fingerprint,game.cache_fingerprint);assert.notEqual(game.cache_fingerprint,result.cache_fingerprint);
  const body='REQUIRED PROCEDURE: keep a changed file reversible and report its verification separately from acceptance.';
  compiler.skills={mount:(avatar,ids)=>{assert.equal(avatar,'fixture-red');assert.deepEqual(ids,['fixture-procedure']);return {metadata:[{id:ids[0],execution_grants:[]}],documents:[{id:ids[0],revision:'fixture-v1',body}],digest:'fixture-mount-v1'};}};
  const skilled=await compiler.compile({...args,skillIds:['fixture-procedure']});

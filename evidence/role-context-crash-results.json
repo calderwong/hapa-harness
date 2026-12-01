@@ -1,0 +1,709 @@
+{
+  "schema": "hapa.harness.crash-proof.v1",
+  "integration": "fixture",
+  "scope": "supervisor/fixture boundaries only; canonical owner and backup gates not covered",
+  "crashes": 100,
+  "duration_ms": 5261.275750000001,
+  "results": [
+    {
+      "iteration": 0,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 1,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 2,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 3,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 4,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 5,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 6,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 7,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 8,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 9,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 10,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 11,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 12,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 13,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 14,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 15,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 16,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 17,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 18,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 19,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 20,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 21,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 22,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 23,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 24,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 25,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 26,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 27,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 28,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 29,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 30,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 31,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 32,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 33,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 34,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 35,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 36,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 37,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 38,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 39,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 40,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 41,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 42,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 43,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 44,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 45,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 46,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 47,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 48,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 49,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 50,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 51,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 52,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 53,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 54,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 55,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 56,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 57,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 58,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 59,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 60,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 61,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 62,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 63,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 64,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 65,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 66,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 67,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 68,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 69,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 70,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 71,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 72,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 73,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 74,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 75,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 76,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 77,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 78,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 79,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 80,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 81,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 82,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 83,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 84,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 85,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 86,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 87,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 88,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 89,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 90,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 91,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 92,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 93,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 94,
+      "boundary": "after_worker_advance",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 95,
+      "boundary": "before_tick_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 96,
+      "boundary": "before_admission_commit",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 97,
+      "boundary": "after_admission",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 98,
+      "boundary": "after_intent",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    },
+    {
+      "iteration": 99,
+      "boundary": "after_dispatch",
+      "passed": true,
+      "pending_sync": 10,
+      "orphan_descendants": 0
+    }
+  ]
+}

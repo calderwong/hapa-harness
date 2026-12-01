@@ -92,11 +92,22 @@ in work/postmatch-memory-live-v1 (76753B within2MiB); public summaries:
 evidence/postmatch-memory-live.json and postmatch-source-sync.json. No media copy.
 See GAME_MEMORY.md; no need to repeat the passing source/memory recovery fixtures.
 
-Next execute the remaining real game journey: model-controlled legal/versioned
-actions and stale rejection, then T19 role switching across coaching-only inputs,
-shared summaries/decks/screenshots/native resume while ordinary shared history
-remains accessible. The current participant packet still denies all owner memory;
-this is not the complete required role-aware memory envelope. The source-linked
+Role-scoped context preparation is now source-built: game-context UI/API/CLI
+reads the existing owner with an attenuated participant_view, preserves allowed
+shared history, and builds fresh tokenizer-measured messages without author
+conversation/task/skill/checkpoint carryover. Second Brain checks both current
+and cited historical source policy; a later public replacement cannot leak an
+old coaching source through a summary/deck/screenshot. No binding/grant changes.
+142Harness tests pass32.659s;21owner tests pass. Syntax/deep-health/capabilities
+pass; the broader owner dry-run smoke retains its existing Overwind-content
+Circular reference detected failure (other7steps pass). See GAME_CONTEXT.md. This source
+slice does not dispatch game actions; decisionsv1–v3 remain packet-only.
+
+Next bind that fresh role pack to the authoritative game role/session and state
+version at actual model dispatch/admission, including stale rejection and native
+resume refusal. The loaded game provider's4096context cannot silently inherit the
+8192preparation budget; measure the exact wire or select a qualified existing
+profile. T19 and the full T29 journey remain unpassed. The source-linked
 review path now works but does not closehh014 or fullT29. Preserve the exact
 existing owner contracts, separate61290 service and source receipts.
 
@@ -237,7 +248,7 @@ Owner APIs8797/8798,UI8807. Task local commit9b38aa414e46b09bc6deae4ff5171c55069
 is not pushed. Preserve unrelated dirtydocs/MESH_AVATAR_AUTHORING.md and untracked
 public-static/campfire-symbols. Second Brain root:
 `/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain`.
-Task local owner commit6167588 is not pushed; preserve
+Task local owner commit8ac50b4 (role attenuation/historical-source checks) is not pushed; preserve
 its unrelated AGENTS/README/MESH/PROTOCOL_CATALOG edits. Use owner CLIs, no rawDB
 mutation. Source captures await Overwind acknowledgment separately.
 
@@ -263,7 +274,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch16 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch17 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

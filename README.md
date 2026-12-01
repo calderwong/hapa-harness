@@ -212,8 +212,7 @@ API/CLI operations `memory-namespaces` and `shared-memory` take `mount_id` and
 respect the owner's pagination. Context/chat/native-task accept optional
 `shared_namespace_ids`. Policy and each shared source watermark are checked
 again before native effects/presentation and artifact readback. Required shared
-corrections remain mandatory; oversized required context refuses. Participant
-model context remains unqualified, so this does not enable game knowledge access.
+corrections remain mandatory; oversized required context refuses. [Role-scoped preparation](docs/GAME_CONTEXT.md) is separate from game dispatch.
 The current live binding exposes only Red's namespace; cross-Avatar qualification
 uses a disposable real-owner fixture until another real namespace is available.
 

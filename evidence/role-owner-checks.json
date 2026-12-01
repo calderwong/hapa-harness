@@ -1,0 +1,67 @@
+[
+  {
+    "command": "health --deep",
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "ok": true,
+    "steps": null
+  },
+  {
+    "command": "capabilities",
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "ok": true,
+    "steps": null
+  },
+  {
+    "command": "smoke --dry-run",
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "ok": false,
+    "steps": [
+      {
+        "name": "health",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "capabilities",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "docs",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "desktop_shell",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "stats",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "retrieval",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "overwind_lineage_candidates",
+        "ok": true,
+        "error": null
+      },
+      {
+        "name": "overwind_content_candidates",
+        "ok": false,
+        "error": "Circular reference detected"
+      }
+    ]
+  }
+]

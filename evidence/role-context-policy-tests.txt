@@ -1,0 +1,26 @@
+test_cas_duplicate_and_source_chain (test_avatar_memory.AvatarMemoryTests) ... ok
+test_context_keeps_mandatory_sources_and_filters_before_ranking (test_avatar_memory.AvatarMemoryTests) ... ok
+test_delegation_is_explicit_and_author_stays_delegate (test_avatar_memory.AvatarMemoryTests) ... ok
+test_dependency_cycle_and_missing_external_namespace_fail_closed (test_avatar_memory.AvatarMemoryTests) ... ok
+test_derived_content_rechecks_current_source_policy (test_avatar_memory.AvatarMemoryTests) ... ok
+test_dispute_preserves_original_in_current_projection (test_avatar_memory.AvatarMemoryTests) ... ok
+test_domain_namespace_and_record_exclusions (test_avatar_memory.AvatarMemoryTests) ... ok
+test_exact_reference_precedes_incidental_terms_without_bypassing_privacy (test_avatar_memory.AvatarMemoryTests) ... ok
+test_live_producer_cannot_omit_model_identity (test_avatar_memory.AvatarMemoryTests) ... ok
+test_namespace_exact_missing_vs_authorized_empty (test_avatar_memory.AvatarMemoryTests) ... ok
+test_ordinary_claim_cannot_promote_or_rewrite_hard_canon (test_avatar_memory.AvatarMemoryTests) ... ok
+test_output_limit_rolls_back_and_guards_reject_mutation (test_avatar_memory.AvatarMemoryTests) ... ok
+test_private_correction_revokes_historical_lookup (test_avatar_memory.AvatarMemoryTests) ... ok
+test_private_default_migration_and_excluded_avatar (test_avatar_memory.AvatarMemoryTests) ... ok
+test_request_scoped_participant_reads_filter_derived_cross_owner_memory (test_avatar_memory.AvatarMemoryTests) ... ok
+test_request_view_cannot_broaden_or_write (test_avatar_memory.AvatarMemoryTests) ... ok
+test_role_restrictions_before_context_even_for_owner (test_avatar_memory.AvatarMemoryTests) ... ok
+test_shared_read_retains_owner_author_and_does_not_grant_write (test_avatar_memory.AvatarMemoryTests) ... ok
+test_tombstone_and_exact_restore_preserve_history (test_avatar_memory.AvatarMemoryTests) ... ok
+test_tombstone_revokes_historical_content (test_avatar_memory.AvatarMemoryTests) ... ok
+test_untrusted_author_and_unknown_import_provenance (test_avatar_memory.AvatarMemoryTests) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.098s
+
+OK
