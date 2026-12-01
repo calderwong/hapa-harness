@@ -45,7 +45,7 @@ RELEASE_RESOURCE_PLAN.md. It is prepared, not approved/applied.
 Earlier history remains in Git at
 [the prior complete build history](https://github.com/calderwong/hapa-harness/blob/18ae8dd/docs/BUILD_STATE.md)
 and in the append-only board and evidence files. Do not preload that history as
-mandatory model instructions. 
+mandatory model instructions.
 ## Current coach, opponent and memory journey — 2026-12-01
 
 Live owner original61237 nowPID92289/session58371, same authoritative.runtime,
