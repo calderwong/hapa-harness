@@ -1,0 +1,220 @@
+{
+  "harness_revision": "c6aed20",
+  "versus_revision": "43352c3",
+  "retained": "work/role-game-live-v3",
+  "model_result": {
+    "proposal": null,
+    "receipt": {
+      "avatar_id": "red-reaper",
+      "context_digest": "fbc9d83762e28ff5748f236c280376eceeaba1c070a6b3d8339b4ebea532a93d",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "f6f1cbf9a5a931c13ce778564d9df86382bca48bfe2efc4c457b42d0db0c1dc0",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 81691
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "context_selection": {
+        "context_budget": 8192,
+        "context_tokens": 7733,
+        "mandatory_count": 6,
+        "omitted_for_budget": 12,
+        "selected_count": 2
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "a360274bba8d9bd71f046780e05ffea49681ec292d1c3ee1d1a0406f65ebdded",
+      "error": "game_role_invalid_output",
+      "input_hash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+      "input_tokens": 8672,
+      "kind": "plan",
+      "latency_ms": 67138,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "harness-red-role-20261201-v3",
+      "model_requests": 1,
+      "outcome": "refused",
+      "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796115315355,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "b1be7fa78c90c4dd6cace53c9f17dc3f612a9173521e3a7f46365e7945e8a6ae",
+      "request_id": "7b5e624e-e195-47f9-ab7b-23d4a3855750",
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:d17e1ca2a24915db6096412b3987feaff2432a0e45d99459cb2c555a475410c8",
+        "view": {
+          "match_id": "harness-red-role-20261201-v3",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "B",
+      "session_epoch": 1,
+      "source_fingerprint": "4ef9be593758f2d58c1772b261882e39a09c767de55a2f9aeb060469c3fc3847",
+      "tick": 1,
+      "usage": {
+        "completion_tokens": 67,
+        "completion_tokens_details": {
+          "reasoning_tokens": 66
+        },
+        "prompt_tokens": 8670,
+        "total_tokens": 8737
+      },
+      "wire_digest": "930c60497711658df20ff6c3345927737a487d399688289bf9de67eb3cefd51e"
+    }
+  },
+  "admission": {
+    "at": "2026-12-01T08:56:20.546Z",
+    "requestId": "7b5e624e-e195-47f9-ab7b-23d4a3855750",
+    "kind": "plan",
+    "tick": 1,
+    "inputHash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+    "waitedMs": 67171,
+    "harness": {
+      "avatar_id": "red-reaper",
+      "context_digest": "fbc9d83762e28ff5748f236c280376eceeaba1c070a6b3d8339b4ebea532a93d",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "f6f1cbf9a5a931c13ce778564d9df86382bca48bfe2efc4c457b42d0db0c1dc0",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 81691
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "context_selection": {
+        "context_budget": 8192,
+        "context_tokens": 7733,
+        "mandatory_count": 6,
+        "omitted_for_budget": 12,
+        "selected_count": 2
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "a360274bba8d9bd71f046780e05ffea49681ec292d1c3ee1d1a0406f65ebdded",
+      "error": "game_role_invalid_output",
+      "input_hash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+      "input_tokens": 8672,
+      "kind": "plan",
+      "latency_ms": 67138,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "harness-red-role-20261201-v3",
+      "model_requests": 1,
+      "outcome": "refused",
+      "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796115315355,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "b1be7fa78c90c4dd6cace53c9f17dc3f612a9173521e3a7f46365e7945e8a6ae",
+      "request_id": "7b5e624e-e195-47f9-ab7b-23d4a3855750",
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:d17e1ca2a24915db6096412b3987feaff2432a0e45d99459cb2c555a475410c8",
+        "view": {
+          "match_id": "harness-red-role-20261201-v3",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "B",
+      "session_epoch": 1,
+      "source_fingerprint": "4ef9be593758f2d58c1772b261882e39a09c767de55a2f9aeb060469c3fc3847",
+      "tick": 1,
+      "usage": {
+        "completion_tokens": 67,
+        "completion_tokens_details": {
+          "reasoning_tokens": 66
+        },
+        "prompt_tokens": 8670,
+        "total_tokens": 8737
+      },
+      "wire_digest": "930c60497711658df20ff6c3345927737a487d399688289bf9de67eb3cefd51e"
+    },
+    "outcome": "rejected-mismatched-receipt",
+    "admitted": false
+  },
+  "model_action_admitted": false,
+  "retry": false,
+  "diagnosis": "Pinned template kwargs alone did not resolve empty content. Native Pi transport also omits top-level reasoning_effort; source now follows that transport for non-thinking profiles. Actual provider effect remains unqualified.",
+  "limitation": "Three total live role attempts, zero model actions admitted. No further inference admitted in this qualification unit."
+}

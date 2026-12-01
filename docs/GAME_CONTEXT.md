@@ -80,7 +80,13 @@ The changed-budget attempt used8672measured tokens (7733context,6mandatory,
 66reasoning tokens. Its model action was also refused. The game HTTP path now
 forwards the profile's pinned thinking/template variables, as the existing native
 transport already does; tokenizer-only settings cannot constrain server behavior.
-Both attempts retain their own receipts and consumed request IDs.
+The third attempt with those fields still returned empty content (67138ms,
+8672measured/8670reported input,67output including66reasoning). All three attempts
+remain retained with no admitted model action. Source now also omits top-level
+API reasoning effort for non-thinking profiles, matching native Pi transport;
+this additional correction is not live-qualified. Receipts retain bounded shape
+metadata only, never reasoning text. No further inference in this qualification
+unit; normal UI and full game acceptance remain open.
 
 Next qualify real model moves with the bounded game context and complete normal
 UI integration. Do not paste author memory into the legacy packet or

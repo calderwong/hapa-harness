@@ -13,7 +13,7 @@ async function fixture(t){
  let game,roles,decision,app;
  function open(){
   rt=new Runtime(join(root,'state'));rt.j.put('mount',{id:'m',fixture:false,avatar_id:'red-reaper',namespace_id:'avatar:red-reaper',policy_revision:'p'});
-  game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(url,options)=>{count++;const body=JSON.parse(options.body);assert(body.messages[0].content.includes('unrelated permitted shared history'));assert.deepEqual(body.chat_template_kwargs,{enable_thinking:false,preserve_thinking:false,reasoning_effort:'medium'});await intercept?.(options);return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(gameOutput('decision'))}}],usage:{prompt_tokens:tokenCount,completion_tokens:20}}));}});
+  game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(url,options)=>{count++;const body=JSON.parse(options.body);assert(body.messages[0].content.includes('unrelated permitted shared history'));assert.deepEqual(body.chat_template_kwargs,{enable_thinking:false,preserve_thinking:false,reasoning_effort:'medium'});assert(!Object.hasOwn(body,'reasoning_effort'));const replaced=await intercept?.(options);return replaced instanceof Response?replaced:new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(gameOutput('decision'))}}],usage:{prompt_tokens:tokenCount,completion_tokens:20}}));}});
   roles=new GameRole(rt,{reader,compiler,onChange:r=>decision?.changed(r)});decision=new RoleGameDecision({game,roles,compiler,modelStatus});
   app=new Application(rt,null,null,reader,compiler);app.game=game;app.gameRole=roles;app.roleDecision=decision;
  }
@@ -26,6 +26,7 @@ test('scoped decisions retain permitted history, exact token evidence, and recov
  const f=await fixture(t),r=await f.app.execute('game-role-decision',f.input);assert.equal(r.receipt.outcome,'proposal');assert.equal(r.receipt.model_requests,1);assert.equal(f.count,1);assert(r.receipt.wire_digest);
  assert.throws(()=>f.game.result({kind:'decision',request_id:f.input.request.ref.request_id,request_digest:hash(f.input)}),{code:'game_role_result_requires_current_scope'});
  assert.deepEqual(r.receipt.context_selection,{context_budget:8192,context_tokens:1800,mandatory_count:1,selected_count:1,omitted_for_budget:2});
+ assert.equal(r.receipt.api_reasoning_effort,null);assert.equal(r.receipt.response_shape.finish_reason,'stop');
  f.reopen();const saved=await f.app.execute('game-role-result',f.input);assert.deepEqual(saved.result,r);assert.equal(f.count,1);
  await assert.rejects(f.app.execute('game-role-decision',f.input),{code:'decision_duplicate'});
  f.changeSource();await assert.rejects(f.app.execute('game-role-result',f.input),{code:'game_role_sources_changed'});
@@ -49,4 +50,8 @@ test('interrupted admission remains held on scoped lookup and never replays',asy
  const f=await fixture(t);f.game.requests.admit('decision',f.input,'red-reaper');f.reopen();
  const result=await f.app.execute('game-role-result',f.input);assert.equal(result.state,'outcome_unknown');assert.equal(result.result,null);assert.equal(result.replay_allowed,false);
  await assert.rejects(f.app.execute('game-role-decision',f.input),{code:'decision_duplicate'});assert.equal(f.count,0);
+});
+test('empty provider answer retains response shape without accepting or storing reasoning',async t=>{
+ const f=await fixture(t);f.intercept(async()=>new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:null,reasoning_content:'private synthetic reasoning'}}],usage:{completion_tokens:5}})));
+ const r=await f.app.execute('game-role-decision',f.input);assert.equal(r.proposal,null);assert.equal(r.receipt.error,'game_role_invalid_output');assert.deepEqual(r.receipt.response_shape,{finish_reason:'stop',content_bytes:0,reasoning_bytes:27,tool_call_count:0});assert(!JSON.stringify(f.rt.j.events()).includes('private synthetic reasoning'));
 });

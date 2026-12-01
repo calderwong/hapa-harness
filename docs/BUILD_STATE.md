@@ -141,15 +141,32 @@ and tokenizer exited. Second scoped attempt used8672measured input tokens,
 work/role-game-live-v2 within2MiB; evidence/role-game-wire-mismatch.json. First
 attempt's LMStudio log records disconnect00:44:39 and prediction completion00:44:44.
 
-Root mismatch: tokenizer thinking=false was not sent on the game HTTP request.
-Source now forwards pinned template variables;148runtime tests pass0skip33.566s.
-This matches the established native
-transport. Next deploy this coherent wire fix and admit at most one changed-input
-120s/256output qualification; preserve both consumed attempts, no automatic retry.
-Existing worker cache is backend-owned and shared; logs observed2214.8MiB after
-the second attempt, not a Harness media mirror. Full release resource grant is
-still pending; no benchmark batch admitted. Normal UI integration/fullT19/T29 and
-human acceptance remain open; no card closed by these attempts.
+The measured non-thinking profile initially lacked matching HTTP template fields.
+Forwarding those fields alone did not repair provider behavior: thirdattempt,
+c6aed20 on61237/PID81559/session88243, captureepochv29,8672measured/8670reported
+input,67output including66reasoning,67138ms, emptycontent; action refused.
+Old78860/tokenizer exited before replacement. All15turns/5fixture states retained.
+Evidence: role-game-template-refusal.json. Three total role attempts, no accepted
+model action. This qualification unit is stopped; no further inference admitted.
+No source/provider setting change is itself proof that the runtime obeys it.
+
+Substantive local-code diagnosis: the established native Pi profile explicitly
+sets supportsReasoningEffort:false, while the game HTTP body still requested
+reasoning_effort:medium. New source omits top-level API reasoning effort for a
+non-thinking profile, preserves pinned template variables, and records only
+finish reason/content-byte/reasoning-byte/tool-count diagnostics. Reasoning text
+is neither an action nor retained. This source repair is not yet deployed or
+live-qualified. The149-test suite passed148 with one fixture returning a numeric
+mutation counter as an HTTP response; that test-only adapter was corrected and
+all7affected role tests passed. Unaffected passing evidence is retained. Next executable provider work is qualification of that actual
+transport difference, preserving the three consumed requests and their failures;
+normal UI attachment and client refusal-label correction are still required.
+
+The existing worker cache is backend-owned and shared; logs observed2214.8MiB
+after attempt2, not a Harness media mirror. Full release resource grant is still
+pending; no benchmark batch admitted. FullT19/T29 and human acceptance remain
+open; no card closed. Do not repeat source/memory recovery tests or relabel these
+failed action attempts as a successful game journey.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all

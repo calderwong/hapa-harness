@@ -41,7 +41,7 @@ export class RoleGameDecision {
   const admission=game.requests.admit('decision',input,ref.avatar_id),start=Date.now(),abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(Object.assign(Error('deadline'),{code:'deadline'})),input.deadline_ms);
   game.active.set(admission.id,abort);this.active.set(admission.id,{role_id:role.id,generation:role.generation,abort});
-  let proposal=null,outcome='proposal',error=null,usage=null,raw=null,prepared=null,measurement=null,readiness=null,dispatched=0;
+  let proposal=null,outcome='proposal',error=null,usage=null,raw=null,prepared=null,measurement=null,readiness=null,dispatched=0,responseShape=null;
   const ensure=()=>{if(abort.signal.aborted)throw abort.signal.reason;this.roles.current(role.id,role.generation,ref);};
   try{
    prepared=await this.roles.prepare(role.id,role.generation,ref,this.query(request),this.binding.profile_id,this.contextBudget);ensure();
@@ -52,11 +52,15 @@ export class RoleGameDecision {
    measurement=await this.compiler.measure({profileId:this.binding.profile_id,messages,maxTokens:p.max_tokens});ensure();
    if(measurement.input_tokens+p.max_tokens>this.binding.context_window)fail('game_role_context_window');
    readiness=await this.ready();await this.roles.fresh(prepared,ref);ensure();
-   const body={model:p.model,temperature:0,max_tokens:p.max_tokens,reasoning_effort:p.reasoning_effort,chat_template_kwargs:this.templateVariables,stream:false,messages,response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
+   // Match the established tool-free native transport: a non-thinking profile
+   // does not also request OpenAI reasoning effort. Template effort remains the
+   // pinned template variable, separate from asking the API to reason.
+   const body={model:p.model,temperature:0,max_tokens:p.max_tokens,...(this.templateVariables.enable_thinking?{reasoning_effort:p.reasoning_effort}:{}),chat_template_kwargs:this.templateVariables,stream:false,messages,response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
    dispatched=1;
    const res=await game.fetch(p.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){await res.body?.cancel();fail('game_role_provider_http_'+res.status);}
-   const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';ensure();
+   const j=await gameResponse(res),choice=j.choices?.[0],message=choice?.message;usage=j.usage??null;raw=message?.content??'';
+   responseShape={finish_reason:['stop','length','tool_calls','content_filter'].includes(choice?.finish_reason)?choice.finish_reason:'unknown',content_bytes:typeof raw==='string'?Buffer.byteLength(raw):null,reasoning_bytes:typeof message?.reasoning_content==='string'?Buffer.byteLength(message.reasoning_content):null,tool_call_count:Array.isArray(message?.tool_calls)?message.tool_calls.length:0};ensure();
    try{proposal=JSON.parse(raw);exact(proposal,['choices','remark']);
     if(!Array.isArray(proposal.choices)||proposal.choices.length>request.decisions.length||typeof proposal.remark!=='string'||proposal.remark.length>160)throw Error('shape');
     const seen=new Set();for(const c of proposal.choices){exact(c,['decision','option']);const d=request.decisions.find(x=>x.id===c.decision);if(!d||seen.has(c.decision)||!d.options.some(o=>o.key===c.option))throw Error('choice');seen.add(c.decision);}
@@ -68,7 +72,7 @@ export class RoleGameDecision {
    role_scope:{id:role.id,generation:role.generation,view:role.view},source_fingerprint:prepared?.source_fingerprint??null,context_digest:prepared?.context.messages_digest??null,wire_digest:measurement?.wire_context_digest??null,input_tokens:measurement?.input_tokens??null,readiness,
    context_profile:measurement?{id:this.binding.profile_id,digest:measurement.profile_digest??null,tokenizer_pins:measurement.tokenizer_pins??null,compiler_provenance:measurement.compiler_provenance??null,wire_normalization:measurement.wire_normalization??null}:null,
    context_selection:prepared?{context_budget:prepared.context.context_budget,context_tokens:prepared.context.context_tokens,mandatory_count:prepared.context.mandatory_count,selected_count:prepared.context.selected_ids?.length??null,omitted_for_budget:prepared.context.omitted_for_budget}:null,
-   provider:{model:p.model,digest:game.providerDigest},model_requests:dispatched,repair_attempts:0,usage,outcome,error,output_hash:raw===null?null:hash(raw),deadline_ms:input.deadline_ms,latency_ms:Date.now()-start,match_admission:'proposal only; authoritative host checks current role, epoch, state, legal choices and consumption'};
+   provider:{model:p.model,digest:game.providerDigest},template_variables:this.templateVariables,api_reasoning_effort:this.templateVariables.enable_thinking?p.reasoning_effort:null,response_shape:responseShape,model_requests:dispatched,repair_attempts:0,usage,outcome,error,output_hash:raw===null?null:hash(raw),deadline_ms:input.deadline_ms,latency_ms:Date.now()-start,match_admission:'proposal only; authoritative host checks current role, epoch, state, legal choices and consumption'};
   return game.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${ref.avatar_id}`,...(dispatched?{native:{author_kind:'model',worker:'participant-game:http-role/v1',profile:this.binding.profile_id,profile_digest:game.providerDigest}}:{})});
  }
  async result(input){
