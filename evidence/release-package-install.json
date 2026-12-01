@@ -1,0 +1,359 @@
+{
+  "scope": "Source-only portable package and verified offline installation; no production cutover or full release acceptance",
+  "bundle": {
+    "output": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v1/hapa-harness.package.json",
+    "sha256": "651c8bee0f40534446490f28e0f3ff99d7249b907fb84956ecb8689b260fabfa",
+    "files": 62,
+    "source_bytes": 534034,
+    "bundle_bytes": 720426
+  },
+  "installation": {
+    "root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v1/installation",
+    "state_root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/release-package-v1/state",
+    "current": "651c8bee0f40534446490f28e0f3ff99d7249b907fb84956ecb8689b260fabfa",
+    "verified": true,
+    "bytes": 542308,
+    "receipt": {
+      "request_id": "harness-package-v1-install",
+      "intent": "5b3ee05085f7e2eab37b5f097cf30418b83553baa885f731499bc7b9ddc971a4",
+      "action": "install",
+      "release": "651c8bee0f40534446490f28e0f3ff99d7249b907fb84956ecb8689b260fabfa",
+      "previous": null,
+      "sequence": 1,
+      "replayed": false
+    }
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2324,
+      "sha256": "2be116f49bae59d343c4f2ace50cdc8a0917e84ccb86e4bb184dab484f4d2899"
+    },
+    {
+      "path": "README.md",
+      "bytes": 16228,
+      "sha256": "36608bba07bb83c8c2cdc61cf1a8f3e8bb4ab0d7b45c61815e7af23342aaeef4"
+    },
+    {
+      "path": "docs/OPERATIONS.md",
+      "bytes": 37120,
+      "sha256": "79e20d6d4ae26b7e6eb9ff1c641a5ef8f28e06755cf5dab9509c7f96cfc8a59d"
+    },
+    {
+      "path": "docs/PACKAGING.md",
+      "bytes": 7734,
+      "sha256": "b559f0c4be6282c0831099c6f56c54a7c6bd33a87954d77f1b5fd9c15317ed2e"
+    },
+    {
+      "path": "docs/UPSTREAM_PROVENANCE.md",
+      "bytes": 4359,
+      "sha256": "a358602e9e2ca9a49df3e20dde8412bebf7c93cc8b22efcf027742d3c7af37db"
+    },
+    {
+      "path": "licenses/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/Apple-MLX-MIT.txt",
+      "bytes": 1066,
+      "sha256": "ccfab7ccb2ea306f71531c8ca77bb55507606cd90768b1e32b8b52ab5b48cf01"
+    },
+    {
+      "path": "licenses/pi-MIT.txt",
+      "bytes": 1070,
+      "sha256": "4f6a1985796db5225e3b1e59972bd47e07a27a0748427cb3d3c8fbf39f9311f0"
+    },
+    {
+      "path": "licenses/raon-mini-NOTICE.txt",
+      "bytes": 2365,
+      "sha256": "0fff50c41c57f583b97f62a49df4f5a32cc33e289aa6f23a6d60818eec43e76c"
+    },
+    {
+      "path": "licenses/raon-nano-NOTICE.txt",
+      "bytes": 988,
+      "sha256": "e0f97c94a64e0cf21c7a3c53b2481b3c8e0298f2ab73201bc6e535f5ffc00ccd"
+    },
+    {
+      "path": "package.json",
+      "bytes": 394,
+      "sha256": "fad9c0944e70fba16d6d579f45d972541b1a8206e325bdbf1f2649c43738c981"
+    },
+    {
+      "path": "profiles/local.json",
+      "bytes": 19807,
+      "sha256": "ecce39471e85ab501acc5c71b6643d9364f545a4ff56015a6ac3f9b94e26cd14"
+    },
+    {
+      "path": "profiles/omlx-grammar-lock.json",
+      "bytes": 1471,
+      "sha256": "58d2597843b26525e2cbb416fe50939c5f6e2efa488a78e52cb79e11212eda02"
+    },
+    {
+      "path": "profiles/qwen27-worker-model.yaml",
+      "bytes": 2089,
+      "sha256": "ab9c58dc050ab288fa4b6cf276c00ef45b6f673c84a5726d11710f9416742b14"
+    },
+    {
+      "path": "public/app.js",
+      "bytes": 25876,
+      "sha256": "f8da089a2f361f62ca8bf7df10c32c8c60e343555bddea98513beddc83e46228"
+    },
+    {
+      "path": "public/index.html",
+      "bytes": 9768,
+      "sha256": "2bbb8430b98be1ef4963583af9efd134c030d473c5da47cfed507b66b4e5f262"
+    },
+    {
+      "path": "public/style.css",
+      "bytes": 3216,
+      "sha256": "8d6b491fa010456f1125b288a4287fd5a7467cabd6a05611f89354310416330e"
+    },
+    {
+      "path": "scripts/pack-context.py",
+      "bytes": 10349,
+      "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+    },
+    {
+      "path": "scripts/release.mjs",
+      "bytes": 1262,
+      "sha256": "9c5f4c7b98bc76bf12be1c53bcfab478c6f280bf4911c010de7d95e4edfe1142"
+    },
+    {
+      "path": "src/application.mjs",
+      "bytes": 17365,
+      "sha256": "9736343aa8cd612352a0ebfc32e861ff684b02bc85a8bb0929cfdba45d4c801f"
+    },
+    {
+      "path": "src/avatar-owner.mjs",
+      "bytes": 4017,
+      "sha256": "a36712cf31b659af70e6f1953c3e3ac6d6b09fe8a1003662444cca87b9aae7d1"
+    },
+    {
+      "path": "src/build-provenance.mjs",
+      "bytes": 2220,
+      "sha256": "b3cb6153d6b73a6eb0f5dad77a378c506a8ec341dd2daa023058f16746ad3592"
+    },
+    {
+      "path": "src/capture-owner.mjs",
+      "bytes": 3402,
+      "sha256": "1eae40153efdf940a7f048c6014e937b1a7421cac4f9bff128b3229ca6f9af64"
+    },
+    {
+      "path": "src/capture-sync.mjs",
+      "bytes": 5694,
+      "sha256": "ea540c9effe23bcbb458efa6ef0e1adc9110043d0a5db80609fa2d28e116ca24"
+    },
+    {
+      "path": "src/cli.mjs",
+      "bytes": 4516,
+      "sha256": "6e284fe0fa3d6b56e06a317a84591acd94a7c8feadffff4e8bd3a90d155da624"
+    },
+    {
+      "path": "src/context.mjs",
+      "bytes": 3393,
+      "sha256": "2cb201965779902770716442dd2c225a4a67b80f7f23ac1e2d3a73e31abdb3c2"
+    },
+    {
+      "path": "src/contract.mjs",
+      "bytes": 2398,
+      "sha256": "bdb6ff300f59e0acd52b629bbd7e9b45b9a7bcd716c229814b64ee7d64d82011"
+    },
+    {
+      "path": "src/conversation.mjs",
+      "bytes": 20163,
+      "sha256": "2d5dd2a4c8f6d12873b6e01f52762d155d05b180d5292b43f262e9f6db335d20"
+    },
+    {
+      "path": "src/fixture.mjs",
+      "bytes": 3758,
+      "sha256": "ac72b0bca73a32339bf57c7f0e0cf69ec3edc1c71796db8ee663df242ba2e4c3"
+    },
+    {
+      "path": "src/game-memory.mjs",
+      "bytes": 9366,
+      "sha256": "d1cfdd7687e0f1b2c6494783b4846cbb1c67f939c83eac76cc9186a3d6ff0f86"
+    },
+    {
+      "path": "src/game-participant.mjs",
+      "bytes": 30352,
+      "sha256": "ab6c69edb9e10c8452ada73a164350fb6d32cc369a3f028a8b821f48c6fefb21"
+    },
+    {
+      "path": "src/game-requests.mjs",
+      "bytes": 4635,
+      "sha256": "854b3bb129e907add09ccbdee8f51b18032eb722c29cf12700c54191e396585f"
+    },
+    {
+      "path": "src/game-role-decision.mjs",
+      "bytes": 9931,
+      "sha256": "d4da8b4223294823ebf4c450fad21eafd8665fc10afa357550747832221aed4b"
+    },
+    {
+      "path": "src/game-role-review.mjs",
+      "bytes": 4179,
+      "sha256": "bd1e6c522ce4c6fe1b70d951195e794b31c6e6e70f3d88ece86bafe9718aa671"
+    },
+    {
+      "path": "src/game-role-session.mjs",
+      "bytes": 5280,
+      "sha256": "fb7aa2e4012579b5ea577ba326370c022e2a8375c92aed8e5fe02355ae8bb28d"
+    },
+    {
+      "path": "src/game-role.mjs",
+      "bytes": 4987,
+      "sha256": "b13c63a570b98de9b8204c83e1b58892c32a98796a5b930f74873deb748604dd"
+    },
+    {
+      "path": "src/input-capture.mjs",
+      "bytes": 3043,
+      "sha256": "5eadda52eca579239a092b64badd054356c99d891a01cdb39b911d7aa2219783"
+    },
+    {
+      "path": "src/journal.mjs",
+      "bytes": 6055,
+      "sha256": "af34a36682ade5387a0be0a62372f59089df2550b8e28563f17ac9e89816bdd0"
+    },
+    {
+      "path": "src/model-context.mjs",
+      "bytes": 15985,
+      "sha256": "76147228197ff8336ff27168dc1cbfe67679fea3c689e586abe688420ab76dd5"
+    },
+    {
+      "path": "src/model-status.mjs",
+      "bytes": 7558,
+      "sha256": "bad50f7e4f6d591ab803bd3f1b258f36e29a215245690f3e17c291534a626b2d"
+    },
+    {
+      "path": "src/native-effects.mjs",
+      "bytes": 5263,
+      "sha256": "d03133a28d8bc78a7722c389385896d86e49f64760cfe855de4969f6d3836690"
+    },
+    {
+      "path": "src/native-pi.mjs",
+      "bytes": 21104,
+      "sha256": "87ff95b3be33ae917d5ecd00803b3ed168f3ba55f7126dc659c762fec420089a"
+    },
+    {
+      "path": "src/native-resume.mjs",
+      "bytes": 3627,
+      "sha256": "be25fa005a994d145c175748d558ed9a795a265b28eb35605b0c007dac976758"
+    },
+    {
+      "path": "src/native-usage.mjs",
+      "bytes": 1531,
+      "sha256": "00d939d269ba6271cfe80e81d6b726643a17d70fa2eb62e2f27c39b360a024cf"
+    },
+    {
+      "path": "src/optimizer-budget.mjs",
+      "bytes": 4385,
+      "sha256": "e3b09c87c3bee13a75442715a6ef8675699e1bb9b9ed63145068ef3f977ac4bf"
+    },
+    {
+      "path": "src/optimizer-controller.mjs",
+      "bytes": 9801,
+      "sha256": "37e8ddb69a3dd23b01c2e54fbb8432af7f899319b3954f97876f13f93bba9c2a"
+    },
+    {
+      "path": "src/optimizer-evaluator.mjs",
+      "bytes": 15718,
+      "sha256": "bf30366d6193244e4fd1ac9e7817f641a727ec44372583649aa21cb89768341b"
+    },
+    {
+      "path": "src/optimizer-native-evaluation.mjs",
+      "bytes": 10311,
+      "sha256": "fc4f45523beaf97d83a8662435a959cfd43860d18ca675ec32a4a834194d25b0"
+    },
+    {
+      "path": "src/optimizer-native-host.mjs",
+      "bytes": 11716,
+      "sha256": "0c29982d8aec5748ba8af911d971ff308c00e046518f23229f3f6feeaa652468"
+    },
+    {
+      "path": "src/optimizer-reviewer.mjs",
+      "bytes": 12281,
+      "sha256": "64e41a64e32b6947f8b976a222eab79000db4c3525222fac9e9a291a7de6c739"
+    },
+    {
+      "path": "src/optimizer-workflow.mjs",
+      "bytes": 34951,
+      "sha256": "e37ef1dbb4d2ab3402d8362ec4620b7464ad1bb3386bd15ce2c531f80b742e9a"
+    },
+    {
+      "path": "src/optimizer.mjs",
+      "bytes": 6000,
+      "sha256": "e27de86cf211ba998315c5fd410059330c5a6c5a25a94a4239f15f23c1387316"
+    },
+    {
+      "path": "src/owner.mjs",
+      "bytes": 2845,
+      "sha256": "c9f5ba7f51d71c809098e25652a763d9104e69f230263dfd2ba610846f129a1d"
+    },
+    {
+      "path": "src/probe-owner.mjs",
+      "bytes": 669,
+      "sha256": "2bdf3346744781d34a4260fe6fc999b38804c21796f72602266d43f5f5c3dcf2"
+    },
+    {
+      "path": "src/release-package.mjs",
+      "bytes": 15173,
+      "sha256": "b580113f7b300cb30956212c66965324647d53d1018574ecd21bbb8dad5761d3"
+    },
+    {
+      "path": "src/routing.mjs",
+      "bytes": 2003,
+      "sha256": "a9817b1b90c33aee4b9b36f5a86c24ad7d6426e1131882d7fc607d6221c4dec4"
+    },
+    {
+      "path": "src/runtime.mjs",
+      "bytes": 13477,
+      "sha256": "adfe55be3c1df3885dc58e12bfc9c2c8fbb9d77ad16bda2b68e7ed3937d81e2e"
+    },
+    {
+      "path": "src/secret-boundary.mjs",
+      "bytes": 3341,
+      "sha256": "76486cd2cb482c8c0ba9fa11fd4b535d88433f389482d42493b91c6e331c31ba"
+    },
+    {
+      "path": "src/server.mjs",
+      "bytes": 14423,
+      "sha256": "56b220273944d8b46685060f8e620d13bb7d6809bb1bd440642c752de71adb8b"
+    },
+    {
+      "path": "src/skill-mount.mjs",
+      "bytes": 4185,
+      "sha256": "ed7e2adc378ed52c2329dc1b8286cd8b7d67e5943bb2f601e7d51678e95bd0af"
+    },
+    {
+      "path": "src/structured-output.mjs",
+      "bytes": 3226,
+      "sha256": "21685bb6abf584d5a6b949c04e1fb78ce5b80f5e874e6397667f732a9ee1372f"
+    },
+    {
+      "path": "src/vision.mjs",
+      "bytes": 10863,
+      "sha256": "ca1da798cb6e76e845d01ee748ffbb48be3c2db72e1782eb301d686f4f59f735"
+    }
+  ],
+  "excluded": [
+    "private runtime and credentials",
+    "owner databases and memories",
+    "model weights and dependencies",
+    "media",
+    "test fixtures and captured evidence"
+  ],
+  "services_started": 0,
+  "model_calls": 0,
+  "state_copies": 0,
+  "limits": {
+    "source_bytes": 4194304,
+    "file_bytes": 1048576,
+    "bundle_bytes": 8388608,
+    "installation_bytes": 16777216,
+    "files": 128,
+    "releases": 2,
+    "operations": 64
+  },
+  "third_party_licenses": "retained source notices; external runtimes/models not redistributed",
+  "human_accepted": false
+}

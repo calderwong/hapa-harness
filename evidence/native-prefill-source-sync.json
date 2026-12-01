@@ -1,0 +1,88 @@
+{
+  "namespace": "avatar:red-reaper",
+  "events": 16,
+  "source_bytes": 231471,
+  "receipts": [
+    {
+      "event_id": "event-43b27f1f-c630-4516-b335-73cc0073e11a",
+      "sequence": 500,
+      "digest": "e82759125672d39508d28be45006af88b063b6c1ef569fabea25af367aa26459"
+    },
+    {
+      "event_id": "event-e7b1dfcb-8268-4ff5-9f36-752dcff6e9f5",
+      "sequence": 501,
+      "digest": "8906c0d7776d302b7b24ac6d4198bde956d83f9d47b31ac2a52d0af076e6c43a"
+    },
+    {
+      "event_id": "event-99ee6dbc-f4ba-41c9-98ae-08ffaa7dfdd7",
+      "sequence": 502,
+      "digest": "5c23257e0644d14cf3b34d260c7ba00ecbb4f9b5d3f5510a1b6e672627641d89"
+    },
+    {
+      "event_id": "event-af122ea3-5e8f-486f-9c21-66b4940a31a3",
+      "sequence": 503,
+      "digest": "9ba83ffd7c36015e35ad75b235ae7e81868e675c619d2db9f8a4a3387dae7537"
+    },
+    {
+      "event_id": "event-09a4a383-0994-45b9-aeb5-dc9b61d4e555",
+      "sequence": 504,
+      "digest": "72f38b335874fe43435b149e8d46d3f3e7456dd6b261024dde4e67b9d6ff2bba"
+    },
+    {
+      "event_id": "event-41354aa0-ba99-419f-a6de-61ba857e612a",
+      "sequence": 505,
+      "digest": "9a58dda1edddb86483e729cb56248af8b922dc1a1be5c2bee4f3c09934c853f4"
+    },
+    {
+      "event_id": "event-a8c2953e-fbf6-4f2c-81bd-7c345376ac84",
+      "sequence": 506,
+      "digest": "773640f86f09d25c22bcdae05da02d452f8c4b3cfe610cca91f8a558889532ed"
+    },
+    {
+      "event_id": "event-8fcca8d9-7d54-4717-83dc-da131e34e8fa",
+      "sequence": 507,
+      "digest": "b6f3fbac5146c1e16847f20709692e70eb49e7ee8a8141be31833536b73556b6"
+    },
+    {
+      "event_id": "event-40184289-071c-4aea-a5a9-65ebac1a35a7",
+      "sequence": 508,
+      "digest": "21c2749161b0ec77f48ccfd77f95681ef67616854cd47b60516358e251e8bd8f"
+    },
+    {
+      "event_id": "event-1b35f6c5-0041-465f-b85b-7bec0b97c16e",
+      "sequence": 509,
+      "digest": "93321091ec76071a57ace36da743c9d48881d0f17e3b32f841cea29185964814"
+    },
+    {
+      "event_id": "event-10a45f94-4828-49a2-a655-4e21ca27cdb0",
+      "sequence": 510,
+      "digest": "72dc5562ce6d4ae793fbdb3d0367085dc44074115f7a0a99527464adfa9d03f1"
+    },
+    {
+      "event_id": "event-30696cfb-91e4-42c3-9885-e0dcecd14549",
+      "sequence": 511,
+      "digest": "e07da4f18ed64d02a4439ef96a4254840d06ee371ceaa5ec396fab95c62bd498"
+    },
+    {
+      "event_id": "event-de6f3d2f-f9a1-4a12-8f94-c8014c1342b4",
+      "sequence": 512,
+      "digest": "eb8d9c77b1a1f15f8e227bc67bf4be22d15ef31866c5b185031453b58d9f364b"
+    },
+    {
+      "event_id": "event-acdc79b7-92b4-4023-9014-4982255d1ea4",
+      "sequence": 513,
+      "digest": "4988618ab153e1f0183021e51b9e1ad497a196c91598c131783cd01c1472cbea"
+    },
+    {
+      "event_id": "event-380f4451-8e01-49b5-afa5-a457db2ac0fe",
+      "sequence": 514,
+      "digest": "bb7cf9f1337d53bb8eb1bee76cdbdd87e7086144bd0c2ca2257765324f85f93f"
+    },
+    {
+      "event_id": "event-467f6d14-ba61-4d71-886e-6bcd87276324",
+      "sequence": 515,
+      "digest": "2c1a09dddf10b638cfa5b1ad725f38d39debd63be5e0059c85f9a157830c5e51"
+    }
+  ],
+  "subscriber_acknowledgment": "not_dispatched"
+}
