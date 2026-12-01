@@ -124,3 +124,12 @@ $('#game-memory-list').onclick=async()=>{
   }
  }catch(e){box.textContent=e.message;}finally{b.disabled=false;}
 };
+
+let diagnosticURL=null;
+$('#diagnostics-prepare').onclick=async()=>{
+ const button=$('#diagnostics-prepare'),status=$('#diagnostics-status'),link=$('#diagnostics-download');button.disabled=true;link.hidden=true;status.textContent='Preparing diagnostics…';
+ if(diagnosticURL){URL.revokeObjectURL(diagnosticURL);diagnosticURL=null;}
+ try{const report=await api('/v1/harness/diagnostics'),p=report.payload;diagnosticURL=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}));link.href=diagnosticURL;link.hidden=false;status.textContent=`Ready · ${p.state.tasks.total} tasks · ${p.state.turns.total} turns\nPending sync: ${p.state.sync.pending+p.state.sync.held+p.state.sync.other}\nBuild: ${p.build.digest}\nReport: ${report.digest}\nRecent metadata is bounded; omissions are listed in the file.`;
+ }catch{status.textContent='Diagnostics could not be prepared. Existing work is unchanged; try again after checking the connection.';}finally{button.disabled=false;}
+};
+window.addEventListener('pagehide',()=>{if(diagnosticURL)URL.revokeObjectURL(diagnosticURL);});

@@ -117,6 +117,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
     setImmediate(()=>close().then(()=>server.emit('quiesced')).catch(e=>process.stderr.write(`Supervisor close held: ${e.code??'cleanup_failed'}\n`)));return;
    }
 
+   if(req.method==='GET'&&u.pathname==='/v1/harness/diagnostics')return send(res,200,await application.execute('diagnostics'));
    if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
    if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{recovery:recoveryOnly?recovery:null,storage:{used_bytes:rt.j.bytes(),reserved:rt.j.reservations(),max_bytes:rt.j.maxBytes,pending_events:rt.j.pending(),max_pending:rt.j.maxPending},mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn').map(t=>({...t,canonical_sync:rt.j.syncStatus(null,t.id)})),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
    if(req.method==='GET'&&u.pathname==='/v1/harness/events'){

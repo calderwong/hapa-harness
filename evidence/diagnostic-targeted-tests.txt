@@ -1,0 +1,13 @@
+✔ diagnostics exports bounded reproducible versioned metadata without arbitrary secret bodies or paths (15.3635ms)
+✔ diagnostic row limits report omitted records rather than silently implying complete coverage (25.29725ms)
+(node:49013) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ authenticated API, application and existing CLI share the diagnostic contract without launching another service (86.068792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.244833
