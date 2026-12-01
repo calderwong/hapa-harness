@@ -364,3 +364,11 @@ loaded the new source naturally: result at 12:54:45Z was valid, stopped normally
 117 output tokens in 13.89s, zero paid calls. This is one production result, not a
 claimed corpus-wide speed/quality benchmark. Existing ten holds remain for the
 consolidated saved-output review. This does not complete Dreamer or Harness.
+
+Follow-up: some naturally occurring complete responses escaped structural JSON
+quotes partway through the object. Validation v4 can remove that single quote
+escape layer only when the entire object then parses; raw text is preserved and
+normalization is labeled. It never closes truncated objects or invents fields.
+183 fixture tests passed, zero skips (41.85s); live worker result at 13:01:04Z
+used v4 and completed with119outputtokens,15.26s,paidAPI0. Saved exceptions remain
+held for consolidated review; this is not full-corpus quality acceptance.

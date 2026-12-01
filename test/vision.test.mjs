@@ -47,3 +47,11 @@ test('truncated JSON stays incomplete and model stop reason survives',async t=>{
  const result=await v.analyze(input);assert.equal(result.structure_ok,false);assert.equal(result.parsed,null);assert.equal(result.finish_reason,'length');
  assert.equal(interpreted({parsed:{description:[{invented:'not prose'}],tags:['x'],visible_text:'',uncertainty:''}}).structure_ok,false);
 });
+test('complete escaped structural quotes can be decoded; raw and legitimate quotations survive',()=>{
+ const text=String.raw`{"description":"A dog.",\"tags\":[\"dog\"],\"visible_text\":\"\",\"uncertainty\":\"Place unknown.\"}`;
+ const result=interpreted({text,parsed:null});assert.equal(result.structure_ok,true);assert.equal(result.syntax_normalization,'escaped_quotes');assert.equal(result.text,text);assert.equal(result.parsed.description,'A dog.');
+ const ordinary=JSON.stringify({description:'A sign says "hello".',tags:['sign'],visible_text:'hello',uncertainty:''});
+ assert.equal(interpreted({text:ordinary}).parsed.description,'A sign says "hello".');
+ assert.equal(interpreted({text:text.slice(0,-1)}).structure_ok,false);
+ assert.equal(interpreted({text:'{"description":"Incomplete fields"}'}).structure_ok,false);
+});

@@ -60,3 +60,11 @@ review; held attempts still need their existing reconciliation. This prompt
 change does not reset accepted analyses or launch another inference campaign.
 The existing CLI worker loads it per request, without a service restart.
 Full saved-output review remains a separate end-of-run step.
+
+Follow-up: some naturally occurring complete responses escaped structural JSON
+quotes partway through the object. Validation v4 can remove that single quote
+escape layer only when the entire object then parses; raw text is preserved and
+normalization is labeled. It never closes truncated objects or invents fields.
+183 fixture tests passed, zero skips (41.85s); live worker result at 13:01:04Z
+used v4 and completed with119outputtokens,15.26s,paidAPI0. Saved exceptions remain
+held for consolidated review; this is not full-corpus quality acceptance.
