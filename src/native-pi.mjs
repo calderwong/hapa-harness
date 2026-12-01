@@ -8,6 +8,7 @@ import {structuredOutputParameters} from './structured-output.mjs';
 import {prepareNativeResume,assertNoPendingTools} from './native-resume.mjs';
 import {writeNativeResult,inspectNativeEffects} from './native-effects.mjs';
 import {nativeUsage} from './native-usage.mjs';
+import {nativeTransport} from './native-transport.mjs';
 
 export const PI_VERSION='0.80.2';
 export const PI_ROOT='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
@@ -63,7 +64,7 @@ export class NativePi {
   if(!await this.authorize(input.runId,'dispatch'))fail('native_authority_revoked',undefined,403);
   durable(intentPath,intent);
   const active={runId:input.runId,session:null,stopped:false,reason:null,events:0,turns:0,tools:0,modelRequests:0,generation:input.generation??1,requestGeneration:input.generation??1,steers:0};this.active=active;
-  let timer;let result;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
+  let timer;let result;let transport=null;let resumed=null;let maxTurns=4,maxTools=8;const resumeBinding={profile:input.profile,source:input.source??null,context_digest:input.context.messages_digest};let completionHoldReason=null;const started=Date.now();
   const send=(type,payload)=>{if(++active.events>100)throw Error('native_event_bound');this.emit(input.runId,type,payload);};
   const guard=async action=>{if(active.stopped||!await this.authorize(input.runId,action))throw Error('native_authority_revoked');};
   const stop=reason=>{active.stopped=true;active.reason=reason;void active.session?.abort();};
@@ -74,8 +75,9 @@ export class NativePi {
    const effectRoot=resumed?.artifactRoot??root;privateRoot(effectRoot);
    const {AuthStorage,ModelRegistry,SessionManager,SettingsManager,DefaultResourceLoader,createAgentSession,defineTool}=await import(join(this.sdkRoot,'dist/index.js'));
    const require=createRequire(join(this.sdkRoot,'package.json'));const {Type}=require('typebox');
+   transport=await nativeTransport({baseUrl:url.toString(),timeoutMs:executionTimeout,authorize:()=>this.authorize(input.runId,'model_transport'),emit:send});
    const auth=AuthStorage.inMemory();auth.setRuntimeApiKey('hapa-local','local-no-secret');
-   const registry=ModelRegistry.inMemory(auth);registry.registerProvider('hapa-local',{api:'openai-completions',apiKey:'local-no-secret',baseUrl:url.toString().replace(/\/$/,''),authHeader:false,models:[{id:input.profile.modelId,name:input.profile.id,reasoning:false,input:['text'],contextWindow:input.profile.contextWindow,maxTokens:input.profile.maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0},compat:{supportsStore:false,supportsDeveloperRole:false,supportsReasoningEffort:false,maxTokensField:'max_tokens'}}]});
+   const registry=ModelRegistry.inMemory(auth);registry.registerProvider('hapa-local',{api:'openai-completions',apiKey:'local-no-secret',baseUrl:transport.baseUrl,authHeader:false,models:[{id:input.profile.modelId,name:input.profile.id,reasoning:false,input:['text'],contextWindow:input.profile.contextWindow,maxTokens:input.profile.maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0},compat:{supportsStore:false,supportsDeveloperRole:false,supportsReasoningEffort:false,maxTokensField:'max_tokens'}}]});
    const model=registry.find('hapa-local',input.profile.modelId);
    const settings=SettingsManager.inMemory({compaction:{enabled:false},retry:{enabled:false,maxRetries:0},enableInstallTelemetry:false,enableAnalytics:false,packages:[],extensions:[],skills:[],prompts:[],themes:[]});
    const loader=new DefaultResourceLoader({cwd:root,agentDir:join(root,'agent'),settingsManager:settings,noExtensions:true,noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,systemPrompt:input.context.messages[0].content});await loader.reload();
@@ -105,7 +107,7 @@ export class NativePi {
    }
    send('native_session',{id:session.sessionId,checkpoint:session.sessionFile,worker:`pi:${PI_VERSION}`});
    const nativeStream=session.agent.streamFn;let wireBase=null;
-   session.agent.streamFn=async(m,c,o)=>guardedNativeResponse(await nativeStream(m,c,{...o,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
+   session.agent.streamFn=async(m,c,o)=>guardedNativeResponse(await nativeStream(m,c,{...o,headers:transport.headers,maxRetries:0,maxTokens:input.profile.maxTokens,temperature:0,onPayload:async payload=>{
     const requestGeneration=active.generation;if(active.turns>maxTurns)throw Error('native_turn_budget');
     if(!input.fileTools){
      // Pi represents a user text message as one typed text block. Normalize
@@ -129,7 +131,7 @@ export class NativePi {
     const wire={parameters:wireParameters,messages:input.fileTools?{captured_base:wireBase.manifest,tail:wireMessages.slice(2)}:{base_digest:input.context.messages_digest,tail:wireMessages.slice(2)}};
     if(Buffer.byteLength(canonical(wire))>65536)throw Error('native_wire_capture_bound');
     await guard('model_request');active.requestGeneration=requestGeneration;send('model_request',{profile:input.profile.id,generation:requestGeneration,payload_digest:hash(payload),wire,measurement,message_count:payload.messages.length,tools:payload.tools?.map(t=>t.function?.name)??[],max_tokens:input.profile.maxTokens,adapter:input.fileTools?'native-tool-qualification':'exact-host-context; SDK date/cwd footer omitted'});
-    active.modelRequests++;return payload;
+    transport.permit(payload);active.modelRequests++;return payload;
    }}),receipt=>{active.responseExcluded=true;send('capture_exclusion',receipt);},()=>{void Promise.resolve(active.session?.abort()).catch(()=>{});});
    session.subscribe(event=>{
     try{
@@ -170,6 +172,7 @@ export class NativePi {
    clearTimeout(timer);
    try{await active.session?.abort();}catch{completionHoldReason='native_cleanup_failed';}
    try{active.session?.dispose();}catch{completionHoldReason='native_cleanup_failed';}
+   try{await transport?.close();}catch{completionHoldReason='native_transport_cleanup_failed';}
    this.active=null;
   }
   try{if(completionHoldReason)throw Error(completionHoldReason);send('native_result',result);}catch{

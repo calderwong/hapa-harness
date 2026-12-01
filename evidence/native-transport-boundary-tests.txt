@@ -1,0 +1,45 @@
+✖ native SDK cannot forward a local-only prompt to a redirected destination (549.301083ms)
+✖ native transport requires private authorization and an exact one-use payload, rechecks grants and closes its listener (11.496208ms)
+✔ native transport refuses ambient proxy routing before a listener or request (0.428708ms)
+✔ actual native SDK denies shell, network, delegation and arbitrary path arguments while retaining the assigned source (113.264875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 702.710292
+
+✖ failing tests:
+
+test at test/native-transport.test.mjs:12:1
+✖ native SDK cannot forward a local-only prompt to a redirected destination (549.301083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'held' !== 'failed'
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/native-transport.test.mjs:22:125)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'held',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/native-transport.test.mjs:25:1
+✖ native transport requires private authorization and an exact one-use payload, rechecks grants and closes its listener (11.496208ms)
+  Error: native_transport_cleanup_incomplete
+      at fail (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/contract.mjs:6:80)
+      at Object.close (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/src/native-transport.mjs:63:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/native-transport.test.mjs:36:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    code: 'native_transport_cleanup_incomplete',
+    status: 400
+  }

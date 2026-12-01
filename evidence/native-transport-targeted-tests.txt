@@ -1,0 +1,21 @@
+✔ native SDK result sums reported usage across the tool loop instead of the last response (602.984209ms)
+✔ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (111.62625ms)
+✔ native stop aborts same SDK request, retains durable stopped result and does not retry (41.013583ms)
+✔ native steering fences the old generation before a stale write and delivers guidance through Pi (103.652ms)
+✔ terminal capture failure preserves original native completion and holds replay without redispatch (48.857ms)
+✔ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (91.374292ms)
+✔ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (54.788083ms)
+✔ native resume survives two settled interruptions without repeating an artifact or resetting budgets (216.162375ms)
+✔ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (90.46375ms)
+✔ credential output is excluded before native tools, checkpoints and capture (39.016792ms)
+✔ native structured reviewer transport captures exact schema without changing measured messages (42.3715ms)
+✔ native unavailable grammar returns a retained failure without unstructured fallback or retry (38.145292ms)
+✔ native SDK cannot forward a local-only prompt to a redirected destination (37.431917ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1545.006709

@@ -1,0 +1,29 @@
+✖ native SDK cannot forward a local-only prompt to a redirected destination (758.680875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 782.642
+
+✖ failing tests:
+
+test at test/native-transport.test.mjs:11:1
+✖ native SDK cannot forward a local-only prompt to a redirected destination (758.680875ms)
+  AssertionError [ERR_ASSERTION]: private synthetic payload reached an unconfigured destination
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/test/native-transport.test.mjs:21:37)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
