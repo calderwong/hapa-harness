@@ -1,0 +1,109 @@
+{
+  "harness_revision": "14321f1",
+  "versus_revision": "43352c3",
+  "retained": "work/role-game-live-v1",
+  "model_result": {
+    "proposal": null,
+    "receipt": {
+      "avatar_id": "red-reaper",
+      "context_digest": "4101a489f5de3ed8d8d39dd3eb337cbebd85152347c5113e319934b233a77430",
+      "context_profile": {
+        "compiler_provenance": {
+          "entrypoint": {
+            "bytes": 10349,
+            "path": "scripts/pack-context.py",
+            "sha256": "68673829c3cab022c3401b19ae52dbdc2dd838d61c5aac57b4a0889266fb4220"
+          },
+          "harness_build": {
+            "attestation": "local host observation; not a signed build",
+            "contract_version": "hapa.harness.v0_2",
+            "digest": "7499f58ba26ec003a2f2968820f27f21833e39e3056352037d60e947e687a7f6",
+            "node_version": "v25.2.1",
+            "schema": "hapa.source-manifest/v1",
+            "scope": "Harness source and context entrypoint observed at module initialization; dependencies and UI excluded"
+          },
+          "scope": "entrypoint checked per request; tokenizer pins rehashed per request; one resident tokenizer",
+          "transport": "persistent-jsonl/v1",
+          "worker_pid": 74095
+        },
+        "digest": "81929553cd237670901dc9db825273844b3d4b5156ed7faf11f0b241e426d6c6",
+        "id": "qwen27-worker-64k",
+        "tokenizer_pins": {
+          "chat_template.jinja": {
+            "bytes": 8952,
+            "file": "chat_template.jinja",
+            "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+          },
+          "tokenizer.json": {
+            "bytes": 19989325,
+            "file": "tokenizer.json",
+            "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+          },
+          "tokenizer_config.json": {
+            "bytes": 10404,
+            "file": "tokenizer_config.json",
+            "sha256": "47a7a8371379b07650b22f3c8a78c32fed85c4e35ea88e3da0c4b7a7611e8082"
+          }
+        },
+        "wire_normalization": "OpenAI function arguments JSON decoded for tokenizer template; LM Studio tool schema order and strict:false removal"
+      },
+      "deadline_ms": 120000,
+      "decision_state_hash": "71ad9ae6916310666fc2ebe9bd19d9e59e9b386bc348f7b97b3029bda013e4b1",
+      "error": "deadline",
+      "input_hash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+      "input_tokens": 48773,
+      "kind": "plan",
+      "latency_ms": 120003,
+      "match_admission": "proposal only; authoritative host checks current role, epoch, state, legal choices and consumption",
+      "match_id": "harness-red-role-20261201-v1",
+      "model_requests": 1,
+      "outcome": "deadline",
+      "output_hash": null,
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796114562223,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "b28c73d804355ebabc18f5a827673cae7db38bc0edaa701a3e6ef3c827e565fb",
+      "request_id": "98de8d64-c52a-4630-8f2d-6a652357a539",
+      "role_scope": {
+        "generation": 1,
+        "id": "game-role:6749a328827e2f720b375cdac9e96eb8f3568106d15de8bb24b38b6b3f15c58a",
+        "view": {
+          "match_id": "harness-red-role-20261201-v1",
+          "mode": "participant",
+          "project_id": "hapa-versus",
+          "role": "opponent"
+        }
+      },
+      "schema": "hapa.game-role-decision-receipt/v1",
+      "seat": "B",
+      "session_epoch": 1,
+      "source_fingerprint": "f71b1c47cb3fce172d134d69362f78f9c7ae5db3fddde0fd80058a2953bf98b3",
+      "tick": 1,
+      "usage": null,
+      "wire_digest": "e15d3bf9b88cf71f23d27cca51916f10dbe69d1ab17f75880c20156007850bdf"
+    }
+  },
+  "admission": {
+    "at": "2026-12-01T08:44:39.413Z",
+    "requestId": "98de8d64-c52a-4630-8f2d-6a652357a539",
+    "kind": "plan",
+    "tick": 1,
+    "inputHash": "0083a57f7e5e5912733a23b1aa4e4a9a84030acb598a98b2bded67c4bbc6d193",
+    "waitedMs": 120015,
+    "harness": null,
+    "outcome": "deadline-fallback",
+    "admitted": false,
+    "error": null
+  },
+  "model_action_admitted": false,
+  "retry": false,
+  "backend_quiescence": "not established by HTTP cancellation",
+  "limitation": "No completed Tick, model move, full T19/T29 or human acceptance."
+}

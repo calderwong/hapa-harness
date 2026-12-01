@@ -8,7 +8,7 @@ async function fixture(t){
  const root=mkdtempSync(join(tmpdir(),'hapa-role-decision-'));let rt;const conf={...config,provider:{...config.provider,model:'hapa-harness-qwen27-worker-64k'},role_context:{profile_id:'qwen27-worker-64k',context_window:65536}};
  writeFileSync(join(root,'game.json'),JSON.stringify(conf),{mode:0o600});let count=0,version=1,tokenCount=2000,loaded=true,intercept=null;
  const reader={config:{avatarId:'red-reaper',namespaceId:'avatar:red-reaper'},page:async()=>({access_policy:{digest:'p',view:{mode:'author'}}}),context:async(q,n,s,view)=>({access_policy:{base_digest:'p',digest:hash(view),view},records:[{text:'unrelated permitted shared history',version}],namespace:{namespace_id:'avatar:red-reaper',owner_avatar_id:'red-reaper'}})};
- const compiler={compile:async({owner,request})=>({messages:[{role:'system',content:JSON.stringify(owner.records)},{role:'user',content:request}],messages_digest:hash(owner)}),measure:async({messages})=>({input_tokens:tokenCount,wire_context_digest:hash(messages)})};
+ const compiler={compile:async({owner,request,contextBudget})=>{assert.equal(contextBudget,8192);return {context_budget:contextBudget,context_tokens:1800,mandatory_count:1,selected_ids:['history'],omitted_for_budget:2,messages:[{role:'system',content:JSON.stringify(owner.records)},{role:'user',content:request}],messages_digest:hash(owner)};},measure:async({messages})=>({input_tokens:tokenCount,wire_context_digest:hash(messages)})};
  const modelStatus={profiles:[{id:'qwen27-worker-64k',modelId:conf.provider.model,baseUrl:'http://127.0.0.1:9/v1'}],refresh:async()=>({stale:false,observed_at:Date.now(),profiles:[{profile_id:'qwen27-worker-64k',served_id:conf.provider.model,residency:loaded?'loaded':'not_loaded',context_limit:65536}]})};
  let game,roles,decision,app;
  function open(){
@@ -25,6 +25,7 @@ async function fixture(t){
 test('scoped decisions retain permitted history, exact token evidence, and recover without redispatch',async t=>{
  const f=await fixture(t),r=await f.app.execute('game-role-decision',f.input);assert.equal(r.receipt.outcome,'proposal');assert.equal(r.receipt.model_requests,1);assert.equal(f.count,1);assert(r.receipt.wire_digest);
  assert.throws(()=>f.game.result({kind:'decision',request_id:f.input.request.ref.request_id,request_digest:hash(f.input)}),{code:'game_role_result_requires_current_scope'});
+ assert.deepEqual(r.receipt.context_selection,{context_budget:8192,context_tokens:1800,mandatory_count:1,selected_count:1,omitted_for_budget:2});
  f.reopen();const saved=await f.app.execute('game-role-result',f.input);assert.deepEqual(saved.result,r);assert.equal(f.count,1);
  await assert.rejects(f.app.execute('game-role-decision',f.input),{code:'decision_duplicate'});
  f.changeSource();await assert.rejects(f.app.execute('game-role-result',f.input),{code:'game_role_sources_changed'});

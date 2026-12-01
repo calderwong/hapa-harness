@@ -45,6 +45,12 @@ test('pinned local tokenizer retains mandatory correction, bounds optional memor
  assert(game.messages[0].content.includes('Unfinished task remains unfinished.'));
  assert(game.messages[0].content.includes('A relevant small source.'));
  assert.equal(game.base_policy_digest,'policy1');assert.deepEqual(game.participant_view,participantView);
+ const boundedGame=await compiler.compile({...gameArgs,profileId:'qwen27-worker-64k',contextBudget:8192});
+ assert.equal(boundedGame.context_budget,8192);assert(boundedGame.context_tokens<=8192);
+ assert(boundedGame.dependencies.some(r=>r.id==='promise'));assert.deepEqual(boundedGame.selected_ids,['small']);assert.equal(boundedGame.omitted_for_budget,1);
+ await assert.rejects(compiler.compile({...gameArgs,profileId:'qwen27-worker-64k',contextBudget:8192,owner:{...scoped,mandatory_records:[record('huge','Mandatory '.repeat(16000),'commitment')]}}),{code:'mandatory_context_overflow'});
+ for(const contextBudget of [0,8192.5,50000])await assert.rejects(compiler.compile({...gameArgs,profileId:'qwen27-worker-64k',contextBudget}),{code:'participant_context_budget_invalid'});
+ await assert.rejects(compiler.compile({...args,contextBudget:8192}),{code:'participant_context_budget_invalid'});
  for(const carryover of [{history:[{text:'coaching secret'}]},{tasks:[{text:'coaching secret'}]},{skillIds:['old-deck']},{toolGrants:[{name:'read_source'}]},{correction:'old author instruction'},{selection}]){
   await assert.rejects(compiler.compile({...gameArgs,...carryover}),{code:'participant_context_carryover_refused'});
  }

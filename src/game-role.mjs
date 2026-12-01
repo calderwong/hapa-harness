@@ -44,9 +44,9 @@ export class GameRole {
   this.current(role.id,role.generation);
   return {mount,owner,fingerprint:hash(owner)};
  }
- async prepare(roleId,generation,ref,query,profileId){
+ async prepare(roleId,generation,ref,query,profileId,contextBudget=null){
   const role=this.current(roleId,generation,ref),source=await this.sources(role,query);
-  const context=await this.compiler.compile({mount:source.mount,owner:source.owner,request:query,profileId,participantView:role.view});
+  const context=await this.compiler.compile({mount:source.mount,owner:source.owner,request:query,profileId,participantView:role.view,...(contextBudget!==null?{contextBudget}:{})});
   this.current(roleId,generation,ref);
   return {role,query,source_fingerprint:source.fingerprint,context};
  }

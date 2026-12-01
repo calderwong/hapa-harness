@@ -16,7 +16,7 @@ export class RoleGameDecision {
    if(!profile||profile.served_id!==game.config.provider.model||!Number.isSafeInteger(config.context_window)||config.context_window<1024||config.context_window>profile.context_window||game.config.provider.max_tokens>profile.output_reserve)fail('game_role_profile_mismatch');
    const url=new URL(game.config.provider.url),bound=modelStatus?.profiles?.find(p=>p.id===config.profile_id);
    if(url.username||url.password||url.search||url.hash||url.pathname!=='/v1/chat/completions'||!bound||bound.modelId!==profile.served_id||bound.baseUrl!==url.origin+'/v1')fail('game_role_provider_binding_mismatch');
-   this.binding=config;
+   this.binding=config;this.contextBudget=Math.min(8192,profile.context_budget);
   }
  }
  configured(){return Boolean(this.binding&&this.roles&&this.compiler&&this.modelStatus);}
@@ -43,7 +43,7 @@ export class RoleGameDecision {
   let proposal=null,outcome='proposal',error=null,usage=null,raw=null,prepared=null,measurement=null,readiness=null,dispatched=0;
   const ensure=()=>{if(abort.signal.aborted)throw abort.signal.reason;this.roles.current(role.id,role.generation,ref);};
   try{
-   prepared=await this.roles.prepare(role.id,role.generation,ref,this.query(request),this.binding.profile_id);ensure();
+   prepared=await this.roles.prepare(role.id,role.generation,ref,this.query(request),this.binding.profile_id,this.contextBudget);ensure();
    const messages=prepared.context.messages.map((m,i)=>i===0?{...m,content:m.content+'\n'+POLICY}:m),schema=decisionSchema(request);
    // Schema is included explicitly in the measured request, as well as in the
    // structured-output parameter. No unmeasured semantic instruction is added.
@@ -66,6 +66,7 @@ export class RoleGameDecision {
   const receipt={schema:'hapa.game-role-decision-receipt/v1',request_id:ref.request_id,request_digest:admission.request_digest,match_id:ref.match_id,session_epoch:ref.session_epoch,seat:ref.seat,tick:ref.tick,kind:ref.kind,avatar_id:ref.avatar_id,input_hash:ref.input_hash,decision_state_hash:ref.decision_state_hash,
    role_scope:{id:role.id,generation:role.generation,view:role.view},source_fingerprint:prepared?.source_fingerprint??null,context_digest:prepared?.context.messages_digest??null,wire_digest:measurement?.wire_context_digest??null,input_tokens:measurement?.input_tokens??null,readiness,
    context_profile:measurement?{id:this.binding.profile_id,digest:measurement.profile_digest??null,tokenizer_pins:measurement.tokenizer_pins??null,compiler_provenance:measurement.compiler_provenance??null,wire_normalization:measurement.wire_normalization??null}:null,
+   context_selection:prepared?{context_budget:prepared.context.context_budget,context_tokens:prepared.context.context_tokens,mandatory_count:prepared.context.mandatory_count,selected_count:prepared.context.selected_ids?.length??null,omitted_for_budget:prepared.context.omitted_for_budget}:null,
    provider:{model:p.model,digest:game.providerDigest},model_requests:dispatched,repair_attempts:0,usage,outcome,error,output_hash:raw===null?null:hash(raw),deadline_ms:input.deadline_ms,latency_ms:Date.now()-start,match_admission:'proposal only; authoritative host checks current role, epoch, state, legal choices and consumption'};
   return game.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${ref.avatar_id}`,...(dispatched?{native:{author_kind:'model',worker:'participant-game:http-role/v1',profile:this.binding.profile_id,profile_digest:game.providerDigest}}:{})});
  }

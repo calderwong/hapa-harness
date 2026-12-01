@@ -112,28 +112,32 @@ no model calls. UI control served; rendered/human acceptance remains unverified.
 Evidence: role-context-live.json. Source-only T19 pathways and fixture claims
 remain distinct from the remaining authoritative game-action journey.
 
-The next scoped-decision source contract is now implemented and tested but not
-deployed: GameRole persists CAS role generations; RoleGameDecision prepares
-fresh memory, measures exact wire/schema tokens, requires the pinned loaded
-provider/context, rechecks source and role before/after one dispatch, suppresses
-late responses, and gates saved-result retrieval. Historical admission stays
-held after interruption.147runtime tests pass34.394s;6focused tests pass after
-final provenance/held-lookup additions. See game-role*.mjs and GAME_CONTEXT.md.
-Live60222 remains5f350d2; no role_context config enabled and zero new model calls.
+Scoped decisions are deployed as14321f1 on61237/PID72621/session31190,
+captureepochv27. Old60222 stopped cleanly before replacement;15turns/5fixture
+tasks retained. GameRole persists CAS generations, suppresses stale sources/roles,
+and gates saved results without replay. Versus local commit43352c3 connects the
+actual ModelDecider through optional roleBinding and legal/state/epoch/consumption
+fences;15focused owner tests pass. That owner commit is not pushed. Its normal
+browser proxy still uses separate61290, untouched; scoped headless tests explicitly
+select61237. Exact three-file platform write grant was turn-only, not persistent.
 
-Next connect the actual Versus ModelDecider to game-role-bind/decision/result and
-fence the same role generation at authoritative legal-action admission. Exact
-owner is Desktop/hapa-verseUs-prototype, clean main ahead1 when read this context.
-README/AGENTS were read; no owner source edited or pushed. Existing controller
-owns immutable v1 packets, fallback, epoch/tick/state/consumption checks and
-legal-plan realization. Extend this connection rather than inventing game rules.
-The current browser proxy points at separate61290; do not silently redirect or
-restart that owner. Complete deliberate source/client/config integration before
-qualifying live model actions. Native resume must not import coaching state. The loaded game provider's4096context cannot silently inherit the
-8192preparation budget; measure the exact wire or select a qualified existing
-profile. T19 and the full T29 journey remain unpassed. The source-linked
-review path now works but does not closehh014 or fullT29. Preserve the exact
-existing owner contracts, separate61290 service and source receipts.
+First live scoped attempt is retained once in work/role-game-live-v1 within2MiB.
+The inherited file-worker49152token budget selected48773wire input tokens;
+one local dispatch timed out120003ms. ModelDecider recorded deadline-fallback;
+no model action was admitted and no Tick/replay completion is claimed. Original
+request/result remain durable, never replayed. The task's existing worker loaded
+once in8.88s/14.98GiB with65536context/parallel1/TTL900; no new weights or services.
+HTTP cancellation alone does not prove backend quiescence.
+
+The supported repair attenuates game context to at most8192tokens, keeping all
+mandatory records or refusing overflow and reporting optional omissions. Exact
+wire measurement still includes packet/schema. Author/file-task budgets remain
+unchanged.148runtime tests pass0skip31.938s, including pinned tokenizer coverage
+for mandatory preservation, optional omission and refusal of budget enlargement.
+Next deploy this repair to the same idle owner and qualify one changed-input
+attempt, at most120s/256output tokens/2MiB retained evidence. No automatic retry.
+Then complete normal UI integration and fullT19/T29; no card is closed by this
+single-Tick qualification. Full source and human acceptance remain separate.
 
 The original game journey remains larger: live legal/versioned moves, rejected
 stale action, role switching and source-linked return to conversation, plus all
@@ -166,18 +170,12 @@ the later111-Tick model-assisted run is unfinished. Do not relabel either.
    packaging where independent of the pending grant/namespace/Versus answers.
    Mark complete only after the actual board/release outcomes are fulfilled.
 
-Runtime:404aa38 on61237, PID43471/session59044. Current15saved turns and5fixture
-tasks include the new return conversation; all prior states survived deployment.
-Earlier resumed artifact digest ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5
-was verified in prior deployment evidence; no artifact was changed by this work.
-Native recovery and game memory routes are deployed; optimizer/schedule disabled.
-Separate Versus61290 untouched. No model service was loaded/restarted; existing
-Qwen reported loaded4096context. Exactly two new local model calls are recorded
-above. Browser visual verification remains open after the prior IAB localhost
-failure; successful HTTP does not prove rendered acceptance.
-14procedure sources were re-pinned before launch. Final handoff edits need explicit
-source re-pinning/requalification before the next native file task; do not restart
-solely for a documentation refresh. README stays within the16KiB source bound.
+Runtime and current limits are recorded above. Earlier resumed artifact digest
+ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5 is unchanged;
+reuse prior verification. Optimizer/schedule disabled;61290 remains untouched.
+Browser visual/human acceptance stays open. Final handoff edits require explicit
+re-pinning of the14procedure sources before native file tasks, without a restart
+solely for documentation. README remains within16KiB.
 
 Native manifest and Wiki source are registered through the existing Second Brain
 owner. Exact native check and3document catalog readback passed. Node identity is
@@ -293,12 +291,12 @@ Installed Pi0.80.2:`/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-age
 LMStudio0.4.13+1 on1234; SDK1.5.0 in its installed rag-v1 plugin. Task model key
 `hapa/qwen27-worker`, serving ID`hapa-harness-qwen27-worker-64k`,65536context,
 parallel1,TTL900s,14.98GiB measured resident. Same upstream installed4bit weights;
-no download or original-model change. Last task reload5.72s; corrected turn settled.
+no download or original-model change. Last task reload8.88s; scoped request timed out.
 Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch17 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
+Context epoch18 retained fresh reads of Shared Grounding→Agent Start, boardkeeper skill,
 process/storage/durable gates and canonical storage/durable requirements;
 implementation standards were freshly read in this context. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

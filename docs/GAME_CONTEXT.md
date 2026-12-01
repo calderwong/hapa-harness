@@ -32,9 +32,10 @@ refuses participant memory unless this explicit preparation path is selected.
 Only metadata enters the Harness journal; canonical memory bodies stay with the
 owner. Results do not authorize execution, remote export or game actions.
 
-Preparation is deployed. A separate scoped decision contract is source-built
-and tested, but not yet enabled in the live service or connected to the Versus
-client. Existing decisions v1–v3 retain their packet-only behavior.
+Preparation and scoped decisions are deployed on the original61237 supervisor.
+Versus local commit43352c3 adds optional ModelDecider role binding and admission
+fences. The normal browser still uses its existing61290 owner; headless scoped
+qualification explicitly selects61237. Legacy decisions remain packet-only.
 
 `game-role-bind` takes `{request_id,mount_id,project_id,match_id,seat,session_epoch,
 role,expected_generation,shared_namespace_ids?}`. The existing journal persists
@@ -62,13 +63,21 @@ checkpoint or previous author session is accepted by any scoped operation.
 Activation requires private `role_context:{profile_id,context_window}` in the
 game configuration. Its provider model must equal the pinned profile's served ID
 and match the existing native status binding's loopback origin. The configured
-and observed context must fit the measured wire. This introduces no model load,
-provider fallback, quota expansion or new process. The current live game provider
-has4096context and is not silently treated as the65536worker profile.
+and observed context must fit the measured wire. This introduces no automatic
+model load, provider fallback, quota expansion or new process. The explicit live
+binding uses the existing65536worker model, loaded once with its existing TTL.
 
-Next connect the Versus controller to this role-bound contract and fence the
-same role generation at authoritative action admission; then qualify real model
-moves and stale rejection. Do not paste author memory into the legacy packet or
+Game decisions now attenuate the profile's context budget to at most8192tokens;
+required records remain complete or refuse, and optional omissions are reported.
+The fixed host budget cannot enlarge the registered profile or change author
+conversation/file-task budgets. Exact wire measurement still includes the game
+packet and output schema, and the receipt records both selection and wire totals.
+This corrects the first live request's inherited49152file-worker budget:
+48773input tokens timed out after120003ms, one dispatch, no model action admitted.
+Its retained refusal is not retried or relabelled as a successful game move.
+
+Next qualify real model moves with the bounded game context and complete normal
+UI integration. Do not paste author memory into the legacy packet or
 claim completed T19/T29 from the source contract or synthetic transport proofs.
 
 Qualification: the deployed preparation passed142Harness runtime tests; the

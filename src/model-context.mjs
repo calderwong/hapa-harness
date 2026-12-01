@@ -31,7 +31,7 @@ export class ModelContext {
  }
  status(){return {state:this.closed?(this.child?'closing':'closed'):this.fault?'held':this.active?'preparing':this.child?'resident':'cold',reason:this.fault,worker_pid:this.child?.pid??null,requests_started:this.counter,cache_slots:1,automatic_retry:false,peak_rss_bytes:this.lastWorker?.peak_rss_bytes??null};}
  profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
- async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null,participantView=null}){
+ async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],toolGrants=[],selection=null,participantView=null,contextBudget=null}){
   if(this.active)fail('context_busy',undefined,503);
   text(request,'request',8000);if(correction!==null)text(correction,'correction',8000);
   if(mount.fixture||owner.namespace?.owner_avatar_id!==mount.avatar_id||owner.namespace?.namespace_id!==mount.namespace_id)fail('context_owner_mismatch');
@@ -44,8 +44,12 @@ export class ModelContext {
    if(owner.access_policy.digest!==mount.policy_revision)fail('policy_changed','Remount against the current owner policy.',409);
    if(owner.access_policy.view.mode!=='author')fail('participant_context_unqualified',undefined,403);
   }
-  const profile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
-  if(!profile||!binding)fail('context_profile_unavailable',undefined,503);
+  const baseProfile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
+  if(!baseProfile||!binding)fail('context_profile_unavailable',undefined,503);
+  // Host-only game attenuation; never enlarge a registered profile or discard
+  // mandatory sources to satisfy a smaller budget. Author paths stay unchanged.
+  if(contextBudget!==null&&(!participantView||!Number.isSafeInteger(contextBudget)||contextBudget<1024||contextBudget>baseProfile.context_budget))fail('participant_context_budget_invalid');
+  const profile=contextBudget===null?baseProfile:{...baseProfile,context_budget:contextBudget};
   if(!Array.isArray(skillIds)||skillIds.length>4||new Set(skillIds).size!==skillIds.length)fail('skill_selection_bound');
   if(skillIds.length&&!this.skills)fail('skill_mount_unconfigured');
   const skills=skillIds.length?this.skills.mount(mount.avatar_id,skillIds):null;
