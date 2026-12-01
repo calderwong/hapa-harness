@@ -36,3 +36,14 @@ test('backup refuses active writers, corruption, symlinks and source advancement
  const object=join(f.store,'objects',b.manifest.files[0].sha256);writeFileSync(object,'corrupted');assert.throws(()=>inspectBackup({store:f.store,digest:b.digest}),{code:'backup_object_corrupt'});
  symlinkSync(join(f.root,'journal.db'),join(f.root,'alias'));assert.throws(()=>createBackup({...f,requestId:'symlink'}),{code:'backup_symlink'});
 });
+
+test('idle supervisor quiescence hands the same source lease to backup without a signal or admission gap',async t=>{
+ const f=setup(t),server=await startServer({root:f.root,interval:5});const token=readFileSync(join(f.root,'operator.token'),'utf8');let lease;
+ try{
+  const request=nonce=>fetch(server.url+'/v1/harness/quiesce',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({lease_nonce:nonce})});
+  lease=stateLease(f.root,'state-backup');assert.equal((await request('wrong-lease')).status,400);
+  const closed=new Promise(r=>server.server.once('quiesced',r)),response=await request(lease.nonce);assert.equal(response.status,202);assert.equal((await response.json()).dispatch_fenced,true);await closed;
+  assert(!existsSync(join(f.root,'supervisor.lock')));assert(existsSync(join(f.root,'state-operation.lock')));
+  const backup=createBackup({...f,requestId:'quiesced',sourceLease:lease});assert(backup.verified);assert(existsSync(join(f.root,'state-operation.lock')));assert.equal(backup.journal.head.count,f.before.canonical_sync.pending_events+1);
+ }finally{lease?.();await server.close();}
+});

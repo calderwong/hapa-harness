@@ -29,7 +29,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const recovery=recoveryState(root);
  if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
  else assertStateWritable(root);
- if(existsSync(join(root,'state-operation.lock')))fail('state_operation_locked');
+ if(existsSync(join(root,'state-operation.lock'))&&!['vision-analyze','vision-reconcile'].includes(JSON.parse(readFileSync(join(root,'state-operation.lock'),'utf8')).role))fail('state_operation_locked');
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if(optimizerHostFactory&&(typeof optimizerHostFactory!=='function'||optimizerHost))fail('optimizer_host_factory_conflict');
  const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;
@@ -65,7 +65,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
  if(!existsSync(tokenPath))writeFileSync(tokenPath,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
- const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false;
+ const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false;
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
@@ -103,6 +103,20 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(!api&&!browser)return send(res,401,{error:'authentication_required',pre_dispatch:true});
    if((browser&&!api)&&req.method!=='GET'&&!firstParty(req))fail('csrf_rejected',undefined,403);
    if(req.headers.origin&&req.headers.origin!==`http://${authority}`)fail('origin_rejected',undefined,403);
+   if(quiescing&&req.method!=='GET')fail('supervisor_quiescing',undefined,409);
+   if(req.method==='POST'&&u.pathname==='/v1/harness/quiesce'){
+    if(recoveryOnly)fail('recovery_quiesce_not_supported');
+    let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
+    if(Object.keys(input).some(k=>k!=='lease_nonce')||typeof input.lease_nonce!=='string')fail('backup_source_lease');
+    const lease=JSON.parse(readFileSync(join(root,'state-operation.lock'),'utf8'));
+    if(lease.role!=='state-backup'||lease.nonce!==input.lease_nonce||!Number.isSafeInteger(lease.pid)||lease.pid<1)fail('backup_source_lease');process.kill(lease.pid,0);
+    const activeTasks=rt.j.all('task').some(t=>!['succeeded','failed','cancelled','outcome-unknown'].includes(t.state));
+    const activeTurns=rt.j.all('chat-turn').some(t=>!['answered','worker-finished','failed','stopped','held','outcome-unknown'].includes(t.state));
+    if(activeTasks||activeTurns||application.ownerBusy||application.capture?.busy||owner?.active||captureOwner?.active||avatarOwner?.active||modelContext?.active||conversation?.active||application.game?.active.size||application.roleDecision?.active.size||optimizer.busy)fail('supervisor_not_idle',undefined,409);
+    quiescing=true;clearInterval(timer);send(res,202,{ok:true,dispatch_fenced:true,shutdown:'requested; confirm owned process and lock closure'});
+    setImmediate(()=>close().then(()=>server.emit('quiesced')).catch(e=>process.stderr.write(`Supervisor close held: ${e.code??'cleanup_failed'}\n`)));return;
+   }
+
    if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
    if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{recovery:recoveryOnly?recovery:null,storage:{used_bytes:rt.j.bytes(),reserved:rt.j.reservations(),max_bytes:rt.j.maxBytes,pending_events:rt.j.pending(),max_pending:rt.j.maxPending},mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn').map(t=>({...t,canonical_sync:rt.j.syncStatus(null,t.id)})),tasks:rt.j.all('task').map(t=>rt.inspect(t.id))});
    if(req.method==='GET'&&u.pathname==='/v1/harness/events'){
@@ -130,6 +144,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null});
+ app.server.once('quiesced',()=>process.exit(0));
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }

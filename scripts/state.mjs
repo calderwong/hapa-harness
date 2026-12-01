@@ -1,6 +1,6 @@
-import {createBackup,inspectBackup,restoreBackup,recoverBackup,activateRestore} from '../src/state-backup.mjs';
+import {createBackup,createLiveBackup,inspectBackup,restoreBackup,recoverBackup,activateRestore} from '../src/state-backup.mjs';
 import {startServer} from '../src/server.mjs';
-const actions={create:createBackup,inspect:inspectBackup,restore:restoreBackup,recover:recoverBackup,activate:activateRestore};
+const actions={create:createBackup,'create-live':createLiveBackup,inspect:inspectBackup,restore:restoreBackup,recover:recoverBackup,activate:activateRestore};
 try{
  const action=process.argv[2],input=JSON.parse(process.argv[3]??'{}');
  if(action==='serve-recovery'){
@@ -9,6 +9,6 @@ try{
   console.log(JSON.stringify({ok:true,url:server.url,mode:'reconciliation-only',automatic_work:false}));
   for(const sig of ['SIGINT','SIGTERM'])process.once(sig,()=>server.close().then(()=>process.exit(0)));
  }else{
-  if(!actions[action])throw Error('state_action_required');const result=actions[action](input);const {manifest,...report}=result;console.log(JSON.stringify({ok:true,...report}));
+  if(!actions[action])throw Error('state_action_required');const result=await actions[action](input);const {manifest,...report}=result;console.log(JSON.stringify({ok:true,...report}));
  }
 }catch(e){console.error(JSON.stringify({ok:false,error:e.code??e.message}));process.exitCode=1;}

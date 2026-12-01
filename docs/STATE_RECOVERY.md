@@ -6,7 +6,7 @@ Canonical memories remain in Second Brain. This is not a copy of that owner's
 entire database, model/media sources, or an independent disk-failure replica.
 A backup store on the same physical disk must be labeled same-volume recovery.
 
-Run `npm run state -- ACTION 'JSON'` from the reviewed source. Actions are create,
+Run `npm run state -- ACTION 'JSON'` from the reviewed source. Actions are create-live, create,
 inspect, restore, recover, serve-recovery and activate. No command starts a model,
 worker, GUI, retry loop or background schedule. Only serve-recovery starts one
 foreground loopback server; Ctrl-C closes it. Production deployment and a real
@@ -24,6 +24,24 @@ the backup root must be outside the source tree. The parent directory must exist
 node scripts/state.mjs create '{"root":"/canonical/state","store":"/canonical/backup","requestId":"frozen-edition-1"}'
 node scripts/state.mjs inspect '{"store":"/canonical/backup","digest":"RETURNED_SHA256"}'
 ```
+
+For an idle running updated supervisor, `create-live` takes the shared source
+lease first, sends one authenticated quiesce request, installs an admission fence,
+and confirms process exit and supervisor-lock removal before snapshotting. It
+uses the private endpoint/token automatically; no token copy/paste, signal or
+restart is required. A busy writer or active task refuses before shutdown. The
+same lease remains held through copying, so another vision job cannot slip into
+the gap. The service remains closed after the command; restart is explicit.
+
+```sh
+node scripts/state.mjs create-live '{"root":"/canonical/state","store":"/canonical/backup","requestId":"frozen-edition-1"}'
+```
+
+If that caller dies before the store is created, `recover` with only `root`
+releases its exact dead source lease; it never removes an ordinary supervisor
+lock or starts work. The production signal-stop observation left a stale lock,
+so this path confirms the actual close contract instead of assuming signal receipt
+completed cleanup.
 
 The supervisor lock and shared direct-writer lease prevent ordinary concurrent
 admission. A complete before/after inventory verifies that the frozen source did

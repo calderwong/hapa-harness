@@ -5,7 +5,7 @@ import {existsSync,lstatSync,readdirSync,readFileSync,writeFileSync,mkdirSync,op
 import {join,resolve,dirname,basename,relative,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {stateLease} from './state-guard.mjs';
+import {stateLease,verifyStateLease} from './state-guard.mjs';
 export const BACKUP_LIMITS=Object.freeze({source_bytes:64*1048576,store_bytes:128*1048576,file_bytes:32*1048576,manifest_bytes:2*1048576,files:4096,editions:2});
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const fail=code=>{throw Object.assign(Error(code),{code});};
@@ -42,11 +42,11 @@ function databaseInfo(root){
 }
 function sourceInventory(root){const inventory=scan(root,{source:true});const files=inventory.files.map(f=>({...f,sha256:hash(regular(join(root,f.path)))}));return {...inventory,files};}
 function requireIdle(root){if(existsSync(join(root,'supervisor.lock')))fail('backup_supervisor_must_be_closed');if(existsSync(join(root,'vision','worker.lock')))fail('backup_vision_must_be_closed');if(existsSync(join(root,'recovery.json'))||existsSync(join(root,'superseded.json')))fail('backup_source_not_active_edition');}
-export function createBackup({root,store,requestId,fault=()=>{}}){
+export function createBackup({root,store,requestId,sourceLease=null,fault=()=>{}}){
  root=safeRoot(root);store=safeRoot(store,{create:true});if(!separate(root,store)||!separate(store,root))fail('backup_root_overlap');if(!/^[a-zA-Z0-9_-]{1,80}$/.test(requestId??''))fail('backup_request_id');
  const unlock=stateLease(store,'backup-store',{source_root:root});let unlockSource,unlockSupervisor;
  try{
-  requireIdle(root);unlockSource=stateLease(root,'state-backup');requireIdle(root);
+  requireIdle(root);if(sourceLease)verifyStateLease(root,sourceLease);else unlockSource=stateLease(root,'state-backup');requireIdle(root);
   const supervisor=join(root,'supervisor.lock');writeFileSync(supervisor,JSON.stringify({pid:process.pid,role:'state-backup'}),{flag:'wx',mode:0o600});unlockSupervisor=()=>unlinkSync(supervisor);
   for(const dir of ['objects','manifests','requests']){const p=join(store,dir);if(!existsSync(p))mkdirSync(p,{mode:0o700});privateDir(p);}
   const requestPath=join(store,'requests',requestId+'.json');
@@ -95,11 +95,11 @@ export function restoreBackup({store,digest,target,fault=()=>{}}){
 // Explicit recovery only after the exact owner PID is absent. No process is
 // killed, no ordinary supervisor/vision lock is removed, and no work is retried.
 export function recoverBackup({store,root,target}){
- const base=safeRoot(target??store),primary=join(base,'state-operation.lock');
- const held=json(primary,4096),allowed=target?['state-restore','state-activate']:['backup-store'];
+ const sourceOnly=!target&&!store;const base=safeRoot(target??store??root),primary=join(base,'state-operation.lock');
+ const held=json(primary,4096),allowed=target?['state-restore','state-activate']:sourceOnly?['state-backup']:['backup-store'];
  if(!allowed.includes(held.role)||!Number.isSafeInteger(held.pid)||held.pid<1)fail('backup_lock_not_owned');
  try{process.kill(held.pid,0);fail('backup_owner_running');}catch(e){if(e.code!=='ESRCH')throw e;}
- if(!target&&safeRoot(root)!==held.source_root)fail('backup_recovery_scope');
+ if(!target&&!sourceOnly&&safeRoot(root)!==held.source_root)fail('backup_recovery_scope');
  const paths=[[primary,held.role]];
  if(held.role==='backup-store')paths.push([join(root,'state-operation.lock'),'state-backup'],[join(root,'supervisor.lock'),'state-backup']);
  if(held.role==='state-activate'){
@@ -127,3 +127,20 @@ export function activateRestore({target,digest}){
   durable(marker,JSON.stringify(active));return active;
  }finally{for(const p of supervisors.toReversed())unlinkSync(p);for(const release of leases.toReversed())release();}
 }
+// Reserve direct-writer exclusion before requesting the authenticated supervisor
+// fence. One request, bounded exit observation, no signal, process start or retry.
+export async function withQuiescedState({root},operation){
+ root=safeRoot(root);if(typeof operation!=='function')fail('backup_operation_required');
+ const sourceLease=stateLease(root,'state-backup');try{
+  const endpoint=json(join(root,'endpoint.json'),4096),url=new URL(endpoint.url);
+  if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.search||url.hash||url.pathname!=='/'||!Number.isSafeInteger(endpoint.pid)||endpoint.pid<1||endpoint.pid===process.pid)fail('backup_supervisor_identity');
+  process.kill(endpoint.pid,0);if(scan(root).bytes>BACKUP_LIMITS.source_bytes)fail('backup_capacity');
+  const token=regular(join(root,'operator.token'),1024).toString('utf8');
+  const response=await fetch(endpoint.url+'/v1/harness/quiesce',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({lease_nonce:sourceLease.nonce}),signal:AbortSignal.timeout(10000)});
+  const answer=await response.json();if(response.status!==202||!answer.dispatch_fenced)fail(answer.error??'backup_quiesce_refused');
+  let exited=false;for(let i=0;i<100;i++){try{process.kill(endpoint.pid,0);}catch(e){if(e.code!=='ESRCH')throw e;exited=true;break;}await new Promise(r=>setTimeout(r,100));}
+  if(!exited||existsSync(join(root,'supervisor.lock')))fail('backup_shutdown_unconfirmed');
+  return await operation({root,sourceLease,closed_supervisor_pid:endpoint.pid});
+ }finally{sourceLease();}
+}
+export async function createLiveBackup(input){return withQuiescedState(input,({sourceLease})=>createBackup({...input,sourceLease}));}
