@@ -107,7 +107,7 @@ full release acceptance remain open. The approved writer is active with the
 32MiB cap and unchanged ordinary read binding; no repeated grant is needed for
 this same scoped task unless revoked or materially changed.
 
-## Normal game result UI (source, deployment pending)
+## Normal game result UI
 
 The Versus result screen now exposes Review this match, Check saved review,
 Retain proposal in Red’s memory and Continue memory sync as separate actions.
@@ -126,4 +126,7 @@ refuses new admission; removing a shortcut is explicit and retains owner records
 Pending memory operations must be resolved first. No automatic model load, retry,
 source sync, append, worker or timer is added. This fits existing32MiB control and
 256MiB Harness limits; reviews use existing1MiB/2event and memory2MiB/4event holds.
-Normal runtime/game publication qualification is still pending for this addition.
+The wrapper is deployed0619270 on61237. Real browser recovery survives reload.
+One normal34-Tick review reached its120sdeadline; no proposal or new memory write
+resulted. See evidence/role-postmatch-browser-review.json. Normal UI publication
+and return conversation remain unqualified; the earlier headless proof is separate.

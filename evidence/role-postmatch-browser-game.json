@@ -1,0 +1,35 @@
+{
+  "path": "/Users/calderwong/Downloads/local-hapa_open_10x9_v3_07-1-mx4ivxla.replay.json",
+  "bytes": 26121,
+  "sha256": "7294c120ceb86f2542f1803e4c19573dd33a850ecbbaa47b5891bb6298c465c1",
+  "match_id": "local-hapa_open_10x9_v3_07-1-mx4ivxla",
+  "verified": {
+    "ok": true,
+    "ticks": 34,
+    "finalFingerprint": "sha256:8da17db17ebed91cf3f3f568045dfcd3c5faac559de81c77226ccc6827dc7799",
+    "outcome": {
+      "result": "win",
+      "winner": "B",
+      "loser": "A",
+      "tick": 34,
+      "reasons": [
+        {
+          "seat": "A",
+          "reason": "commander_died",
+          "memberId": "A.C5.m5"
+        },
+        {
+          "seat": "A",
+          "reason": "capital_captured",
+          "partyId": "B.mount.C8",
+          "capital": {
+            "column": 5,
+            "row": 1
+          }
+        }
+      ]
+    }
+  },
+  "control": "Test seatA used legal Ready/pass controls; Red seatB used heuristic fallback after unloaded-model refusal and explicit heuristic switch; no model action admitted",
+  "human_acceptance": false
+}

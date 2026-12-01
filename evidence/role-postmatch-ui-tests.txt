@@ -1,0 +1,11 @@
+✔ post-match packet verifies real rules replay, binds exact outcome and admits partial attribution honestly (536.816917ms)
+✔ review intent survives lost acknowledgement, recovery never redispatches and publication is separate (350.114041ms)
+✔ unconfirmed closure, changed match and full shortcut storage stop before model dispatch (297.903042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1917.72525

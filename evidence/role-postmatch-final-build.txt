@@ -1,0 +1,16 @@
+failed to load config from /Users/calderwong/Desktop/hapa-verseUs-prototype/vite.config.js
+error during build:
+Error: EPERM: operation not permitted, open '/Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/.vite-temp/vite.config.js.timestamp-1796119649860-d1fb4325991d5.mjs'
+    at async open (node:internal/fs/promises:641:25)
+    at async Object.writeFile (node:internal/fs/promises:1249:14)
+    at async loadConfigFromBundledFile (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/chunks/node.js:38171:3)
+    at async bundleAndLoadConfigFile (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/chunks/node.js:38019:21)
+    at async loadConfigFromFile (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/chunks/node.js:37979:42)
+    at async resolveConfig (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/chunks/node.js:37580:22)
+    at async createBuilder (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/chunks/node.js:35183:17)
+    at async CAC.<anonymous> (file:///Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/vite/dist/node/cli.js:778:19) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'open',
+  path: '/Users/calderwong/Desktop/hapa-verseUs-prototype/node_modules/.vite-temp/vite.config.js.timestamp-1796119649860-d1fb4325991d5.mjs'
+}

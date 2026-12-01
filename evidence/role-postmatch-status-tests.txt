@@ -1,0 +1,13 @@
+✔ post-match packet verifies real rules replay, binds exact outcome and admits partial attribution honestly (530.118292ms)
+✔ review intent survives lost acknowledgement, recovery never redispatches and publication is separate (351.852916ms)
+✔ unconfirmed closure, changed match and full shortcut storage stop before model dispatch (307.48025ms)
+✔ browser fetch keeps its Window receiver and native replaceChildren never receives null placeholders (0.731208ms)
+✔ failed and unreceived reviews are explained without claiming proposal or memory success (0.07275ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1878.304

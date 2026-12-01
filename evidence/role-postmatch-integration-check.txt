@@ -1,0 +1,330 @@
+✔ successive partial Pawns: both pickups keep every survivor in a distinct slot (35.46025ms)
+✔ casualty vacancies are refilled: five survivors absorb a four-member Pawn (12.768708ms)
+✔ a Pawn that cannot be absorbed is never co-located: the mover is stopped instead (9.715125ms)
+✔ ordinary opening control: the Queen reaches R2C7, absorbs its Pawn and keeps exact Supply (61.53225ms)
+✔ v3_06 keeps its recorded slot-order allocator (historical replays are not reinterpreted) (23.316416ms)
+✔ the bot may send a funded Knight through friendly territory to a legal endpoint (R8-02) (3.983625ms)
+[versus] Avatar opponent in text-only mode: owner renderer failed
+✔ V23-01 / N25-02: disposing a figure mid-load releases it at once; the replacement binds and the old frame is not heard (2.091833ms)
+✔ V23-01 / N25-02: a load that never completes settles exactly once on dispose; retry and failures keep working (1.5895ms)
+✔ the rules import only rules modules and use no DOM, wall clock or Math.random (3.467583ms)
+✔ local card renditions are ignored by git and never part of the content catalog (11.746708ms)
+✔ v3_04 validates; the default v3_07 keeps its travel rules (0.933166ms)
+✔ the opening Bishop steps center to center past its own Pawn and absorbs the Pawn in front of the King (55.640458ms)
+✔ the Knight takes either L and absorbs the Pawn its path reaches (Tick 2 opening cases) (226.872875ms)
+✔ v3_05 replaces each side's King with a second Queen; victory stays on the Commander (5.329875ms)
+✔ both L paths are offered, quoted alike, and checked for clearance; the short L is refused before v3_04 (9.112917ms)
+✔ a line Mount cannot stop on or pass a friendly-held territory; a destination held by a non-Pawn is refused (2.144625ms)
+✔ enemies still meet on body contact under center-to-center travel (same outcome as v3_03) (21.250417ms)
+✔ v3_06 Knights turn for free: no Tick, no Supply; they face each leg and the chosen arrival facing (106.695ms)
+✔ N-AI02-01: structured claims are checked against the record — false funding credit and wrong-side subject fail, a correct model destination is supported (2326.179417ms)
+✔ N-AI02-01: an accepted review whose axiom is outside the model scope yields a quarantined lesson; earlier lessons keep their eligibility (2202.538959ms)
+✔ N-AI02-03: a strategy capsule is a distinct, owner-approved contestant revision; an unapproved capsule never starts (258.77725ms)
+✔ VAI-03-A: H1 fails while H2 counts look positive — H2 is not interpreted, and the counts stay descriptive (1.008125ms)
+✔ VAI-03-A: H1 passes and H2 ties — not supported; H1 passes and H2 is better — supported (0.1815ms)
+✔ VAI-03-A: the frozen queen-advance journal yields H1 failed 5/34 vs 16/40, H2 not evaluated, 1–1 descriptively, 4 of 8 censored (1473.072917ms)
+✔ VAI-03-A: the interpretation is one append-only record behind the integrity gate (idempotent; a stale pin or a fault refuses) (2152.540291ms)
+✔ VAI-03-C: the measurement links every cell to its match, mechanism decisions and model/heuristic coverage (1891.702417ms)
+✔ VAI-03-B: a correctly cited action followed by an unrelated causal claim — the fields pass, the statement is not shown as verified (0.387125ms)
+✔ VAI-03-B: exports carry derived truth labels; recorded reviews, acceptance and lesson eligibility are unchanged (1815.812542ms)
+✔ AI-R01: false self-attribution and enemy ownership are flagged; flagged reviews yield only quarantined lessons; replay and stats are untouched (2344.553875ms)
+✔ AI-R02: an explicit retry of a flagged review makes a new linked attempt without replaying; budgets and failures are honest (3433.535333ms)
+✔ AI-R01: historical reviews are audited by appending records; archived records are not rewritten (2252.342959ms)
+✔ AI-R03: same model digest but a changed owner policy, view, admission or token profile — or drifted content or source — cannot resume the frozen run (3342.985ms)
+✔ AI-R04: pending review reservations count against capacity across admissions and restarts; token and storage ceilings stop new work without erasing anything (2079.466375ms)
+[09:52:03] match-e447def8-2e08-4494-a991-b30fff825d1f Tick 1 resolved
+[09:52:03] match-e447def8-2e08-4494-a991-b30fff825d1f Tick 2 resolved
+[09:52:03] match-e447def8-2e08-4494-a991-b30fff825d1f Tick 3 resolved
+[09:52:03] match-e447def8-2e08-4494-a991-b30fff825d1f: unfinished {"result":"unfinished","reason":"tick_budget","tick":3}
+[09:52:03] review match-e447def8-2e08-4494-a991-b30fff825d1f A…
+[09:52:03] review match-e447def8-2e08-4494-a991-b30fff825d1f B…
+✔ AI-R05: a Stop recorded before a delayed child starts prevents any inference; a later Resume runs (2213.11625ms)
+✔ AI-R06: an edited, dropped or reordered projection is detected; exports and inference refuse it; an intact core rebuilds its mirror (2195.072ms)
+✔ checks revision 3: counterfactuals, capability nouns and heuristic-named clauses do not block; agentive misattribution does; out-of-scope advice quarantines its lesson (0.499625ms)
+✔ VAI-02-B: near a token ceiling, decisions cannot spend the headroom reserved for both post-mortems; both reviews dispatch; restart keeps it (847.208042ms)
+✔ HF13: a same-scenario seat-swapped pair produces all four artifacts; the replay verifies without any controller (8080.469ms)
+✔ HF13-02: rejected or unavailable proposals play the stored fallback, attributed; the attempt is kept, not attached (633.243167ms)
+✔ design §8: an unknown call keeps its reservation and the single slot until the owner reports it released (275.4925ms)
+✔ C13-03: a crash after dispatch reopens without re-inference; admitted decisions are reused and the result is unchanged (6308.782625ms)
+✔ capabilities are negotiated, never substituted: no review operation → reviews unavailable; an unadmitted identity is refused (3593.126083ms)
+✔ budgets: both post-mortems are reserved before a match starts; a heuristic baseline has no reviewer (6457.002ms)
+✔ the Hypercore journal is durable: reopened records and chain are identical (221.899792ms)
+✔ service policy: bundled defaults, idempotent import, extend/replace, refused update keeps the last valid policy (333.189917ms)
+✔ FT-07 (controlled): an unavailable bootstrap entry beside working ones in the same overlay still discovers the peer (12696.9435ms)
+✔ FT-08 (controlled, partial): relay candidates rotate past an unreachable first relay; sessions authenticate with relays configured (737.217209ms)
+✔ HC-06 (N20-02): retired, disabled and expired providers never return through fallback; no eligible route is an explicit state (250.636458ms)
+✔ HC-07 (N20-02): an import interrupted at any durable boundary is never half-applied; restart completes it once (598.412833ms)
+✔ HC-09 (N22-03): unconfirmed handouts are not failures; concurrent consumers spread; suspicion needs time and repetition; exhaustion hands out nothing; expiry is read at use (0.766541ms)
+✔ V20-B / N22-02: providers that expire after startup are excluded at the next join and relay use (no history append) (273.032583ms)
+✔ HC-10 (N20-04): cancelling at discovery, negotiation and after the accept stays cancelled; one tombstone; the next attempt works (3424.791625ms)
+✔ V20-A / N22-01: Cancel during match initialization owns the cut — nothing opens, no STARTED, one durable leave; after activation Cancel answers connected (3034.490375ms)
+✔ V21-01 / N23-01: reconnect during initialization never activates the counterpart; Cancel stays the owner; retransmission works once activated (4043.180208ms)
+✔ V22-01 / N24-01: a full re-authentication while the authority opens defers replication; at readiness both feeds attach to the current connection; a cancelled setup never attaches (4196.445209ms)
+✔ V21-02 / N23-02: an archive that expires after startup is not dialled by a later join; explicit archives keep precedence (2798.462125ms)
+✔ V21-03 / N23-02: a relay replaced under the same id uses the new key and starts with fresh evidence (0.376834ms)
+✔ FT-09: the contact core binds to the player, survives restart, and a transport change keeps the root identity (828.051791ms)
+✔ FT-09: cached snapshots reject forgery, known rollback and forks; an invitation never outlives its expiry (3541.189292ms)
+✔ FT-06/FT-09 (controlled): a v2 invitation joins through one attempt; contacts replicate and verify; cancel and duplicates are fenced (3953.560958ms)
+✔ HC-03 (N20-01): a newer snapshot stays snapshot-only until its own revision is verified; restart keeps the distinction (287.890708ms)
+✔ HC-04 (N20-01): same-revision snapshot/core disagreement is a conflict in both arrival orders; matching state passes; stale completion is fenced (344.218625ms)
+✔ R17-01: a Card instance pays Mana once — repeated fuel is refused before anything is consumed (7.64975ms)
+✔ R17-01: a distinct two-Card payment still pays, each Card burns once and replay agrees (3.145625ms)
+✔ R17-01: a response cannot repeat its fuel either; the honest response fails on cost and the spell resolves (2.6005ms)
+✔ R17-02: an executable payload missing a required field is refused with a field error before import (1.080208ms)
+✔ R17-02: a valid custom damage Card imports, plays and keeps finite safe-integer state (1.860959ms)
+✔ a derived Card keeps its creator, its parent and the original; wording is generated from its operations (2.716041ms)
+✔ a bundle crosses to another client byte for byte; the recipient verifies hashes and uses it with attribution (9.271333ms)
+✔ tampered bytes, unsupported operations and revision conflicts are named before play (1.685667ms)
+✔ a match keeps the catalog it agreed at setup when the local catalog later changes (2.417542ms)
+✔ Appendix B test vector: {"a":1,"b":2} (0.571708ms)
+✔ canonical encoding rejects what public_protocol_v1 rejects (0.63975ms)
+✔ xorshift32_v1 rejects zero and is reproducible (0.07625ms)
+✔ every profile validates and variants change only named fields (3.133042ms)
+✔ the profile validator rejects each listed invalid case with a reason (0.388333ms)
+✔ content validator names unsupported operations and duplicate ids (0.397333ms)
+✔ initializeMatch: 36 parties, 162 members, mirrored, reproducible (15.826333ms)
+✔ a neighbouring corner helper steps into the contact strip at zero time and Supply, keeping its identity (10.204875ms)
+✔ when the supported party retreats, the living helper returns home; only the retreating party loses members (14.439833ms)
+✔ when the helper's own party retreats while it touches an enemy, it is sacrificed like any own member (6.058875ms)
+✔ in a party-pool profile a helper's damage debits its own home pool (2.576084ms)
+✔ corner support can be switched off by the profile (1.535666ms)
+✔ a blocked return takes the nearest legal vacant home slot (then lowest number), never overlapping (11.193375ms)
+✔ the labeled corner fixture plays in a session and its replay verifies from the fixture state (9.254042ms)
+✔ layers: base → set → add → multiply → limit, independent of input order (0.800667ms)
+✔ a set-stage protection effect replaces the base; the Bound Standard still adds after it (4.007875ms)
+✔ an engaged party may request a formation change; combat uses the old arrangement until a legal completion (7.646208ms)
+✔ a rearrangement that would move a member out of hostile contact fails and keeps the old formation (2.928583ms)
+✔ Wheel Formation changes duration only: immediate when legal, refused out of contact (5.21525ms)
+✔ Archer elevation: one adjustment by sign — lower +1/+1, higher −1/−1, minimum range 1 and power 0 (5.770083ms)
+✔ a roof obstructs the Archer's Above arc; a direct magic shot is not an arc (1.330208ms)
+✔ ground travel: a ramp climbs at half Speed and half the Supply per quantum; arrival raises the band (14.8745ms)
+✔ a one-band step without a ramp and a two-band step are cliffs with no ordinary connection (1.789916ms)
+✔ charge uses actual Speed: Attack 3 charging uphill at Speed ½ is a 1.5-point impact (4.596417ms)
+✔ the funded profile validates; an unknown funding policy is rejected (0.9865ms)
+✔ Castle with Supply 2: a two-step endpoint is funded, three steps is not (the old profile allows both) (9.754708ms)
+✔ Knight: Supply 2 cannot fund the L (3); Supply 3 can — Speed 2 is the rate, not the range (4.338542ms)
+✔ a two-step Castle route with Supply 2 takes two Ticks and arrives with nothing left (17.918334ms)
+✔ only a valid preceding planned load funds a destination (2.209834ms)
+✔ mid-edge replacement includes the unfinished edge: 2.5 Supply for half an edge plus two steps (10.423834ms)
+✔ nondefault prices: quote, acceptance and actual debit agree (Knight L at 4, Castle step at 2) (18.345791ms)
+✔ bots plan funded destinations in a valid order, and bot-vs-bot replays verify under both profiles (3970.433917ms)
+✔ the glossary covers every required mechanical term with a meaning and a source (0.505708ms)
+✔ aliases resolve to their canonical entry (0.145542ms)
+✔ current-state examples come from supplied values, not invented ones (0.0825ms)
+✔ Round boundaries: prologue 1–4, Round 1 = 5–13, Round 2 begins at 14 (4.786333ms)
+✔ Empty opening hand: Tick 1 mints two rank-2 Wands, Supply 2, Mana 0, into C1 and C9 (1.821875ms)
+✔ Clock and storage: 2, 4, 6, 8, 9 slots after five Ticks; a full Round mints 17 per player (5.199959ms)
+✔ Opening merge: Castle loads the 2 of Wands, advances one square, merges with its Pawn (9 members, Supply 1) (17.525ms)
+✔ Resource curve: R2 → 2 of Wands, no Mana; R6 → rank 6 with 3 Red + 1 Green and per-row provenance (1.808333ms)
+✔ Three board profiles and deployment Mana (2.588875ms)
+✔ Center cutoff: A at R2 and R7, B at R5 and R9 → each side falls back to its own R2 (1.53725ms)
+✔ Replacement and exclusive use (3.758584ms)
+✔ Cross-column payment: 3 Red + 3 Rainbow pays 4 Red leaving 2 Rainbow; Rainbow-only needs Rainbow (0.201875ms)
+✔ Directional hits: front Defense does not cover Above; per-hit floors (1.012125ms)
+✔ Knight travel: the L route costs 3, goes long axis then short, and takes 1.5 Ticks at Speed 2 (5.35025ms)
+✔ Persistent destination: travel continues outside highlighted columns; a new order replaces it (12.507959ms)
+✔ Queen/Knight diagnostic: first touch at quantum 125 with the Queen shifted half a member width (10.771542ms)
+✔ Mirrored Swordsmen, individual Defense: every front Swordsman takes 2 (2.052833ms)
+✔ Mirrored Queen with Archers, individual: six Above arrows finish the 1-HP Swordsmen first (2.112166ms)
+✔ Shared line Defense 3 stops every 3-point sword hit; six arrows deal 6 (attacker allocation) (2.318458ms)
+✔ Defender allocation with a center-first standing policy puts all six arrows on the Queen (1.984708ms)
+✔ Party maintenance: 24-HP pool takes six arrows → 18; two retainers removed without a second debit (1.810167ms)
+✔ Charge impact: Speed-2 approach doubles the first impact; the next exchange uses ordinary Attack (4.262208ms)
+✔ Pike entrenchment transfers a charge multiplier to the stationary Pike (2.935625ms)
+✔ Victory: an enemy center entering the fixed Capital captures it (3.933959ms)
+✔ Victory: simultaneous Commander deaths draw (2.337375ms)
+✔ A counter can be countered; the original Ember Strike then resolves (public_stack_v1) (1.66525ms)
+✔ Bound Standard follows its Bishop; Column Standard stays on its column (0.777541ms)
+✔ Row Mana Double doubles only that row: 3 Red + 1 Green → 3 Red + 2 Green (0.60625ms)
+✔ Determinism: the same opening plans give the same fingerprint twice (10.217958ms)
+✔ Breach: a casualty leaves a gap; its opponent steps one slot in and meets Archer 4 ahead and Swordsman 2 on the flank (1.88175ms)
+✔ Retreat: only touching own members die; the attacker follows into the vacated territory at no Supply (9.669958ms)
+✔ Row Mana Double placed through its Card doubles only R6 at the next mint (end to end) (1.323375ms)
+✔ matches and events import once; reports split by profile, controllers, deck and seed (3613.992334ms)
+✔ combat credit keeps raw, prevented and actual damage apart, by deliverer and by Card (1178.290666ms)
+✔ creator use is separate from combat credit; uses by another identity are counted once (2.129833ms)
+✔ mining and crafting history and a quest are projections: re-import awards nothing twice (1.342083ms)
+✔ the review 06 Mage case: ward, headcount and body agree before and after the displayed death (14.814375ms)
+✔ observing moments changes no rules outcome (fingerprint and events identical) (12.212875ms)
+✔ pooled health: nothing shown keeps the full pool and every retainer; the hit and maintenance follow their events (1.632125ms)
+✔ a party defeated later in the Tick is still alive (and labelled) before its displayed defeat (4.823792ms)
+✔ line defense: a member value is its contribution; the front-line preview equals a real exchange (2.433791ms)
+✔ ranged preview targets only engaged parties, as the rules do (1.052625ms)
+✔ Bound Standard: base front Physical protection 1, applied 2, with named sources (review 05 observation) (5.168834ms)
+✔ a Swordsman shield is directional; Mage ward is party-wide Magic for every member (2.445917ms)
+✔ health follows the profile: member health, or one shared party pool (2.585625ms)
+✔ line defense: the shared front line value is the sum of the line members' line-scope protection (1.18075ms)
+✔ ranged preview is target-dependent and comes from the rules (elevation-aware Archer) (1.340292ms)
+✔ playback-time health applies only the hits already shown (4.157958ms)
+✔ party facts: a five-member Pawn reports an empty center and no Mount (0.813417ms)
+✔ options() is side-effect free: the heuristic plan is unchanged by asking for its shortlist (15.337166ms)
+✔ an admitted proposal: one request, an immutable bound packet, and a plan the shared validator accepts (21.039959ms)
+✔ invalid output never plays: unknown keys, a repeated decision and a mismatched receipt fall back (52.384666ms)
+✔ late: the host deadline plays the fallback, cancels, and a later reply is receipted and ignored (374.974875ms)
+✔ unavailable: a Harness that cannot be reached plays the fallback (9.974209ms)
+✔ stale and duplicate: a reset during the request, or a consumed request, is fenced out (26.8955ms)
+✔ joint selections that cannot all be funded are not admitted: the stored fallback plays with a reason (142.926042ms)
+✔ malformed and empty proposals use the exact stored fallback, with a receipt (40.054625ms)
+✔ responses are bound like plans: input digest, exactly one recognized choice, prepared fallback otherwise (38.127167ms)
+✔ dispose cancels an outstanding request at once; the result is the stored fallback, never admitted (42.567291ms)
+✔ a successful HTTP reply that is not a JSON object (null, a list, a number, unparsable) settles through the stored fallback (R11-03) (165.605583ms)
+✔ a null wrapper for a response choice returns the prepared counter; a late null after the deadline is ignored quietly (295.06025ms)
+✔ optional role binding routes one legal model proposal without copying owner memory (28.707334ms)
+✔ changing role while a provider ignores cancellation never admits its old proposal (11.730375ms)
+✔ wrong role/epoch refuses dispatch and a mismatched role receipt cannot be admitted (18.390792ms)
+✔ matching provider refusals retain their real cause and cannot admit a proposal (23.902416ms)
+✔ HF12-02: low-band onsets are counted one per kick, with strength; no tempo is claimed (4.174042ms)
+✔ HF12-02: a steady passage gives a swell but no onsets; high-band flicker is texture, not onsets (2.450541ms)
+✔ HF12-02: silence, pause, blocked and unavailable are distinct and quiet (1.122583ms)
+✔ HF12-02: a seek, a new generation or a hidden-tab gap resets and never replays an onset (1.08875ms)
+✔ a real Hypercore fork changes the authenticated prefix; the recomputed root matches the core (75.652292ms)
+✔ two runtimes finish two matches, close every authority, and finalization repairs both crash cuts (17924.372959ms)
+✔ R17-04: public plans and Ready received while the view is behind appear when their Tick opens (1.096042ms)
+✔ R17-05 / R16-05: a disputed match and an in-flight Ready both freeze the own plan (0.203333ms)
+✔ R17-03: a response stays pending until its exact answer is durable; a failed append leaves a usable retry (0.680167ms)
+✔ R16-04: an interrupted setup is shown stalled, can be left durably, and late messages cannot revive it (999.629833ms)
+✔ record admission: the agreed author, this match, its feed position and a bounded payload only (1502.07925ms)
+✔ result verification recomputes the match from authenticated prefixes and both terminal attestations (1249.535ms)
+✔ R16-01: a unilateral rewrite of a participant's own receipt cannot become a different counted history (2593.859084ms)
+✔ the result index counts a result once, quarantines forgeries and keeps real conflicts out of totals (13042.816708ms)
+✔ one Rainbow cannot pay Red + Blue; two can; a colored Card plus Rainbow pays only the missing part (1.058333ms)
+✔ mixed-cost counter with 1 Rainbow: offered only when payable, and resolution agrees (7.871791ms)
+✔ mixed-cost counter with 2 Rainbow: offered only when payable, and resolution agrees (2.69225ms)
+✔ the ordinary Blue Denial counter is paid by burning the 2-Blue Card and replays (1.904167ms)
+✔ v3_03 declares reachable recovery and own-plan Ready; the default carries both forward (1.201875ms)
+✔ the blocked Queen names its friendly obstruction once and keeps its destination and Supply (170.866334ms)
+✔ recovery: return to the start, merge with the Pawn, or finish the segment — real fractional quote and debit (373.2865ms)
+✔ v3_02 keeps its recorded nearest-node recovery (legacy dispatch) (90.855708ms)
+✔ a clear Queen or Bishop crosses one diagonal territory in one Tick for one Supply (18.734625ms)
+✔ the bot does not order a route a friendly formation physically blocks (86.655833ms)
+✔ own-plan Ready: A Ready, B edits, B Ready locks the final pair with one commitment per seat (0.447459ms)
+✔ own-plan Ready refuses a Ready naming another revision; unknown policies are refused (0.405416ms)
+✔ two peers on the default profile commit own plans, bind the locked pair in receipts and agree (978.156875ms)
+✔ peer path: the opponent revises its plan (r1 → r2) before its one Ready; the final pair locks and resolves once (R8-05) (13.317584ms)
+✔ a bot completes a match against a bot with a rules-defined result; the replay verifies (2639.0405ms)
+✔ a Tick budget yields an unfinished record, not an invented result (134.494917ms)
+✔ a tampered replay reports the first diverging Tick (497.160625ms)
+✔ importing the same events twice does not duplicate history (1061.063917ms)
+✔ VA-01/02: the terminal boundary carries every event and the shown moment keeps facing until its event (12.593334ms)
+✔ stacked fixture: off-layer bodies stay filtered at every playback moment (−2, +3, All) (11.72825ms)
+✔ a member that died in an earlier Tick stays hidden throughout playback (0.119875ms)
+✔ a casualty falls at the frame of its death and does not slide on (0.092667ms)
+✔ ramp: height changes when the rules record elevation_changed, not at the start or end of the Tick (12.74425ms)
+✔ a copied link reopens its own profile over a saved legacy preset; a bare URL still follows the preset (0.853625ms)
+✔ definitions exist for every member, drawn or not, and follow the current facts (0.301208ms)
+✔ a profile edit creates a new, deterministic, fingerprinted revision that names its parent (8.896583ms)
+✔ field descriptions exist; illegal values and no-op edits are refused with reasons (4.873125ms)
+✔ profiles compare field by field (an earlier match's profile against a variant) (1.289875ms)
+✔ a small batch runs bot matches on an edited profile and every replay verifies (4728.383083ms)
+✔ a stale Ready pair never resolves a newly edited plan (2.327292ms)
+✔ duplicate delivery is a no-op; conflicting content under one identity is an error (0.160375ms)
+✔ signed records verify; tampering or a wrong identity fails (0.682417ms)
+✔ two independent peers with their own logs agree on every Tick and on the result (4514.325792ms)
+✔ lost STARTED: the active joiner is released when the starting challenger leaves; both can start again (1639.711792ms)
+✔ delayed Ready append: committing → committed once, the late commitment carries the commands (2718.567917ms)
+✔ early terminal cut: a side stopped at its terminal step finishes after restart through the reconnected finishing authority (2052.560458ms)
+✔ delayed counterpart: after the other side completed and retired, a restarted side finishes from its stored verified evidence (12213.788625ms)
+✔ V22-03 / N24-03: the published run passes with its exact peer sets (8.317833ms)
+✔ V22-03 / N24-03: missing, duplicated, misidentified, invalid, failing or extra reports fail the stage (23.083542ms)
+✔ normal role controller opens once, uses only scoped routes and closes on disposal (28.712417ms)
+✔ leave during setup sends a tombstone close and never dispatches a late model decision (5.622834ms)
+✔ unavailable role owner falls back without legacy dispatch, setup retry or hidden model load (6.579333ms)
+✔ host routing separates explicit memory owner and refuses author/mutation surfaces (0.492125ms)
+✔ post-match packet verifies real rules replay, binds exact outcome and admits partial attribution honestly (529.488ms)
+✔ review intent survives lost acknowledgement, recovery never redispatches and publication is separate (380.715333ms)
+✔ unconfirmed closure, changed match and full shortcut storage stop before model dispatch (299.728ms)
+✔ V22-02 / N24-02: a figure removed from the roster cannot stay selected through any path, reopen or Start (0.869083ms)
+✔ N24-02: explicit no-figure and the served optional figures (0.145167ms)
+✔ Mesh Avatar owner route: only the named players' files, read-only paths, nothing else (1.160541ms)
+✔ a local replay bookmarks the table once, stops at its end, and Return restores the bookmark (90.208833ms)
+✔ Keep changes saved state only, and a reply after Next stays with the original encounter (33.914792ms)
+✔ Kept rows are one per exact asset; similar titles stay apart; unretained saves are honest (7.080916ms)
+✔ R13-01: a delayed graph resume after Pause never plays; the current valid attempt still starts (63.347417ms)
+[versus] music: playback failed
+✔ R13-02: one Play from ready, recoverable failure, finished and activation-blocked states (3519.022625ms)
+✔ R13-03: Previous follows actual recent listening (1, 2, 3, replay 1, Return 3, Previous → 1) (95.445209ms)
+✔ terrain_work_v3_01: extract (T9), craft (T10), equip (T18) → front Physical Defense 2 (7.748625ms)
+✔ excavation removes and refills a free face-adjacent cube; an occupied or supporting cube cannot change (2.311875ms)
+✔ exposed ground: an enemy center on an open pit floor blocks income; under a roof or flying it does not (3.138375ms)
+✔ response fixture: Ember Strike opens one response window per seat and resolves once (10.202833ms)
+✔ stacked fixture: a flyer above a roofed tunnel party in one territory, replayable (3.800958ms)
+✔ cards fixture: multi-color cards are ordinary bank instances and the match replays (2.603292ms)
+✔ dig fixture: the inspector-planned dig is an ordinary begin_work that empties the cube and replays (2.511583ms)
+ℹ tests 244
+ℹ suites 0
+ℹ pass 244
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237273.757
+hapa_open_10x9_v3_07 seed 2: win (B) at Tick 50, 776 ms, replay verified
+{
+ "logs": {
+  "A": "2bcecb04a59a3c8e",
+  "B": "74f3cbfd69a0ab85"
+ },
+ "A": {
+  "seat": "A",
+  "outcome": {
+   "result": "win",
+   "winner": "B",
+   "loser": "A",
+   "tick": 50,
+   "reasons": [
+    {
+     "seat": "A",
+     "reason": "commander_died",
+     "memberId": "A.C5.m5"
+    },
+    {
+     "seat": "A",
+     "reason": "capital_captured",
+     "partyId": "B.mount.C9",
+     "capital": {
+      "column": 5,
+      "row": 1
+     }
+    }
+   ]
+  },
+  "ticks": 50,
+  "allAgreed": true,
+  "finalHash": "sha256:162a72f4e3633f0a0d0f586a8d5a83d72fef2be2b1c046a3b7bcc4f1a37ab209",
+  "errors": []
+ },
+ "B": {
+  "seat": "B",
+  "outcome": {
+   "result": "win",
+   "winner": "B",
+   "loser": "A",
+   "tick": 50,
+   "reasons": [
+    {
+     "seat": "A",
+     "reason": "commander_died",
+     "memberId": "A.C5.m5"
+    },
+    {
+     "seat": "A",
+     "reason": "capital_captured",
+     "partyId": "B.mount.C9",
+     "capital": {
+      "column": 5,
+      "row": 1
+     }
+    }
+   ]
+  },
+  "ticks": 50,
+  "allAgreed": true,
+  "finalHash": "sha256:162a72f4e3633f0a0d0f586a8d5a83d72fef2be2b1c046a3b7bcc4f1a37ab209",
+  "errors": []
+ },
+ "peersAgree": true
+}
+
+(!) outDir /Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/versus-role-check/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+

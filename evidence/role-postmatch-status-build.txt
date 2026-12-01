@@ -1,0 +1,4 @@
+
+(!) outDir /Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/versus-role-check/dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+

@@ -1,0 +1,15 @@
+✔ normal role controller opens once, uses only scoped routes and closes on disposal (27.847875ms)
+✔ leave during setup sends a tombstone close and never dispatches a late model decision (5.856375ms)
+✔ unavailable role owner falls back without legacy dispatch, setup retry or hidden model load (6.069541ms)
+✔ host routing separates explicit memory owner and refuses author/mutation surfaces (0.484833ms)
+✔ post-match packet verifies real rules replay, binds exact outcome and admits partial attribution honestly (531.861542ms)
+✔ review intent survives lost acknowledgement, recovery never redispatches and publication is separate (362.179666ms)
+✔ unconfirmed closure, changed match and full shortcut storage stop before model dispatch (295.498209ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1869.538667
