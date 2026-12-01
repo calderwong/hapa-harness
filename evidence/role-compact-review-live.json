@@ -1,0 +1,111 @@
+{
+  "runtime": "1f3af9e",
+  "ui": "8c090f9",
+  "review": {
+    "receipt": {
+      "agent_config_hash": "a328b5700e46b28e944e1fbf21a60b87236d72890f778b580760c1a2f3496e47",
+      "agent_instance_id": "versus-review-compact-20261201-v1-loaded",
+      "citations": 3,
+      "deadline_ms": 120000,
+      "error": null,
+      "evidence_hash": "3eaca72a60bdfbaeaa3854a3773aa9d7c4006dee38c7fd6179ba6d8119f695d2",
+      "latency_ms": 50728,
+      "match_authority": "none",
+      "match_id": "local-hapa_open_10x9_v3_07-1-mx4j74lv",
+      "model_requests": 1,
+      "outcome": "review",
+      "output_hash": "7293e25900c66e1ef6e1fabf2e370e8a82cf7f42b625cfaeb9bcd2630236fe5b",
+      "output_schema_hash": "0fe6e0333d907ec53642047bc149218622887932e73395c1a1be3575bfb237eb",
+      "participant_id": "red-reaper",
+      "participant_revision": "2026-11-23T10:08:14.662Z",
+      "policy_hash": "0ae2b2e035020deeef81f6888318ed876480cf09cf607a03c47182ffbc5c106f",
+      "provider": {
+        "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+        "kind": "openai-compatible",
+        "model": "hapa-harness-qwen27-worker-64k"
+      },
+      "readiness": {
+        "context_limit": 65536,
+        "observed_at": 1796120723221,
+        "served_id": "hapa-harness-qwen27-worker-64k"
+      },
+      "repair_attempts": 0,
+      "request_digest": "869323da9d4629e39e4ac76fb19e9a35a40f31dc53c8de44d60c4a58fff07033",
+      "request_schema": "hapa.versus.game-review-request/v1",
+      "response_shape": {
+        "content_bytes": 527,
+        "reasoning_bytes": 0
+      },
+      "review_format": "compact-v1",
+      "review_id": "versus-review-compact-20261201-v1-loaded",
+      "run_id": "local-hapa_open_10x9_v3_07-1-mx4j74lv",
+      "sampling": {
+        "max_tokens": 768,
+        "reasoning_effort": null,
+        "temperature": 0
+      },
+      "schema": "hapa.game-review-receipt/v1",
+      "seat": "B",
+      "served": {
+        "finish_reason": "stop",
+        "model": "hapa-harness-qwen27-worker-64k",
+        "system_fingerprint": "hapa-harness-qwen27-worker-64k"
+      },
+      "template_variables": {
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "medium"
+      },
+      "usage": {
+        "completion_tokens": 133,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 915,
+        "total_tokens": 1048
+      },
+      "verified_final_fingerprint": "sha256:b57791bfa3aa2b5295075d8bd5529dbe948f6d5799dffe59af43efb4e1d1ef8e",
+      "view_digest": "9d511e4c4dbe9ea3cad1ac0b5fce0acc6fb78269e933aa1ad085923b9672bac8"
+    },
+    "review": {
+      "axioms": [],
+      "changes": [],
+      "decisive_moments": [
+        {
+          "note": "Capital captured and commander died simultaneously.",
+          "ref": "E-result"
+        }
+      ],
+      "expectation_gaps": [],
+      "failed": [],
+      "outcome": "B won the match against A. [E-result]",
+      "strategy": "I won by capturing A's capital and killing their commander at tick 34. [E-result]",
+      "uncertainties": [
+        "Controller coverage is partial, so specific tactical choices are unverified. [E-controller]",
+        "Heuristic bot moves are not confirmed as my model choices. [E-controller]"
+      ],
+      "worked": []
+    }
+  },
+  "source_sequence": 443,
+  "memory_record": {
+    "digest": "a07595f3f4b64c31756dadbb4c1aeba58428b926d26773a130570037b4dc4c91",
+    "record_id": "game-memory:3ab3674802997607a726c15095e01f4edbfbcc9b53a8c9e9fe34bc0104b8f50a",
+    "sequence": 1088
+  },
+  "classification": "generated_proposal",
+  "visibility": {
+    "allowed_roles": [
+      "post-match"
+    ],
+    "excluded_avatar_ids": [],
+    "match_id": "local-hapa_open_10x9_v3_07-1-mx4j74lv",
+    "project_id": "hapa-versus",
+    "shared": true
+  },
+  "source_exact": true,
+  "conversation_retrieval": true,
+  "subscriber_acknowledgment": "not_dispatched",
+  "qualification": "Retained actual browser terminal match; new API review and source/memory publication; rendered return conversation pending.",
+  "human_acceptance": false
+}

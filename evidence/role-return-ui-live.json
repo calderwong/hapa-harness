@@ -1,0 +1,114 @@
+{
+  "runtime_source": "1f3af9e",
+  "ui_source": "8c090f9",
+  "browser": {
+    "browser_id": "2",
+    "tab_id": "4",
+    "url": "http://127.0.0.1:61237/",
+    "observed_actions": [
+      "Show saved review memories",
+      "Discuss this review with Red for actual browser match mx4j74lv",
+      "Refresh preserves a fresh conversation draft",
+      "Send to Red",
+      "Rendered answered result cites new record and separates previous match"
+    ]
+  },
+  "review_evidence": "role-compact-review-live.json",
+  "turn": {
+    "id": "chat-turn-965436a8-cd1a-4f1b-a049-b85b44db698f",
+    "conversation_id": "red-conversation-2c4e34bf-ee15-4937-a81b-61af84683a98",
+    "profile_id": "raon-mini",
+    "route": {
+      "authority": "unchanged host grants; route adds no tools or export",
+      "fast_final_eligible": false,
+      "intent": "conversation",
+      "maximum_profile_dispatches": 1,
+      "mode": "automatic",
+      "policy_digest": "a652e92ceefb8343068da0fce626cb4cee280d5598624c0a29d2db231c0ecde1",
+      "profile_id": "raon-mini",
+      "qualification": "experimental; F01/F05 and quality calibration not passed",
+      "reason": "conservative conversation route; fast-final calibration unavailable",
+      "router_model_calls": 0,
+      "schema": "hapa.direct-route/v1"
+    },
+    "state": "answered",
+    "input": "From saved post-match record game-memory:3ab3674802997607a726c15095e01f4edbfbcc9b53a8c9e9fe34bc0104b8f50a for match local-hapa_open_10x9_v3_07-1-mx4j74lv, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.",
+    "response": "Saved record game-memory:3ab3674802997607a726c15095e01f4edbfbcc9b53a8c9e9fe34bc0104b8f50a (match local-hapa_open_10x9_v3_07-1-mx4j74lv) records:\n\n- Result: B won the match against A. [E-result]\n- Review outcome: review (not an independently verified game result; match_authority is \"none\")\n- Seat: B for participant red-reaper\n\nUncertainties preserved in the record:\n- Controller coverage is partial, so specific tactical choices are unverified. [E-controller]\n- Heuristic bot moves are not confirmed as my model choices. [E-controller]\n\nHeuristic vs model distinction:\n- The review was produced by producing_model hapa-harness-qwen27-worker-64k (openai-compatible, digest 78a5a92f...), whose strategy field says \"I won by capturing A's capital and killing their commander at tick 34.\" That is an interpretation by the reviewing model, not a confirmed move log.\n- A separate review (red-postmatch-review-20261130-v1, model qwen/qwen3.8-27b) describes a different match (harness-red-memory-20261130-v1), where outcome was \"loss\" and strategy was \"Heuristic play\"; that record concerns a different match and must not be merged with this one.\n\nNo tactics are invented here: the tick-34 capital/commander claim stays attributed to the reviewing model's own account, and the controller-coverage caveat remains unresolved.",
+    "usage": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "input": 8200,
+      "output": 327,
+      "totalTokens": 8527
+    },
+    "created_at": 1796120970156,
+    "finished_at": 1796121007351,
+    "run_id": "pi-run-2b0ea5a9-bcf4-4e6d-8d95-f883869bb61e"
+  },
+  "duration_ms": 37195,
+  "source_capture": {
+    "events": 14,
+    "bytes": 54361,
+    "last_sequence": 457,
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "limits": {
+    "human_acceptance": false,
+    "complete_T19_T29": false,
+    "rendered_versus_review_publication": false
+  },
+  "initial_zero_call_refusal": {
+    "agent_config_hash": "a328b5700e46b28e944e1fbf21a60b87236d72890f778b580760c1a2f3496e47",
+    "agent_instance_id": "versus-review-compact-20261201-v1",
+    "citations": 3,
+    "deadline_ms": 120000,
+    "error": "game_role_model_not_ready",
+    "evidence_hash": "3eaca72a60bdfbaeaa3854a3773aa9d7c4006dee38c7fd6179ba6d8119f695d2",
+    "latency_ms": 29,
+    "match_authority": "none",
+    "match_id": "local-hapa_open_10x9_v3_07-1-mx4j74lv",
+    "model_requests": 0,
+    "outcome": "provider_unavailable",
+    "output_hash": null,
+    "output_schema_hash": "0fe6e0333d907ec53642047bc149218622887932e73395c1a1be3575bfb237eb",
+    "participant_id": "red-reaper",
+    "participant_revision": "2026-11-23T10:08:14.662Z",
+    "policy_hash": "0ae2b2e035020deeef81f6888318ed876480cf09cf607a03c47182ffbc5c106f",
+    "provider": {
+      "digest": "78a5a92f4a6e95b9b5b7d3a59e3eb3e85a9b3a3728b2baf2235557bf062d2e66",
+      "kind": "openai-compatible",
+      "model": "hapa-harness-qwen27-worker-64k"
+    },
+    "readiness": null,
+    "repair_attempts": 0,
+    "request_digest": "da5c77372716a9307174746d0403a1cc320812cdcb0d8f1811f4bb5f2f5465fd",
+    "request_schema": "hapa.versus.game-review-request/v1",
+    "response_shape": null,
+    "review_format": "compact-v1",
+    "review_id": "versus-review-compact-20261201-v1",
+    "run_id": "local-hapa_open_10x9_v3_07-1-mx4j74lv",
+    "sampling": {
+      "max_tokens": 768,
+      "reasoning_effort": null,
+      "temperature": 0
+    },
+    "schema": "hapa.game-review-receipt/v1",
+    "seat": "B",
+    "served": null,
+    "template_variables": {
+      "enable_thinking": false,
+      "preserve_thinking": false,
+      "reasoning_effort": "medium"
+    },
+    "usage": null,
+    "verified_final_fingerprint": "sha256:b57791bfa3aa2b5295075d8bd5529dbe948f6d5799dffe59af43efb4e1d1ef8e",
+    "view_digest": "9d511e4c4dbe9ea3cad1ac0b5fce0acc6fb78269e933aa1ad085923b9672bac8"
+  }
+}

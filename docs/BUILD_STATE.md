@@ -41,51 +41,51 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current normal UI and post-match flow — 2026-12-01
 
-Current live source0619270 on original61237/PID22303/session79373, captureepoch
-harness-red-review-recovery-20261201-v34. Uses the same authoritative.runtime but
-imports clean work/runtime-source (54code/static files,about460KiB,4MiB ceiling),
-so concurrent unstaged vision edits are preserved and excluded. Advance only
-reviewed source there; work/start-reviewed-supervisor.mjs imports that checkout.
-Future deploy metadata records IDs/states only; no new full journal snapshots.
-15saved turns/5fixture tasks retained; no optimizer/schedule or61290restart.
+Current live source1f3af9e on original61237/PID33580/session24154, captureepoch
+harness-red-compact-review-20261201-v35. Same authoritative.runtime; imports clean
+work/runtime-source (54code/static files,4MiB ceiling), excluding concurrent dirty
+vision changes. Advance reviewed files there; start-reviewed-supervisor.mjs owns
+launch. Predeploy records contain metadata only;15saved turns/5fixture tasks
+retained, optimizer/schedule disabled,61290unchanged.
 
-Normal model-play UI is proven: prior live60d39bf one Tick,8676input/52output/
-0reasoning,72629ms,2supply+2movement orders, actual downloaded replay verified,
-role closedgeneration2. First unloaded-model UI attempt truthfully used fallback
-with0model calls. Source/evidence was pushede2d717d; see role-ui-model-live.json.
-152Harness runtime tests and241Versus integrated tests passed at that stage.
+Prior normal model-play UI:8676input/52output/0reasoning,72629ms,2supply+2moves,
+actual replay verified; role closedgeneration2. First unloaded-model attempt0calls
+with truthful fallback. See role-ui-model-live.json/e2d717d;152runtime/241Versus
+checks remain reusable. Post-match UI binds closed Avatar/match/seat/identity,
+explicit review/recovery/retain/sync,8metadata shortcuts<=8192B.244owner tests,
+smoke/peers/build passed. Native browser fetch receiver and null rendering fixed;
+8client regressions/5status checks,15Harness boundaries/5scope-transport checks.
+Scoped reviews use pinned non-thinking transport; unloaded model records0calls.
 
-Post-match UI source now provides explicit Review, saved-result recovery, separate
-Retain proposal and individual sync actions. Scope wrapper binds closed session,
-Avatar/match/seat/identity; no arbitrary mount/text/namespace. Eight metadata-only
-browser recovery shortcuts≤8192B; no automatic inference/sync/append. Full owner
-check passed244tests, heuristic replay, two-peer agreement and production build.
-Final browser fetch/render fix:8client tests; status labels5tests; wrapper15affected
-boundary tests and5final scope/transport tests. Preserve initial fixture-mode
-failure in role-review-transport-final-tests.txt and targetedpass. Legacy decision
-transport is unchanged. Scoped reviews reuse pinned non-thinking template controls
-and omit top-level reasoning effort; model readiness refusal records0calls.
+Prior UI evidence: two34-Tick normal games with testAlegal passes/RedBheuristic
+win. First review never dispatched (fetch receiver fixed); second timed out120001ms,
+1call/unknown usage/0memoryjobs. Original saved-result recovery survived reload.
+See role-postmatch-browser-game.json and role-postmatch-browser-review.json;
+Downloads replays remain referenced once. FullT19/T29, desktop and human acceptance
+remain open; compact API qualification below does not replace rendered acceptance.
 
-Rendered two normal34-Tick games, testAusing legal passes, RedBheuristic fallback
-winning by Commander/Capital. First review failed before dispatch (native fetch
-receiver bug); fixed and real recovery confirmed not_admitted. Its replay remains
-role-postmatch-browser-game.json. Second match initially cancelled one actual
-model request, then completed through heuristic play. One explicit review
-versus-review-511991e7-ae20-4112-91ce-06bcf21c51eb reached its120001ms deadline;
-usage unknown,1model request,0memory jobs. No normal UI proposal was published.
-Exact saved-result recovery after reload reused that receipt without inference.
-Evidence:role-postmatch-browser-review.json; second replay26121B remains at its
-recorded Downloads path. First replay26121B is distinct occurrence evidence.
-Browser tab4 in IAB2 is retained at setup/recovery; no manual takeover is pending.
-No claim of fullT19/T29, desktop executable, model-play quality or human acceptance.
-
-Next executable outcome: diagnose this retained review deadline (4000output cap,
-120sdeadline, pinned non-thinking profile) before another provider call, then finish
-normal UI review→source/memory publication→return conversation. Do not repeat a
-consumed ID, unknown call, fullmatch or fullsuite without a changed reason. A
-client-only shortcut is not an admitted request; a server intent without a receipt
-remains unknown. Red’s existing scoped write permission is active; reuse it.
-Remaining release/resource/second-namespace/native/benchmark/human gates stay open.
+Retained provider log diagnosis:1858prompt tokens,~12s prefill,~108s generation;
+exact output/reasoning usage remains unknown. Compact scoped format1f3af9e keeps
+cited fields,<=1entry/array (2uncertainties),120characters/string,140word instruction,
+768output tokens. Local schema/length-cutoff rejection and response byte metadata;
+legacy full reviews remain.7focused and160runtime tests passed; initial sandbox
+listen failures retained separately. See role-review-timeout-diagnosis.json.
+New qualification reused the second terminal replay, no game rerun/copy. Initial
+compact refusal0calls after model TTL expiry retained. Reload9.07s; new API review
+versus-review-compact-20261201-v1-loaded succeeded50728ms,915input/133output/0reasoning.
+Source443 and proposal1088 committed, exact owner readback/retrieval verified:
+game-memory:3ab3674802997607a726c15095e01f4edbfbcc9b53a8c9e9fe34bc0104b8f50a.
+Subscriber not_dispatched. See role-compact-review-live.json, private bounded
+work/compact-postmatch-review; original failure unchanged. This API review of a
+browser match does not establish a successful rendered review/publication action.
+UI8c090f9 is served from the same clean runtime checkout (no server restart):
+Show saved review memories → Discuss this review with Red prepares a fresh prompt;
+refresh preserves the draft. Actual browser tab4/IAB2 now61237; Send admitted new
+chat-turn-965436a8-cd1a-4f1b-a049-b85b44db698f answered on automatic Mini:
+8200input/327output, cites new win and uncertainty, explicitly separates older loss.
+Actual rendered answer checked; new conversation survived refresh, no prior-history
+continuation. See role-return-ui-live.json. Next finish normal Versus rendered
+review/retention and coach journey; no repeat of this completed return test.
 
 ## Reusable post-match and role evidence
 

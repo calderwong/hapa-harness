@@ -141,3 +141,20 @@ retaining hidden reasoning. Full competition review limits remain unchanged.
 The retained120s UI timeout had1858prompt tokens and about12s prefill; the remaining
 108s was generation, with exact usage unknown. See role-review-timeout-diagnosis.json.
 No automatic retry or source/memory write follows a timeout.
+
+
+Harness now lists committed Red review memories under **Saved game results**.
+**Discuss this review with Red** checks a fresh Red mount and prepares a new
+conversation referencing the exact saved record. Refresh preserves the draft;
+**Send to Red** is the separate inference action. Prior conversations remain saved.
+The compact review of retained browser match mx4j74lv completed in50.7s with
+915input/133output/0reasoning tokens. Its generated proposal committed as1088,
+linked to canonical source443; exact owner readback and retrieval passed.
+This API qualification preserves the original UI timeout and does not claim the
+full rendered review/publication journey or human acceptance.
+
+The return step was also exercised in the actual Harness browser: select the new
+record, prepare a fresh draft, refresh without reviving old history, and Send.
+Automatic Mini answered with the win, preserved controller uncertainty and kept
+the older loss separate. See role-return-ui-live.json;14queued Red events/54361B
+captured through457, subscriber acknowledgment still not_dispatched.
