@@ -1,0 +1,437 @@
+{
+  "scope": "Actual original Harness state backup and clean recovery-only restore, real Red stable IDs/current owner read and one canonical committed-before-receipt seam; same-volume recovery, no production cutover or full release acceptance",
+  "backup": {
+    "digest": "458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0",
+    "verified": true,
+    "files": 705,
+    "source_bytes": 14240066,
+    "journal": {
+      "head": {
+        "sequence": 502,
+        "count": 502
+      },
+      "pending": 79,
+      "identities": [
+        {
+          "kind": "mount",
+          "id": "mount-0693e646-aa05-4a11-a3bf-5f9d28aa9207",
+          "body_sha256": "75250d6f467c8c70205c2a1e63b514a682926eb81eaf0f9244ce0c35b5c45d3b"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-1138963c-1350-4d59-b82f-9dbcfc1f22f5",
+          "body_sha256": "569f7a3f95ad21e57770b6f47c864780a6f949ba1474097470045340d73a8a39"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-1d9d328e-249f-4430-bbe2-cc6ba6b95d95",
+          "body_sha256": "8924d09ae41e3734f46a5045eaa7146d5f0083dadcfd1f96d43d7ca22327bc50"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-2da34da0-95c4-4664-b21c-90a81c94e1ba",
+          "body_sha256": "a2d1b92bf204188a61f43af961fa1f62aad4170c9a62fbaa6746b0c039804bb8"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-32fc8263-b3ce-43da-9f7d-8033babd1b85",
+          "body_sha256": "94cb7b0b1c3daf5d9cba20c51e2c96684f7a57a325a0ee7d9f23cbd68f82da84"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-3bc76254-adf4-4567-9043-6fd60c1bd734",
+          "body_sha256": "bc674c1d4b130ab9fd2170d342672f50ab1454c766ca1679270db5fbb2765ba6"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-41d128e0-982c-4beb-bf5e-1320f0909992",
+          "body_sha256": "a297df1c02187d2ce330e66cc841567e781e98a70b7d4d8fc2c25aae9d7b2140"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-45d6bc03-4748-4da2-8325-9405206739c7",
+          "body_sha256": "695133d1041ca1fb05eefe2ef6cc42b0af51e58583647ad27265ccfddceea9c7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-46e19a9d-9510-456a-88da-78ceef767ec1",
+          "body_sha256": "5af9597baebe93d50be5a7103fb9ae1de47742c21f6c22a8e71a7c09459d582e"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-487002f5-5423-4c04-b24c-f3a05f3b97dc",
+          "body_sha256": "818d9bd8e329a49fb0ddb2d1d199af09417f35de97d6037e038a1907b190f482"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-4f36d9f6-a5d8-477b-a7d6-75214f0d44ec",
+          "body_sha256": "b2351504027f5fd02ea426a2ef7569fe5ad92a2379da56f73a0e19015a1916c3"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-55b6270a-781b-466c-a924-dfc17cbe91fe",
+          "body_sha256": "2af9e5ae6a8ef376ffa9944a0cc03f0fdab81bd875e0b2f6c89535ad71bb9af7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-638692ef-fe81-47b3-90a1-9baa8703fbef",
+          "body_sha256": "6a7a7871f95c9b847d928d8ba8c2dc09a31e5e02c92a97277821fa9d8f186e75"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-67bcabc6-644e-4a41-b932-7a862f9558bd",
+          "body_sha256": "faf181bd84cb7bd3d47b80b72be2711666c08b51f36336c8034680de4a331238"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-76dd594b-5443-4bb8-bc6a-31082984d8d5",
+          "body_sha256": "811a4c49d2b8a45509cb26dfd00e3906c1755aee3d786322a5bfc6fe1b45f37a"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-98e2ecf9-30da-47bb-ad20-b1df38c4492b",
+          "body_sha256": "81a44a56d789c8a31fe6a9065d816710cdea20b1e8cb5c0854a9d858460e014d"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-9d6d16c6-5af4-49eb-b606-81ec4b9b456d",
+          "body_sha256": "4b98288291705afd93cf4ba39df5391983977acae2ad5a00cfe41676986a0805"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a384205d-0131-45be-869f-af4d6eb1d8ea",
+          "body_sha256": "fa59dc5101d36c68059e093c11e096bb02d537a558c1376bd3106a3736a0964a"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a493ee25-a383-4b50-8464-cfc8ac713ada",
+          "body_sha256": "6c5e68c8645b78f0e2a7ac81fdc4d74986493805136ace589d334b6b9f8abfbc"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a7875b07-f037-4a9d-bee4-841e44e091e5",
+          "body_sha256": "d2a564e6da067657e10b7b1cab88cf2cbf0df9f3d9260b3e7e0e55060dbfbc58"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-afbb1bc0-ecea-46f0-b8a9-d7a6b55f3be9",
+          "body_sha256": "fa07d5d3b3b6ba28577c858fe8f9445c73172ce588a913dc3efc59ace9009c81"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-b54d99d7-8d54-4388-a3c0-1b4f13523485",
+          "body_sha256": "406763bc9a38ceee6d8721a40b524a9f638377e50200216dcdd34c2e2c8c3832"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-c9a8d2f5-2613-4503-952b-5fe6be34e075",
+          "body_sha256": "018cd2c29190328160e81b92c5348c2ef0adce29e8c434d8fd10cec793b18619"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-c9e35c97-4c16-468f-87e4-9573d6ce2e57",
+          "body_sha256": "2075c085beb3b9134c19502d2cd3134ca667d6c2808435441487deb4b9734aa7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+          "body_sha256": "0e92475915bf71318daaae8276c6c46bceea25bbf01fc30a9840dc3cb170b4a5"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-d32ba404-9eed-464a-a541-d330a63897c8",
+          "body_sha256": "73982d3f6f20bf247404a492dd8865b73e3d0bcf833b054041fcc58e62ca0f88"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-d50a87a2-4724-447b-811e-38dff17d8b11",
+          "body_sha256": "19d6eb3de5d997c27bb79bb07b4d75f1f887299a1761df29cccf8a6f18104d5c"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-ee7e7ef7-9ea5-4d6b-a5c7-e552a61798bc",
+          "body_sha256": "4436ae2945277474c1b5f77e897c63a2be901d87070a1d52c64c70243db39c95"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-f06a038f-3192-46dd-8bce-0336969bf27b",
+          "body_sha256": "0c90036d4f91f2ff69044beb95727a2bfa1c4d3799f4cdb8e517557523961296"
+        },
+        {
+          "kind": "registry",
+          "id": "fixture-red",
+          "body_sha256": "b4bb55c1b9c1ee31f3fc9b0a9322db6efa180b672b79d678cc67c6e51f24b5b3"
+        }
+      ]
+    },
+    "source_root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime",
+    "store_bytes": 14499292,
+    "replayed": false
+  },
+  "restore": {
+    "schema": "hapa.state-recovery/v1",
+    "state": "reconciliation_required",
+    "backup_digest": "458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0",
+    "source_root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/.runtime",
+    "target_root": "/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness/work/state-recovery-live/restored",
+    "source_inventory_digest": "88d1dc70b99432f3580f803607c501d69d640caf5f74d341b4504a76203e948a",
+    "journal": {
+      "head": {
+        "sequence": 502,
+        "count": 502
+      },
+      "pending": 79,
+      "identities": [
+        {
+          "kind": "mount",
+          "id": "mount-0693e646-aa05-4a11-a3bf-5f9d28aa9207",
+          "body_sha256": "75250d6f467c8c70205c2a1e63b514a682926eb81eaf0f9244ce0c35b5c45d3b"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-1138963c-1350-4d59-b82f-9dbcfc1f22f5",
+          "body_sha256": "569f7a3f95ad21e57770b6f47c864780a6f949ba1474097470045340d73a8a39"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-1d9d328e-249f-4430-bbe2-cc6ba6b95d95",
+          "body_sha256": "8924d09ae41e3734f46a5045eaa7146d5f0083dadcfd1f96d43d7ca22327bc50"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-2da34da0-95c4-4664-b21c-90a81c94e1ba",
+          "body_sha256": "a2d1b92bf204188a61f43af961fa1f62aad4170c9a62fbaa6746b0c039804bb8"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-32fc8263-b3ce-43da-9f7d-8033babd1b85",
+          "body_sha256": "94cb7b0b1c3daf5d9cba20c51e2c96684f7a57a325a0ee7d9f23cbd68f82da84"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-3bc76254-adf4-4567-9043-6fd60c1bd734",
+          "body_sha256": "bc674c1d4b130ab9fd2170d342672f50ab1454c766ca1679270db5fbb2765ba6"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-41d128e0-982c-4beb-bf5e-1320f0909992",
+          "body_sha256": "a297df1c02187d2ce330e66cc841567e781e98a70b7d4d8fc2c25aae9d7b2140"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-45d6bc03-4748-4da2-8325-9405206739c7",
+          "body_sha256": "695133d1041ca1fb05eefe2ef6cc42b0af51e58583647ad27265ccfddceea9c7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-46e19a9d-9510-456a-88da-78ceef767ec1",
+          "body_sha256": "5af9597baebe93d50be5a7103fb9ae1de47742c21f6c22a8e71a7c09459d582e"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-487002f5-5423-4c04-b24c-f3a05f3b97dc",
+          "body_sha256": "818d9bd8e329a49fb0ddb2d1d199af09417f35de97d6037e038a1907b190f482"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-4f36d9f6-a5d8-477b-a7d6-75214f0d44ec",
+          "body_sha256": "b2351504027f5fd02ea426a2ef7569fe5ad92a2379da56f73a0e19015a1916c3"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-55b6270a-781b-466c-a924-dfc17cbe91fe",
+          "body_sha256": "2af9e5ae6a8ef376ffa9944a0cc03f0fdab81bd875e0b2f6c89535ad71bb9af7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-638692ef-fe81-47b3-90a1-9baa8703fbef",
+          "body_sha256": "6a7a7871f95c9b847d928d8ba8c2dc09a31e5e02c92a97277821fa9d8f186e75"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-67bcabc6-644e-4a41-b932-7a862f9558bd",
+          "body_sha256": "faf181bd84cb7bd3d47b80b72be2711666c08b51f36336c8034680de4a331238"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-76dd594b-5443-4bb8-bc6a-31082984d8d5",
+          "body_sha256": "811a4c49d2b8a45509cb26dfd00e3906c1755aee3d786322a5bfc6fe1b45f37a"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-98e2ecf9-30da-47bb-ad20-b1df38c4492b",
+          "body_sha256": "81a44a56d789c8a31fe6a9065d816710cdea20b1e8cb5c0854a9d858460e014d"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-9d6d16c6-5af4-49eb-b606-81ec4b9b456d",
+          "body_sha256": "4b98288291705afd93cf4ba39df5391983977acae2ad5a00cfe41676986a0805"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a384205d-0131-45be-869f-af4d6eb1d8ea",
+          "body_sha256": "fa59dc5101d36c68059e093c11e096bb02d537a558c1376bd3106a3736a0964a"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a493ee25-a383-4b50-8464-cfc8ac713ada",
+          "body_sha256": "6c5e68c8645b78f0e2a7ac81fdc4d74986493805136ace589d334b6b9f8abfbc"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-a7875b07-f037-4a9d-bee4-841e44e091e5",
+          "body_sha256": "d2a564e6da067657e10b7b1cab88cf2cbf0df9f3d9260b3e7e0e55060dbfbc58"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-afbb1bc0-ecea-46f0-b8a9-d7a6b55f3be9",
+          "body_sha256": "fa07d5d3b3b6ba28577c858fe8f9445c73172ce588a913dc3efc59ace9009c81"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-b54d99d7-8d54-4388-a3c0-1b4f13523485",
+          "body_sha256": "406763bc9a38ceee6d8721a40b524a9f638377e50200216dcdd34c2e2c8c3832"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-c9a8d2f5-2613-4503-952b-5fe6be34e075",
+          "body_sha256": "018cd2c29190328160e81b92c5348c2ef0adce29e8c434d8fd10cec793b18619"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-c9e35c97-4c16-468f-87e4-9573d6ce2e57",
+          "body_sha256": "2075c085beb3b9134c19502d2cd3134ca667d6c2808435441487deb4b9734aa7"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-cb045fd0-9034-4acf-84ad-4f8eb216e195",
+          "body_sha256": "0e92475915bf71318daaae8276c6c46bceea25bbf01fc30a9840dc3cb170b4a5"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-d32ba404-9eed-464a-a541-d330a63897c8",
+          "body_sha256": "73982d3f6f20bf247404a492dd8865b73e3d0bcf833b054041fcc58e62ca0f88"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-d50a87a2-4724-447b-811e-38dff17d8b11",
+          "body_sha256": "19d6eb3de5d997c27bb79bb07b4d75f1f887299a1761df29cccf8a6f18104d5c"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-ee7e7ef7-9ea5-4d6b-a5c7-e552a61798bc",
+          "body_sha256": "4436ae2945277474c1b5f77e897c63a2be901d87070a1d52c64c70243db39c95"
+        },
+        {
+          "kind": "mount",
+          "id": "mount-f06a038f-3192-46dd-8bce-0336969bf27b",
+          "body_sha256": "0c90036d4f91f2ff69044beb95727a2bfa1c4d3799f4cdb8e517557523961296"
+        },
+        {
+          "kind": "registry",
+          "id": "fixture-red",
+          "body_sha256": "b4bb55c1b9c1ee31f3fc9b0a9322db6efa180b672b79d678cc67c6e51f24b5b3"
+        }
+      ]
+    },
+    "configuration": "quarantined; explicit current owner bindings required",
+    "automatic_work": false,
+    "external_owner_backup": false
+  },
+  "verification": {
+    "source_receipt": {
+      "access_epoch": "harness-red-state-recovery-20261201-v40",
+      "authenticated_origin": {
+        "executor_node_id": "host:Calders-Mac-Studio.local",
+        "harness_id": "hapa-harness",
+        "harness_revision": "55608f0-recovery-overlay",
+        "producer_kind": "native"
+      },
+      "canonicalization": "hapa-python-json-sortkeys-utf8-v1",
+      "contract": "hapa.harness-capture/v1",
+      "digest": "fed58bc80d02f6ee49163c65a373e86c7d5c29e72d9c7c9592975f2b395274a1",
+      "event_provenance_evidence": "attributed_host_submission; source claims are not independent authorization",
+      "event_sha256": "5da09099157e0b8290f8a47192c91517e1d24f52f07651843ce48a2e954a8621",
+      "namespace_id": "avatar:red-reaper",
+      "operation_id": "event-599559a5-f4f8-4b5d-94ee-c5fb5054a9a0",
+      "os_uid": 501,
+      "owner_avatar_id": "red-reaper",
+      "parent_digest": "ae39e5160f71e8d95ca27a23ad9c6d57f3419e1121406385043d1998b9232030",
+      "recorded_at": "2026-12-01T13:09:40.088415+00:00",
+      "recorded_by": "os-user:501",
+      "request_digest": "88a1565b959857e02304799c9f620df4abe4c2c0a6aac2315a3a45da282fba63",
+      "sequence": 576,
+      "source_commitment": "committed",
+      "subscriber_acknowledgment": "not_dispatched",
+      "trust_domain_id": "hapa-local:os-user:501"
+    },
+    "canonical_namespace_pending": 0,
+    "other_namespace_pending": 78,
+    "identities_preserved": true,
+    "turns": 21,
+    "tasks": 5,
+    "native_artifacts": [
+      {
+        "turn_id": "chat-turn-26b9d19d-0dda-4f42-9073-9765680c95b3",
+        "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+        "bytes": 103
+      },
+      {
+        "turn_id": "chat-turn-0895fdd5-f9f6-462b-b80c-bebd4637c933",
+        "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+        "bytes": 103
+      },
+      {
+        "turn_id": "chat-turn-ee21d18e-fd32-4d1a-b6d5-b7c27c9c3cdd",
+        "digest": "ea9d39fef20740db4130eed5590028fbfad97511e6e86aa820bd8eec0e030fc5",
+        "bytes": 103
+      },
+      {
+        "turn_id": "chat-turn-cececd64-7cf6-4451-85b9-edb76ff51d2f",
+        "digest": "fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc",
+        "bytes": 80
+      }
+    ],
+    "fixture_artifacts": [
+      {
+        "task_id": "task-6f95cd80-73f7-436f-90d2-47afd89af351",
+        "digest": "ee635dbb429ea5e5c6586192e4a933bec59ee8c7b3e2db8073ccb4fb67e7ab6f"
+      },
+      {
+        "task_id": "task-40ea3e7b-7633-4fd1-925b-e82546cf2958",
+        "digest": "0c597255313cd25eb360286927e31410597287afe73e55dd9f986d3107b10e2e"
+      },
+      {
+        "task_id": "task-508162d5-78e4-4fc5-8cf5-c4b953e8cb3f",
+        "digest": "3abd0762a6bf92e2e25c382961b5a03705e6248879d07503e787e6cb7c2f8e3c"
+      },
+      {
+        "task_id": "task-c507a8fa-a6be-43d8-8847-52c06ed3fba1",
+        "digest": "247229fe5409a6f6a2479fe8255326250b0c3b66161c2fa488c3da7a8e455788"
+      }
+    ],
+    "current_owner_policy_digest": "aa2de348e5ec5b6532b015bb7762b154fcad4a7d42d420e3958f3328bda26ba5",
+    "current_owner_watermark": {
+      "digest": "6cfcf2da264d1f7ea84bac77cad336f9d630dab055e2eaa56c8d90028eb30f49",
+      "sequence": 1089
+    },
+    "recovery_only_tick": {
+      "idle": true,
+      "recovery_only": true
+    },
+    "activation_performed": false,
+    "model_calls": 0,
+    "subscriber_acknowledgment": "not_dispatched"
+  },
+  "original_reconciled": {
+    "event_id": "event-599559a5-f4f8-4b5d-94ee-c5fb5054a9a0",
+    "sequence": 576,
+    "digest": "fed58bc80d02f6ee49163c65a373e86c7d5c29e72d9c7c9592975f2b395274a1"
+  },
+  "canonical_effects_created": 1,
+  "duplicate_owner_effects": 0,
+  "media_copies": 0,
+  "owner_database_copies": 0,
+  "source_quota_changed": false,
+  "human_accepted": false
+}

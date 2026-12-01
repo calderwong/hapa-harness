@@ -132,6 +132,9 @@ The current disposable proof preserves an accepted task and exact artifact,
 immutable event bodies, source revisions and stable fixture identity; reconciles
 one already committed installed-owner event plus a pending event under current
 grants; and exercises two serial SIGKILLs in each copy phase with file reuse and
-zero owned surviving children. These are actual process/owner-interface checks
-on synthetic disposable data, not a live Red restore, full disaster protection,
-full v0.2 acceptance or human acceptance. See BUILD_STATE.md for deployment state.
+zero owned surviving children. These process/owner-interface checks use synthetic disposable data. The subsequent
+actual Red restore preserved21turns,5tasks,all mounts and8verified artifacts; one
+lost canonical acknowledgment reconciled by the same owner receipt. No model
+call or production cutover occurred. This is same-volume recovery, not independent
+disaster protection, full v0.2 or human acceptance. See BUILD_STATE.md and
+evidence/state-backup-live.json for deployment and qualification details.

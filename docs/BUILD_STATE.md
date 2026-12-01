@@ -41,13 +41,13 @@ historical context without deleting source evidence or canonical memories.
 
 ## Current coach, opponent and memory journey — 2026-12-01
 
-Live owner remains original61237, PID8397/session83179, same authoritative.runtime,
+Live owner remains original61237, PID39065/session75958, same authoritative.runtime,
 21saved turns/5fixture tasks, optimizer/schedule disabled,61290untouched. Runtime
-source is the same56-file work/runtime-source,476513B under4MiB: base1f3af9e,
-UI66aff8e, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42. source-revision.json records this overlay;
-concurrent vision implementation is committed but not deployed here. Captureepoch
-harness-red-native-keepalive-20261201-v39. Reuse start-reviewed-supervisor.mjs and
-exact idle-owner stop helper; expected stop PID273 must advance before reuse.
+source is the same57-file work/runtime-source,481911B under4MiB: base1f3af9e,
+UI66aff8e, role modules1f14c02, native accounting eafb434 and transport627be39/gamee43bf42 plus recovery55608f0. source-revision.json records this overlay;
+concurrent vision parsing remains source-only here; the shared writer guard is deployed. Captureepoch
+harness-red-state-recovery-20261201-v40. Reuse start-reviewed-supervisor.mjs;
+prefer the authenticated lease-backed quiesce path for future backup maintenance.
 
 Versus5199 provides human coaching, confirmed closure and a fresh opponent role,
 then post-match review and explicit Red proposal memory. The31Tick normal-browser
@@ -61,117 +61,96 @@ remain open. Reuse these receipts; do not replay this delivered journey.
 
 ## Native endpoint and capability enforcement — 2026-12-01
 
-3885198 fixes a confirmed installed-SDK redirect leak: a local307 caused the
-synthetic prompt to reach another unconfigured local endpoint. Native transport
-now permits only the host-authorized one-use payload at the exact configured
-IP/port/path; redirects and ambient proxies refuse, authority/deadline recheck
-before dispatch, and bounded socket cleanup waits for actual close events.
-Pi still owns its loop/parser/checkpoints; this is not an OS sandbox for hostile
-host code. See NATIVE_EXECUTION.md. Final174runtime tests passed0skip; focused
-installed-SDK tests reject shell/network/MCP/delegation/arbitrary-path requests
-while preserving assigned-source reads. Initial failures and corrected evidence
-remain retained; no narrowed acceptance or silent failure deletion.
+3885198/627be39/e43bf42 repair an observed installed-SDK307 prompt leak and SDK
+header-timeout failure. One-use payload transport permits only exact configured
+IP/port/path, rechecks authority/deadline, rejects redirects/proxies and bounds
+socket cleanup. Authorized SSE headers plus15s comments preserve the900s lease;
+no additional inference or retry. Not an OS sandbox for hostile host code.
+Installed SDK rejects shell/network/MCP/delegation/arbitrary paths, allows assigned
+source. Game/CLI redirects also refuse.174runtime tests passed0skip.
 
-Reviewed deployments reused the original state/port, confirming prior PID exit
-before replacement. Original19turns/5fixtures are unchanged. The first real
-attempt failed at300939ms during cold prefill,0tools/effects, usage unknown;
-16events235309B committed through531. The SDK header timeout was shorter than
-the existing900s worker lease. 627be39 sends immediate SSE headers and bounded
-15s comment heartbeats without extra provider calls or extending the lease.
-Failed streams now report backend quiescence unverified; the earlier failed
-attempt's legacy response-completed label is not quiescence evidence. e43bf42 also closes
-redirect forwarding in game decisions/reviews and CLI mutations; actual local
-redirect tests observe zero destination requests.
+First real cold49.5K task failed300939ms,0effects,usageunknown;16events235309B
+committed through531. Explicit saved-checkpoint continuation then succeeded:
+147905ms,4requests3tools,exact80Bartifact fb28b811d05133b94185e3014bba8abd9229987f5ccff3a7ed97eb6d67da99fc.
+All transport payload digests match actual requests; provider209602input194output
+versus host209618input are separately retained. Lifetime448844ms/2attempts;
+44events390614B committed through575, subscriber not_dispatched. Evidence:
+native-transport-{live,resumed,source-sync,resume-source-sync,final-runtime-tests}.
+Private work/native-transport-live consumed; do not rerun. Shared backend
+quiescence remains unqualified; the older failed result's response-completed
+label is not proof. Current failed paths explicitly report unknown.
 
-One explicit saved-checkpoint continuation on supervisor8397 read the
-assigned README, wrote the exact80B command JSON once, and read it
-back. 4requests/3tools; lifetime448844ms across
-2attempts, including the retained failure;
-Continuation provider usage209602input/194output; host measurement209618input
-remains distinct (16-token difference). Failed-attempt usage is unknown. Every outbound digest
-matched the authorized captured request and destination127.0.0.1:1234, and each
-stream completed. Evidence native-transport-live.json and native-transport-resumed.json; private unit
-work/native-transport-live consumed, no redispatch. 44events/390614B canonically
-committed through575; subscriber not_dispatched.
+## Versioned state recovery — 2026-12-01
 
-Next implement versioned backup/restore into a clean disposable instance with
-pending owner receipt reconciliation (T12/R44); preserve canonical owners and
-existing recovery, no full-owner recopy. Shared-backend quiescence, fullT20,
-real second Avatar, model benchmarks/optimizer improvements and human acceptance
-remain open. Existing resource/identity questions stay pending, not approved.
+403d4e2/55608f0 implement content-addressed frozen backups, interrupted-copy reuse,
+clean recovery-only restore, current-owner receipt lookup and fenced activation.
+Historical private bindings are quarantined; no restored grant activates itself.
+Source64MiB/archive128MiB/restore64MiB ceilings fit the existing20GiB task allocation;
+no owner DB/model/media copies. See STATE_RECOVERY.md and scripts/state.mjs.
+
+Actual live qualification restored705files/14,240,066B,21turns,5tasks,all stable
+mount IDs and4native plus4fixture artifacts. A genuine maintenance source event
+was committed before its local receipt was deliberately lost; both restored and
+original state reconciled the same canonical sequence576/digest without another
+owner effect. Real namespace pending0;78other namespace obligations retained.
+Current owner policy/watermark were read through the existing owner binding.
+Recovery tick dispatched nothing; model calls0, activationfalse, subscriber
+not_dispatched. Evidence state-backup-live.json; private work/state-recovery-live
+is consumed and retained. Backup digest458e78b80505b25413812908e89230272c03dffa02cbb533e789512e9f6aabb0.
+Same-volume recovery is not independent disk-failure protection.
+
+Initial live stop exposed a separate Vision writer race and a SIGTERM exit143
+with a stale supervisor lock; first qualifier refused before creating its unit
+or owner event. Cause of signal cleanup failure remains unproven. Fixed path
+acquires the shared writer lease before one authenticated idle-supervisor quiesce;
+PID37912/session65012 exited0 and released its lock before the successful backup.
+An initial preflight incorrectly required private modes on SDK child directories;
+source preflight now permits owned non-writable-to-others directories under the
+private root and permits live SQLite sidecars until actual closure. Offline
+inventory remains strict. No Vision worker was stopped or resumed.
+
+Actual disposable-owner proof covers lost receipt plus pending append under
+current revocation/regrant. Four serial SIGKILLs across backup/restore preserve
+already copied units and leave zero owned child processes. Final runtime183passed0skipped
+in state-backup-live-preflight-tests.txt; earlier179/183passing evidence and
+initial failures are retained. Original service restored at61237,PID39065/session75958;
+57files481911B reviewed overlay, optimizer disabled,61290unchanged.
+The existing frozen two-slot installer package predates this recovery addition;
+no third package or retention deletion was created. hh015/hh016 remain open for
+independent protection, confinement/retention and complete configured release.
+Next: implement bounded reference-safe backup generation retirement without
+removing the last verified point; qualify the full independent restore scope.
 
 ## Reusable post-match and role evidence
 
-Durable game decision/review recovery is implemented and deployed; see
-GAME_PARTICIPANT.md and evidence/game-recovery-runtime-tests.txt. Two real
-admission-boundary SIGKILLs used fixture transport; unknown outcomes remain held.
-
 Calder approved the separate avatar:red-reaper writer in this chat: explicit
 source-linked generated post-match proposals only, no hard canon/other Avatar
-writes/scheduler/quota expansion;32MiB cap. Standing task authority persists.
-Private game-memory-access.json/game-memory-service.json are active; ordinary
-avatar-access.json is read-only. Write epoch harness-red-postmatch-memory-20261130-v1,
-write_avatar_ids=[red-reaper],canon_write_avatar_ids=[],origin imported.
+writes/scheduler/quota expansion;32MiB cap. Private game-memory bindings are active;
+ordinary Avatar binding remains read-only. Epoch harness-red-postmatch-memory-20261130-v1.
+This approval is persistent task authority, not a recurring permission request.
 
-Prior headless continuity is delivered and reusable:49Tick heuristic game, RedB
-lostCommander; verified terminal replay. One Qwen review520input/113output,41076ms
-correctly retained heuristic attribution and tactical uncertainty. Sourcecapture405;
-Avatar recordgame-memory:66fb9faad0fcb3b31ac6f21cc9ababb85cddef3b8c1c4112a1fa25df19fcf078,
-sequence1087,digest6d455e575511391dca666732b69f01284c116056b2d3ae0de70d1072c14d825c.
-Mini return conversation cited this record, loss and uncertainty:7867input/206output,
-59468ms. No F01/human acceptance. Evidence:postmatch-memory-live.json,
-postmatch-source-sync.json; once-retained privatework/postmatch-memory-live-v1,
-76753B≤2MiB. Recovery/source/memory fixtures passed142tests; do not repeat unchanged.
+Prior headless review/return evidence remains in postmatch-memory-live.json and
+postmatch-source-sync.json (source405/proposal1087); normal browser coach/opponent/
+review/return evidence is above. Consumed private units must not rerun inference.
+Second Brain local8ac50b4 attenuates current/historical/transitive role reads;
+Harness persists role generations, checks current source/provider/wire, bounds
+mandatory game context to8192tokens, fences late work and preserves receipts.
+FullT19/T29/persona/human gates remain open. See GAME_INTEGRATION_HISTORY.md,
+GAME_PARTICIPANT.md, GAME_CONTEXT.md and retained role-* evidence for exact history.
+142Harness/21owner prior checks remain reusable; unrelated owner broad smoke's
+Circular reference detected remains distinct from its7passing steps.
 
-Role-scoped owner preparation and model actions are now attached. Second Brain
-local8ac50b4 attenuates each read by project/match/role and checks both current
-and historical source policy, including transitive summaries/decks/screenshots.
-Ordinary read/write grants remain unchanged. The preparation-only proof includes
-the saved review for post-match and excludes it for opponent, retaining permitted
-history (role-context-live.json);142Harness/21owner tests passed. Owner syntax,
-deep-health and capabilities passed; existing broad Overwind-content smoke has
-its unrelated Circular reference detected failure (other7steps passed).
-
-Harness scoped dispatch persists CAS role generations, compiles fresh memory,
-checks the exact loaded provider and measured wire, fences source/role changes,
-and retains request/result receipts without replay. Game context is at most8192
-system tokens, mandatory records complete-or-refuse, optional omissions explicit.
-No author history, task/skill context or native checkpoint crosses a role change.
-The latest source omits top-level API reasoning effort for non-thinking profiles,
-while retaining pinned template variables. Receipts report response shape without
-retaining or treating reasoning text as a final action.
-
-Earlier model-Tick attempts and retained failures are summarized in
-GAME_INTEGRATION_HISTORY.md and role-game-{live,deadline,wire-mismatch,
-template-refusal}.json. Their source/provenance and consumed attempts remain
-unchanged; do not repeat them to reconstruct the delivered current UI journey.
-Full T19/T29 and model/persona qualification remain open.
-
-1. Native accounting eafb434 is deployed;164runtime tests pass. Real publication
-   SIGKILL evidence is retained in native-live-kill-{timeout,resumed}.json: first
-  180667ms attempt stopped in prefill, usage unknown; one explicit900s continuation
-   published the exact artifact before SIGKILL. Inspection published_receipt_missing,
-   replay native_outcome_unknown, original checkpoint preserved,0owned descendants.
-   Host49686/provider49682input+34output remain separate. Private662388B unit
-   work/native-live-kill-v1 is consumed; never rerun/resume its unknown successor.
-   No canonical-source commitment or shared-backend quiescence claim for that unit.
-
-   Actual normal-UI steering now passed: turn ee21d18e-fd32-4d1a-b6d5-b7c27c9c3cdd,
-   run15569bc2-5e71-4992-a059-c0e2664da7ce. Generation1 plain-text write was attempted
-   and refused native_generation_superseded. Generation2 wrote the exact corrected
-  103B JSON once; host/API and browser readback verified. Native3calls/1effect,
-  192399ms,147974input/139output; all3measured/reported input counts match.
-   Separate queued turn a68f7906-7cc7-4067-8ca1-c7ed3cd94356 stopped before dispatch,
-  0model requests; original task continued.35events293935B committed through499,
-   subscriber not_dispatched. Evidence native-steering-live.json/source-sync.json;
-   work/native-steering-live is consumed, no inference replay required.
-
-   UI66aff8e preserves saved-task selection and verified artifacts across Refresh;
-   actual browser proof is native-task-selection-browser.json.164tests passed.
-   Actual prefill Stop:7.165ms fence,1877ms stopped/operator_stop,0tools/effects,
-   usage unknown, shared-backend quiescence unverified.16events231471B committed
-   through515; subscriber not_dispatched. See native-prefill-stop-live/source-sync.
-   Both units are consumed; one Stop sample is not p95. Reviewer v6 remains stopped.
+1. Earlier native outcomes remain reusable: actual publication SIGKILL retained
+   published_receipt_missing/native_outcome_unknown with0owned descendants;
+   do not replay work/native-live-kill-v1. See native-live-kill-{timeout,resumed}.
+   Real normal-UI steering fenced obsolete generation1 and verified generation2's
+   103Bartifact,3calls/1effect,192399ms;35events293935B committed through499.
+   Independent queued Stop used0calls. UI66aff8e preserves saved selection/artifact
+   across Refresh; evidence native-task-selection-browser.json. Actual prefill
+   Stop fenced in7.165ms, settled1877ms,0effects,usageunknown;16events231471B
+   committed through515. One sample is not p95 or backend-quiescence proof.
+   native-steering-live/source-sync and native-prefill-stop-live/source-sync are
+   consumed, no replay.164tests remain valid for those changes; reviewer v6 stopped.
 2. Workload is now frozen:200offline,9shadow,10acceptance,772canary cases, plus
    one ordinary-evidence proposal case. Private exact corpus/receipt are retained
    once in development work/release-workload-frozen. See benchmarks/README.md and
@@ -334,7 +313,7 @@ Use exact existingCLI to load only when needed; respect TTL and unrelatedmodels.
 Nano8012 (MLX0.32.4/MLX-LM0.32.2/transformers5.20.2), Mini8011 (oMLX0.7.3).
 DFlash8013/UI8014/Code2Video8010 are unrelated and untouched.
 
-Context epoch23 freshly read Shared Grounding→Agent Start, implementation
+Context epoch24 freshly read Shared Grounding→Agent Start, implementation
 standards, boardkeeper skill and applicable process/storage/durable gates with
 canonical storage/durable requirements. Awareness persistence
 remains pending, not an internalization claim. Tool escalation grants are only

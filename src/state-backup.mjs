@@ -18,13 +18,13 @@ function durable(p,b){const part=p+'.pending',fd=openSync(part,constants.O_WRONL
 function json(p,max=BACKUP_LIMITS.manifest_bytes){return JSON.parse(regular(p,max));}
 function safePath(p){return typeof p==='string'&&p.length<=512&&/^[A-Za-z0-9_.\/-]+$/.test(p)&&!p.startsWith('/')&&!p.split('/').some(s=>!s||s==='.'||s==='..');}
 function parent(root,path){let at=root;for(const s of path.split('/').slice(0,-1)){at=join(at,s);if(!existsSync(at))mkdirSync(at,{mode:0o700});privateDir(at);}}
-function scan(root,{source=false}={}){
+function scan(root,{source=false,allowUnsettled=false}={}){
  let bytes=0;const files=[];
  function visit(dir,prefix=''){for(const name of readdirSync(dir).sort()){
   const path=prefix?prefix+'/'+name:name;if(source&&ignored.has(path))continue;
   if(!safePath(path))fail('backup_path');const abs=join(dir,name),s=lstatSync(abs);
   if(s.isSymbolicLink())fail('backup_symlink');if(s.isDirectory()){if(source){if(s.uid!==process.getuid()||(s.mode&0o022))fail('backup_source_directory');}else privateDir(abs);visit(abs,path);}else{
-   if(!s.isFile()||s.nlink!==1)fail('backup_special_file');if(source&&(name.endsWith('.lock')||name.endsWith('.pending')||name.endsWith('-wal')||name.endsWith('-shm')))fail('backup_unsettled_source');
+   if(!s.isFile()||s.nlink!==1)fail('backup_special_file');if(source&&!allowUnsettled&&(name.endsWith('.lock')||name.endsWith('.pending')||name.endsWith('-wal')||name.endsWith('-shm')))fail('backup_unsettled_source');
    bytes+=s.size;files.push({path,bytes:s.size});if(files.length>BACKUP_LIMITS.files||bytes>(source?BACKUP_LIMITS.source_bytes:BACKUP_LIMITS.store_bytes))fail('backup_capacity');
   }
  }}visit(root);return {bytes,files};
@@ -134,7 +134,7 @@ export async function withQuiescedState({root},operation){
  const sourceLease=stateLease(root,'state-backup');try{
   const endpoint=json(join(root,'endpoint.json'),4096),url=new URL(endpoint.url);
   if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.search||url.hash||url.pathname!=='/'||!Number.isSafeInteger(endpoint.pid)||endpoint.pid<1||endpoint.pid===process.pid)fail('backup_supervisor_identity');
-  process.kill(endpoint.pid,0);if(scan(root).bytes>BACKUP_LIMITS.source_bytes)fail('backup_capacity');
+  process.kill(endpoint.pid,0);if(scan(root,{source:true,allowUnsettled:true}).bytes>BACKUP_LIMITS.source_bytes)fail('backup_capacity');
   const token=regular(join(root,'operator.token'),1024).toString('utf8');
   const response=await fetch(endpoint.url+'/v1/harness/quiesce',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({lease_nonce:sourceLease.nonce}),signal:AbortSignal.timeout(10000)});
   const answer=await response.json();if(response.status!==202||!answer.dispatch_fenced)fail(answer.error??'backup_quiesce_refused');
