@@ -33,7 +33,9 @@ export class GameRoleReview {
   return this.game.review(call,this.transport?{templateVariables:this.transport.templateVariables,ready:()=>this.transport.ready()}:{});
  }
  result(input){
-  exact(input,['session_id','review_id']);const {s,b}=this.binding(input.session_id,input.review_id);
+  exact(input,['session_id','review_id']);this.session(input.session_id);identifier(input.review_id);
+  if(!this.rt.j.get('game-role-review',input.review_id))return {state:'not_admitted',result:null,memory:null,replay_allowed:false};
+  const {s,b}=this.binding(input.session_id,input.review_id);
   try{const saved=this.game.result({kind:'review',request_id:b.id,request_digest:b.request_digest});const job=this.rt.j.get('game-memory','game-memory:'+hash({namespace:s.role.namespace_id,review:b.id}));return {...saved,memory:job&&job.mount_id===s.role.mount_id?this.memory.public(job):null};}
   catch(e){if(e.code==='game_request_missing')return {state:'outcome_unknown',result:null,replay_allowed:false,reason:'review_intent_without_admission_receipt'};throw e;}
  }

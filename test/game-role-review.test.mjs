@@ -26,10 +26,10 @@ test('review refuses open sessions, changed match/seat/identity, extra text and 
 test('explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs',async t=>{
  const f=fixture(t);await f.service.review(f.input);const ref={session_id:'s1',review_id:'r1'};
  await assert.rejects(f.service.step(ref),{code:'game_review_memory_not_admitted'});
- assert.throws(()=>f.service.result({...ref,review_id:'foreign'}),{code:'game_review_session_mismatch'});
+ assert.equal(f.service.result({...ref,review_id:'foreign'}).state,'not_admitted');
  await assert.rejects(f.service.retain({...ref,mount_id:'foreign'}));await f.service.retain(ref);assert.equal(f.calls.at(-1)[1].mount_id,'mount1');assert.equal(f.calls.at(-1)[1].request_digest,hash({request:f.input.request,deadline_ms:f.input.deadline_ms}));
  assert.equal(f.service.result(ref).memory.review_id,'r1');assert.equal((await f.service.step(ref)).state,'committed');assert.equal(f.calls.at(-1)[1].mount_id,'mount1');
- f.rt.j.put('game-role-session',{id:'other',state:'closed',role:f.role,identity_revision:'fixture1'});await assert.rejects(f.service.retain({session_id:'other',review_id:'r1'}),{code:'game_review_session_mismatch'});
+ f.rt.j.put('game-role-session',{id:'other',state:'closed',role:f.role,identity_revision:'fixture1'});await assert.rejects(f.service.retain({session_id:'other',review_id:'r1'}),{code:'game_review_session_mismatch'});assert.throws(()=>f.service.result({session_id:'other',review_id:'r1'}),{code:'game_review_session_mismatch'});
 });
 test('cancellation and saved-result inspection remain available while review owns the application boundary',async t=>{
  const f=fixture(t);let release;f.game.review=()=>new Promise(r=>release=r);const running=f.app.execute('game-role-review',f.input);assert.equal(f.app.ownerBusy,true);
