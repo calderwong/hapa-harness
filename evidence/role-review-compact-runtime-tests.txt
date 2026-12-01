@@ -1,0 +1,588 @@
+
+> hapa-harness@0.2.0-prototype.1 test
+> node --test --test-isolation=none test/*.test.mjs
+
+✔ owner application records host-stamped intent/receipt without cloning canonical content (10.454625ms)
+(node:31598) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (6.278459ms)
+✔ source manifests freeze exact bytes and isolate later source edits (0.894666ms)
+✔ each namespace gets one durable build declaration; restart keeps original event links (6.079959ms)
+✔ real owner CLI: two SIGKILL acknowledgment losses reconcile without duplicate source events (1418.677375ms)
+✔ real owner CLI: outage retains source; revoked grant refuses then original operation resumes (1032.12925ms)
+✔ real owner CLI: conflicting owner head holds exact prepared intent; no blind rebase (895.129917ms)
+✔ capture intent references one immutable source body and supports legacy prepared bodies without migration (1309.34975ms)
+✔ real owner preserves compressed input bytes through compact intents and canonical readback (1151.507958ms)
+✔ a corrupted capture source reference holds before append and never silently rewrites its intent (639.54775ms)
+✔ application exposes pending/committed source state without recursively capturing sync receipts (495.158041ms)
+✔ namespace binding skips unrelated pending events without acknowledging them (619.121666ms)
+✔ live capture binding leaves unassigned legacy events pending instead of claiming an Avatar (229.637416ms)
+✔ real owner retains event build across delayed capture under a newer binding (642.739625ms)
+✔ legacy credential-bearing outbox holds before any owner transport (216.611666ms)
+✔ T14/T18 context filters roles and exclusions before packing, keeps attribution and corrections (0.5195ms)
+✔ T18 context CAS rejects changed policy and watermark; caches bind roles (2.744208ms)
+✔ T23/T28 review jobs deduplicate; generated events cannot recurse; foreground defers (3.192209ms)
+✔ T26 candidate cannot change evaluator, permission, code or budget; limits persist (2.839583ms)
+✔ T26/T27 simulated canary requires time and 50 results; rollback retains experiment history (7.140209ms)
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (2.272083ms)
+✖ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (0.359125ms)
+✔ resume admission is idempotent, keeps lineage and refuses changed owner context before dispatch (8.205333ms)
+✔ T12 subset: 100 actual SIGKILL boundaries, zero lost accepted tasks or duplicate effects (5677.453375ms)
+✖ decision v3: an approved capsule reaches the model with the capsule clause; the receipt names it (2.972417ms)
+✖ decision v3: an unapproved or altered capsule is refused before any model call (2.779917ms)
+✖ review v2: structured claims with enums bound to the pack; interpretations separate; out-of-pack refs are invalid output (2.488708ms)
+✖ v2: one request with declared reasons per choice, exact agent/profile identity in the receipt (3.281708ms)
+✖ v2: refusals keep the view bounded; v1 is unchanged (2.6935ms)
+✖ review: a strict cited schema; references outside the pack are invalid output; one consumption per review (2.490208ms)
+✖ review: the evidence pack is bound by hash, bounded, memory-free and admitted (2.388792ms)
+✔ real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart (3937.362417ms)
+✔ unconfigured memory and a foreign participant cannot acquire Red memory authority (4.523125ms)
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (2.999833ms)
+✖ a request ID is consumed once; duplicates are refused before any model call (2.752208ms)
+✖ deadline aborts the one request; invalid output is reported, never repaired (2.573542ms)
+✖ the participant view refuses memory, foreign Avatars and tampered packets (2.747625ms)
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (9.256167ms)
+✔ a non-loopback or world-readable provider binding is refused (0.603917ms)
+✔ decision and review results survive two restarts with exact receipts and zero redispatch (12.642917ms)
+✔ two real admission-boundary SIGKILLs retain unknown holds; repeated restarted requests never dispatch (306.513708ms)
+✔ admission quota and result commit failures never permit a duplicate model call (6.110667ms)
+✔ legacy receipts fence replay, current identity policy protects retained results, oversized output is bounded (6.186292ms)
+✖ authenticated HTTP recovery uses retained results and serves the human lookup control (8.072416ms)
+✔ scoped decisions retain permitted history, exact token evidence, and recover without redispatch (10.377542ms)
+✔ role switch during dispatch aborts and fences an uncooperative late response and its retrieval (7.668875ms)
+✔ oversized context and unavailable loaded profile refuse before model dispatch (12.6565ms)
+✔ source-policy changes during dispatch suppress the response before it is retained (6.9885ms)
+✔ interrupted admission remains held on scoped lookup and never replays (7.273875ms)
+✔ empty provider answer retains response shape without accepting or storing reasoning (7.184084ms)
+✔ closed-session review is once-only across restart and result recovery never re-infers (6.071875ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (3.96675ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (4.670833ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (3.957625ms)
+✔ scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal (7.646542ms)
+✔ compact scoped review bounds generation and rejects oversized or truncated proposals (9.519209ms)
+✔ role wrapper always selects compact review without exposing a caller override (4.572875ms)
+✔ narrow session opens once, returns only metadata and closes durably without source replay (8.626ms)
+✔ leaving during an owner read or before dispatch fences late setup without an orphan role (5.338167ms)
+✔ session grant cannot choose coaching/shared context and close cannot replace a newer author role (4.412167ms)
+✔ role generations persist, old retry cannot restore coaching, and source changes fence prepared context (6.676583ms)
+✔ large effective input survives UTF8 chunk boundaries; missing, changed and excessive input refuses (4.530958ms)
+✔ legacy uncompressed multi-chunk source remains readable and compressed high-entropy input preserves every byte (10.016875ms)
+✔ compressed corruption, expansion beyond declared bounds and credentials refuse before use (1.14825ms)
+✔ turn capture status separates committed replies from unrelated held or pending events (3.004209ms)
+✔ durable shared capture reservations constrain concurrent admission and survive restart (3.399083ms)
+✔ pinned local tokenizer retains mandatory correction, bounds optional memory and refuses stale policy (3524.927625ms)
+✔ LM Studio normalization matches independently observed runtime and server tool-token count (1221.560833ms)
+✔ model observations use exact owner states, share endpoint reads, expire and never infer warm capacity (2.2305ms)
+✔ malformed, identity-mismatched and failed observations preserve unknown instead of unloaded/zero (1.07975ms)
+✔ oversized responses, forbidden origins and shutdown never launch or retry an observation (0.754959ms)
+✖ actual Pi process kill preserves atomic effects and repeatable inspection without tool replay (0.816833ms)
+✔ native effect inspection refuses corruption and symlinks, preserves exclusive writes and exact retries (51.790334ms)
+✖ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (0.476208ms)
+✖ native stop aborts same SDK request, retains durable stopped result and does not retry (0.305917ms)
+✖ native steering fences the old generation before a stale write and delivers guidance through Pi (0.216959ms)
+✖ terminal capture failure preserves original native completion and holds replay without redispatch (0.189959ms)
+✖ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (0.166583ms)
+✖ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (0.166ms)
+✖ native resume survives two settled interruptions without repeating an artifact or resetting budgets (0.218458ms)
+✖ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (0.351875ms)
+✖ credential output is excluded before native tools, checkpoints and capture (0.196875ms)
+✖ native structured reviewer transport captures exact schema without changing measured messages (0.369166ms)
+✖ native unavailable grammar returns a retained failure without unstructured fallback or retry (0.195875ms)
+✔ storage credits follow retained occupancy and acknowledged sources; repeated restart keeps lifetime accounting (119.490875ms)
+✔ pending events cannot be refunded; unknown units and interrupted work retain their allocation (7.474208ms)
+✔ concurrent root growth and events count conservatively; physical overflow cannot manufacture free capacity (4.39075ms)
+✔ controller ignores acknowledgments and optimizer output, persists dedupe, coalesces three actual source turns (27.501167ms)
+✔ idle starts from the last substantive input; unchanged timer ticks do not dispatch again (7.87375ms)
+✔ stronger review is host-qualified, daily and off-peak; failure evidence does not recursively retrigger (11.4125ms)
+✔ foreground prevents admission; rolling duty uses conservative occupancy and survives controller restart (10.18025ms)
+✔ unsettled or interrupted calls reserve duty indefinitely; no automatic replay after restart (5.32ms)
+✔ disabled or absent host never scans or starts work; explicit close prevents future ticks (14.411875ms)
+✔ unknown scheduler faults latch durably rather than retrying every timer tick (4.621625ms)
+✔ frozen corpus rejects leakage, mutable boundaries and insufficient distinct cases (19.920792ms)
+✔ independent oracle checks exact answers, mandatory and excluded context, and private output separately (0.274625ms)
+✔ paired costs use median and family uncertainty rather than outlier-driven mean gains (5.916917ms)
+✔ actual pair callback receives no oracle; durable readback reuses both results without model replay (38.280792ms)
+✔ an interrupted pair preserves its settled lane and holds an unknown native call across repeated recovery (50.162542ms)
+✔ changed corpus and unreported model usage refuse rather than becoming free evaluation (18.676333ms)
+✔ ordinary canary result survives two journal reopens without replay; incomplete input stays held (79.8655ms)
+✔ renamed cases and whitespace changes cannot turn repeated prompts into independent tasks (0.203041ms)
+✔ shared v2 mandatory sources remain required for every paired and ordinary traffic task (22.586583ms)
+✔ native evaluation retains full input/call evidence and reuses completed calls without invoking the model (8.294917ms)
+✔ failed and interrupted native evaluations preserve consumption and stay held across repeated recovery (8.800208ms)
+✔ cancelled, oracle-bearing and changed-policy inputs never dispatch (5.098708ms)
+✔ native host composes real adapters and independent oracle with fixture transport and durable accounting (82.320042ms)
+✔ native transport uncertainty holds allocations and refuses repeated reviewer or evaluator replay (119.956625ms)
+✔ native host requires committed source evidence, exact qualification and foreground admission (94.149083ms)
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (55.581625ms)
+✔ native canary runs ordered baseline traffic and independently paired samples with complete cost receipts (192.479833ms)
+✔ native canary unknown settlement preserves cursor and allocation across two recoveries (61.31075ms)
+✔ native test traffic retains unsuccessful answers in the denominator and rolls back missing invariants (71.793875ms)
+✔ native traffic pacing and a denied admission dispatch no extra work or latch busy (67.491917ms)
+✔ failed canary result commit preserves the source receipt and does not advance the cursor (72.368167ms)
+✔ native canary waits for a full bounded unit lease before creating an intent (61.002542ms)
+✔ concurrent canary step requests admit only one frozen task across async owner refresh (71.101541ms)
+✔ native host refuses a corpus whose oracle omits any current mandatory owner source (97.164833ms)
+✔ a native host pins the external owner implementation across asynchronous refresh (91.47775ms)
+✔ real reviewer parser rejects oracle edits, invented sources, duplicate proposals and embedded untrusted instructions (0.438875ms)
+✔ native reviewer retains complete compiled context and failed-call usage; owner changes fence proposals (3.624958ms)
+✔ cancelled or unsupported reviewer never dispatches; identity and exact local model binding remain host-owned (0.348083ms)
+✔ review request exposes only the active target schema and ends with the strict abstention contract (0.144375ms)
+✔ optimizer fails closed without a qualified host; public API cannot submit observations (5.739167ms)
+✔ frozen independent manifests reject overlap, inadequate cohorts and changed policy (4.291583ms)
+✔ one durable reviewer call stamps identity, excludes holdout packets and refuses model-supplied scores (16.687042ms)
+✔ full synthetic stage engine preserves 200 validation plus disjoint shadow and acceptance receipts; promotion needs time and 50 unique tasks (534.002166ms)
+✔ canary denies forged configuration receipt, rolls back on an invariant failure, and never activates the candidate (439.957375ms)
+✔ foreground cancellation holds an unsettled host; late results cannot become a candidate or reset attempts (7.659459ms)
+✔ restart converts persisted inflight work to held without replay; foreground and expired canary park (429.315667ms)
+✔ reviewer abstention is a counted rejected experiment and unchanged settings cannot become a candidate (7.259459ms)
+✔ live acceptance requires frozen disjoint families and explicit canary cases (4.949583ms)
+✔ planning workload oracles agree with hand-calculated fixtures across all 24 task families (2.21525ms)
+✔ reviewer diagnostics admit unchanged companion setting but require a useful evidence direction (0.170917ms)
+✔ direct local routes preserve explicit choice, bypass model chains and refuse missing destinations (0.358625ms)
+✔ T09/T12 admission is atomic and exact retries return existing identity (5.114917ms)
+✔ T21 worker finished is separate from verification and success (8.6675ms)
+✔ T21 bad-artifact cannot pass verification (8.637583ms)
+✔ T21 false-success cannot pass verification (8.217042ms)
+✔ T09 status does not cancel task; late completion is linked (8.592333ms)
+✔ T10 steering preserves late receipts and only current intent presents (12.6095ms)
+✔ T11 queued cancellation prevents dispatch (5.979208ms)
+✔ T11 active stop reconciles authentic receipt without presenting (7.490416ms)
+✔ T12 unknown effects remain unknown and are never repeated (6.225292ms)
+✔ T13 spool backpressure rejects before durable admission; Stop reserve remains (5.252ms)
+✔ T16 host provenance cannot be asserted by request payload (4.471709ms)
+✔ T09 exact mounts; missing owner never becomes empty memory (4.043292ms)
+✔ T10 stale steering conflicts, duplicate control is idempotent (4.88125ms)
+✔ T09 duplicate delivery produces one receipt and one final (9.680666ms)
+✔ T12 repeated recovery retains stable IDs, pending outbox and accepted effects (8.6495ms)
+✔ credential canaries are excluded before fixture admission and never enter durable journal (4.237625ms)
+✖ UI/API auth, exact origin, private cookies, replay and common task contract (3.830666ms)
+✔ skill mount preserves pinned complete documents, shares dependencies and grants no effects (1.464459ms)
+✔ host reviewer schema preserves closed target and evidence bounds without fallback format (0.648583ms)
+✔ context grammar excludes precisely the unchanged pair and requires both settings (0.115917ms)
+✔ one resident tokenizer is reused, switching evicts it, and every cache hit rehashes source bytes (921.752959ms)
+✔ an exited worker latches without replacement, and close owns a pending compiler process (921.479792ms)
+✔ transport denial is retained and explicit reconciliation permits one later attempt (46.950667ms)
+✔ vision rejects cloud/credentials/redirect-like profile configuration (0.239375ms)
+✔ one bounded tool-free local request; replay uses saved output (21.785292ms)
+ℹ tests 160
+ℹ suites 0
+ℹ pass 130
+ℹ fail 30
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28799.486625
+
+✖ failing tests:
+
+test at test/avatar-owner.test.mjs:7:1
+✖ exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity (6.278459ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/conversation.test.mjs:6:1
+✖ durable real-identity conversation preserves history across restart, attribution, idempotency and unknown holds (2.272083ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/conversation.test.mjs:32:1
+✖ real-identity worker controller mounts skills, measures every native tool request and retrieves its verified artifact (0.359125ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-claims-capsules.test.mjs:43:1
+✖ decision v3: an approved capsule reaches the model with the capsule clause; the receipt names it (2.972417ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-claims-capsules.test.mjs:56:1
+✖ decision v3: an unapproved or altered capsule is refused before any model call (2.779917ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-claims-capsules.test.mjs:65:1
+✖ review v2: structured claims with enums bound to the pack; interpretations separate; out-of-pack refs are invalid output (2.488708ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:47:1
+✖ v2: one request with declared reasons per choice, exact agent/profile identity in the receipt (3.281708ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:65:1
+✖ v2: refusals keep the view bounded; v1 is unchanged (2.6935ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:74:1
+✖ review: a strict cited schema; references outside the pack are invalid output; one consumption per review (2.490208ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-competition.test.mjs:90:1
+✖ review: the evidence pack is bound by hash, bounded, memory-free and admitted (2.388792ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:39:1
+✖ participant-game view: one request, strict option schema, journaled receipt, no memory (2.999833ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:57:1
+✖ a request ID is consumed once; duplicates are refused before any model call (2.752208ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:65:1
+✖ deadline aborts the one request; invalid output is reported, never repaired (2.573542ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:74:1
+✖ the participant view refuses memory, foreign Avatars and tampered packets (2.747625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-participant.test.mjs:84:1
+✖ an unavailable provider is a receipt, not a crash; cancel aborts an active request (9.256167ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/game-recovery.test.mjs:93:1
+✖ authenticated HTTP recovery uses retained results and serves the human lookup control (8.072416ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-effects.test.mjs:12:1
+✖ actual Pi process kill preserves atomic effects and repeatable inspection without tool replay (0.816833ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:18:1
+✖ actual Pi SDK native tool loop has durable exact artifact, original result replay and confined tools (0.476208ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:30:1
+✖ native stop aborts same SDK request, retains durable stopped result and does not retry (0.305917ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:37:1
+✖ native steering fences the old generation before a stale write and delivers guidance through Pi (0.216959ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:50:1
+✖ terminal capture failure preserves original native completion and holds replay without redispatch (0.189959ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:60:1
+✖ grant revocation after native write prevents further reads and presentation; ambiguous intent never redispatches (0.166583ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:68:1
+✖ SDK cleanup failure holds saved completion instead of losing evidence or reopening dispatch (0.166ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:78:1
+✖ native resume survives two settled interruptions without repeating an artifact or resetting budgets (0.218458ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:92:1
+✖ resume refuses changed bindings, ambiguous tools and exhausted lifetime before inference (0.351875ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:100:1
+✖ credential output is excluded before native tools, checkpoints and capture (0.196875ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:107:1
+✖ native structured reviewer transport captures exact schema without changing measured messages (0.369166ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/native-pi.test.mjs:119:1
+✖ native unavailable grammar returns a retained failure without unstructured fallback or retry (0.195875ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/optimizer-native-host.test.mjs:48:1
+✖ supervisor owns a host factory lifetime and removes its lock after failed initialization (55.581625ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }
+
+test at test/server.test.mjs:3:1
+✖ UI/API auth, exact origin, private cookies, replay and common task contract (3.830666ms)
+  Error: listen EPERM: operation not permitted 127.0.0.1
+      at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+      at listenInCluster (node:net:1997:12)
+      at node:net:2206:7
+      at processTicksAndRejections (node:internal/process/task_queues:89:21)
+      at runNextTicks (node:internal/process/task_queues:68:3)
+      at process.processImmediate (node:internal/timers:472:9) {
+    code: 'EPERM',
+    errno: -1,
+    syscall: 'listen',
+    address: '127.0.0.1'
+  }

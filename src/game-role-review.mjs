@@ -30,7 +30,7 @@ export class GameRoleReview {
   });
   // Intent survives an interruption before provider admission. Recovery reads only;
   // it never automatically repeats a possibly consumed call.
-  return this.game.review(call,this.transport?{templateVariables:this.transport.templateVariables,ready:()=>this.transport.ready()}:{});
+  return this.game.review(call,{compact:true,...(this.transport?{templateVariables:this.transport.templateVariables,ready:()=>this.transport.ready()}:{})});
  }
  result(input){
   exact(input,['session_id','review_id']);this.session(input.session_id);identifier(input.review_id);

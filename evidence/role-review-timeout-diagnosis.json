@@ -1,0 +1,26 @@
+{
+  "review_id": "versus-review-511991e7-ae20-4112-91ce-06bcf21c51eb",
+  "provider_log": {
+    "path": "/Users/calderwong/.lmstudio/server-logs/2026-12/2026-12-01.1.log",
+    "bytes": 28754,
+    "sha256": "7f6e5d3970bc14cddfe8ddcae74deecdb6ada2d7020164b50865573f12655a8d"
+  },
+  "observations": {
+    "request_at": "2026-12-01 02:07:04",
+    "prompt_tokens": 1858,
+    "prompt_99_9_percent_at": "2026-12-01 02:07:16",
+    "cancelled_at": "2026-12-01 02:09:04",
+    "input_phase_seconds_approx": 12,
+    "remaining_seconds_approx": 108
+  },
+  "inference": "Prompt size does not explain most of the deadline. The remaining interval was generation; full output is unavailable, so exact output/reasoning tokens and cause remain unknown. Broad output schema permits dozens of entries.",
+  "change": "Scoped UI review selects compact-v1: one entry per array, two uncertainties,120 characters/string,140-word instruction,768 output-token ceiling; same evidence fields and cited refs, no automatic retry. Legacy full reviews unchanged except refusing finish_reason length.",
+  "verification": {
+    "focused_tests": 7,
+    "runtime_tests": 160,
+    "failures": 0,
+    "skips": 0
+  },
+  "live_compact_review": "not_yet_run",
+  "normal_ui_publication": "not_complete"
+}

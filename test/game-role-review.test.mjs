@@ -44,3 +44,19 @@ test('scoped review wire follows non-thinking profile; unavailable model retains
  const input=gameInput('review','review-wire');const result=await game.review(input,{templateVariables:{enable_thinking:false,reasoning_effort:'medium'},ready:async()=>({context_limit:65536})});assert.equal(result.receipt.outcome,'review');assert(!('reasoning_effort' in sent));assert.equal(sent.chat_template_kwargs.enable_thinking,false);assert.equal(result.receipt.sampling.reasoning_effort,null);assert.equal(result.receipt.model_requests,1);
  sent=null;const held=await game.review(gameInput('review','review-unloaded'),{templateVariables:{enable_thinking:false},ready:async()=>{throw Object.assign(Error('unloaded'),{code:'game_role_model_not_ready'});}});assert.equal(sent,null);assert.equal(held.receipt.model_requests,0);assert.equal(held.receipt.error,'game_role_model_not_ready');assert.equal(game.result({kind:'review',request_id:'review-unloaded',request_digest:held.receipt.request_digest}).state,'completed');
 });
+
+
+test('compact scoped review bounds generation and rejects oversized or truncated proposals',async t=>{
+ const {GameParticipant}=await import('../src/game-participant.mjs'),{config,gameInput,gameOutput}=await import('./helpers/game-recovery-fixture.mjs'),{writeFileSync}=await import('node:fs');
+ const root=mkdtempSync(join(tmpdir(),'role-review-compact-')),rt=new Runtime(join(root,'state'));t.after(()=>{rt.close();rmSync(root,{recursive:true,force:true});});writeFileSync(join(root,'game.json'),JSON.stringify({...config,provider:{...config.provider,review_max_tokens:4000}}),{mode:0o600});let sent,output=gameOutput('review'),finish='stop';
+ const game=new GameParticipant(join(root,'game.json'),rt,{fetchImpl:async(_url,o)=>{sent=JSON.parse(o.body);return new Response(JSON.stringify({choices:[{finish_reason:finish,message:{content:JSON.stringify(output)}}]}));}});
+ const good=await game.review(gameInput('review','compact-good'),{compact:true});assert.equal(good.receipt.outcome,'review');assert.equal(sent.max_tokens,768);assert.equal(good.receipt.review_format,'compact-v1');assert.equal(sent.response_format.json_schema.schema.properties.changes.maxItems,1);assert.equal(sent.response_format.json_schema.schema.properties.uncertainties.maxItems,2);assert(good.receipt.response_shape.content_bytes>0);
+ output.strategy='x'.repeat(121);assert.equal((await game.review(gameInput('review','compact-large'),{compact:true})).receipt.outcome,'invalid_output');
+ output=gameOutput('review');output.worked=[{claim:'first',refs:['E-1']},{claim:'second',refs:['E-1']}];assert.equal((await game.review(gameInput('review','compact-many'),{compact:true})).receipt.outcome,'invalid_output');
+ output=gameOutput('review');finish='length';const truncated=await game.review(gameInput('review','compact-cut'),{compact:true});assert.equal(truncated.receipt.outcome,'invalid_output');assert.equal(truncated.review,null);
+ finish='stop';const full=await game.review(gameInput('review','full-unchanged'));assert.equal(full.receipt.review_format,'full');assert.equal(sent.max_tokens,4000);assert.equal(sent.response_format.json_schema.schema.properties.changes.maxItems,5);
+});
+test('role wrapper always selects compact review without exposing a caller override',async t=>{
+ const f=fixture(t);let options;f.game.review=async(_input,o)=>{options=o;return {};};await f.service.review(f.input);assert.equal(options.compact,true);
+ await assert.rejects(f.service.review({...f.input,compact:false}));
+});

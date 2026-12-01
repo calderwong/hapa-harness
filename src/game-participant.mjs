@@ -100,6 +100,22 @@ export function reviewSchemaV2(request){
   uncertainties:{type:'array',minItems:0,maxItems:5,items:str(200)}}};
 }
 
+// A short UI review preserves the same fields/citation contract while bounding
+// generation. Legacy competition reviews retain their full output contract.
+export const COMPACT_REVIEW_POLICY=' Keep the whole object under 140 words. Use one short sentence per string, at most one entry per array except up to two uncertainties. Leave unsupported worked, failed, expectation_gaps, changes and axioms empty. State controller attribution and missing coverage explicitly; never claim a heuristic move was your model choice. A result is not evidence of an improved strategy.';
+export function compactReviewSchema(schema){
+ const copy=structuredClone(schema);
+ const bound=node=>{if(node.type==='string'&&node.maxLength)node.maxLength=Math.min(node.maxLength,120);if(node.type==='array'){node.maxItems=Math.min(node.maxItems??1,1);bound(node.items);}if(node.properties)for(const [key,value] of Object.entries(node.properties)){bound(value);if(key==='uncertainties')value.maxItems=2;}};
+ bound(copy);return copy;
+}
+function matchesReviewSchema(value,schema){
+ if(schema.enum&&!schema.enum.includes(value))return false;
+ if(schema.type==='string')return typeof value==='string'&&(!schema.maxLength||[...value].length<=schema.maxLength)&&(!schema.minLength||[...value].length>=schema.minLength);
+ if(schema.type==='array')return Array.isArray(value)&&value.length>=(schema.minItems??0)&&value.length<=(schema.maxItems??Infinity)&&value.every(x=>matchesReviewSchema(x,schema.items));
+ if(schema.type==='object')return value!==null&&typeof value==='object'&&!Array.isArray(value)&&(schema.required??[]).every(k=>Object.hasOwn(value,k))&&Object.keys(value).every(k=>schema.properties[k]&&matchesReviewSchema(value[k],schema.properties[k]));
+ return false;
+}
+
 export class GameParticipant {
  constructor(configPath,runtime,{fetchImpl=globalThis.fetch,clock=()=>Date.now()}={}){
   const c=privateConfig(configPath);exact(c,['provider','avatars','participants','approved_capsules','role_context']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
@@ -195,7 +211,7 @@ export class GameParticipant {
  }
 
  /** One completed-game review: one model request, a strict cited schema, a journaled receipt. */
- async review(input,{templateVariables=null,ready=null}={}){
+ async review(input,{templateVariables=null,ready=null,compact=false}={}){
   exact(input,['request','deadline_ms']);
   const {request,deadline_ms}=input;
   if(!Number.isSafeInteger(deadline_ms)||deadline_ms<1000||deadline_ms>300000)fail('review_deadline_invalid');
@@ -204,18 +220,19 @@ export class GameParticipant {
   const admission=this.requests.admit('review',input,request.ref.participant_id);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(admission.id,abort);
-  const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,schema=v2?reviewSchemaV2(request):reviewSchema(request),policy=v2?REVIEW_POLICY_V2:REVIEW_POLICY;
+  const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,baseSchema=v2?reviewSchemaV2(request):reviewSchema(request),schema=compact?compactReviewSchema(baseSchema):baseSchema,policy=(v2?REVIEW_POLICY_V2:REVIEW_POLICY)+(compact?COMPACT_REVIEW_POLICY:'');
+  const maxTokens=compact?Math.min(this.reviewMax,768):this.reviewMax;
   const effort=templateVariables?.enable_thinking===false?null:p.reasoning_effort;
-  const body={model:p.model,temperature:0,max_tokens:this.reviewMax,...(effort?{reasoning_effort:effort}:{}),...(templateVariables?{chat_template_kwargs:templateVariables}:{}),stream:false,
+  const body={model:p.model,temperature:0,max_tokens:maxTokens,...(effort?{reasoning_effort:effort}:{}),...(templateVariables?{chat_template_kwargs:templateVariables}:{}),stream:false,
    messages:[{role:'system',content:policy},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
    response_format:{type:'json_schema',json_schema:{name:'post_mortem',strict:true,schema}}};
-  let outcome='review',review=null,usage=null,error=null,raw=null,served=null,dispatched=0,readiness=null;
+  let outcome='review',review=null,usage=null,error=null,raw=null,served=null,dispatched=0,readiness=null,responseShape=null;
   try{
    if(ready)readiness=await ready();dispatched=1;
    const res=await this.fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
    if(!res.ok){outcome='provider_error';error=`http_${res.status}`;}
-   else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
-    try{review=JSON.parse(raw);exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');
+   else{const j=await gameResponse(res);usage=j.usage??null;raw=j.choices?.[0]?.message?.content??'';responseShape={content_bytes:typeof raw==='string'?Buffer.byteLength(raw):null,reasoning_bytes:typeof j.choices?.[0]?.message?.reasoning_content==='string'?Buffer.byteLength(j.choices[0].message.reasoning_content):null};served={model:typeof j.model==='string'?j.model:null,system_fingerprint:typeof j.system_fingerprint==='string'?j.system_fingerprint:null,finish_reason:j.choices?.[0]?.finish_reason??null};
+    try{if(served.finish_reason==='length')throw new Error('incomplete');review=JSON.parse(raw);if(compact&&!matchesReviewSchema(review,schema))throw new Error('bounds');exact(review,Object.keys(schema.properties));for(const k of schema.required)if(!(k in review))throw new Error('shape');
      const cites=new Set(request.citations),refs=v2?['claims','interpretations','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs)):[...review.decisive_moments.map(m=>m.ref),...['worked','failed','expectation_gaps','changes','axioms'].flatMap(k=>review[k].flatMap(x=>x.refs))];
      if(refs.some(x=>!cites.has(x)))throw new Error('citation');}
     catch{outcome='invalid_output';error='not the cited schema object';review=null;}}
@@ -224,7 +241,7 @@ export class GameParticipant {
   const r=request.ref;
   const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,request_digest:admission.request_digest,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
    evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
-   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:this.reviewMax,reasoning_effort:effort},template_variables:templateVariables,readiness,served,model_requests:dispatched,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
+   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:effort},review_format:compact?'compact-v1':'full',template_variables:templateVariables,readiness,served,response_shape:responseShape,model_requests:dispatched,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
   return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
  }
 

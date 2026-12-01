@@ -130,3 +130,14 @@ The wrapper is deployed0619270 on61237. Real browser recovery survives reload.
 One normal34-Tick review reached its120sdeadline; no proposal or new memory write
 resulted. See evidence/role-postmatch-browser-review.json. Normal UI publication
 and return conversation remain unqualified; the earlier headless proof is separate.
+
+
+Scoped UI reviews use `compact-v1`: the same cited fields, at most one entry per
+array (two uncertainties),120characters per bounded string, a140-word instruction
+and768output tokens. Unsupported tactical claims stay empty/uncertain. The owner
+validates compact bounds locally and rejects a provider length cutoff even if its
+JSON happens to parse. Receipts identify format and response byte counts without
+retaining hidden reasoning. Full competition review limits remain unchanged.
+The retained120s UI timeout had1858prompt tokens and about12s prefill; the remaining
+108s was generation, with exact usage unknown. See role-review-timeout-diagnosis.json.
+No automatic retry or source/memory write follows a timeout.

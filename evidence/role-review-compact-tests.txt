@@ -1,0 +1,17 @@
+✔ closed-session review is once-only across restart and result recovery never re-infers (10.833542ms)
+✔ review refuses open sessions, changed match/seat/identity, extra text and later role generations (4.597333ms)
+✔ explicit retention and sync resolve only the same session review and never take arbitrary mounts/jobs (5.449041ms)
+✔ cancellation and saved-result inspection remain available while review owns the application boundary (4.754916ms)
+✔ scoped review wire follows non-thinking profile; unavailable model retains a zero-call refusal (22.578959ms)
+✔ compact scoped review bounds generation and rejects oversized or truncated proposals (16.763458ms)
+✔ role wrapper always selects compact review without exposing a caller override (5.487291ms)
+(node:31488) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.534417
