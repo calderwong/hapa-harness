@@ -8,10 +8,10 @@
   "provenance": {
     "owner": "hapa-overwatch-kanban",
     "policy": "hapa.repository-board-policy/v1",
-    "sourceEventCount": 196,
-    "sourceEventId": "strategy-scope-legacy-harness-game-first-v1",
-    "sourceUpdatedAt": "2026-12-02T20:45:44.661Z",
-    "sourceSha256": "8c9b18ef2982050e8935270a74ab932e8c70fd7cabeeb0458ac1c0da6bc9f93f",
+    "sourceEventCount": 198,
+    "sourceEventId": "strategy-7653299c-9ca1-43ea-9e45-f2531baa0817",
+    "sourceUpdatedAt": "2026-12-02T20:49:33.544Z",
+    "sourceSha256": "4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e901",
     "projection": "allowlisted task fields and strategies; private history and local evidence excluded",
     "authority": "coordination projection; assertions do not grant execution or certify acceptance"
   },
@@ -1552,14 +1552,14 @@
         "Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.",
         "Reusable Hapa repository-board policy indexed with scoped adoption."
       ],
-      "nextAction": "Fit strategy UI, source-safe GitHub projection and bounded owner publisher; verify browser and actual private remote.",
+      "nextAction": "Strategy editing/comparison and first private GitHub edition verified. Finish policy commits, confirm paused/resumed automatic publication and close this board upgrade.",
       "dependencyGates": [],
       "verification": null,
       "decision": null,
       "blockedBy": [],
       "explicitHoldCount": 0,
-      "sourceEventId": "hh-repository-strategy-020-create",
-      "updatedAt": "2026-12-02T20:40:53.402Z",
+      "sourceEventId": "hh-board-020-live-publication-proof",
+      "updatedAt": "2026-12-02T20:48:43.059Z",
       "actor": "Codex"
     },
     {
@@ -2227,10 +2227,10 @@
         "id": "harness-game-first",
         "name": "Game continuity first — discussion alternative",
         "rationale": "A comparison proposal emphasizing game participation and remembered continuity sooner. This intentionally exposes ordering tradeoffs with speech and embodiment; resolve the displayed dependency conflicts before adopting it. No user selection is implied.",
-        "eventId": "strategy-scope-legacy-harness-game-first-v1",
-        "updatedAt": "2026-12-02T20:45:44.661Z",
+        "eventId": "strategy-7653299c-9ca1-43ea-9e45-f2531baa0817",
+        "updatedAt": "2026-12-02T20:49:33.544Z",
         "actor": "Codex",
-        "revision": 2,
+        "revision": 3,
         "unscheduled": [],
         "steps": [
           {
@@ -2254,23 +2254,23 @@
             "available": true
           },
           {
-            "taskId": "hh-la-014",
-            "phase": "Baseline and scope",
-            "kind": "delivery",
-            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
-            "position": 3,
-            "orderWarnings": [],
-            "column": "backlog",
-            "available": true
-          },
-          {
             "taskId": "hh-011",
             "phase": "Baseline and scope",
             "kind": "probe",
             "reason": "Reconcile exact installed profiles and resource facts needed for attachment. Broad model/persona qualification stays in tightening.",
-            "position": 4,
+            "position": 3,
             "orderWarnings": [],
             "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-la-014",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 4,
+            "orderWarnings": [],
+            "column": "backlog",
             "available": true
           },
           {

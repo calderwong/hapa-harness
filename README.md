@@ -4,10 +4,10 @@ Repository-linked Kanban and development strategies. **Read-only published proje
 
 [Source repository](https://github.com/calderwong/hapa-harness) · [Structured board](board.json) · [Portable viewer](board.html)
 
-Source last updated: **2026-12-02T20:45:44.661Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
+Source last updated: **2026-12-02T20:49:33.544Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
 
-Owner: `hapa-overwatch-kanban` · 196 events · last event `strategy-scope-legacy-harness-game-first-v1`.
-Source SHA-256: `8c9b18ef2982050e8935270a74ab932e8c70fd7cabeeb0458ac1c0da6bc9f93f`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
+Owner: `hapa-overwatch-kanban` · 198 events · last event `strategy-7653299c-9ca1-43ea-9e45-f2531baa0817`.
+Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e901`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
 
 ## Kanban
 
@@ -137,14 +137,14 @@ Open tasks outside this strategy: none.
 
 A comparison proposal emphasizing game participation and remembered continuity sooner. This intentionally exposes ordering tradeoffs with speech and embodiment; resolve the displayed dependency conflicts before adopting it. No user selection is implied.
 
-Revision 2 · Codex · 2026-12-02T20:45:44.661Z · event `strategy-scope-legacy-harness-game-first-v1`
+Revision 3 · Codex · 2026-12-02T20:49:33.544Z · event `strategy-7653299c-9ca1-43ea-9e45-f2531baa0817`
 
 | Order | Phase / kind | Task | Why here | Order warnings |
 | --- | --- | --- | --- | --- |
 | 1 | Coordination upgrade / delivery | [hh-board-020](#hh-board-020) Saved development strategies and repository-linked board publication | Finish this requested board and repository visibility upgrade before new Living Avatar implementation. | — |
 | 2 | Baseline and scope / delivery | [hh-la-001](#hh-la-001) Reconcile installed Haru / Inkling Mini and preserve deliberate baseline | Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration. | — |
-| 3 | Baseline and scope / delivery | [hh-la-014](#hh-la-014) Reconcile execution brief and standalone learning collateral | Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration. | — |
-| 4 | Baseline and scope / probe | [hh-011](#hh-011) Qualify exact local model profiles and residency | Reconcile exact installed profiles and resource facts needed for attachment. Broad model/persona qualification stays in tightening. | — |
+| 3 | Baseline and scope / probe | [hh-011](#hh-011) Qualify exact local model profiles and residency | Reconcile exact installed profiles and resource facts needed for attachment. Broad model/persona qualification stays in tightening. | — |
+| 4 | Baseline and scope / delivery | [hh-la-014](#hh-la-014) Reconcile execution brief and standalone learning collateral | Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration. | — |
 | 5 | Baseline and scope / probe | [hh-010](#hh-010) Resolve Bionic native headless lifecycle contract | Reconcile the historical Bionic blocker with retained Pi Stop/lifecycle evidence. This investigation does not clear the block or claim lifecycle qualification. | — |
 | 6 | Baseline and scope / delivery | [hh-dec-003](#hh-dec-003) Resolve encounter memory scope and owner grant | Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration. | — |
 | 7 | Attach and observe / delivery | [hh-la-002](#hh-la-002) Attach optional Inkling Mini profile to Harness | Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior. | — |
@@ -705,7 +705,7 @@ Last task event: `hh-workflow-v1-track-hh-016` · Codex · 2026-12-02T20:19:56.8
 
 Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.
 
-Next: Fit strategy UI, source-safe GitHub projection and bounded owner publisher; verify browser and actual private remote.
+Next: Strategy editing/comparison and first private GitHub edition verified. Finish policy commits, confirm paused/resumed automatic publication and close this board upgrade.
 
 - Saved versioned strategies can be edited, reordered and compared beside unchanged task state.
 - Private GitHub repository links to readable Kanban, ordered strategies and provenance.
@@ -716,7 +716,7 @@ Next: Fit strategy UI, source-safe GitHub projection and bounded owner publisher
 
 Verification: not recorded · 0 private evidence references. 
 
-Last task event: `hh-repository-strategy-020-create` · Codex · 2026-12-02T20:40:53.402Z.
+Last task event: `hh-board-020-live-publication-proof` · Codex · 2026-12-02T20:48:43.059Z.
 
 ### hh-009
 
