@@ -104,3 +104,12 @@ and permission boundaries stay intact.
 This policy replaces conflicting local test-cadence rules when adopted; it does
 not override platform/managed requirements. Small isolated changes may combine
 the phases into one short pass. Full policy: `docs/workflows/LOOSE_SCREWS.md` v1.0.0.
+
+## Repository board attachment
+
+Read `.hapa/board.json` and `docs/REPOSITORY_BOARD.md` for the canonical board
+identity and GitHub projection. Preserve this binding when moving/cloning the
+repository. Append task/strategy updates through Overwatch; do not hand-edit
+the generated `hapa-board` branch or include private comments, raw history,
+local evidence or memory in publication fields. The existing owner publishes
+after changes; inspect its visible receipt before claiming GitHub is current.

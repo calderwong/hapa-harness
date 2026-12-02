@@ -1,0 +1,22 @@
+{
+  "schema": "hapa.repository-board-binding/v1",
+  "nodeId": "hapa-harness",
+  "appPath": ".",
+  "projectId": "hapa-app-hapa-harness",
+  "recordOwner": "hapa-overwatch-kanban",
+  "repository": "calderwong/hapa-harness",
+  "repositoryId": "1468501350",
+  "visibility": "private",
+  "boardBranch": "hapa-board",
+  "boardUrl": "https://github.com/calderwong/hapa-harness/tree/hapa-board",
+  "stateUrl": "https://github.com/calderwong/hapa-harness/blob/hapa-board/board.json",
+  "viewerUrl": "https://github.com/calderwong/hapa-harness/blob/hapa-board/board.html",
+  "localBoardUrl": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness&view=strategy",
+  "projectionSchema": "hapa.repository-board/v1",
+  "policy": "hapa.repository-board-policy/v1",
+  "policyDocument": "docs/REPOSITORY_BOARD.md",
+  "updateMode": "existing-owner-near-live-publication",
+  "freshness": "Owner checks every 15 seconds after its last unit; source watermark and Git commit identify each edition. Offline, paused or held publication remains stale. Refresh GitHub to view later commits.",
+  "writeRoute": "Canonical Overwatch API/CLI only; GitHub projection is read-only.",
+  "privacy": "Repository access required. Private comments, raw event history, owner memories, media and local evidence references are excluded."
+}

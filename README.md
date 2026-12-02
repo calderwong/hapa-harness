@@ -11,8 +11,11 @@ admission, steering, Stop, artifact verification and crash recovery. This is
 **not the complete v0.2 release**; native worker qualification, game integration, model
 benchmarks, optimizer improvements and human acceptance remain open.
 
-Track intention, delivered evidence, blockers and next steps on the
-[Hapa Harness Overwatch board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness).
+Track intention, delivered evidence, blockers and proposed development order on the
+[repository work board](https://github.com/calderwong/hapa-harness/tree/hapa-board).
+On the owner's Mac, use the [interactive board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness&view=strategy)
+to edit or compare strategies. [Board binding and provenance](docs/REPOSITORY_BOARD.md)
+explain near-live publication, privacy and portable state.
 The board's completed-card percentage is not release acceptance. See
 [current build state](docs/BUILD_STATE.md) for the full remaining scope.
 
