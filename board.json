@@ -8,10 +8,10 @@
   "provenance": {
     "owner": "hapa-overwatch-kanban",
     "policy": "hapa.repository-board-policy/v1",
-    "sourceEventCount": 198,
-    "sourceEventId": "strategy-7653299c-9ca1-43ea-9e45-f2531baa0817",
-    "sourceUpdatedAt": "2026-12-02T20:49:33.544Z",
-    "sourceSha256": "4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e901",
+    "sourceEventCount": 200,
+    "sourceEventId": "hh-board-020-done-v1",
+    "sourceUpdatedAt": "2026-12-02T20:52:21.332Z",
+    "sourceSha256": "58843da6cc7ec544f4935b44c8856eea93875aff20da21b77a1858f4bc38f2db",
     "projection": "allowlisted task fields and strategies; private history and local evidence excluded",
     "authority": "coordination projection; assertions do not grant execution or certify acceptance"
   },
@@ -1535,34 +1535,6 @@
       "actor": "Codex"
     },
     {
-      "id": "hh-board-020",
-      "title": "Saved development strategies and repository-linked board publication",
-      "description": "Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.",
-      "column": "in_progress",
-      "priority": "P1",
-      "owner": "Codex",
-      "workTracks": [
-        "core-identity",
-        "telemetry-tuning"
-      ],
-      "dependsOn": [],
-      "acceptance": [
-        "Saved versioned strategies can be edited, reordered and compared beside unchanged task state.",
-        "Private GitHub repository links to readable Kanban, ordered strategies and provenance.",
-        "Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.",
-        "Reusable Hapa repository-board policy indexed with scoped adoption."
-      ],
-      "nextAction": "Strategy editing/comparison and first private GitHub edition verified. Finish policy commits, confirm paused/resumed automatic publication and close this board upgrade.",
-      "dependencyGates": [],
-      "verification": null,
-      "decision": null,
-      "blockedBy": [],
-      "explicitHoldCount": 0,
-      "sourceEventId": "hh-board-020-live-publication-proof",
-      "updatedAt": "2026-12-02T20:48:43.059Z",
-      "actor": "Codex"
-    },
-    {
       "id": "hh-009",
       "title": "Complete owned/shared namespace, migration and mount contract",
       "description": "Implement R02–R09 against canonical owner, preserving ownership, provenance, permissions and conflicts.",
@@ -1862,6 +1834,38 @@
       "sourceEventId": "workflow-04029f3f-c0a3-43a3-b188-65c04a3b493a",
       "updatedAt": "2026-12-02T20:24:55.533Z",
       "actor": "Codex"
+    },
+    {
+      "id": "hh-board-020",
+      "title": "Saved development strategies and repository-linked board publication",
+      "description": "Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Saved versioned strategies can be edited, reordered and compared beside unchanged task state.",
+        "Private GitHub repository links to readable Kanban, ordered strategies and provenance.",
+        "Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.",
+        "Reusable Hapa repository-board policy indexed with scoped adoption."
+      ],
+      "nextAction": "Board upgrade complete. Use Development order to discuss or revise the proposed strategy; product implementation and existing acceptance obligations remain open.",
+      "dependencyGates": [],
+      "verification": {
+        "status": "passed",
+        "note": "27 focused tests and 8 board smoke checks passed. Actual browser save/reorder/compare, persistent pause/resume and cross-origin rejection observed. Two actual private GitHub editions read back, including a later UI change published in about 10 seconds. Policy installed and indexed. Near-live while existing owner/network available; Harness pilot only. Human strategy choice and product acceptance remain separate.",
+        "evidenceCount": 4
+      },
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-board-020-done-v1",
+      "updatedAt": "2026-12-02T20:52:21.332Z",
+      "actor": "Codex"
     }
   ],
   "planning": {
@@ -1886,8 +1890,8 @@
             "reason": "Finish this requested board and repository visibility upgrade before new Living Avatar implementation.",
             "position": 1,
             "orderWarnings": [],
-            "column": "in_progress",
-            "available": true
+            "column": "done",
+            "available": false
           },
           {
             "taskId": "hh-la-001",
@@ -2240,8 +2244,8 @@
             "reason": "Finish this requested board and repository visibility upgrade before new Living Avatar implementation.",
             "position": 1,
             "orderWarnings": [],
-            "column": "in_progress",
-            "available": true
+            "column": "done",
+            "available": false
           },
           {
             "taskId": "hh-la-001",

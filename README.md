@@ -4,10 +4,10 @@ Repository-linked Kanban and development strategies. **Read-only published proje
 
 [Source repository](https://github.com/calderwong/hapa-harness) · [Structured board](board.json) · [Portable viewer](board.html)
 
-Source last updated: **2026-12-02T20:49:33.544Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
+Source last updated: **2026-12-02T20:52:21.332Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
 
-Owner: `hapa-overwatch-kanban` · 198 events · last event `strategy-7653299c-9ca1-43ea-9e45-f2531baa0817`.
-Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e901`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
+Owner: `hapa-overwatch-kanban` · 200 events · last event `hh-board-020-done-v1`.
+Source SHA-256: `58843da6cc7ec544f4935b44c8856eea93875aff20da21b77a1858f4bc38f2db`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
 
 ## Kanban
 
@@ -44,7 +44,7 @@ Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e90
 | --- | --- | --- |
 
 
-### In Progress (7)
+### In Progress (6)
 
 | Task | Tracks | Prerequisites still open |
 | --- | --- | --- |
@@ -54,7 +54,6 @@ Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e90
 | [hh-014](#hh-014) Integrate authoritative Hapa Versus adapter | games-memory, core-identity | hh-009: blocked; hh-011: in_progress |
 | [hh-015](#hh-015) Complete redaction, storage bounds and independent restore | core-identity | hh-009: blocked |
 | [hh-016](#hh-016) Complete fleet registration, handoff indexing and packaging | core-identity | hh-011: in_progress; hh-015: in_progress |
-| [hh-board-020](#hh-board-020) Saved development strategies and repository-linked board publication | core-identity, telemetry-tuning | — |
 
 ### Blocked (2)
 
@@ -69,7 +68,7 @@ Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e90
 | --- | --- | --- |
 
 
-### Done (10)
+### Done (11)
 
 | Task | Tracks | Prerequisites still open |
 | --- | --- | --- |
@@ -83,6 +82,7 @@ Source SHA-256: `4319a58a6f7bf2a63f2198585801772668360dd27e7da18202c186e05485e90
 | [hh-008](#hh-008) Deliver canonical outbox reconciliation and subscriber status | core-identity, games-memory | — |
 | [hh-018](#hh-018) Register Overwatch board and durable writeback route | core-identity, telemetry-tuning | — |
 | [hh-board-019](#hh-board-019) Upgrade Harness board: work tracks, evidence gates and decisions | core-identity, telemetry-tuning | — |
+| [hh-board-020](#hh-board-020) Saved development strategies and repository-linked board publication | core-identity, telemetry-tuning | — |
 
 ## Proposed development strategies
 
@@ -699,25 +699,6 @@ Verification: not recorded · 0 private evidence references.
 
 Last task event: `hh-workflow-v1-track-hh-016` · Codex · 2026-12-02T20:19:56.863Z.
 
-### hh-board-020
-
-**Saved development strategies and repository-linked board publication** · in_progress · Codex
-
-Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.
-
-Next: Strategy editing/comparison and first private GitHub edition verified. Finish policy commits, confirm paused/resumed automatic publication and close this board upgrade.
-
-- Saved versioned strategies can be edited, reordered and compared beside unchanged task state.
-- Private GitHub repository links to readable Kanban, ordered strategies and provenance.
-- Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.
-- Reusable Hapa repository-board policy indexed with scoped adoption.
-
-
-
-Verification: not recorded · 0 private evidence references. 
-
-Last task event: `hh-board-020-live-publication-proof` · Codex · 2026-12-02T20:48:43.059Z.
-
 ### hh-009
 
 **Complete owned/shared namespace, migration and mount contract** · blocked · Codex
@@ -915,4 +896,23 @@ Next: Board workflow delivered. Select a work track when authorizing the next pr
 Verification: passed · 3 private evidence references. Board upgrade verified: 21 focused tests, 8 live CLI smoke checks, two bounded migration resumes and zero-append repeat, historical prefix and original statuses preserved. Rendered track focus/group/detail and live premature Ready refusal verified. Five existing status/dependency conflicts remain visible. All new Living Avatar product work remains unstarted. Source committed 9c3fae2; one existing managed Overwatch reload; no Harness/model changes.
 
 Last task event: `workflow-04029f3f-c0a3-43a3-b188-65c04a3b493a` · Codex · 2026-12-02T20:24:55.533Z.
+
+### hh-board-020
+
+**Saved development strategies and repository-linked board publication** · done · Codex
+
+Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.
+
+Next: Board upgrade complete. Use Development order to discuss or revise the proposed strategy; product implementation and existing acceptance obligations remain open.
+
+- Saved versioned strategies can be edited, reordered and compared beside unchanged task state.
+- Private GitHub repository links to readable Kanban, ordered strategies and provenance.
+- Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.
+- Reusable Hapa repository-board policy indexed with scoped adoption.
+
+
+
+Verification: passed · 4 private evidence references. 27 focused tests and 8 board smoke checks passed. Actual browser save/reorder/compare, persistent pause/resume and cross-origin rejection observed. Two actual private GitHub editions read back, including a later UI change published in about 10 seconds. Policy installed and indexed. Near-live while existing owner/network available; Harness pilot only. Human strategy choice and product acceptance remain separate.
+
+Last task event: `hh-board-020-done-v1` · Codex · 2026-12-02T20:52:21.332Z.
 
