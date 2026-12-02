@@ -1,0 +1,2584 @@
+{
+  "schema": "hapa.repository-board/v1",
+  "project": {
+    "id": "hapa-app-hapa-harness",
+    "name": "Hapa Harness — four work tracks"
+  },
+  "repository": "calderwong/hapa-harness",
+  "provenance": {
+    "owner": "hapa-overwatch-kanban",
+    "policy": "hapa.repository-board-policy/v1",
+    "sourceEventCount": 196,
+    "sourceEventId": "strategy-scope-legacy-harness-game-first-v1",
+    "sourceUpdatedAt": "2026-12-02T20:45:44.661Z",
+    "sourceSha256": "8c9b18ef2982050e8935270a74ab932e8c70fd7cabeeb0458ac1c0da6bc9f93f",
+    "projection": "allowlisted task fields and strategies; private history and local evidence excluded",
+    "authority": "coordination projection; assertions do not grant execution or certify acceptance"
+  },
+  "columns": [
+    {
+      "id": "backlog",
+      "label": "Backlog"
+    },
+    {
+      "id": "ready",
+      "label": "Ready"
+    },
+    {
+      "id": "in_progress",
+      "label": "In Progress"
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked"
+    },
+    {
+      "id": "review",
+      "label": "Review"
+    },
+    {
+      "id": "done",
+      "label": "Done"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "core-identity",
+      "label": "Core & Identity",
+      "color": "#c4a3ff",
+      "description": "Harness capabilities and multiple models serving one persistent Avatar."
+    },
+    {
+      "id": "games-memory",
+      "label": "Games & Memory",
+      "color": "#6fdda3",
+      "description": "Play, coach, learn and remember through authoritative Hapa game and memory owners."
+    },
+    {
+      "id": "duplex-embodiment",
+      "label": "Duplex & Embodiment",
+      "color": "#ffbd72",
+      "description": "Listen, speak and think concurrently; embodied encounters and optional interaction lanes."
+    },
+    {
+      "id": "telemetry-tuning",
+      "label": "Telemetry & Tuning",
+      "color": "#65d8f5",
+      "description": "Human-guided iteration through causal traces, context, resource and experience measurements."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "hh-017",
+      "title": "Run complete v0.2 acceptance and human review",
+      "description": "G0–G4 unpassed;M01–M25 null/unmeasured;31 cases currently4blocked/27not_run. Missing authoritative acceptance JSON remains explicit. Technical checks and human acceptance stay separate.",
+      "column": "backlog",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-012",
+        "hh-013",
+        "hh-014",
+        "hh-015",
+        "hh-016"
+      ],
+      "acceptance": [
+        "Every required release gate has actual measured evidence or explicit blocker.",
+        "No full completion claim with material missing behavior; human review recorded separately."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-012",
+          "state": "in_progress",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-013",
+          "state": "in_progress",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-014",
+          "state": "in_progress",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-015",
+          "state": "in_progress",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-016",
+          "state": "in_progress",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-017",
+      "updatedAt": "2026-12-02T20:19:56.869Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-001",
+      "title": "Reconcile installed Haru / Inkling Mini and preserve deliberate baseline",
+      "description": "Identify exact installed artifacts, owners, runtimes and current Harness checkout; reuse current work and document unknowns. This adds the new faculties to the inventory scope of hh-011 without duplicating its existing profile qualification.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-001"
+      ],
+      "acceptance": [
+        "Pin actual Haru and exact Inkling Mini or report incompatible/missing variant.",
+        "Record a small unchanged deliberate baseline, resource limits, permission and service handles; no model substitution or duplicated weights."
+      ],
+      "nextAction": "Read existing configured model/service inventory and current Harness handoff; identify exact Mini and Haru before any serving change.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-001",
+          "requires": "done",
+          "reason": "Reuse the existing specification and local inventory method."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-001",
+      "updatedAt": "2026-12-02T20:19:56.889Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-002",
+      "title": "Attach optional Inkling Mini profile to Harness",
+      "description": "Use existing registry, context compiler and scoped native/cognitive admission for an explicit Inkling profile; preserve global routes.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-001"
+      ],
+      "acceptance": [
+        "Actual bounded local request with exact tokenizer/template/model IDs and structured-output validation.",
+        "Measure cold/warm context, cancellation and cache evidence; retain mandatory persona and role context."
+      ],
+      "nextAction": "Use existing registry, context compiler and scoped native/cognitive admission for an explicit Inkling profile; preserve global routes.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-001",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-002",
+      "updatedAt": "2026-12-02T20:19:56.895Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-003",
+      "title": "Attach Haru native duplex audio with independent Stop",
+      "description": "Use installed native Haru session and approved replay/voice before consented microphone. Keep the audio clock independent of owner reads, cognition and logging.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-001"
+      ],
+      "acceptance": [
+        "Real PCM in/out; compare supported BF16/INT8 with same input.",
+        "Explicit consent, mute, Stop and late-output fence; no audio after confirmed Stop.",
+        "Frame timing and acoustic/conversational latency remain separate."
+      ],
+      "nextAction": "Use installed native Haru session and approved replay/voice before consented microphone. Keep the audio clock independent of owner reads, cognition and logging.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-001",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-003",
+      "updatedAt": "2026-12-02T20:19:56.901Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-tel-001",
+      "title": "Attach minimum live encounter instrumentation",
+      "description": "Provide the smallest useful causal view before tuning: model identities, audio deadlines/dropouts, cognitive request spans, context/source references and a human time marker. Full dashboard finishing belongs to hh-tel-002.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "telemetry-tuning",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-001"
+      ],
+      "acceptance": [
+        "Real data or typed unavailable; fixture data explicitly segregated.",
+        "One interaction can be traced from input/admission through model to actual effect.",
+        "Collection is bounded and off audio callbacks; initial UI/API/CLI inspection shares semantics."
+      ],
+      "nextAction": "Reuse model-status bindings and actual producer events; attach minimum measurements, not the complete dashboard.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-001",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-tel-001",
+      "updatedAt": "2026-12-02T20:19:56.908Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-004",
+      "title": "Fit hot dual faculties and foreground resource admission",
+      "description": "Measure both alone, resident idle and actively contending; use a scoped foreground lease and bounded cognitive work without stopping unrelated workloads.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-la-002",
+        "hh-la-003",
+        "hh-tel-001"
+      ],
+      "acceptance": [
+        "Both actual models remain warm with no hidden reload.",
+        "Correlated audio misses and Inkling prefill/decode/queue baseline under declared workload.",
+        "Explicit admission/degradation and resource accounting; resident weights are not a GPU reservation."
+      ],
+      "nextAction": "Measure both alone, resident idle and actively contending; use a scoped foreground lease and bounded cognitive work without stopping unrelated workloads.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-tel-001",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-003",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-tel-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-004",
+      "updatedAt": "2026-12-02T20:19:56.915Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-dec-001",
+      "title": "Choose the first dual-model operating recipe",
+      "description": "Review actual precision, cache/draft and contention evidence with the human before freezing a candidate.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Calder",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-la-004"
+      ],
+      "acceptance": [
+        "Record exact candidate configuration and user verdict with evidence.",
+        "A hold or retest remains an honest outcome; no automatic promotion from TPS."
+      ],
+      "nextAction": "Review actual precision, cache/draft and contention evidence with the human before freezing a candidate.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-004",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": {
+        "question": "Which measured recipe is suitable for the first integrated encounter?",
+        "options": [
+          "Candidate accepted for integration",
+          "Retest with changed hypothesis",
+          "Hold: no acceptable recipe"
+        ],
+        "outcome": null
+      },
+      "blockedBy": [
+        {
+          "taskId": "hh-la-004",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-dec-001",
+      "updatedAt": "2026-12-02T20:19:56.922Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-005",
+      "title": "Implement optional lane transitions and continuity",
+      "description": "Deliberate / Real-time / Auto are interaction policies, independent of role. Preserve accepted history, commitments and deliberate tasks across both directions.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-002",
+        "hh-la-003"
+      ],
+      "acceptance": [
+        "Admitted transitions, requested/effective mode and reason visible; failed warmup leaves deliberate usable.",
+        "Mic can stop immediately; old audio, gestures and effects fenced by epoch.",
+        "Keep-warm is separate from mic consent; no automatic restored-session capture."
+      ],
+      "nextAction": "Deliberate / Real-time / Auto are interaction policies, independent of role. Preserve accepted history, commitments and deliberate tasks across both directions.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-003",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-005",
+      "updatedAt": "2026-12-02T20:19:56.928Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-006",
+      "title": "Attach user ASR and bounded semantic event scheduling",
+      "description": "Reuse an existing local streaming path if suitable. Distinguish actual user transcript from Haru generated and played speech; stabilize/coalesce events before cognition.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-003"
+      ],
+      "acceptance": [
+        "Actionable partial/final ASR with revisions, card-name and echo checks.",
+        "One bounded cognitive request, TTL/deadline and stale-result rejection.",
+        "No Avatar speech recycled as user intent; audio clock remains independent."
+      ],
+      "nextAction": "Reuse an existing local streaming path if suitable. Distinguish actual user transcript from Haru generated and played speech; stabilize/coalesce events before cognition.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-003",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-006",
+      "updatedAt": "2026-12-02T20:19:56.934Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-007",
+      "title": "Test fresh-fact speech bridge and conversational arbitration",
+      "description": "Test supported Haru session hooks early. Define what Haru may say while cognition is pending, who owns a factual response, when stale utterances are suppressed, and how spoken errors are corrected.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "duplex-embodiment",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-la-002",
+        "hh-la-003",
+        "hh-la-006"
+      ],
+      "acceptance": [
+        "Twelve fresh dynamic facts with actual audible results, exact numerator and interruption/deadline comparison.",
+        "No invented action success; never inject tool results as fake user mic audio.",
+        "Experiment records supported, unsupported or inconclusive outcome with evidence; unsupported is not full LV-08 acceptance."
+      ],
+      "nextAction": "Test supported Haru session hooks early. Define what Haru may say while cognition is pending, who owns a factual response, when stale utterances are suppressed, and how spoken errors are corrected.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-006",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-003",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-006",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-007",
+      "updatedAt": "2026-12-02T20:19:56.941Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-dec-002",
+      "title": "Choose grounded speech path from bridge evidence",
+      "description": "Select native live grounding, a labeled UI/controlled-speech partial path, or further research based on actual audible evidence. Full MVP depends specifically on the native-grounding outcome.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Calder",
+      "workTracks": [
+        "duplex-embodiment",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-la-007"
+      ],
+      "acceptance": [
+        "Human decision and evidence recorded; UI/TTS fallback remains explicitly partial.",
+        "Speech arbiter prevents overlapping voices and distinguishes Haru, controlled speech and game receipts."
+      ],
+      "nextAction": "Select native live grounding, a labeled UI/controlled-speech partial path, or further research based on actual audible evidence. Full MVP depends specifically on the native-grounding outcome.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-007",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": {
+        "question": "Which factual speech path does the bridge evidence support?",
+        "options": [
+          "Live Haru grounding qualified",
+          "Labeled UI / controlled-speech fallback",
+          "Hold: further bridge experiment"
+        ],
+        "outcome": null
+      },
+      "blockedBy": [
+        {
+          "taskId": "hh-la-007",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-dec-002",
+      "updatedAt": "2026-12-02T20:19:56.948Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-008",
+      "title": "Fit existing rig to actual playout and one cognitive gesture",
+      "description": "Use existing Red Drive or another approved capability-compatible rig; actual played audio controls mouth and Inkling selects supported intent.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-002",
+        "hh-la-003",
+        "hh-la-006"
+      ],
+      "acceptance": [
+        "Actual playout clock drives mouth with honest approximate lip-sync label.",
+        "One meaningful supported gesture with channel arbitration, TTL, interruption and rest.",
+        "Human feedback on motion and timing; no assumed arbitrary arm/body capability."
+      ],
+      "nextAction": "Use existing Red Drive or another approved capability-compatible rig; actual played audio controls mouth and Inkling selects supported intent.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-006",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-003",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-006",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-008",
+      "updatedAt": "2026-12-02T20:19:56.955Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-009",
+      "title": "Attach real-time game observation and confirmed actions",
+      "description": "Extend the already demonstrated hh-014 coach/opponent/legal-action journey to the encounter lane. Reuse its owner validation and receipts, not a competing game controller.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "games-memory",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-005",
+        "hh-la-006",
+        "hh-008"
+      ],
+      "acceptance": [
+        "Current public/role-safe state and legal options; host confirms exactly one real action.",
+        "Changed board facts, stale/duplicate inputs and role transitions checked.",
+        "Shop capability is reconciled; a match-action fallback is labeled if the shop is absent."
+      ],
+      "nextAction": "Extend the already demonstrated hh-014 coach/opponent/legal-action journey to the encounter lane. Reuse its owner validation and receipts, not a competing game controller.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-005",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-006",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-008",
+          "requires": "done",
+          "reason": "Reuse durable owner receipt reconciliation."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-005",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-006",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-009",
+      "updatedAt": "2026-12-02T20:19:56.962Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-dec-003",
+      "title": "Resolve encounter memory scope and owner grant",
+      "description": "Existing approved Red post-match proposal writes do not automatically cover relationship memories from general encounters. Determine the actual permissible capture scope with the owner.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Calder",
+      "workTracks": [
+        "games-memory",
+        "core-identity",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-007",
+        "hh-la-001"
+      ],
+      "acceptance": [
+        "Exact namespace/principal/read/write purpose and durable permission recorded.",
+        "No inferred extension from post-match permission; hold or narrower scope is supported."
+      ],
+      "nextAction": "Existing approved Red post-match proposal writes do not automatically cover relationship memories from general encounters. Determine the actual permissible capture scope with the owner.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-007",
+          "requires": "done",
+          "reason": "Reuse canonical capture contract."
+        },
+        {
+          "taskId": "hh-la-001",
+          "requires": "verified",
+          "reason": "Bind the actual encounter identity and owner."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": {
+        "question": "What encounter memory capture scope is actually authorized?",
+        "options": [
+          "Encounter relationship proposals authorized",
+          "Post-match scope only",
+          "Hold: owner decision required"
+        ],
+        "outcome": null
+      },
+      "blockedBy": [
+        {
+          "taskId": "hh-la-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-dec-003",
+      "updatedAt": "2026-12-02T20:19:56.970Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-010",
+      "title": "Capture and recall an approved encounter memory",
+      "description": "Retrieve through the canonical owner, capture an approved benign relationship preference/correction, then recall after a fresh encounter. This is additional to existing post-match capture.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "games-memory",
+        "core-identity",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-la-005",
+        "hh-dec-003",
+        "hh-008"
+      ],
+      "acceptance": [
+        "Source-linked retrieval and owner commit/ack remain separate.",
+        "Fresh-session recall uses persisted owner data; denied scope and other player remain isolated.",
+        "Correction/proposal provenance preserved; no new canonical corpus."
+      ],
+      "nextAction": "Retrieve through the canonical owner, capture an approved benign relationship preference/correction, then recall after a fresh encounter. This is additional to existing post-match capture.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-005",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-dec-003",
+          "requires": "verified",
+          "reason": "General encounter capture needs an actual scoped grant.",
+          "outcome": "Encounter relationship proposals authorized"
+        },
+        {
+          "taskId": "hh-008",
+          "requires": "done",
+          "reason": "Reuse ambiguity-safe outbox/receipt lookup."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-005",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-dec-003",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-010",
+      "updatedAt": "2026-12-02T20:19:56.977Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-011",
+      "title": "Attach deliberate task delegation during encounters",
+      "description": "Allow a bounded permitted Harness task to be requested from an encounter with visible progress and separately admitted resource use.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-la-004",
+        "hh-la-005"
+      ],
+      "acceptance": [
+        "Acknowledgment is distinct from progress and completion.",
+        "Heavy work queues or changes lane when audio budget cannot support it.",
+        "Task survival after encounter requires explicit retention policy; late encounter effects stay fenced."
+      ],
+      "nextAction": "Allow a bounded permitted Harness task to be requested from an encounter with visible progress and separately admitted resource use.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-004",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-005",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-004",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-005",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-011",
+      "updatedAt": "2026-12-02T20:19:56.984Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-tel-002",
+      "title": "Expand cockpit: history, filters, context and causal inspection",
+      "description": "Extend the minimum view to synchronized live/history charts, host/Avatar/model filters, source/context inspector, tool/memory events and experiment marks.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "telemetry-tuning",
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-tel-001"
+      ],
+      "acceptance": [
+        "Same-window UI/API/CLI and desktop queries/export agree; pause display differs from stop collection.",
+        "Actual producer/request/clock IDs, cache vs logical context, shared/unattributed resources and unknown counters stay explicit.",
+        "Human can trace a perceived glitch to relevant stages; full view can be hidden during normal use."
+      ],
+      "nextAction": "Extend the minimum view to synchronized live/history charts, host/Avatar/model filters, source/context inspector, tool/memory events and experiment marks.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-tel-001",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-tel-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-tel-002",
+      "updatedAt": "2026-12-02T20:19:56.991Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-tel-003",
+      "title": "Tighten telemetry overhead, bounded retention and privacy",
+      "description": "Compare lightweight collection OFF/ON, bound samples/traces/queues and redacted exports, and exercise restart/cursor gaps without replaying inference.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "telemetry-tuning",
+        "duplex-embodiment"
+      ],
+      "dependsOn": [
+        "hh-tel-002",
+        "hh-la-004"
+      ],
+      "acceptance": [
+        "Paired overhead results, deadline/dropout effects and limitations measured.",
+        "Declared task-compatible retention caps; no raw private audio/prompts or memory bodies by default.",
+        "60-minute bounded operation shares the integrated soak evidence when applicable; no redundant run."
+      ],
+      "nextAction": "Compare lightweight collection OFF/ON, bound samples/traces/queues and redacted exports, and exercise restart/cursor gaps without replaying inference.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-tel-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-004",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-tel-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-004",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-tel-003",
+      "updatedAt": "2026-12-02T20:19:56.999Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-tel-004",
+      "title": "Verify shared-model attribution and Telemetry / I/O Bar handoff",
+      "description": "Qualify per-Avatar accounting with an actually permitted second identity and integrate coarse summaries through existing Telemetry and I/O Bar owners.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "telemetry-tuning",
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-tel-002",
+        "hh-009"
+      ],
+      "acceptance": [
+        "Two identities sharing one instance remain separately attributable with weights counted once.",
+        "No invented per-model GPU/ANE percentages or cross-role payload exposure.",
+        "Actual coarse owner handoff/registration or an explicit open owner gate."
+      ],
+      "nextAction": "Qualify per-Avatar accounting with an actually permitted second identity and integrate coarse summaries through existing Telemetry and I/O Bar owners.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-tel-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-009",
+          "requires": "done",
+          "reason": "Reuse the outstanding second-namespace authority and isolation qualification; do not create a duplicate permission request."
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-tel-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-009",
+          "state": "blocked",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-tel-004",
+      "updatedAt": "2026-12-02T20:19:57.006Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-012",
+      "title": "Fit complete encounter journey across audio, body, game and memory",
+      "description": "Exercise the single-Avatar journey across all required surfaces using the selected recipe, actual scoped memories and game effects; preserve deliberate operation.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-la-008",
+        "hh-la-009",
+        "hh-la-010",
+        "hh-la-011",
+        "hh-tel-002",
+        "hh-dec-001"
+      ],
+      "acceptance": [
+        "Speak, interrupt, inspect current card, gesture, confirm action, approve memory and recall after restart.",
+        "Both lane directions and pending work/owner failures retain identity, authority and Stop.",
+        "UI-grounded partial fit may be recorded, but cannot satisfy the factual speech gate."
+      ],
+      "nextAction": "Exercise the single-Avatar journey across all required surfaces using the selected recipe, actual scoped memories and game effects; preserve deliberate operation.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-008",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-009",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-010",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-la-011",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-tel-002",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-dec-001",
+          "requires": "verified",
+          "reason": "Use the human-selected measured recipe.",
+          "outcome": "Candidate accepted for integration"
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-008",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-009",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-010",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-la-011",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-tel-002",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-dec-001",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-012",
+      "updatedAt": "2026-12-02T20:19:57.013Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-013",
+      "title": "Qualify integrated Living Avatar candidate and human experience",
+      "description": "Tighten the fitted system with staged 30/60-minute runs, persona/voice coherence, recovery, privacy, observer effect and human verdict; reuse compatible evidence.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-la-012",
+        "hh-tel-003",
+        "hh-tel-004",
+        "hh-dec-002"
+      ],
+      "acceptance": [
+        "Full IL/ME/LV/HA/TEL acceptance matrix distinguishes pass/fail/blocked/not run.",
+        "Dynamic factual Haru speech, no invented success and measured dual-model operation required for full claim.",
+        "Human acceptance, exact operating config, rollback and launch/doctor handoff; no production certification by implication."
+      ],
+      "nextAction": "Tighten the fitted system with staged 30/60-minute runs, persona/voice coherence, recovery, privacy, observer effect and human verdict; reuse compatible evidence.",
+      "dependencyGates": [
+        {
+          "taskId": "hh-la-012",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-tel-003",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-tel-004",
+          "requires": "verified",
+          "reason": "The named attachment and its focused evidence are required before this work."
+        },
+        {
+          "taskId": "hh-dec-002",
+          "requires": "verified",
+          "reason": "A fallback decision cannot close full spoken integration.",
+          "outcome": "Live Haru grounding qualified"
+        }
+      ],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-la-012",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-tel-003",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-tel-004",
+          "state": "backlog",
+          "requires": "verified"
+        },
+        {
+          "taskId": "hh-dec-002",
+          "state": "backlog",
+          "requires": "verified"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-013",
+      "updatedAt": "2026-12-02T20:19:57.020Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-la-014",
+      "title": "Reconcile execution brief and standalone learning collateral",
+      "description": "Sharpen the existing documents without creating another specification: bound first instrumentation milestone, add conversational arbitration examples and align standalone card wording.",
+      "column": "backlog",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "duplex-embodiment",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Cards say active consented encounter rather than unrestricted always-on.",
+        "Embodiment claims match supported rig capabilities; conceptual/unearned state visible independently of README.",
+        "Campfire remains navigation; v0.3 controlling; missing Wisdom illustrations recorded as collateral debt, not a product blocker."
+      ],
+      "nextAction": "Sharpen the existing documents without creating another specification: bound first instrumentation milestone, add conversational arbitration examples and align standalone card wording.",
+      "dependencyGates": [],
+      "verification": {
+        "status": "pending",
+        "note": "Not run. Planning only; no model, owner, runtime or human acceptance claimed.",
+        "evidenceCount": 0
+      },
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-create-hh-la-014",
+      "updatedAt": "2026-12-02T20:19:57.028Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-011",
+      "title": "Qualify exact local model profiles and residency",
+      "description": "Eight config directories inventoried; effective endpoints, parser/template, artifacts, residency and licenses still unknown. Start with read-only qualification and preserve inference/spending gates.",
+      "column": "in_progress",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-001"
+      ],
+      "acceptance": [
+        "Exact effective profiles and compatible license/artifact evidence.",
+        "Qualification results and unsupported aliases explicit; no silent downloads."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-011",
+      "updatedAt": "2026-12-02T20:19:56.831Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-012",
+      "title": "Integrate persistent Red and production context benchmarks",
+      "description": "Attach context compiler to qualified profiles and canonical memory with native worker control. Measure F01/F02/F03/F05 and persona rubric across three models.",
+      "column": "in_progress",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-008",
+        "hh-009",
+        "hh-010",
+        "hh-011",
+        "hh-005"
+      ],
+      "acceptance": [
+        "End-to-end persistent Red behavior meets relevant acceptance cases.",
+        "Measured quality, budget and latency; exact context/provenance retained."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-009",
+          "state": "blocked",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-010",
+          "state": "blocked",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-011",
+          "state": "in_progress",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-012",
+      "updatedAt": "2026-12-02T20:19:56.838Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-013",
+      "title": "Demonstrate two linked optimizer improvements with real review",
+      "description": "Connect actual reviewer and bounded model-driven optimizer; run F06 shadow/canary and reversible promotion with foreground priority.",
+      "column": "in_progress",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [
+        "hh-012",
+        "hh-005"
+      ],
+      "acceptance": [
+        "Two measured linked improvements; real reviewer evidence and budget receipts.",
+        "Rollback and foreground duty demonstrated without synthetic success claims."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-012",
+          "state": "in_progress",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-013",
+      "updatedAt": "2026-12-02T20:19:56.844Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-014",
+      "title": "Integrate authoritative Hapa Versus adapter",
+      "description": "Resolve game owner and role-filtered observation/action contracts; do not fabricate observations or outcomes.",
+      "column": "in_progress",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "games-memory",
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-009",
+        "hh-011"
+      ],
+      "acceptance": [
+        "Authorized owner integration and role isolation demonstrated."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-009",
+          "state": "blocked",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-011",
+          "state": "in_progress",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-014",
+      "updatedAt": "2026-12-02T20:19:56.850Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-015",
+      "title": "Complete redaction, storage bounds and independent restore",
+      "description": "General secret redaction, production queue reservations/retention and independent backup/restore remain unverified. Preserve storage placement and owner authority.",
+      "column": "in_progress",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-008",
+        "hh-009"
+      ],
+      "acceptance": [
+        "Redaction tests cover relevant secret boundaries.",
+        "Bounded storage/reservations and independent restore evidence."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-009",
+          "state": "blocked",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-015",
+      "updatedAt": "2026-12-02T20:19:56.856Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-016",
+      "title": "Complete fleet registration, handoff indexing and packaging",
+      "description": "Board registration is partial discovery, not full fleet registration. Finish owner-routed Second Brain handoff indexing and packaging/license requirements.",
+      "column": "in_progress",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-011",
+        "hh-015"
+      ],
+      "acceptance": [
+        "Manifest/discovery routes verified; handoff indexed through owner; licenses packaged."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [
+        {
+          "taskId": "hh-011",
+          "state": "in_progress",
+          "requires": "done"
+        },
+        {
+          "taskId": "hh-015",
+          "state": "in_progress",
+          "requires": "done"
+        }
+      ],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-016",
+      "updatedAt": "2026-12-02T20:19:56.863Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-board-020",
+      "title": "Saved development strategies and repository-linked board publication",
+      "description": "Add a linear development-order view beside Kanban, compare alternatives, preserve provenance and publish bounded live board projections to the private Harness GitHub repository.",
+      "column": "in_progress",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Saved versioned strategies can be edited, reordered and compared beside unchanged task state.",
+        "Private GitHub repository links to readable Kanban, ordered strategies and provenance.",
+        "Existing owner publishes current events with bounded retries, pause controls and truthful lag; no raw event history or local evidence published.",
+        "Reusable Hapa repository-board policy indexed with scoped adoption."
+      ],
+      "nextAction": "Fit strategy UI, source-safe GitHub projection and bounded owner publisher; verify browser and actual private remote.",
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-repository-strategy-020-create",
+      "updatedAt": "2026-12-02T20:40:53.402Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-009",
+      "title": "Complete owned/shared namespace, migration and mount contract",
+      "description": "Implement R02–R09 against canonical owner, preserving ownership, provenance, permissions and conflicts.",
+      "column": "blocked",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-007"
+      ],
+      "acceptance": [
+        "Owned/shared namespace, isolation and versioned mount acceptance demonstrated."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-009",
+      "updatedAt": "2026-12-02T20:19:56.819Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-010",
+      "title": "Resolve Bionic native headless lifecycle contract",
+      "description": "Installed Bionic1.1.7+7 differs from specification references1.2.1/1.2.2. Native lifecycle and effective confinement unresolved; worker remains disabled.",
+      "column": "blocked",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Qualify installed documented native lifecycle or record precise unsupported contract.",
+        "No raw inference impersonates a native worker."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 1,
+      "sourceEventId": "hh-workflow-v1-track-hh-010",
+      "updatedAt": "2026-12-02T20:19:56.825Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-001",
+      "title": "Preserve specifications and map current local capabilities",
+      "description": "Source originals preserved; derived 44-requirement,31-case,25-metric ledger and bounded hardware/model inventory. Acceptance JSON absent; no model qualification claimed.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Source hashes and explicit unknowns retained in evidence/inventory.json and RESULTS.json."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-001",
+      "updatedAt": "2026-12-02T20:19:56.758Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-002",
+      "title": "Deliver durable fixture supervisor and shared UI/API/CLI contract",
+      "description": "Durable admission, journal/outbox, fixture receiver, artifact verification, steer/Stop, generation fencing, recovery and backpressure. Deterministic fixture only.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Runnable fixture lifecycle and cross-surface browser evidence recorded."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-002",
+      "updatedAt": "2026-12-02T20:19:56.770Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-003",
+      "title": "Verify fixture failures and crash recovery",
+      "description": "23 tests passed;100 real SIGKILL cases across six boundaries. Five browser tasks survived controlled restart. This does not satisfy all release cases.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [
+        "hh-002"
+      ],
+      "acceptance": [
+        "test-run.txt, crash-results.json and browser-task-snapshot.json retain measured results."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-003",
+      "updatedAt": "2026-12-02T20:19:56.775Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-004",
+      "title": "Connect the real Second Brain read-only character adapter",
+      "description": "Existing character_memory.py read red-reaper revision6 with integrity verification. Four empty layers do not imply no history elsewhere. No owner write or namespace migration.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "owner-read.json and read adapter preserve canonical ownership."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-004",
+      "updatedAt": "2026-12-02T20:19:56.783Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-005",
+      "title": "Implement context and optimizer fixture libraries",
+      "description": "Semantic context, policy filtering, revision promotion; bounded optimizer candidate/evaluator/canary/rollback infrastructure. Synthetic tests only; no real profiles or measured gains.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Fixture results retained; production integration explicitly open."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-005",
+      "updatedAt": "2026-12-02T20:19:56.792Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-006",
+      "title": "Publish source to private GitHub",
+      "description": "Private repository created; main at20acb6d verified against remote. Runtime and secrets excluded.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Repository visibility private; pushed revision matches local."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-006",
+      "updatedAt": "2026-12-02T20:19:56.798Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-007",
+      "title": "Implement authenticated canonical capture and receipt lookup in Second Brain",
+      "description": "Next substantive action: extend the existing owner with Harness-specific idempotent captured-event append and receipt lookup; first qualify against disposable owner DB.",
+      "column": "done",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-004"
+      ],
+      "acceptance": [
+        "Host-authenticated append, stable idempotency and conflict behavior demonstrated.",
+        "Owner namespace and source commitment remain distinct from Harness operational state."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-007",
+      "updatedAt": "2026-12-02T20:19:56.805Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-008",
+      "title": "Deliver canonical outbox reconciliation and subscriber status",
+      "description": "Connect Harness to owner append/lookup; reconcile lost acknowledgments without duplicate effects; report source commitment separately from Overwind projection.",
+      "column": "done",
+      "priority": "P0",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "games-memory"
+      ],
+      "dependsOn": [
+        "hh-007"
+      ],
+      "acceptance": [
+        "Ambiguous acknowledgment recovery proven against real owner path.",
+        "No fake receipts or fallback canonical memory database."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-008",
+      "updatedAt": "2026-12-02T20:19:56.812Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-018",
+      "title": "Register Overwatch board and durable writeback route",
+      "description": "Create this scoped board, link manifest/README/AGENTS/handoff, verify owner projection and record next implementation action.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Board UI/API/CLI route resolves and dependency smoke passes.",
+        "Owning repository documents intention/progress writeback with evidence."
+      ],
+      "dependencyGates": [],
+      "verification": null,
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "hh-workflow-v1-track-hh-018",
+      "updatedAt": "2026-12-02T20:19:56.876Z",
+      "actor": "Codex"
+    },
+    {
+      "id": "hh-board-019",
+      "title": "Upgrade Harness board: work tracks, evidence gates and decisions",
+      "description": "Current authorized cycle: upgrade coordination before beginning the Living Avatar build. Preserve all prior cards and append-only history.",
+      "column": "done",
+      "priority": "P1",
+      "owner": "Codex",
+      "workTracks": [
+        "core-identity",
+        "telemetry-tuning"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "All existing and incremental cards carry one or more of four tracks.",
+        "Focus/group UI, dependency reasons, evidence gates, reverse links and decision outcomes work through owner UI/API/CLI.",
+        "Cycle, missing-reference, stale-edit and premature-transition rejection demonstrated; no Living Avatar work started."
+      ],
+      "nextAction": "Board workflow delivered. Select a work track when authorizing the next product cycle; reconcile existing status/dependency conflicts before resuming affected work.",
+      "dependencyGates": [],
+      "verification": {
+        "status": "passed",
+        "note": "Board upgrade verified: 21 focused tests, 8 live CLI smoke checks, two bounded migration resumes and zero-append repeat, historical prefix and original statuses preserved. Rendered track focus/group/detail and live premature Ready refusal verified. Five existing status/dependency conflicts remain visible. All new Living Avatar product work remains unstarted. Source committed 9c3fae2; one existing managed Overwatch reload; no Harness/model changes.",
+        "evidenceCount": 3
+      },
+      "decision": null,
+      "blockedBy": [],
+      "explicitHoldCount": 0,
+      "sourceEventId": "workflow-04029f3f-c0a3-43a3-b188-65c04a3b493a",
+      "updatedAt": "2026-12-02T20:24:55.533Z",
+      "actor": "Codex"
+    }
+  ],
+  "planning": {
+    "version": "hapa.strategies/v1",
+    "preferredId": "harness-risk-first",
+    "selectionEventId": "strategy-select-risk-first-v1",
+    "strategies": [
+      {
+        "id": "harness-risk-first",
+        "name": "Risk first — proposed sequence",
+        "rationale": "Resolve model identity, real attachment, resource contention and speech-grounding risk early; then assemble the recognizable encounter, games and memory before broad qualification. Early legacy-card investigation is scoped reconciliation, not full qualification. Explicit holds remain holds; order is a proposal, not permission or a promise that every step is available.",
+        "eventId": "strategy-scope-legacy-harness-risk-first-v1",
+        "updatedAt": "2026-12-02T20:45:44.638Z",
+        "actor": "Codex",
+        "revision": 3,
+        "unscheduled": [],
+        "steps": [
+          {
+            "taskId": "hh-board-020",
+            "phase": "Coordination upgrade",
+            "kind": "delivery",
+            "reason": "Finish this requested board and repository visibility upgrade before new Living Avatar implementation.",
+            "position": 1,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-la-001",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 2,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": true
+          },
+          {
+            "taskId": "hh-la-014",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 3,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": true
+          },
+          {
+            "taskId": "hh-011",
+            "phase": "Baseline and scope",
+            "kind": "probe",
+            "reason": "Reconcile exact installed profiles and resource facts needed for attachment. Broad model/persona qualification stays in tightening.",
+            "position": 4,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-010",
+            "phase": "Baseline and scope",
+            "kind": "probe",
+            "reason": "Reconcile the historical Bionic blocker with retained Pi Stop/lifecycle evidence. This investigation does not clear the block or claim lifecycle qualification.",
+            "position": 5,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-003",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 6,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-002",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 7,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-003",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 8,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-001",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 9,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-007",
+            "phase": "Architecture risk probe",
+            "kind": "probe",
+            "reason": "Probe native speech conditioning with controlled fresh facts before full ASR exists. This tests feasibility only; it does not complete the speech bridge or waive its acceptance dependencies.",
+            "position": 10,
+            "orderWarnings": [
+              "hh-la-006"
+            ],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-004",
+            "phase": "Architecture decisions",
+            "kind": "delivery",
+            "reason": "Measure simultaneous residency and resource fit before selecting the first operating recipe.",
+            "position": 11,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-001",
+            "phase": "Architecture decisions",
+            "kind": "delivery",
+            "reason": "Measure simultaneous residency and resource fit before selecting the first operating recipe.",
+            "position": 12,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-005",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 13,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-006",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 14,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-007",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 15,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-002",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 16,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-008",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 17,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-009",
+            "phase": "Games and continuity",
+            "kind": "delivery",
+            "reason": "Reuse the delivered Versus journey and explicitly authorized memory scope.",
+            "position": 18,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-010",
+            "phase": "Games and continuity",
+            "kind": "delivery",
+            "reason": "Reuse the delivered Versus journey and explicitly authorized memory scope.",
+            "position": 19,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-002",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 20,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-011",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 21,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-012",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 22,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-009",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 23,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-003",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 24,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-004",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 25,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-013",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 26,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-011",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Complete the remaining actual qualification against the fitted candidate before dependent full Harness acceptance.",
+            "position": 27,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-010",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Complete the remaining actual qualification against the fitted candidate before dependent full Harness acceptance.",
+            "position": 28,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-012",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 29,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-013",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 30,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-014",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 31,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-015",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 32,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-016",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 33,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-017",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 34,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          }
+        ]
+      },
+      {
+        "id": "harness-game-first",
+        "name": "Game continuity first — discussion alternative",
+        "rationale": "A comparison proposal emphasizing game participation and remembered continuity sooner. This intentionally exposes ordering tradeoffs with speech and embodiment; resolve the displayed dependency conflicts before adopting it. No user selection is implied.",
+        "eventId": "strategy-scope-legacy-harness-game-first-v1",
+        "updatedAt": "2026-12-02T20:45:44.661Z",
+        "actor": "Codex",
+        "revision": 2,
+        "unscheduled": [],
+        "steps": [
+          {
+            "taskId": "hh-board-020",
+            "phase": "Coordination upgrade",
+            "kind": "delivery",
+            "reason": "Finish this requested board and repository visibility upgrade before new Living Avatar implementation.",
+            "position": 1,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-la-001",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 2,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": true
+          },
+          {
+            "taskId": "hh-la-014",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 3,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": true
+          },
+          {
+            "taskId": "hh-011",
+            "phase": "Baseline and scope",
+            "kind": "probe",
+            "reason": "Reconcile exact installed profiles and resource facts needed for attachment. Broad model/persona qualification stays in tightening.",
+            "position": 4,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-010",
+            "phase": "Baseline and scope",
+            "kind": "probe",
+            "reason": "Reconcile the historical Bionic blocker with retained Pi Stop/lifecycle evidence. This investigation does not clear the block or claim lifecycle qualification.",
+            "position": 5,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-003",
+            "phase": "Baseline and scope",
+            "kind": "delivery",
+            "reason": "Confirm installed faculties and retained work; resolve scope and concrete owner decisions before integration.",
+            "position": 6,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-002",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 7,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-003",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 8,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-001",
+            "phase": "Attach and observe",
+            "kind": "delivery",
+            "reason": "Connect real faculties and minimum instrumentation so subsequent decisions use measured behavior.",
+            "position": 9,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-007",
+            "phase": "Architecture risk probe",
+            "kind": "probe",
+            "reason": "Probe native speech conditioning with controlled fresh facts before full ASR exists. This tests feasibility only; it does not complete the speech bridge or waive its acceptance dependencies.",
+            "position": 10,
+            "orderWarnings": [
+              "hh-la-006"
+            ],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-004",
+            "phase": "Architecture decisions",
+            "kind": "delivery",
+            "reason": "Measure simultaneous residency and resource fit before selecting the first operating recipe.",
+            "position": 11,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-001",
+            "phase": "Architecture decisions",
+            "kind": "delivery",
+            "reason": "Measure simultaneous residency and resource fit before selecting the first operating recipe.",
+            "position": 12,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-005",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 13,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-006",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 14,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-009",
+            "phase": "Game continuity focus",
+            "kind": "delivery",
+            "reason": "Alternative strategy: prioritize game and memory utility after the minimum encounter seams. Visible order warnings identify prerequisites that must move earlier or remain unsatisfied.",
+            "position": 15,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-010",
+            "phase": "Game continuity focus",
+            "kind": "delivery",
+            "reason": "Alternative strategy: prioritize game and memory utility after the minimum encounter seams. Visible order warnings identify prerequisites that must move earlier or remain unsatisfied.",
+            "position": 16,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-009",
+            "phase": "Game continuity focus",
+            "kind": "delivery",
+            "reason": "Alternative strategy: prioritize game and memory utility after the minimum encounter seams. Visible order warnings identify prerequisites that must move earlier or remain unsatisfied.",
+            "position": 17,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-014",
+            "phase": "Game continuity focus",
+            "kind": "delivery",
+            "reason": "Alternative strategy: prioritize game and memory utility after the minimum encounter seams. Visible order warnings identify prerequisites that must move earlier or remain unsatisfied.",
+            "position": 18,
+            "orderWarnings": [
+              "hh-011"
+            ],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-007",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 19,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-dec-002",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 20,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-008",
+            "phase": "Recognizable encounter",
+            "kind": "delivery",
+            "reason": "Fit continuity, ASR, fresh-fact speech and embodiment; verify the connected interaction.",
+            "position": 21,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-002",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 22,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-011",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 23,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-012",
+            "phase": "Tuning and full encounter",
+            "kind": "delivery",
+            "reason": "Build detailed tuning around actual encounters and connect deliberate delegation.",
+            "position": 24,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-003",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 25,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-tel-004",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 26,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-la-013",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 27,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          },
+          {
+            "taskId": "hh-011",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Complete the remaining actual qualification against the fitted candidate before dependent full Harness acceptance.",
+            "position": 28,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": true
+          },
+          {
+            "taskId": "hh-010",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Complete the remaining actual qualification against the fitted candidate before dependent full Harness acceptance.",
+            "position": 29,
+            "orderWarnings": [],
+            "column": "blocked",
+            "available": false
+          },
+          {
+            "taskId": "hh-012",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 30,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-013",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 31,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-015",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 32,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-016",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 33,
+            "orderWarnings": [],
+            "column": "in_progress",
+            "available": false
+          },
+          {
+            "taskId": "hh-017",
+            "phase": "Tighten and qualify",
+            "kind": "delivery",
+            "reason": "Close shared-memory, recovery, model/persona, optimizer and full release obligations with stable candidate evidence.",
+            "position": 34,
+            "orderWarnings": [],
+            "column": "backlog",
+            "available": false
+          }
+        ]
+      }
+    ]
+  }
+}
