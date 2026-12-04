@@ -120,6 +120,8 @@ qualify production execution. Model-token budgets and full skill/context assembl
 remain open; fixture tasks cannot use this real identity.
 
 
+For opt-in Qwen4 on Apple Silicon, see [the local setup and measurements](docs/QWEN4.md).
+
 See [local model availability](docs/MODEL_AVAILABILITY.md) for residency and queue observations.
 
 ## Exact local context preparation

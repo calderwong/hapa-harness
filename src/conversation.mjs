@@ -1,6 +1,7 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
 import {NativePi,inspectNativeSource} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {ModelStatus} from './model-status.mjs';
 import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
@@ -13,8 +14,10 @@ export class Conversation {
   exact(this.config,['profiles','worker','routing']);
   if(this.config.routing){exact(this.config.routing,['default_profile','retrieval_profile','deep_profile']);for(const profile of Object.values(this.config.routing))if(!this.config.profiles[profile])fail('route_profile_unavailable');}
   const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
+  this.manualProfiles=new Set(manifest.profiles.filter(p=>p.manual_only).map(p=>p.id));
   for(const [pid,p] of Object.entries(this.config.profiles)){
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
+   if(source?.manual_only&&(Object.values(this.config.routing??{}).includes(pid)||this.config.worker?.profile_id===pid))fail('manual_conversation_only');
    if(!source||pid!==p.id||p.modelId!==source.served_id||p.contextWindow!==source.context_window||!Number.isSafeInteger(p.maxTokens)||p.maxTokens<1||p.maxTokens>source.output_reserve)fail('native_profile_binding_mismatch');
   }
   if(this.config.worker){exact(this.config.worker,['profile_id','skill_ids','source','timeout_ms']);if(!this.config.profiles[this.config.worker.profile_id]||!Array.isArray(this.config.worker.skill_ids)||!this.config.worker.skill_ids.length)fail('native_worker_binding');exact(this.config.worker.source,['id','path','sha256']);if(this.config.worker.timeout_ms!==undefined&&(!Number.isSafeInteger(this.config.worker.timeout_ms)||this.config.worker.timeout_ms<100||this.config.worker.timeout_ms>900000))fail('native_timeout_invalid');}
@@ -125,6 +128,14 @@ export class Conversation {
    // A semantic compactor must be separately qualified; never silently crop it.
    const history=previous.map(t=>({turn_id:t.id,user:t.input,assistant:t.response,producer_profile:t.profile_id,correction:t.correction,verification:'model-generated; not independently fact-checked'}));
    const fileTools=turn.kind==='worker',toolGrants=fileTools?['read_source: exactly the host-pinned source','write_result: create result.txt once, at most 16384 bytes, in this isolated run','read_result: read that run artifact']:[];
+   if(this.manualProfiles.has(turn.profile_id)){
+    // Refuse a stale or wrong local service before passing any owner text to Pi.
+    const probe=new ModelStatus([this.config.profiles[turn.profile_id]],{pressure:{read:async()=>null,close:async()=>{}}});
+    try{
+     const [row]=(await probe.refresh()).profiles;
+     if(row.residency!=='loaded'||row.context_compatible!==true)fail('manual_model_unavailable',undefined,503);
+    }finally{await probe.close();}
+   }
    const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history,selection,skillIds:fileTools?this.config.worker.skill_ids:[],toolGrants});this.active.context=context;
    if(turn.resume_parent){const parent=this.inspect(turn.resume_parent);if(parent.policy_digest!==context.policy_digest||hash(parent.owner_revision)!==hash(context.owner_revision)||parent.context_digest!==context.messages_digest)fail('native_resume_context_changed',undefined,409);}
    let current=this.inspect(turn.id);if(current.stop_requested){this.finish(current,{state:'stopped',reason:'stopped_before_dispatch'});return;}
