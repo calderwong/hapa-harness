@@ -390,3 +390,13 @@ Game-only runtime overlay is in the task workspace `work/hapa-versus-chat/harnes
 current process70524, Nexus70609. One private rollback retained. Completed but
 unacknowledged chat results remain in Harness; Nexus currently records an interrupted
 reply rather than automatically reissuing inference. Human acceptance remains separate.
+
+
+### Nexus chat answer budget correction — 2026-12-03
+
+During the speech/text follow-up, two real chat calls returned unavailable. A bounded
+provider diagnostic found finish_reason=length, 384 completion tokens, 1,429 reasoning
+characters and zero answer characters. LM Studio ignored chat_template_kwargs here.
+Use reasoning_effort=none for the bounded game-chat call; do not increase token or
+output caps, expose reasoning as the answer, or retry already consumed comments.
+Changed-control live diagnostic and integration results are in the speech task handoff.
