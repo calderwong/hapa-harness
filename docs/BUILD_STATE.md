@@ -400,3 +400,22 @@ characters and zero answer characters. LM Studio ignored chat_template_kwargs he
 Use reasoning_effort=none for the bounded game-chat call; do not increase token or
 output caps, expose reasoning as the answer, or retry already consumed comments.
 Changed-control live diagnostic and integration results are in the speech task handoff.
+
+
+### Versus avatar identity and teaching prompts — 2026-12-03
+
+The public game-chat route now uses server-owned Red, Thor and Leo profiles,
+current demo rules, latest-question priority and explicit snapshot limits.
+Registered identity facts remain distinct from authored conversational style;
+no private memories or owner-canon writes. Board labels are data outside the
+system message. Receipts retain the avatar ID and prompt revision/digest.
+See GAME_CHAT_PERSONAS.md. Structured moves, heuristic tactics and native
+owner-memory conversations retain their existing contracts.
+
+Verification: 15 focused prompt/participant/recovery checks passed. Three actual
+local-model identity/rule answers returned in 5.8 seconds each; a public Thor
+chat returned in 9.0 seconds with the corrected automatic Pawn absorption and
+starting-column explanation visible in both chat and the answer reader. The
+owned test match was left and its slot released; other games stayed connected.
+Game-only Harness61290 now runs the reviewed prompt module; Nexus/tunnel and
+main61237 were preserved. No private owner-memory qualification is implied.
