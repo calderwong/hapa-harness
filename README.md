@@ -4,10 +4,10 @@ Repository-linked Kanban and development strategies. **Read-only published proje
 
 [Source repository](https://github.com/calderwong/hapa-harness) · [Structured board](board.json) · [Portable viewer](board.html)
 
-Source last updated: **2026-12-04T01:43:58.680Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
+Source last updated: **2026-12-04T02:02:31.794Z**. Published by the existing Overwatch owner after changes; GitHub refresh is required. Offline/paused owners cannot publish newer events.
 
-Owner: `hapa-overwatch-kanban` · 201 events · last event `evt_1796348638680_76ea169b`.
-Source SHA-256: `4519286fb0782df1ca9350564e1b62594a69cd7086caa59e141de058a9d0a247`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
+Owner: `hapa-overwatch-kanban` · 202 events · last event `evt_1796349751794_da2d87ed`.
+Source SHA-256: `96b3c7542e4caec1f25fc8ceee0107e9e380a566b8099564bf82ffe430197849`. Private log/history and local evidence are intentionally omitted. Git commits retain publication history; these hashes are commitments, not public evidence of private content.
 
 ## Kanban
 
