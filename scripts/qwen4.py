@@ -7,7 +7,7 @@ PROFILE = next(p for p in json.loads((Path(__file__).resolve().parents[1]/'profi
                if p['id']=='qwen4-35b-a3b-4bit')
 ID = PROFILE['id']
 ROOT = Path.home()/'.cache/huggingface/hub'/('models--'+PROFILE['repository'].replace('/','--'))/'snapshots'/PROFILE['revision']
-STEP = 2048
+STEP = 4096  # Measured 8K prefill on M3 Ultra. Short prompts use only their actual length.
 def require(ok):
     if not ok:
         raise ValueError('unsupported request or mismatched local artifact')
@@ -270,7 +270,10 @@ def serve(port):
         server.model,server.tok=mlx_lm.load(str(ROOT),tokenizer_config={'trust_remote_code':False},trust_remote_code=False)
         server.generate=mlx_lm.stream_generate
         print(f'Ready on http://127.0.0.1:{server.server_port}/v1',flush=True)
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print('Stopped local Qwen4 host',flush=True)
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()

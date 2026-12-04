@@ -1,5 +1,17 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Qwen4 opt-in evaluation, December 3
+
+CJ requested reversible local integration and an M3 Ultra comparison. See
+[setup, results and recovery](QWEN4.md). The isolated codex/qwen4-local branch
+adds explicit conversation, provider discovery and optional vision using one
+pinned checkpoint. Real Pi, synthetic owner context and a synthetic image passed
+the scoped checks. The first unexplained exact-word instruction failed. No
+production route, active registry, fleet setting, private memory or paused job
+was changed. No board write was made because its owner automatically publishes.
+Both temporary listeners stopped. Next use is manual preview and representative
+quality evaluation. The main checkout's active optimizer work remains separate.
+
 ## Objective, phase and Loose Screws alignment
 
 Active goal remains the complete agreed v0.2 board, not a smaller demo. Current

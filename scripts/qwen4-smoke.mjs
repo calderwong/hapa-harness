@@ -27,10 +27,10 @@ try{
   rt=new Runtime(join(root,'state'));
   const mount={id:'test-mount',avatar_id:'red-test',identity:{avatar_id:'red-test'},namespace_id:'avatar:red-test',actor_instance:'synthetic',policy_revision:'test-policy',fixture:false};
   rt.j.put('mount',mount);
-  const owned={namespace:{owner_avatar_id:mount.avatar_id,namespace_id:mount.namespace_id},access_policy:{digest:mount.policy_revision,view:{mode:'author'}},source_watermark:{sequence:1,digest:'a'},owner_revision:{sequence:1,digest:'a'},mandatory_records:[],records:[]};
+  const owned={namespace:{owner_avatar_id:mount.avatar_id,namespace_id:mount.namespace_id},access_policy:{digest:mount.policy_revision,view:{mode:'author'}},source_watermark:{sequence:1,digest:'a'},owner_revision:{sequence:1,digest:'a'},mandatory_records:[{record_id:'test-fact',authored_by:'synthetic',classification:'fixture',sequence:1,digest:'fixture',sources:[],content:'The observatory access word in this fictional exercise is ORBIT.'}],records:[]};
   const owner={config:{avatarId:mount.avatar_id},context:async()=>owned,page:async()=>owned};
   chat=new Conversation(rt,owner,compiler,config('native.json',{profiles:b.native_entry}));
-  const turn=chat.admit({request_id:'qwen4-proof',mount_id:mount.id,profile_id:id,text:'Reply with exactly ORBIT and nothing else.'});
+  const turn=chat.admit({request_id:'qwen4-proof',mount_id:mount.id,profile_id:id,text:'What is the observatory word in the supplied fictional exercise? Return only that single word, without punctuation.'});
   await chat.pump();
   const done=chat.inspect(turn.turn_id);
   log({consumer:'Harness Conversation with synthetic owner and native Pi',route:turn.route.mode,state:done.state,answer:done.response,reason:done.reason});

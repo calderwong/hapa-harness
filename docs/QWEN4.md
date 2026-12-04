@@ -43,3 +43,38 @@ For Pi, merge only the generated providers entry into a separately selected conf
 For vision, append vision_entry to the private vision.json profiles array only. Leave selected and qualified_profiles untouched. Use vision-models and explicitly select the ID for vision-analyze. Dreamer uses this same registry. No Dreamer work is resumed. MLX Station is a media generator, Hapa Chat manages agent jobs, the Dev Proto llama.cpp loader needs GGUF, and Wisdom Studio checks provider-specific contracts. None should advertise this checkpoint through an incompatible backend. No global Pi config or existing server binding is edited.
 
 Rollback consists of stopping the preview and model host and returning to the existing checkout, bindings and state. If manually merged later, remove only the added entries with the services stopped. Retain the pinned snapshot for reuse. No deletion, publication or owner sync is part of rollback.
+
+## Hapa replication on December 3, 2026
+
+Apple M3 Ultra, 512 GiB unified memory, macOS 26.2, MLX 0.32.5, Transformers 5.20.2 and Python 3.12.11. Benchmark source is captured at 22ddb9dcf6534a5cca2e8d669cba7ccf55258be5. The comparison uses the installed fl0rm Qwen3.6 Fallen Fabulist 35B A3B heretic 8-bit derivative. It has different weights, quantization and tokenization. Other services stayed running. These short sequential trials support a local configuration choice, with no general quality or throughput guarantee.
+
+| Model and run | Input tokens | Prefill tokens/s | Decode tokens/s | First visible seconds | Peak MLX GB |
+|---|---:|---:|---:|---:|---:|
+| Qwen4 first request | 2,048 | 1,074 | 50.8 | 2.00 | 34.32 |
+| Qwen4 warm | 2,048 | 2,485 | 53.4 | 0.83 | 34.32 |
+| Qwen4 warm | 8,192 | 2,562 | 52.9 | 3.21 | 35.66 |
+| Qwen3.6 first request | 2,048 | 950 | 83.5 | 2.29 | 38.74 |
+| Qwen3.6 warm | 2,048 | 3,185 | 83.9 | 0.65 | 38.77 |
+| Qwen3.6 warm | 8,192 | 3,086 | 80.5 | 2.67 | 39.21 |
+
+First request means a fresh process with OS file caches left intact. Model load took 4.74 s for Qwen4 and 6.15 s for Qwen3.6. From script start to visible text the respective times were 7.88 s and 9.60 s. Table latency starts before constructing the exact-length synthetic prompt and ends at the first nonblank decoded segment. It excludes host startup, full checkpoint verification, HTTP, owner retrieval and UI rendering. Rates are MLX-LM generation counters. Peak MLX allocation and peak process RSS overlap. Qwen4 process peak RSS was 32,675,758,080 bytes in the sweep. Qwen3.6 peaked at 37,461,016,576 bytes RSS. The table uses the final warm trial at each length and selected step. Inspect every trial in evidence/qwen4-mlx.jsonl and evidence/qwen4-baseline.jsonl.
+
+Both models received the same code-word and ordered-number task, padded per tokenizer to exactly 2,048 or 8,192 tokens. Greedy decoding, thinking off, 64 output tokens, native KV precision, no draft and a 2 GiB MLX allocator cache limit. Qwen3.6 finished in 54 tokens. Qwen4 reached the limit after 18 of 20 numbers. At 128 allowed tokens the real provider completed both lengths correctly in 73 tokens each, with prompt counts matching the independent tokenizer. The generic Transformers architecture warning appeared on load. Native MLX dispatch, generation and the image check succeeded despite it.
+
+### Tuning decision
+
+Use 4,096-token prefill chunks. At 8K the two visible latencies were 3.19 and 3.21 s versus 3.48 and 3.23 s at 2,048, or 3.42 and 3.45 s at 1,024. The selected setting costs about 1.25 GB more peak allocation than 2,048. At 2K both larger settings process the same short prefill. No decode speedup is claimed. Keep the existing default route. Qwen3.6 decoded faster and Qwen4 used less memory here.
+
+An exact 7,168-token prefix took 2.91 s to build. Continuing its complete in-memory recurrent and attention state with 1,024 new tokens took 0.50 s to first visible text and reproduced the same truncated result. There is no saving for a one-off request including the build. Cross-request retention remains off because real hit rates and safe owner isolation were not established. No disk KV cache. The hybrid cache includes recurrent and n-gram state. Generic truncation or KV quantization was not qualified. No MTP head exists in this conversion. No speculative speedup or million-token deployment is claimed.
+
+### Real integration checks
+
+The isolated preview exposed the ID in both rendered selectors, authenticated CLI/API status matched the loaded revision, and unknown model selection returned HTTP 400. The installed Pi 0.80.2 provider loaded the standalone fragment and streamed a correct arithmetic answer. Through Harness Conversation, real context compilation and Pi dispatch reached the model using a synthetic owner. Qwen4 declined the ungrounded instruction to repeat ORBIT. A separate grounded retrieval case correctly returned ORBIT from the supplied fictional record. This is not live Avatar or task-worker acceptance.
+
+Harness Vision correctly described a synthetic red circle left of a blue square and returned complete structured fields. Only one inline PNG/JPEG is supported, up to 2 MiB and 4,194,304 pixels. No video, URL fetch, production media or corpus qualification. The conversation capability flags refer only to ordinary Harness chat. For the direct provider, chat_template_kwargs.enable_thinking=true uses low effort, discards the reasoning before presentation and counts discarded chunks. One arithmetic test returned only 42. A separate flat function schema produced lookup with integer ticket 73. This path buffers tool output, admits one validated call with primitive fields and never executes a tool. General agent tool loops, parallel calls, arbitrary schemas and combined thinking/tools are unsupported. Use tool-free Pi chat. See evidence/qwen4-integration.json.
+
+### Commands and storage evidence
+
+With the isolated interpreter as $py, run scripts/qwen4-bench.py against the exact directory shown by bindings with --steps 2048 1024 4096 --prefix-test. For the baseline use the installed directory recorded in its JSONL and default arguments. Each completed row is flushed independently. Preserve earlier rows after interruption and select only missing sizes and steps with --sizes, --steps and --runs. A new process changes cold state. The smoke command is node scripts/qwen4-smoke.mjs BINDINGS_JSON ABSOLUTE_CONTEXT_PYTHON SYNTHETIC_PNG with the host already running. It uses a disposable journal, one compiler child and no live owner writes. The standalone Python checks run with the isolated interpreter and test/qwen4_provider.py.
+
+Installed path on this Mac is /Users/calderwong/.cache/huggingface/hub/models--mlx-community--Qwen4-35B-A3B-4bit/snapshots/8f55c0174eea7d6ee46ccaefdc1b59b219800209. All 19 pins matched. Transfer took approximately 522 seconds plus final hashing. The observed task working directory was about 0.52 GB including runtime and scratch. One checkpoint plus that observed footprint was about 32.70 GB. Transient installer high-water usage was not instrumented. The aggregate planned ceiling was 35.19 GB. No duplicate weight cache or external-volume writes. Before transfer strict_free_bytes was 64219697152 and macos_available_bytes was 750539268160. After testing they were 31637344256 and 717957087296. Finder availability includes reclaimable capacity. Concurrent unrelated writes affect the volume delta.
