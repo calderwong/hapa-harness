@@ -8,10 +8,10 @@
   "provenance": {
     "owner": "hapa-overwatch-kanban",
     "policy": "hapa.repository-board-policy/v1",
-    "sourceEventCount": 202,
-    "sourceEventId": "evt_1796349751794_da2d87ed",
-    "sourceUpdatedAt": "2026-12-04T02:02:31.794Z",
-    "sourceSha256": "96b3c7542e4caec1f25fc8ceee0107e9e380a566b8099564bf82ffe430197849",
+    "sourceEventCount": 203,
+    "sourceEventId": "evt_1796352758391_15a2cdc6",
+    "sourceUpdatedAt": "2026-12-04T02:52:38.391Z",
+    "sourceSha256": "929f1dc565df1b2dc314cde6807515b0058d32516457edc3179246d133e72fc9",
     "projection": "allowlisted task fields and strategies; private history and local evidence excluded",
     "authority": "coordination projection; assertions do not grant execution or certify acceptance"
   },
