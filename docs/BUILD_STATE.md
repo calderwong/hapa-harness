@@ -366,3 +366,27 @@ experiment regressed valid outputs and was withdrawn. Preserve both cache
 identities, accepted results, validationv4 and finish reasons. No worker restart
 or replay. Exact prior ratios/receipts remain in Git7fea098 and DREAMER_VISION.md;
 this separate source addition does not complete either release.
+
+
+## Versus playtesting chat — 2026-12-03
+
+Calder explicitly requested live avatar chat, replay-linked comments/tags and mid-game
+email credit on the existing public prototype. Added `game-chat` to the application
+and durable GameRequests route. The admitted game participant receives a bounded
+board/last-12-message view and produces up to 1,200 characters, with a 60-second
+maximum deadline, no tools, memory lookup or match authority. Existing game-result
+can retrieve retained chat results. Nexus owns FIFO scheduling and replay storage;
+email is excluded from the model input. No native agent or paid fallback.
+
+13 affected participant/chat/recovery tests passed. Actual integration: Leo responded
+to a tagged castle comment through game-only Harness61290 in 13.2s. Versus stored
+input/reply/board anchor and later email credit, and resumed them after browser reload.
+The task replaced only the explicitly scoped game-only61290 runtime at idle, preserving
+its state, using an overlay of committed source plus the four reviewed game changes.
+The prior no-restart direction protects unrelated use; this user-authorized game
+change did not restart main Harness61237 or alter optimizer work.
+
+Game-only runtime overlay is in the task workspace `work/hapa-versus-chat/harness-runtime`;
+current process70524, Nexus70609. One private rollback retained. Completed but
+unacknowledged chat results remain in Harness; Nexus currently records an interrupted
+reply rather than automatically reissuing inference. Human acceptance remains separate.

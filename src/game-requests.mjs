@@ -12,7 +12,7 @@ export class GameRequests {
  legacy(kind,rid){return this.j.db.prepare("SELECT 1 FROM events WHERE json_extract(body,'$.type')=? AND json_extract(body,?)=? LIMIT 1")
   .get(`game_${kind}`,kind==='decision'?'$.payload.request_id':'$.payload.review_id',rid);}
  admit(kind,input,participant){
-  const rid=kind==='decision'?input.request.ref.request_id:input.request.ref.review_id,id=this.key(kind,rid),digest=hash(input);
+  const rid=kind!=='review'?input.request.ref.request_id:input.request.ref.review_id,id=this.key(kind,rid),digest=hash(input);
   return this.j.transaction(()=>{
    const prior=this.j.get('game-request',id);
    if(prior&&prior.request_digest!==digest)fail('request_conflict','Game request ID was reused with different content.',409);
@@ -44,7 +44,7 @@ export class GameRequests {
  }
  read(input,{admitted,capsules,active}){
   exact(input,['kind','request_id','request_digest']);
-  if(!['decision','review'].includes(input.kind))fail('game_request_kind_invalid');
+  if(!['decision','review','chat'].includes(input.kind))fail('game_request_kind_invalid');
   identifier(input.request_id);
   if(!/^[a-f0-9]{64}$/.test(String(input.request_digest)))fail('game_request_digest_invalid');
   const r=this.j.get('game-request',this.key(input.kind,input.request_id));
