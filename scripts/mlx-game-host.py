@@ -16,11 +16,12 @@ Boundaries
 - Greedy decoding (temperature 0) with thinking off: Qwen-family templates get enable_thinking=False;
   Inkling gets reasoning_effort="none" and its turn opens in the visible text segment (effort 0 alone
   still thinks at length); only visible message segments are returned.
-- Structured replies: MLX has no grammar-constrained decoding here, so a json_schema response_format
-  is honoured by instruction (a key-by-key outline and the schema are appended to the system message) and by extraction (the
-  first complete JSON object is returned). The Harness still validates every reply strictly and
+- Structured replies: a json_schema response_format is honoured three ways. The instruction carries a
+  key-by-key outline and the schema; decoding is constrained to the schema (mlx_json_constraint.py:
+  greedy, the most likely token that keeps the reply a valid prefix); and the first complete JSON
+  object is returned. --no-constrain-json turns the constraint off. The Harness still validates every reply strictly and
   never repairs or retries; an invalid reply becomes invalid_output and the game plays its stored
-  heuristic fallback. The reply reports `hapa_json` = parsed|unparsed so this is visible.
+  heuristic fallback. The reply reports `hapa_json` = constrained|parsed|unparsed so this is visible.
 """
 import argparse, json, os, re, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -33,6 +34,7 @@ ap.add_argument('--port', type=int, required=True)
 ap.add_argument('--mlx-lm-src', default=None, help='directory whose mlx_lm package to use (Inkling needs the PR build)')
 ap.add_argument('--context', type=int, default=32768, help='prompt plus output token guard (reviews carry up to 24 KB of evidence)')
 ap.add_argument('--max-tokens', type=int, default=4096, help='hard cap on generated tokens (reviews ask for up to 4,000; decisions ask for 300-700)')
+ap.add_argument('--no-constrain-json', action='store_true', help='turn off schema-constrained decoding (replies are then honoured by instruction only)')
 ap.add_argument('--min-max-tokens', type=int, default=0, help='raise small client budgets to this (Inkling reasons before visible text)')
 args = ap.parse_args()
 
@@ -42,6 +44,8 @@ if args.mlx_lm_src:
 import mlx.core as mx  # noqa: E402
 import mlx_lm  # noqa: E402
 from mlx_lm import stream_generate  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script's own folder off the path
+from mlx_json_constraint import JsonConstraint, Unsupported  # noqa: E402
 
 mx.set_cache_limit(2 * 1024 ** 3)
 t0 = time.time()
@@ -140,8 +144,15 @@ def complete(body):
     cap = min(args.max_tokens, max(int(body.get('max_tokens') or 512), args.min_max_tokens))
     if len(ids) + cap > args.context:
         raise ValueError(f'prompt of {len(ids)} tokens plus {cap} output tokens exceeds the {args.context}-token context')
+    procs, constrained = [], False
+    if schema is not None and not args.no_constrain_json:
+        try:
+            soft = TOK.encode('<|end_message|>', add_special_tokens=False) if args.family == 'inkling' else []
+            procs, constrained = [JsonConstraint(schema, len(ids), TOK, TOK.eos_token_ids, soft if len(soft) == 1 else [])], True
+        except Unsupported as e:
+            sys.stderr.write(f'[mlx-host {args.id}] schema not constrainable ({e}); instruction only\n')
     started, toks, last = time.time(), [], None
-    for r in stream_generate(MODEL, TOK, ids, max_tokens=cap, prefill_step_size=4096):
+    for r in stream_generate(MODEL, TOK, ids, max_tokens=cap, prefill_step_size=4096, logits_processors=procs or None):
         toks.append(int(r.token)); last = r
     mx.synchronize()
     raw = prefix + TOK.decode(toks, skip_special_tokens=False)
@@ -149,7 +160,7 @@ def complete(body):
     hapa_json = None
     if schema is not None:
         obj = first_json_object(text)
-        hapa_json = 'parsed' if obj else 'unparsed'
+        hapa_json = ('constrained' if constrained else 'parsed') if obj else 'unparsed'
         text = obj if obj else text
     finish = 'length' if last is not None and last.finish_reason == 'length' else 'stop'
     return {'id': 'chatcmpl-' + uuid.uuid4().hex, 'object': 'chat.completion', 'created': int(time.time()), 'model': args.id,
