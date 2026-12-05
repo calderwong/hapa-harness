@@ -419,3 +419,14 @@ starting-column explanation visible in both chat and the answer reader. The
 owned test match was left and its slot released; other games stayed connected.
 Game-only Harness61290 now runs the reviewed prompt module; Nexus/tunnel and
 main61237 were preserved. No private owner-memory qualification is implied.
+
+## 2026-12-05 — one local model per game participant (Claude Code, at Calder's request)
+
+`game-decision`, `game-review` and `game-chat` can now route each admitted participant to its own loopback model. The private config gains optional `providers` (named models) and `participant_providers` (ID → name). A single-model config is unchanged.
+
+- Receipts name the model actually used: `provider.{kind,model,digest,name}`.
+- `game-status` adds `providers` and `participant_models`.
+- New `scripts/mlx-game-host.py` and `scripts/start-mlx-game-host.sh` serve Qwen4 35B-A3B (18051), Ornith 1.5 35B-A3B (18052) and Inkling 2 Mini (18053) from the December 3 lab's MLX runtime. Nothing is downloaded. Replies are schema-checked, not grammar-constrained.
+- Versus binds Red → Qwen4, Thor → Ornith and Leo → Inkling through participants `versus-red`, `versus-thor` and `versus-leo`.
+- Tests: `test/game-participant-models.test.mjs`; all `test/game-*` 45/45.
+- Details: [GAME_PARTICIPANT_MODELS.md](GAME_PARTICIPANT_MODELS.md).

@@ -119,19 +119,38 @@ function matchesReviewSchema(value,schema){
 
 export class GameParticipant {
  constructor(configPath,runtime,{fetchImpl=globalThis.fetch,clock=()=>Date.now()}={}){
-  const c=privateConfig(configPath);exact(c,['provider','avatars','participants','approved_capsules','role_context']);exact(c.provider,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
+  const c=privateConfig(configPath);exact(c,['provider','providers','participant_providers','avatars','participants','approved_capsules','role_context']);
+  // One default local model (`provider`) plus optional named models (`providers`) bound to admitted
+  // participants or avatars (`participant_providers`); see docs/GAME_PARTICIPANT_MODELS.md.
+  const named={default:c.provider,...(c.providers??{})};
+  if(c.providers!==undefined&&(!c.providers||typeof c.providers!=='object'||Array.isArray(c.providers)||Object.hasOwn(c.providers,'default')))fail('game_provider_invalid');
+  this.providers={};
+  for(const [name,spec] of Object.entries(named)){
+   if(!/^[a-z][a-z0-9-]{0,39}$/.test(name))fail('game_provider_invalid');
+   exact(spec,['kind','url','model','reasoning_effort','max_tokens','explained_max_tokens','review_max_tokens']);
+   const pu=new URL(spec.url);
+   if(spec.kind!=='openai-compatible'||pu.protocol!=='http:'||pu.hostname!=='127.0.0.1'||typeof spec.model!=='string'||!spec.model)fail('game_provider_invalid','Only a loopback OpenAI-compatible local model is admitted.');
+   if(!Number.isSafeInteger(spec.max_tokens)||spec.max_tokens<16||spec.max_tokens>1024)fail('game_provider_invalid');
+   this.providers[name]={name,p:spec,explainedMax:optTokens(spec.explained_max_tokens,900,64,2048),reviewMax:optTokens(spec.review_max_tokens,2400,256,4096),
+    digest:hash({kind:spec.kind,origin:pu.origin,model:spec.model,reasoning_effort:spec.reasoning_effort})};
+  }
   const u=new URL(c.provider.url);
-  if(c.provider.kind!=='openai-compatible'||u.protocol!=='http:'||u.hostname!=='127.0.0.1'||typeof c.provider.model!=='string'||!c.provider.model)fail('game_provider_invalid','Only a loopback OpenAI-compatible local model is admitted.');
-  if(!Number.isSafeInteger(c.provider.max_tokens)||c.provider.max_tokens<16||c.provider.max_tokens>1024)fail('game_provider_invalid');
   if(!Array.isArray(c.avatars)||!c.avatars.length||c.avatars.some(a=>typeof a!=='string'))fail('game_avatars_invalid');
   if(c.participants!==undefined&&(!Array.isArray(c.participants)||c.participants.some(a=>typeof a!=='string')))fail('game_participants_invalid');
   if(c.approved_capsules!==undefined&&(!Array.isArray(c.approved_capsules)||c.approved_capsules.some(h=>!/^[a-f0-9]{64}$/.test(String(h)))))fail('game_capsules_invalid');
   this.explainedMax=optTokens(c.provider.explained_max_tokens,900,64,2048);this.reviewMax=optTokens(c.provider.review_max_tokens,2400,256,4096);
+  if(c.participant_providers!==undefined){
+   if(!c.participant_providers||typeof c.participant_providers!=='object'||Array.isArray(c.participant_providers))fail('game_provider_invalid');
+   for(const [id,name] of Object.entries(c.participant_providers))if(!(c.avatars.includes(id)||(c.participants??[]).includes(id))||!this.providers[name])fail('game_provider_invalid','A participant model binding names an unadmitted participant or an unknown provider.');
+  }
   this.config=c;this.rt=runtime;this.fetch=fetchImpl;this.clock=clock;this.active=new Map();this.requests=new GameRequests(runtime);
   this.providerDigest=hash({kind:c.provider.kind,origin:u.origin,model:c.provider.model,reasoning_effort:c.provider.reasoning_effort});
  }
  admitted(id){return this.config.avatars.includes(id)||(this.config.participants??[]).includes(id);}
- status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.requests.count('decision'),reviews_consumed:this.requests.count('review'),recovery:{durable_consumption:true,result_lookup:'game-result',unknown_replay:false,legacy:'recorded receipts fence replay; pre-upgrade in-flight IDs cannot be reconstructed'},
+ /** The local model bound to an admitted participant or avatar (the default provider otherwise). */
+ providerFor(id){return this.providers[this.config.participant_providers?.[id]??'default'];}
+ providerReceipt(sel){return {kind:sel.p.kind,model:sel.p.model,digest:sel.digest,name:sel.name};}
+ status(){return {configured:true,view:PARTICIPANT_VIEW,view_digest:hash(PARTICIPANT_VIEW),provider:{kind:this.config.provider.kind,model:this.config.provider.model,digest:this.providerDigest},providers:Object.fromEntries(Object.values(this.providers).map(x=>[x.name,{kind:x.p.kind,model:x.p.model,digest:x.digest}])),participant_models:Object.fromEntries([...this.config.avatars,...(this.config.participants??[])].map(id=>{const x=this.providerFor(id);return [id,{provider:x.name,model:x.p.model,digest:x.digest}];})),avatars:this.config.avatars,participants:this.config.participants??[],active:this.active.size,consumed:this.requests.count('decision'),reviews_consumed:this.requests.count('review'),recovery:{durable_consumption:true,result_lookup:'game-result',unknown_replay:false,legacy:'recorded receipts fence replay; pre-upgrade in-flight IDs cannot be reconstructed'},
   operations:{'game-chat':{schema:'hapa.versus.playtest-chat/1',authority:'conversation only; no tools or memory',max_chars:2000},'game-decision':{schemas:[REQUEST_SCHEMA,REQUEST_SCHEMA_V2,REQUEST_SCHEMA_V3],capsules:{approved:[...(this.config.approved_capsules??[])],admission:'exact text hash on the owner\'s private approved list',max_chars:600,policy_hash_v3:hash(EXPLAINED_POLICY+CAPSULE_CLAUSE)},explanations:'v2: declared why/expect/risk per choice, a plan summary and one alternative, generated with the choice',deadline_ms_max:{v1:15000,v2:120000},max_tokens:{v1:this.config.provider.max_tokens,v2:this.explainedMax},policy_hash:{v1:hash(PARTICIPANT_POLICY),v2:hash(EXPLAINED_POLICY)}},
    'game-review':{schema:REVIEW_SCHEMA,schemas:[REVIEW_SCHEMA,REVIEW_SCHEMA_V2],policy_hash_v2:hash(REVIEW_POLICY_V2),deadline_ms_max:300000,max_tokens:this.reviewMax,evidence_bytes_max:24576,citations_max:160,policy_hash:hash(REVIEW_POLICY),authority:'none over any match; reads only the supplied evidence pack'}}};}
 
@@ -171,8 +190,8 @@ export class GameParticipant {
   const admission=this.requests.admit('decision',input,v2?request.ref.participant_id:request.ref.avatar_id);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(admission.id,abort);
-  const p=this.config.provider;
-  const policy=v3?EXPLAINED_POLICY+CAPSULE_CLAUSE:v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?this.explainedMax:p.max_tokens;
+  const sel=this.providerFor(v2?request.ref.participant_id:request.ref.avatar_id),p=sel.p;
+  const policy=v3?EXPLAINED_POLICY+CAPSULE_CLAUSE:v2?EXPLAINED_POLICY:PARTICIPANT_POLICY,schema=v2?explainedSchema(request):decisionSchema(request),maxTokens=v2?sel.explainedMax:p.max_tokens;
   const body={model:p.model,temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort,stream:false,
    messages:[{role:'system',content:policy},{role:'user',content:canonical(v3?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,strategy_capsule:{id:request.capsule.id,revision:request.capsule.revision,text:request.capsule.text},view:request.view,decisions:request.decisions}:v2?{seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions}:{avatar:request.ref.avatar_id,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,view:request.view,decisions:request.decisions})}],
    response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema}}};
@@ -186,13 +205,13 @@ export class GameParticipant {
   finally{clearTimeout(timer);this.active.delete(admission.id);}
   const base={request_id:rid,request_digest:admission.request_digest,match_id:request.ref.match_id,session_epoch:request.ref.session_epoch,seat:request.ref.seat,tick:request.ref.tick,kind:request.ref.kind,
    input_hash:request.ref.input_hash,decision_state_hash:request.ref.decision_state_hash,output_hash:raw==null?null:hash(raw),
-   view_digest:hash(PARTICIPANT_VIEW),provider:{kind:p.kind,model:p.model,digest:this.providerDigest},model_requests:1,repair_attempts:0,
+   view_digest:hash(PARTICIPANT_VIEW),provider:this.providerReceipt(sel),model_requests:1,repair_attempts:0,
    outcome,error,deadline_ms,latency_ms:this.clock()-started,usage};
   const receipt=v2?{schema:'hapa.game-decision-receipt/v2',...base,run_id:request.ref.run_id,participant_id:request.ref.participant_id,participant_revision:request.ref.participant_revision,agent_instance_id:request.ref.agent_instance_id,agent_config_hash:request.ref.agent_config_hash,
     request_schema:request.schema,...(v3?{capsule:{id:request.capsule.id,revision:request.capsule.revision,hash:request.capsule.hash}}:{}),policy_hash:hash(policy),output_schema_hash:hash(schema),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:p.reasoning_effort},served}
    :{schema:'hapa.game-decision-receipt/v1',...base,avatar_id:request.ref.avatar_id};
   const who=v2?request.ref.participant_id:request.ref.avatar_id;
-  return this.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${who}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+  return this.requests.finish(admission,{proposal,receipt},{authority:`participant-game:${who}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:sel.digest}});
  }
 
  /** Validate a completed-game review packet: bounded evidence, its own citation list, no memory. */
@@ -221,8 +240,8 @@ export class GameParticipant {
   const admission=this.requests.admit('review',input,request.ref.participant_id);
   const started=this.clock(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(Object.assign(new Error('deadline'),{code:'deadline'})),deadline_ms);
   this.active.set(admission.id,abort);
-  const v2=request.schema===REVIEW_SCHEMA_V2,p=this.config.provider,baseSchema=v2?reviewSchemaV2(request):reviewSchema(request),schema=compact?compactReviewSchema(baseSchema):baseSchema,policy=(v2?REVIEW_POLICY_V2:REVIEW_POLICY)+(compact?COMPACT_REVIEW_POLICY:'');
-  const maxTokens=compact?Math.min(this.reviewMax,768):this.reviewMax;
+  const v2=request.schema===REVIEW_SCHEMA_V2,sel=this.providerFor(request.ref.participant_id),p=sel.p,baseSchema=v2?reviewSchemaV2(request):reviewSchema(request),schema=compact?compactReviewSchema(baseSchema):baseSchema,policy=(v2?REVIEW_POLICY_V2:REVIEW_POLICY)+(compact?COMPACT_REVIEW_POLICY:'');
+  const maxTokens=compact?Math.min(sel.reviewMax,768):sel.reviewMax;
   const effort=templateVariables?.enable_thinking===false?null:p.reasoning_effort;
   const body={model:p.model,temperature:0,max_tokens:maxTokens,...(effort?{reasoning_effort:effort}:{}),...(templateVariables?{chat_template_kwargs:templateVariables}:{}),stream:false,
    messages:[{role:'system',content:policy},{role:'user',content:canonical({seat:request.ref.seat,verified_result:request.ref.verified_result,evidence:request.evidence})}],
@@ -242,8 +261,8 @@ export class GameParticipant {
   const r=request.ref;
   const receipt={schema:'hapa.game-review-receipt/v1',review_id:rid,request_digest:admission.request_digest,run_id:r.run_id,match_id:r.match_id,seat:r.seat,participant_id:r.participant_id,participant_revision:r.participant_revision,agent_instance_id:r.agent_instance_id,agent_config_hash:r.agent_config_hash,
    evidence_hash:r.evidence_hash,verified_final_fingerprint:r.verified_final_fingerprint,citations:request.citations.length,output_hash:raw==null?null:hash(raw),view_digest:hash(PARTICIPANT_VIEW),request_schema:request.schema,policy_hash:hash(policy),output_schema_hash:hash(schema),
-   provider:{kind:p.kind,model:p.model,digest:this.providerDigest},sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:effort},review_format:compact?'compact-v1':'full',template_variables:templateVariables,readiness,served,response_shape:responseShape,model_requests:dispatched,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
-  return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:this.providerDigest}});
+   provider:this.providerReceipt(sel),sampling:{temperature:0,max_tokens:maxTokens,reasoning_effort:effort},review_format:compact?'compact-v1':'full',template_variables:templateVariables,readiness,served,response_shape:responseShape,model_requests:dispatched,repair_attempts:0,outcome,error,deadline_ms,latency_ms:this.clock()-started,usage,match_authority:'none'};
+  return this.requests.finish(admission,{review,receipt},{authority:`participant-game:${r.participant_id}`,native:{author_kind:'model',worker:'participant-game:http/v1',profile:`participant-game:${p.model}`,profile_digest:sel.digest}});
  }
 
 
@@ -258,7 +277,7 @@ export class GameParticipant {
   if(!r.board||typeof r.board!=='object'||Buffer.byteLength(canonical(r))>24576)fail('chat_board_limit');assertSecretFree(r);
   const a=this.requests.admit('chat',input,r.ref.participant_id),started=this.clock(),ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),deadline_ms);this.active.set(a.id,ctl);
   const {prompt,messages}=gameChatMessages(r);
-  const p=this.config.provider;let reply=null,outcome='reply';
+  const sel=this.providerFor(r.ref.participant_id),p=sel.p;let reply=null,outcome='reply';
   try{
    const res=await this.fetch(p.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({model:p.model,temperature:0.3,max_tokens:384,reasoning_effort:'none',stream:false,messages})});
    if(!res.ok)throw Error('provider');const j=await gameResponse(res);reply=j.choices?.[0]?.message?.content;
