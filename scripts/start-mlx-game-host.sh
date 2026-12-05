@@ -13,7 +13,7 @@ case "${1:-}" in
              --model-dir "$HUB/models--mlx-community--Qwen4-35B-A3B-4bit/snapshots/8f55c0174eea7d6ee46ccaefdc1b59b219800209" ;;
   ornith)  exec "$PY" -I -B "$HOST" --id ornith-1.5-35b-a3b-4bit --family qwen --port 18052 \
              --model-dir "$LAB/lab/orn-text" ;;
-  inkling) exec "$PY" -I -B "$HOST" --id inkling-2-mini-4bit --family inkling --port 18053 --min-max-tokens 1024 \
+  inkling) exec "$PY" -I -B "$HOST" --id inkling-2-mini-4bit --family inkling --port 18053 \
              --mlx-lm-src "$LAB/lab/mlx-lm-de9a97b3080b56a8f8de5846c0562c7a84ffba85" \
              --model-dir "$HUB/models--mlx-community--Inkling-2-Mini-4bit/snapshots/9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62" ;;
   *) echo "usage: $0 qwen4|ornith|inkling" >&2; exit 2 ;;

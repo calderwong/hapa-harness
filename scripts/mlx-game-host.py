@@ -14,9 +14,10 @@ Boundaries
   limit is refused. No streaming, tools, images, logprobs or n>1.
 - Loads the model once from a local directory (HF_HUB_OFFLINE): it never downloads anything.
 - Greedy decoding (temperature 0) with thinking off: Qwen-family templates get enable_thinking=False;
-  Inkling gets reasoning_effort="none" and only its visible message segments are returned.
+  Inkling gets reasoning_effort="none" and its turn opens in the visible text segment (effort 0 alone
+  still thinks at length); only visible message segments are returned.
 - Structured replies: MLX has no grammar-constrained decoding here, so a json_schema response_format
-  is honoured by instruction (the schema is appended to the system message) and by extraction (the
+  is honoured by instruction (a key-by-key outline and the schema are appended to the system message) and by extraction (the
   first complete JSON object is returned). The Harness still validates every reply strictly and
   never repairs or retries; an invalid reply becomes invalid_output and the game plays its stored
   heuristic fallback. The reply reports `hapa_json` = parsed|unparsed so this is visible.
@@ -48,6 +49,26 @@ MODEL, TOK = mlx_lm.load(os.path.realpath(args.model_dir), tokenizer_config={'tr
 mx.synchronize()
 LOAD_S = round(time.time() - t0, 2)
 LOCK = threading.Lock()
+
+
+def outline(schema):
+    """A filled-in example shape of a JSON Schema: the keys a reply must use, each value a short placeholder.
+    Models copy a concrete shape far more reliably than they read schema keywords (Dec 5: Inkling echoed
+    `type`/`required` when given only the schema)."""
+    t = schema.get('type')
+    if t == 'object':
+        return {k: outline(v) for k, v in (schema.get('properties') or {}).items()}
+    if t == 'array':
+        return [outline(schema.get('items') or {})] if (schema.get('maxItems') is None or schema.get('maxItems') > 0) else []
+    if 'enum' in schema:
+        return ' | '.join(str(e) for e in schema['enum'])
+    if t == 'string':
+        return f"<text, at most {schema['maxLength']} characters>" if schema.get('maxLength') else '<text>'
+    if t in ('integer', 'number'):
+        return 0
+    if t == 'boolean':
+        return False
+    return None
 
 
 def visible(raw):
@@ -99,13 +120,23 @@ def complete(body):
         if rf.get('type') != 'json_schema' or not isinstance(rf.get('json_schema', {}).get('schema'), dict):
             raise ValueError('only json_schema response formats are supported')
         schema = rf['json_schema']['schema']
-        rule = ('\n\nReply with exactly one JSON object and nothing else (no prose, no code fence). '
-                'It must satisfy this JSON Schema exactly, including enums and required fields:\n' + json.dumps(schema, separators=(',', ':')))
+        rule = ('\n\nReply with exactly one JSON object and nothing else (no prose, no code fence, no schema keywords). '
+                'Use exactly these keys, filled with your own values:\n' + json.dumps(outline(schema), separators=(',', ':')) +
+                '\nKeep this nesting: a value shown as a list stays a JSON array of objects, even with one item; never move its fields to the top level.' +
+                '\nThe full JSON Schema it must satisfy, including enums, required fields and lengths:\n' + json.dumps(schema, separators=(',', ':')))
         if messages[0]['role'] == 'system': messages[0] = {'role': 'system', 'content': messages[0]['content'] + rule}
         else: messages.insert(0, {'role': 'system', 'content': rule.strip()})
     opts = {'reasoning_effort': 'none'} if args.family == 'inkling' else {'enable_thinking': False}
     ids = TOK.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, **opts)
     ids = list(ids['input_ids'] if hasattr(ids, 'keys') else ids)
+    if args.family == 'inkling':
+        # Effort "none" (0.0) still lets Inkling open a long content_thinking segment (Dec 5: >1,500 tokens
+        # before any answer on a game move). Thinking off means its turn starts in the visible text segment,
+        # as Qwen's enable_thinking=False starts after an empty think block.
+        ids += list(TOK.encode('<|message_model|><|content_text|>', add_special_tokens=False))
+        prefix = '<|message_model|><|content_text|>'
+    else:
+        prefix = ''
     cap = min(args.max_tokens, max(int(body.get('max_tokens') or 512), args.min_max_tokens))
     if len(ids) + cap > args.context:
         raise ValueError(f'prompt of {len(ids)} tokens plus {cap} output tokens exceeds the {args.context}-token context')
@@ -113,7 +144,7 @@ def complete(body):
     for r in stream_generate(MODEL, TOK, ids, max_tokens=cap, prefill_step_size=4096):
         toks.append(int(r.token)); last = r
     mx.synchronize()
-    raw = TOK.decode(toks, skip_special_tokens=False)
+    raw = prefix + TOK.decode(toks, skip_special_tokens=False)
     text = visible(raw)
     hapa_json = None
     if schema is not None:
