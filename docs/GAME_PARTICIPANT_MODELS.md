@@ -57,9 +57,9 @@ In the private game participant config (`HAPA_HARNESS_GAME_CONFIG`, mode 0600):
 
 How the host behaves:
 - **Isolation:** it binds 127.0.0.1 only, refuses browser origins and foreign Host headers, and answers one request at a time. Each process holds one model.
-- **Decoding:** greedy. Thinking is off: Qwen-family templates use `enable_thinking=False`, and Inkling uses `reasoning_effort="none"` with only its visible message segments returned.
-- **Structured replies:** MLX has no grammar-constrained decoding here, so a `json_schema` response format is honoured by instruction (the schema is appended to the system message) and by extraction (the first complete JSON object is returned). The Harness still validates every reply strictly. An invalid reply becomes `invalid_output`, and the game plays its stored heuristic fallback. The reply's `hapa_json` field (`parsed`/`unparsed`) makes this visible.
-- **Inkling's budget:** Inkling reasons before visible text even at effort none, so its host raises small client budgets to 1,024 tokens. Its decisions take about 20 s; the others take 2–5 s.
+- **Decoding:** greedy. Thinking is off. Qwen-family templates use `enable_thinking=False`. Inkling uses `reasoning_effort="none"`, and its turn is opened directly in its visible text segment (`<|message_model|><|content_text|>`), because effort 0 alone still lets it think at length (see below). Only visible message segments are returned.
+- **Structured replies:** MLX has no grammar-constrained decoding here, so a `json_schema` response format is honoured by instruction and by extraction. The system message gets three things: a key-by-key outline of the reply derived from the schema, one sentence that lists keep their nesting, and the full schema. The host returns the first complete JSON object in the reply. The Harness still validates every reply strictly and never repairs or retries. An invalid reply becomes `invalid_output`, and the game plays its stored heuristic fallback. The reply's `hapa_json` field (`parsed`/`unparsed`) makes this visible.
+- **Budgets:** all three models use the same budgets (300 tokens for plain decisions, 700 for explained ones, 4,000 for reviews).
 
 First smoke test, one schema-bound move per model on this Mac (Dec 5):
 
@@ -69,6 +69,47 @@ First smoke test, one schema-bound move per model on this Mac (Dec 5):
 | Ornith 1.5 | 1.9 s | valid JSON | sideways (kept flexibility) |
 | Inkling 2 Mini | 19.7 s | valid JSON | advance |
 
+## Invalid replies: diagnosis and fixes (Dec 5)
+
+The first live games accepted only some model decisions: Red/Qwen4 4 of 4, Thor/Ornith 2 of 4, Leo/Inkling 1 of 5. Every rejection was the Harness's `invalid_output: not the schema object`. Each cause was found by replaying the exact decision packet against the host. A packet rebuilt from the game record matched the receipt's `input_hash`, and greedy decoding reproduced the same reply.
+
+| Model | Cause | Fix in the host |
+| --- | --- | --- |
+| Inkling 2 Mini | At effort 0 it still opened a `content_thinking` segment and spent the whole budget there (1,024 tokens, `finish_reason` length, no visible text; a test run reached 1,500 tokens still thinking). | Its turn starts in the visible text segment. Replies became 150–190 tokens in 7–8 s, and the raised 1,024-token budget was dropped. |
+| Inkling 2 Mini | Given only the schema, it copied schema keywords (`"type"`, `"required"`, `"maxLength"`) into the reply instead of `summary`. | A key-by-key outline of the expected reply comes before the schema. |
+| Qwen4 | On one Tick it moved the single choice's fields to the top level instead of keeping them in a one-item `choices` array. | One general sentence: a list stays a JSON array of objects even with one item. The same packet then gave a valid reply. |
+
+None of these is a repair: the Harness check is unchanged, and an invalid reply is still rejected.
+
+## Live results (Dec 5, Silicon Nexus)
+
+Six Ticks per avatar through the public demo's own path (Nexus host → Harness → model host), the visitor seat played by the heuristic:
+
+| Avatar · model | Model decisions accepted | Time per decision |
+| --- | --- | --- |
+| Red · Qwen4 35B-A3B | 5 of 6 before the nesting fix (the 6th is the case above, fixed and replayed) | 3.5–6.5 s |
+| Thor · Ornith 1.5 35B-A3B | 6 of 6 | 1.9–2.3 s |
+| Leo · Inkling 2 Mini | 6 of 6 | 7.0–11.3 s |
+
+A capped Versus round-robin (Dec 5; run `run-3eff1a37-ff2d-454e-83b7-4526e41ccfe1`, 12 games, 289 decision calls, 38 minutes) measured the following:
+
+| Model | Model decisions | Rejected `invalid_output` | Median / p95 time |
+| --- | --- | --- | --- |
+| Qwen4 | 92 | 0 | 4.6 / 6.7 s |
+| Ornith 1.5 | 110 | 10 (9%) | 2.2 / 3.4 s |
+| Inkling 2 Mini | 87 | 1 | 8.1 / 14.4 s |
+
+**Reviews** (`game-review`, after the guard fix below, latest attempt per game and seat):
+- Qwen4: 5 flagged, 1 rejected.
+- Ornith: 2 accepted, 4 rejected.
+- Inkling: 1 accepted, 4 flagged, 1 rejected (it reached the 4,000-token cap).
+
+**Still open:** Ornith's rejected replies have not been inspected, because receipts keep only the output hash. Logging rejected reply shapes in the host is the next diagnostic.
+
+**Review guard fix:** the host first refused every review in about 12 ms. Its 12,288-token context guard (the lab's test setting) and 1,024-token output cap were below a review's needs: up to 24 KB of evidence, a schema listing every citation, and up to 4,000 output tokens. The guards are now 32,768 and 4,096, and a refusal's reason goes to stderr. The Versus write-up: `docs/integrations/nexus-avatar-models.md` in `calderwong/hapa-verseUs-prototype`.
+
+Quality is checked only for shape. Qwen4's Tick-2 summary named R8C7 while its chosen option moved to R8C9. A schema cannot catch an explanation that contradicts the choice; the decision played is the option.
+
 ## Tests
 
 `test/game-participant-models.test.mjs` (fixture providers, no model) covers:
@@ -76,10 +117,11 @@ First smoke test, one schema-bound move per model on this Mac (Dec 5):
 - refusal of an unadmitted ID, an unknown provider, a non-loopback model, and a redefined `default`;
 - an unchanged single-model config.
 
-All `test/game-*.test.mjs`: 45/45.
+All `test/game-*.test.mjs`: 45/45 (including the 3 above).
 
 ## Limits
 
-- Constrained decoding is not available. Replies are schema-checked, not schema-generated.
+- Constrained decoding is not available. Replies are schema-checked, not schema-generated, so a model can still produce a reply the Harness rejects; the game then plays the heuristic fallback for that decision.
+- Inkling's thinking is skipped, not shortened. Its decisions are made without the reasoning it would do at higher effort.
 - The host serves one request at a time per model. The Versus Nexus host queues decisions first in, first out.
 - Memory: Qwen4 holds about 35 GB, Ornith about 23 GB and Inkling about 23 GB at peak, out of 512 GiB on Silicon Nexus.
