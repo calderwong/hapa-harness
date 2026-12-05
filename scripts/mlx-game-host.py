@@ -31,8 +31,8 @@ ap.add_argument('--model-dir', required=True, help='local MLX model directory (n
 ap.add_argument('--family', choices=['qwen', 'inkling'], required=True)
 ap.add_argument('--port', type=int, required=True)
 ap.add_argument('--mlx-lm-src', default=None, help='directory whose mlx_lm package to use (Inkling needs the PR build)')
-ap.add_argument('--context', type=int, default=12288)
-ap.add_argument('--max-tokens', type=int, default=1024, help='hard cap on generated tokens')
+ap.add_argument('--context', type=int, default=32768, help='prompt plus output token guard (reviews carry up to 24 KB of evidence)')
+ap.add_argument('--max-tokens', type=int, default=4096, help='hard cap on generated tokens (reviews ask for up to 4,000; decisions ask for 300-700)')
 ap.add_argument('--min-max-tokens', type=int, default=0, help='raise small client budgets to this (Inkling reasons before visible text)')
 args = ap.parse_args()
 
@@ -190,6 +190,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self.reply(200, complete(body))
             except ValueError as e:
+                sys.stderr.write(f'[mlx-host {args.id}] refused: {e}\n')
                 return self.reply(400, {'error': {'message': str(e)}})
             except Exception as e:  # noqa: BLE001 - report, never crash the host
                 return self.reply(500, {'error': {'message': f'generation failed: {type(e).__name__}'}})
