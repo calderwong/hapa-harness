@@ -10,8 +10,9 @@ participant-game operations use: POST /v1/chat/completions (non-streaming) and G
 
 Boundaries
 - Binds 127.0.0.1 only; refuses requests carrying an Origin header or a foreign Host.
-- One request at a time (the server is single-threaded); a request that would exceed the context
-  limit is refused. No streaming, tools, images, logprobs or n>1.
+- One generation at a time (behind a lock); /health and /v1/models answer at once even while a
+  generation runs, so a busy model is not mistaken for a stopped one. A request that would exceed
+  the context limit is refused. No streaming, tools, images, logprobs or n>1.
 - Loads the model once from a local directory (HF_HUB_OFFLINE): it never downloads anything.
 - Greedy decoding (temperature 0) with thinking off: Qwen-family templates get enable_thinking=False;
   Inkling gets reasoning_effort="none" and its turn opens in the visible text segment (effort 0 alone
@@ -24,7 +25,7 @@ Boundaries
   heuristic fallback. The reply reports `hapa_json` = constrained|parsed|unparsed so this is visible.
 """
 import argparse, json, os, re, sys, threading, time, uuid
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--id', required=True, help='model id clients must send')
@@ -209,4 +210,6 @@ class Handler(BaseHTTPRequestHandler):
 
 sys.stderr.write(f'[mlx-host {args.id}] loaded in {LOAD_S}s; listening on http://127.0.0.1:{args.port}/v1\n')
 sys.stderr.flush()
-HTTPServer(('127.0.0.1', args.port), Handler).serve_forever()
+server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
+server.daemon_threads = True
+server.serve_forever()

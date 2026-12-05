@@ -14,7 +14,7 @@ import {hash} from '../src/contract.mjs';
 
 async function provider(handler){
  const seen=[];
- const server=createServer(async(req,res)=>{let b='';for await(const c of req)b+=c;const body=JSON.parse(b);seen.push(body);await handler(body,res);});
+ const server=createServer(async(req,res)=>{if(req.method==='GET'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"data":[]}');return;}let b='';for await(const c of req)b+=c;const body=JSON.parse(b);seen.push(body);await handler(body,res);});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  return {url:`http://127.0.0.1:${server.address().port}/v1/chat/completions`,seen,close:()=>new Promise(r=>{server.closeAllConnections();server.close(r);})};
 }

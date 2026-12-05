@@ -42,7 +42,7 @@ export class Application {
    this.ownerBusy=true;try{return await (operation==='game-memory'?this.gameMemory.admit(input):this.gameMemory.step(input));}finally{this.ownerBusy=false;}
   }
   // participant-game view: a host-supplied game packet only; no memory read boundary is touched
-  if(operation==='game-status'){exact(input,[]);return this.game?{...this.game.status(),role_memory:{configured:this.roleDecision?.configured()??false,operations:['game-role-open','game-role-close','game-role-bind','game-role-decision','game-role-result'],admission:'game host validates current role, epoch, state and legal actions'}}:{configured:false};}
+  if(operation==='game-status'){exact(input,[]);return this.game?{...this.game.status(),provider_health:await this.game.health(),role_memory:{configured:this.roleDecision?.configured()??false,operations:['game-role-open','game-role-close','game-role-bind','game-role-decision','game-role-result'],admission:'game host validates current role, epoch, state and legal actions'}}:{configured:false};}
   if(operation==='game-chat'||operation==='game-decision'||operation==='game-decision-cancel'||operation==='game-review'||operation==='game-result'){if(!this.game)fail('game_participant_unconfigured',undefined,503);return operation==='game-chat'?this.game.chat(input):operation==='game-decision'?this.game.decide(input):operation==='game-review'?this.game.review(input):operation==='game-result'?this.game.result(input):this.game.cancel(input);}
   if(operation==='vision-models')return this.vision.inventory();
   if(operation==='vision-analyze')return this.vision.analyze(input);

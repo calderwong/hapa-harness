@@ -15,7 +15,8 @@ import {hash} from '../src/contract.mjs';
 
 async function provider(tag){
  const seen=[];
- const server=createServer(async(req,res)=>{let b='';for await(const c of req)b+=c;const body=JSON.parse(b);seen.push(body);
+ const server=createServer(async(req,res)=>{if(req.method==='GET'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({data:[{id:tag}]}));return;}
+  let b='';for await(const c of req)b+=c;const body=JSON.parse(b);seen.push(body);
   res.writeHead(200,{'Content-Type':'application/json'});
   res.end(JSON.stringify({model:body.model,choices:[{message:{content:JSON.stringify({summary:`plan from ${tag}`,choices:[{decision:'d1',option:'o1',why:tag,expect:'closer',risk:'exposed'}],alternative:''})},finish_reason:'stop'}],usage:{prompt_tokens:10,completion_tokens:5}}));});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -72,4 +73,15 @@ test('a single-model config (no providers) behaves exactly as before', async t=>
  const out=await app.execute('game-decision',{request:decisionV2('versus-competitor'),deadline_ms:60000});
  assert.equal(out.receipt.provider.model,'only-model');assert.equal(out.receipt.provider.name,'default');
  const st=await app.execute('game-status');assert.equal(st.provider.model,'only-model');assert.deepEqual(Object.keys(st.providers),['default']);
+});
+
+test('game-status reports whether each model endpoint answers (no prompt is sent)', async t=>{
+ const up=await provider('up');t.after(()=>up.close());
+ const down=createServer();await new Promise(r=>down.listen(0,'127.0.0.1',r));const downUrl=`http://127.0.0.1:${down.address().port}/v1/chat/completions`;await new Promise(r=>down.close(r));
+ const app=await setup(t,{provider:spec(up.url,'model-up'),providers:{gone:spec(downUrl,'model-gone')},participant_providers:{'versus-leo':'gone'},avatars:['red-reaper'],participants:['versus-red','versus-leo']});
+ const st=await app.execute('game-status');
+ assert.deepEqual(st.provider_health.default,{ok:true});
+ assert.equal(st.provider_health.gone.ok,false);assert.equal(st.provider_health.gone.error,'unreachable');
+ assert.equal(up.seen.length,0,'a health check never sends a prompt');
+ assert.equal(st.participant_models['versus-leo'].provider,'gone','a client maps a participant to its provider health');
 });
