@@ -42,9 +42,10 @@ test('real owner: review source commits before memory, lost append acknowledgmen
  const request={request_id:'remember-review',mount_id:mountId,review_id:input.request.ref.review_id,request_digest:hash(input)};
  const job=await f.app.execute('game-memory',request);assert.equal(job.state,'pending_source');assert.equal((await f.reader.page()).records.length,0);
  assert.equal((await f.app.execute('game-memory',request)).id,job.id);
- // Disposable capture drains the earlier game events too; each explicit step
- // syncs only one event and cannot leap over an uncommitted source.
- for(let n=0;n<3;n++){const r=await f.app.execute('game-memory-step',{job_id:job.id});assert.equal(r.source_sync?.status,'committed',JSON.stringify(r));}
+ // Game request and review events are local-only (no outbox row), so the
+ // memory source is the only queued event: one explicit step syncs it.
+ assert.equal(f.rt.j.pending(),1);
+ {const r=await f.app.execute('game-memory-step',{job_id:job.id});assert.equal(r.source_sync?.status,'committed',JSON.stringify(r));assert.equal(r.source_sync.event_id,job.source_event_id);}
  const call=f.writer.call.bind(f.writer);let appends=0;
  f.writer.call=async(command,r)=>{const result=await call(command,r);if(command==='append'){appends++;throw Object.assign(Error('lost ack'),{code:'lost_ack'});}return result;};
  const ambiguous=await f.memory.step({job_id:job.id});assert.equal(ambiguous.state,'outcome_unknown');assert.equal(appends,1);

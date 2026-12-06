@@ -4,6 +4,7 @@ import {exact,identifier,fail,CAPABILITIES,id,hash} from './contract.mjs';
 import {ROUTING_POLICY} from './routing.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 import {participantViewCheck} from './model-context.mjs';
+import {GameSummaries} from './game-summary.mjs';
 export class Application {
  constructor(runtime,owner=null,capture=null,avatarOwner=null,modelContext=null){this.runtime=runtime;this.owner=owner;this.capture=capture;this.avatarOwner=avatarOwner;this.modelContext=modelContext;this.ownerBusy=false;}
  async execute(operation,input={}){
@@ -42,6 +43,8 @@ export class Application {
    this.ownerBusy=true;try{return await (operation==='game-memory'?this.gameMemory.admit(input):this.gameMemory.step(input));}finally{this.ownerBusy=false;}
   }
   // participant-game view: a host-supplied game packet only; no memory read boundary is touched
+  // One Second Brain capture event per finished game; raw game events stay local.
+  if(operation==='game-summary'){this.gameSummary??=new GameSummaries(this.runtime,{capture:this.capture,admitted:id=>this.game?.admitted(id)??false});return this.gameSummary.record(input);}
   if(operation==='game-status'){exact(input,[]);return this.game?{...this.game.status(),provider_health:await this.game.health(),role_memory:{configured:this.roleDecision?.configured()??false,operations:['game-role-open','game-role-close','game-role-bind','game-role-decision','game-role-result'],admission:'game host validates current role, epoch, state and legal actions'}}:{configured:false};}
   if(operation==='game-chat'||operation==='game-decision'||operation==='game-decision-cancel'||operation==='game-review'||operation==='game-result'){if(!this.game)fail('game_participant_unconfigured',undefined,503);return operation==='game-chat'?this.game.chat(input):operation==='game-decision'?this.game.decide(input):operation==='game-review'?this.game.review(input):operation==='game-result'?this.game.result(input):this.game.cancel(input);}
   if(operation==='vision-models')return this.vision.inventory();

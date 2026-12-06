@@ -13,12 +13,15 @@ export class Runtime {
   this.fault=options.fault||(()=>{});this.instance=id('supervisor');
   this.j.transaction(()=>{if(!this.j.get('registry','fixture-red'))this.j.put('registry',{id:'fixture-red',avatar_id:'fixture-avatar-red',display_name:'Red',namespace_id:'fixture-namespace-red',identity_status:'fixture-unbound',source:'explicit fixture; not a Builder identity'});});
  }
- event(type,payload,{task,run,turn,causes=[],mount=null,native=null,authority='local-operator:fixture-only/v1'}={}) {
-  const eventId=id('event'),buildKey=hash({build:SOURCE_BUILD.digest,namespace:task?.namespace_id??mount?.namespace_id??null});
+ // capture=false keeps an event in the local journal only (no Second Brain outbox row).
+ // ownerNamespace names the capture namespace for host events that have no task or mount.
+ event(type,payload,{task,run,turn,causes=[],mount=null,native=null,authority='local-operator:fixture-only/v1',capture=true,ownerNamespace=null}={}) {
+  const ns=ownerNamespace??task?.namespace_id??mount?.namespace_id??null;
+  const eventId=id('event'),buildKey=hash({build:SOURCE_BUILD.digest,namespace:ns});
   const declaration=this.j.get('build-declaration',buildKey);
   const event={id:eventId,type,payload,recorded_at:this.clock(),occurred_at:this.clock(),causal_parents:causes,
-   provenance:{recorded_by:this.principal,authority,acting_avatar:task?.avatar_id??mount?.avatar_id??null,actor_instance:task?.actor_instance??mount?.actor_instance??null,owner_namespace:task?.namespace_id??mount?.namespace_id??null,authored_by:native?.author_kind==='model'?`model:${native.profile}`:run?'fixture-worker:v1':this.principal,for_principals:[this.principal],about_entities:task?[task.id]:[],producer_model:native?.author_kind==='model'?{value:native.profile,revision:native.profile_digest,worker_session:native.session_id??null}:{value:null,reason:run?'not applicable: deterministic fixture':'not applicable: host operation'},harness:'hapa-harness:0.2.0-prototype.1',harness_build:{...BUILD_REFERENCE,declaration_event_id:declaration?.event_id??eventId},...(!declaration?{harness_source_manifest:SOURCE_BUILD}:{}),worker:native?(native.worker??'pi:0.80.2'):run?'fixture:v1':null,executor:this.executor,task_id:task?.id??null,run_id:run?.id??turn?.run_id??null,turn_id:turn?.id??task?.turn_id??null,operation_id:run?.operation_id??null,source_revisions:mount?.identity?[mount.identity]:[],policy_revision:mount?.policy_revision??'fixture-policy:1'}};
-  const sequence=this.j.append(event);
+   provenance:{recorded_by:this.principal,authority,acting_avatar:task?.avatar_id??mount?.avatar_id??null,actor_instance:task?.actor_instance??mount?.actor_instance??null,owner_namespace:ns,authored_by:native?.author_kind==='model'?`model:${native.profile}`:run?'fixture-worker:v1':this.principal,for_principals:[this.principal],about_entities:task?[task.id]:[],producer_model:native?.author_kind==='model'?{value:native.profile,revision:native.profile_digest,worker_session:native.session_id??null}:{value:null,reason:run?'not applicable: deterministic fixture':'not applicable: host operation'},harness:'hapa-harness:0.2.0-prototype.1',harness_build:{...BUILD_REFERENCE,declaration_event_id:declaration?.event_id??eventId},...(!declaration?{harness_source_manifest:SOURCE_BUILD}:{}),worker:native?(native.worker??'pi:0.80.2'):run?'fixture:v1':null,executor:this.executor,task_id:task?.id??null,run_id:run?.id??turn?.run_id??null,turn_id:turn?.id??task?.turn_id??null,operation_id:run?.operation_id??null,source_revisions:mount?.identity?[mount.identity]:[],policy_revision:mount?.policy_revision??'fixture-policy:1'}};
+  const sequence=this.j.append(event,{capture});
   if(!declaration)this.j.put('build-declaration',{id:buildKey,event_id:eventId,build:BUILD_REFERENCE,manifest:SOURCE_BUILD});
   return sequence;
  }

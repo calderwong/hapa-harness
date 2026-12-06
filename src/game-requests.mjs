@@ -1,7 +1,10 @@
 import {exact,fail,hash,identifier,canonical} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 
-// Same local journal and aggregate quota as the supervisor. No packet/body copy
+// Same local journal and aggregate quota as the supervisor. Request and receipt events are
+// local-only (capture:false): Second Brain receives one game summary per match instead
+// (game-summary.mjs), so a long game run cannot fill the capture outbox.
+// No packet/body copy
 // at admission: only its digest, identity, deadline and reservation are retained.
 export class GameRequests {
  constructor(runtime){
@@ -23,7 +26,7 @@ export class GameRequests {
    const record={id,kind,request_id:rid,request_digest:digest,participant_id:participant,capsule_hash:input.request.capsule?.hash??null,
     supervisor_instance:this.rt.instance,state:'admitted',reservation_id,admitted_at:this.rt.clock(),deadline_ms:input.deadline_ms};
    this.j.put('game-request',record);
-   this.rt.event('game_request_admitted',record,{authority:`participant-game:${participant}`});
+   this.rt.event('game_request_admitted',record,{authority:`participant-game:${participant}`,capture:false});
    return record;
   });
  }
@@ -37,7 +40,7 @@ export class GameRequests {
    this.j.capacity({reservationId:record.reservation_id,bytes:524288,events:1});
    // Result and event commit together before the caller can acknowledge them.
    this.j.put('game-request',{...current,state:'completed',completed_at:this.rt.clock(),result,result_digest:hash(result)});
-   this.rt.event(`game_${record.kind}`,result.receipt,provenance);
+   this.rt.event(`game_${record.kind}`,result.receipt,{...provenance,capture:false});
    this.j.release(record.reservation_id);
    return result;
   });

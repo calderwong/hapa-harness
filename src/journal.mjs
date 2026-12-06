@@ -59,7 +59,9 @@ export class Journal {
   }
   if(this.pending()+reserved.events+events>eventLimit || this.bytes()+reserved.bytes+bytes>byteLimit) fail('spool_full','Capture capacity exhausted; existing evidence retained.',503);
  }
- append(event) {const r=this.db.prepare('INSERT INTO events(id,body) VALUES(?,?)').run(event.id,canonical(event));this.db.prepare("INSERT INTO outbox(event_id,destination) VALUES(?,'second-brain')").run(event.id);return Number(r.lastInsertRowid);}
+ // capture=false: a local-only event. It is journaled like any other but never queued for
+ // Second Brain, so it does not count toward maxPending.
+ append(event,{capture=true}={}) {const r=this.db.prepare('INSERT INTO events(id,body) VALUES(?,?)').run(event.id,canonical(event));if(capture)this.db.prepare("INSERT INTO outbox(event_id,destination) VALUES(?,'second-brain')").run(event.id);return Number(r.lastInsertRowid);}
  events(after=0,limit=200) { if(!Number.isSafeInteger(after)||after<0)fail('invalid_cursor');return this.db.prepare('SELECT seq,body FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(after,Math.min(200,Math.max(1,limit))).map(r=>({sequence:r.seq,...JSON.parse(r.body)})); }
  once(requestId,digest,fn){const r=this.db.prepare('SELECT * FROM requests WHERE id=?').get(requestId);if(r){if(r.digest!==digest)fail('request_conflict','Request ID was reused with different content.',409);return JSON.parse(r.response);} const result=fn();this.db.prepare('INSERT INTO requests VALUES(?,?,?)').run(requestId,digest,canonical(result));return result;}
  close(){this.db.close();}

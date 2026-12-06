@@ -100,6 +100,10 @@ access file must separately grant that exact namespace; the existing character
 read binding cannot authorize capture. See the owner's `docs/HARNESS_CAPTURE.md`.
 Never point a fixture-identity stream at Red's real namespace.
 
+Game participant events (requests, decisions, reviews, chat) are local-only and never queued
+for capture. A game host sends one `POST /v1/harness/game-summary` per finished game instead,
+queued in the binding's namespace; see `docs/GAME_PARTICIPANT_MODELS.md`.
+
 The actual owner CLI passed disposable-database qualification, including two
 SIGKILLs after source commit but before acknowledgment. Native worker and shared-namespace release acceptance remain separate work.
 Integration tests use `HAPA_CAPTURE_OWNER_SCRIPT` when the owner is installed

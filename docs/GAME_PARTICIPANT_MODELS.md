@@ -142,6 +142,46 @@ Report: `docs/reviews/2026-12-05-avatar-model-benchmark.md` in `calderwong/hapa-
 
 Report: `docs/reviews/2026-12-06-avatar-model-benchmark-extension.md` in `calderwong/hapa-verseUs-prototype`.
 
+## Second Brain: one summary per game (Dec 6)
+
+Calder chose this after the `spool_full` outage ("Summary per game").
+
+**Raw game events stay local:**
+- `game_request_admitted`, `game_decision`, `game_review` and `game_chat` events are still journaled.
+- They get no outbox row (`event(..., {capture:false})`), so they never count toward `maxPending` and are never sent.
+- They stay in the local journal for `game-result`, recovery and audit.
+
+**One summary per game:** `POST /v1/harness/game-summary` (`src/game-summary.mjs`).
+- **Request:** a game host sends one bounded request, schema `hapa.game-summary-request/1`, of at most 8 KiB. It holds:
+  - game and revision, run and match IDs;
+  - seed, profile and Tick limit;
+  - both seats, a participant ID or `null` for a non-Harness seat;
+  - result: `A`, `B`, `draw` or `unfinished`, with reason and Tick;
+  - replay: verified, final fingerprint and replay hash.
+- **What the Harness adds:** from its local journal, what it answered for that match, per participant. That is decisions and reviews, with their models, outcomes and tokens.
+- **The event:** one `game_summary` event in the capture namespace, labelled `result_authority: host-supplied; the Harness did not play or verify this game`.
+- **Idempotent per match:** the same request returns the same event; a different one for the same match is refused with 409.
+- **Refused when:**
+  - no capture binding is configured (503);
+  - neither seat is a Harness participant;
+  - a participant isn't admitted.
+- **Delivery:** still the explicit `sync` call, one event per call, now made by the game host right after each summary. There is no timer.
+
+**The Versus binding:**
+- **Private files:** `~/.hapa-harness-versus/private/second-brain-capture.json` (`HAPA_HARNESS_CAPTURE_CONFIG`, `live-owner`) and its access grant `second-brain-capture-access.json`. Both are mode 0600 and hold no secret.
+- **Namespace:** `game:hapa-versus`. Its owner ID `hapa-versus` is the game host, not an avatar; summaries name no acting avatar.
+- **Producer kind:** `imported`.
+- **Cap:** 64 MiB, the owner's maximum.
+- **Size:** a summary stores about 12 KB (event plus receipt), about 5,000 games in all. One 12-seed benchmark is 144 games.
+
+**Not sendable:** the 6,666 events queued before this change on the current state root, and the 10,000 in `~/.hapa-harness-versus-spool-full-20261206`.
+- They carry no namespace, so a live owner never receives them. Events are immutable, so they cannot be tagged now.
+- They stay as local evidence. They still count as pending, leaving about 3,300 events of room. Only summaries use it, and each is acknowledged when it is delivered.
+
+**Live check:** run `run-94d6d1e5…` (Versus), Red/Qwen4 against the stock bot, seed 99, 20 Ticks.
+- The summary was delivered as `game:hapa-versus` sequence 1, with 17 Qwen4 decisions and 1 review observed.
+- The Harness's pending count stayed at 6,666.
+
 ## Tests
 
 - `python3 scripts/test-mlx-json-constraint.py` (no model, no MLX): 15 checks, including the four real Ornith rejections.
@@ -152,7 +192,14 @@ Report: `docs/reviews/2026-12-06-avatar-model-benchmark-extension.md` in `calder
 - refusal of an unadmitted ID, an unknown provider, a non-loopback model, and a redefined `default`;
 - an unchanged single-model config.
 
-All `test/game-*.test.mjs`: 45/45 (including the 3 above).
+`test/game-summary.test.mjs` (fixture provider, real Second Brain capture CLI on a disposable database) covers:
+- game events journaled with no outbox row;
+- one summary per match, with only that match's observed counts, idempotent, a changed summary refused, and delivery by one `sync`;
+- refusals: no binding, no Harness seat, an unadmitted participant, bad fields.
+
+`test/game-memory.test.mjs` now expects one queued event (the memory source) before the review memory, not three.
+
+Full suite: 253/253 (Dec 6).
 
 ## Limits
 
