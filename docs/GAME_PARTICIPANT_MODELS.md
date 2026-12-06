@@ -134,6 +134,14 @@ A pre-registered Versus benchmark played 72 games over seeds 31–36: all pairs,
 
 Report: `docs/reviews/2026-12-05-avatar-model-benchmark.md` in `calderwong/hapa-verseUs-prototype`.
 
+**12 more seeds (Dec 6, pre-registered, seeds 37–48):**
+- **Ornith 1.5 vs Qwen4:** Qwen4 > Ornith 1.5 replicated.
+- **Inkling 2 Mini vs Qwen4:** Inkling's lead did not replicate on the new seeds, and over 18 seeds it holds only narrowly.
+- **Against the stock bot:** still no model is better.
+- **The outage:** one Harness outage occurred during the run. The Versus state's Second Brain outbox reached `maxPending` (10,000) and every request got 503 `spool_full`, because nothing drains that outbox in the Versus supervisor.
+
+Report: `docs/reviews/2026-12-06-avatar-model-benchmark-extension.md` in `calderwong/hapa-verseUs-prototype`.
+
 ## Tests
 
 - `python3 scripts/test-mlx-json-constraint.py` (no model, no MLX): 15 checks, including the four real Ornith rejections.
