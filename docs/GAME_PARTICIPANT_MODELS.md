@@ -42,6 +42,8 @@ In the private game participant config (`HAPA_HARNESS_GAME_CONFIG`, mode 0600):
   - `providers`: each named model with its digest;
   - `participant_models`: each admitted ID with its provider, model and digest.
 
+  - `provider_health`: whether each model endpoint answers now (a 1.5 s GET of its `/models` list, cached 5 s; never a prompt). A client maps a participant to its entry through `participant_models[id].provider`. The Versus Nexus host uses it to stop offering an avatar whose model host is down.
+
   `provider` still reports the default model.
 - Admission, durable request IDs, `game-result` recovery, capsules, cancellation and deadlines are unchanged.
 
@@ -122,6 +124,15 @@ Instruction alone could not prevent these: the outline and nesting rule were alr
 **Review guard fix:** the host first refused every review in about 12 ms. Its 12,288-token context guard (the lab's test setting) and 1,024-token output cap were below a review's needs: up to 24 KB of evidence, a schema listing every citation, and up to 4,000 output tokens. The guards are now 32,768 and 4,096, and a refusal's reason goes to stderr. The Versus write-up: `docs/integrations/nexus-avatar-models.md` in `calderwong/hapa-verseUs-prototype`.
 
 Quality is checked only for shape. Qwen4's Tick-2 summary named R8C7 while its chosen option moved to R8C9. A schema cannot catch an explanation that contradicts the choice; the decision played is the option.
+
+## Benchmark (Dec 5)
+
+A pre-registered Versus benchmark played 72 games over seeds 31–36: all pairs, both seat orders, and each model against the stock heuristic bot.
+- **Head-to-head:** Inkling 2 Mini > Qwen4 > Ornith 1.5, with Inkling against Ornith not separated.
+- **Against the stock bot:** no model was better.
+- **Reliability:** no infrastructure failures, and no shape rejections with constrained decoding.
+
+Report: `docs/reviews/2026-12-05-avatar-model-benchmark.md` in `calderwong/hapa-verseUs-prototype`.
 
 ## Tests
 
