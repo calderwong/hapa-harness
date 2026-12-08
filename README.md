@@ -2,7 +2,7 @@
 
 [Public demo](https://calderwong.github.io/hapa-harness/) · Original prototype front end, offline and without live data.
 
-[Private Hapa source](https://github.com/calderwong/hapa-harness) ·
+[Hapa source](https://github.com/calderwong/hapa-harness) ·
 [Upstream Pi](https://github.com/earendil-works/pi) by Mario Zechner and contributors.
 Hapa owns the orchestration layer; Pi owns its integrated native agent loop.
 See [provenance](docs/UPSTREAM_PROVENANCE.md) and [packaging](docs/PACKAGING.md).
