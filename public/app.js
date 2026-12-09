@@ -41,7 +41,16 @@ async function refresh(){if(busy)return;busy=true;try{
  for(const task of snapshot.tasks.toReversed()){
   const el=document.createElement('article');el.className='task';const title=document.createElement('h3');title.textContent=task.objective;const state=document.createElement('span');state.className=`state ${task.state}`;state.textContent=`${task.state} · generation ${task.generation} · sync ${task.canonical_sync.status}`;el.append(title,state);
   const actions=document.createElement('div');actions.className='actions';const done=['succeeded','failed','cancelled','outcome-unknown'].includes(task.state);
-  actions.append(button('Status',async()=>{await api('/v1/harness/turns',{request_id:crypto.randomUUID(),mount_id:task.mount_id,conversation_id:task.conversation_id,text:'How is the task going?',kind:'status',task_id:task.id});await refresh();}));
+  actions.append(button('Status',async()=>{
+   const inspected=await api(`/v1/harness/tasks/${encodeURIComponent(task.id)}`);
+   const current=document.querySelector(`#tasks details[data-task="${CSS.escape(task.id)}"]`);
+   if(!current)return;
+   const badge=current.parentElement.querySelector('.state');
+   badge.className=`state ${inspected.state}`;
+   badge.textContent=`${inspected.state} · generation ${inspected.generation} · sync ${inspected.canonical_sync.status}`;
+   current.querySelector('pre').textContent=JSON.stringify(inspected,null,2);
+   current.open=true;
+  }));
   actions.append(button('Steer',async()=>{steeringTask=task;$('#steer-text').value=task.objective;$('#steer-error').textContent='';$('#steer-dialog').showModal();$('#steer-text').focus();},done));
   const stop=button('Stop',async()=>{await api(`/v1/harness/tasks/${task.id}/stop`,{request_id:crypto.randomUUID()});await refresh();},done);stop.className='stop';actions.append(stop);el.append(actions);
   const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);el.append(details);$('#tasks').append(el);
