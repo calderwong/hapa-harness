@@ -1,12 +1,21 @@
-import {openSync,closeSync,writeFileSync,readFileSync,fsyncSync,fstatSync,realpathSync,existsSync,readdirSync,linkSync,unlinkSync,constants} from 'node:fs';
+import {openSync,closeSync,writeFileSync,readFileSync,fsyncSync,fstatSync,lstatSync,realpathSync,existsSync,readdirSync,linkSync,unlinkSync,constants} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {canonical,hash,identifier,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 
-function read(path,max){
+function withPrivateFile(path,max,use){
  if(realpathSync(path)!==resolve(path))fail('native_effect_boundary');
  const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
- try{const s=fstatSync(fd);if(!s.isFile()||s.size>max||(s.mode&0o077)||s.uid!==process.getuid())fail('native_effect_boundary');const b=readFileSync(fd);if(b.length>max)fail('native_effect_boundary');return b;}finally{closeSync(fd);}
+ try{
+  const stat=fstatSync(fd,{bigint:true});
+  if(!stat.isFile()||stat.size>max||(stat.mode&0o077n)||stat.uid!==BigInt(process.getuid()))fail('native_effect_boundary');
+  return use(fd,stat);
+ }finally{closeSync(fd);}
+}
+function read(path,max){
+ return withPrivateFile(path,max,fd=>{
+  const bytes=readFileSync(fd);if(bytes.length>max)fail('native_effect_boundary');return bytes;
+ });
 }
 function flushDirectory(root){const fd=openSync(root,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
 function create(path,bytes){const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{writeFileSync(fd,bytes);fsyncSync(fd);}finally{closeSync(fd);}}
@@ -45,6 +54,7 @@ export function inspectNativeEffects(nativeRoot,runId){
   const intent=JSON.parse(read(join(root,name),4096));
   if(intent.schema!=='hapa.native-effect/v1'||intent.run_id!==runId||name!==intent.operation_id+'.effect.json'||intent.artifact!=='result.txt'||!Number.isSafeInteger(intent.bytes)||intent.bytes<0||intent.bytes>16384||!/^[a-f0-9]{64}$/.test(intent.content_digest))fail('native_effect_intent_invalid');
   identifier(intent.artifact_root_run_id);
+  if(['.','..'].includes(intent.artifact_root_run_id))fail('native_effect_boundary');
   const path=join(nativeRoot,intent.artifact_root_run_id,'result.txt'),receiptPath=join(root,intent.operation_id+'.json');
   let state='not_published',body=null,receipt=null;
   if(existsSync(path)){
@@ -57,4 +67,21 @@ export function inspectNativeEffects(nativeRoot,runId){
   }else if(existsSync(receiptPath))fail('native_effect_conflict');
   return {operation_id:intent.operation_id,intent_digest:hash(intent),state,artifact:'result.txt',content_digest:intent.content_digest,bytes:intent.bytes,body,receipt,semantic_acceptance:'not_evaluated'};
  });
+}
+
+// Publication links the operation's private staging inode into the artifact slot.
+// Equal bytes alone cannot identify its writer, especially on a resumed run.
+export function confirmPublishedEffect(nativeRoot,runId,effect){
+ const root=join(nativeRoot,identifier(runId)),operation=effect.operation_id;
+ if(effect.state!=='published_receipt_missing'||!/^[a-f0-9]{64}$/.test(operation))fail('native_recovery_unavailable',undefined,409);
+ const intent=JSON.parse(read(join(root,operation+'.effect.json'),4096));
+ if(hash(intent)!==effect.intent_digest||lstatSync(join(root,operation+'.json'),{throwIfNoEntry:false}))fail('native_effect_conflict',undefined,409);
+ const stage=join(root,operation+'.artifact.pending'),published=join(nativeRoot,intent.artifact_root_run_id,'result.txt');
+ if(!lstatSync(stage,{throwIfNoEntry:false}))fail('native_effect_writer_unconfirmed',undefined,409);
+ return withPrivateFile(stage,16384,(_stageFd,source)=>withPrivateFile(published,16384,(fd,target)=>{
+  if(target.dev!==source.dev||target.ino!==source.ino||target.nlink!==2n)fail('native_effect_writer_unconfirmed',undefined,409);
+  const bytes=readFileSync(fd),body=bytes.toString('utf8');
+  if(bytes.length!==intent.bytes||!Buffer.from(body).equals(bytes)||hash(body)!==intent.content_digest)fail('native_effect_conflict',undefined,409);
+  return body;
+ }));
 }

@@ -1,5 +1,29 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Fixture Status and interrupted artifact handoff
+
+Fixture **Status** opens the authenticated task inspection on the selected card.
+Two browser clicks during a paused fixture matched CLI inspection, added zero
+events or conversation generations, and preserved the ordinary final presentation.
+
+For a selected interrupted native task, choose **Inspect interrupted work** and
+then **Recover published result**. The CLI equivalents are `native-reconcile`
+with `turn_id` and `request_id`, then `native-recover` with a new `request_id`,
+the same `turn_id`, the observed `operation_id` and `observation_digest`.
+Open **Read recovered artifact** or call `native-artifact` with the returned
+`recovery_receipt_id` (the value of `receipt.id`) to read the bytes again.
+
+A disposable process exited after linking its result. After supervisor restart,
+browser recovery and CLI replay yielded one operator receipt and one event.
+The receipt identifies the original write intent and records the verified digest
+and byte count. The historical turn retained its unknown outcome. Recovery
+requires the original staging link, matching journal evidence, and current
+owner and shared-source permissions. Live owner, Pi and model qualification
+remain open. The focused checks are `test/fixture-status-ui.py` and
+`node --test test/native-recovery.test.mjs`. Set `HAPA_TEST_RECOVERY_UI=1` for
+the recovery browser check. Both browser checks use Python Playwright and
+Chromium, with an optional `CHROMIUM_PATH` override.
+
 ## Objective, phase and Loose Screws alignment
 
 Active goal remains the complete agreed v0.2 board, not a smaller demo. Current
