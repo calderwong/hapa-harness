@@ -18,11 +18,14 @@ function renderWorker(){
   $('#worker-history').replaceChildren(...options);workerOptionsSignature=signature;
  }
  $('#worker-history').disabled=!workerTurns.length;$('#worker-history').value=selectedWorkerId??'';
- $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,capture_completeness:workerTurn.capture_completeness??null,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
+ $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,capture_completeness:workerTurn.capture_completeness??null,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,recovery_receipt_id:workerTurn.recovery_receipt_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
  $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
  $('#worker-steer').disabled=workerTurn?.state!=='running';
  $('#worker-reconcile').disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
- $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
+ const observed=workerTurn?.effect_reconciliation?.effects;
+ $('#worker-recover').disabled=!observed||observed.length!==1||observed[0].state!=='published_receipt_missing'||Boolean(workerTurn.resume_successor||workerTurn.recovery_receipt_id);
+ $('#worker-artifact').textContent=workerTurn?.recovery_receipt_id?'Read recovered artifact':'Read verified artifact';
+ $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished'&&!workerTurn?.recovery_receipt_id;
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
@@ -77,7 +80,24 @@ await poll();
 $('#worker-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#worker-status').textContent='Admitting task…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const admitted=await api('/v1/harness/native-task',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,...sharedNamespaces(),text:$('#worker-prompt').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#worker-stop').onclick=async()=>{try{if(workerTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:workerTurn.id});await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
 
-$('#worker-artifact').onclick=async()=>{const b=$('#worker-artifact'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Reading verified artifact…';try{const r=await api('/v1/harness/native-artifact',{turn_id:turnId});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=r.body;}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=workerTurn?.state!=='worker-finished';}};
+$('#worker-artifact').onclick=async()=>{
+ const turnId=workerTurn.id,receiptId=workerTurn.recovery_receipt_id,output=$('#worker-artifact-body');
+ $('#worker-artifact').disabled=true;
+ try{
+  const r=await api('/v1/harness/native-artifact',receiptId?{recovery_receipt_id:receiptId}:{turn_id:turnId});
+  if(workerTurn?.id===turnId)output.textContent=receiptId?JSON.stringify(r,null,2):r.body;
+ }catch(e){if(workerTurn?.id===turnId)output.textContent=e.message;}finally{renderWorker();}
+};
+$('#worker-recover').onclick=async()=>{
+ const turnId=workerTurn.id,observation=workerTurn.effect_reconciliation,output=$('#worker-artifact-body');
+ $('#worker-recover').disabled=true;
+ try{
+  const r=await api('/v1/harness/native-recover',{turn_id:turnId,request_id:crypto.randomUUID(),
+   operation_id:observation.effects[0].operation_id,observation_digest:observation.observation_digest});
+  if(workerTurn?.id===turnId)output.textContent=JSON.stringify(r,null,2);
+  await refresh();
+ }catch(e){if(workerTurn?.id===turnId)output.textContent=e.message;}finally{renderWorker();}
+};
 
 $('#worker-steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/v1/harness/native-steer',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,expected_generation:workerTurn.generation??1,text:$('#worker-guidance').value});$('#worker-guidance').value='';await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=workerTurn?.state!=='running';}};
 
@@ -113,7 +133,7 @@ function renderModelStatus(status){
 }
 $('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners and host memory pressure…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
 
-$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:turnId,request_id:crypto.randomUUID()});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);}};
+$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:turnId,request_id:crypto.randomUUID()});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);await refresh();}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);}};
 
 $('#game-result-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;gameReviewRef=null;$('#game-memory-save').disabled=true;$('#game-result-body').textContent='Reading saved game result…';try{const r=await api('/v1/harness/game-result',{kind:$('#game-result-kind').value,request_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value});$('#game-result-body').textContent=JSON.stringify(r,null,2);if($('#game-result-kind').value==='review'&&r.state==='completed'&&r.result?.receipt.participant_id==='red-reaper'&&r.result?.receipt.outcome==='review'){gameReviewRef={review_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value};$('#game-memory-save').disabled=false;}}catch(e){$('#game-result-body').textContent=e.message;}finally{b.disabled=false;}};
 

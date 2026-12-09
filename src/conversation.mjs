@@ -1,6 +1,7 @@
 import {readFileSync,openSync,closeSync,fstatSync,constants} from 'node:fs';import {join} from 'node:path';
 import {NativePi,inspectNativeSource} from './native-pi.mjs';import {exact,identifier,text,hash,id,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {confirmPublishedEffect} from './native-effects.mjs';
 import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
@@ -24,14 +25,33 @@ export class Conversation {
  }
  event(turn,type,payload,native=null){const mount=this.rt.mount(turn.mount_id);return this.rt.event(type,payload,{mount,turn,authority:`owner-policy:${mount.policy_revision}`,native});}
  inspect(turnId){identifier(turnId);const t=this.rt.j.get('chat-turn',turnId);if(!t)fail('conversation_turn_not_found',undefined,404);return t;}
+ async checkArtifactAuthority(turn,{recovery=false}={}){
+  const current=await this.owner.page(0,1),mount=this.rt.mount(turn.mount_id);
+  const changed=()=>fail('artifact_authority_changed',undefined,403);
+  if(!turn.policy_digest||!turn.owner_revision||current.access_policy?.digest!==turn.policy_digest||
+     !current.source_watermark||hash(current.source_watermark)!==hash(turn.owner_revision))changed();
+  const sources=turn.shared_sources??[];
+  if(recovery){
+   if(mount.fixture||mount.policy_revision!==turn.policy_digest||mount.avatar_id!==current.namespace?.owner_avatar_id||
+      mount.namespace_id!==current.namespace?.namespace_id||current.access_policy.view?.mode!=='author')changed();
+   const requested=turn.shared_namespace_ids??[];
+   if(hash(requested.toSorted())!==hash(sources.map(s=>s.namespace_id).toSorted()))changed();
+  }
+  for(const source of sources){
+   const page=await this.owner.sharedPage(source.namespace_id,0,1);
+   if(!source.policy_digest||!source.source_watermark||page.access_policy?.digest!==source.policy_digest||
+      !page.source_watermark||hash(page.source_watermark)!==hash(source.source_watermark))changed();
+   if(recovery&&(page.namespace?.namespace_id!==source.namespace_id||!source.owner_avatar_id||
+      page.namespace.owner_avatar_id!==source.owner_avatar_id||page.access_policy.view?.mode!=='author'))changed();
+  }
+ }
  async reconcileEffects(input){
   exact(input,['turn_id','request_id']);identifier(input.request_id);
   const turn=this.inspect(input.turn_id);
   if(turn.kind!=='worker'||!['outcome-unknown','held','failed','stopped'].includes(turn.state))fail('native_reconciliation_state',undefined,409);
   if(this.active||this.rt.j.all('chat-turn').some(t=>!settled.has(t.state)))fail('native_busy',undefined,409);
-  const current=await this.owner.page(0,1);
-  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
-  for(const source of turn.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))fail('artifact_authority_changed',undefined,403);}
+  await this.checkArtifactAuthority(turn);
+  if(hash(this.inspect(turn.id))!==hash(turn))fail('native_recovery_changed',undefined,409);
   const effects=this.worker.inspectEffects(turn.run_id),metadata=effects.map(({body,...effect})=>effect);
   const receipt=this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'native-reconcile',...input}),()=>{
    this.rt.j.capacity({control:true,events:1,bytes:32768});
@@ -41,10 +61,73 @@ export class Conversation {
   if(receipt.observation_digest!==hash(metadata))fail('native_effect_observation_changed',undefined,409);
   return {...receipt,effects,semantic_acceptance:'not_evaluated',notice:'Artifact facts only. No model dispatch, tool replay, completion or backend-quiescence claim.'};
  }
- async readArtifact(input){exact(input,['turn_id']);const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='worker-finished')fail('native_artifact_unavailable',undefined,409);
-  if(this.active)fail('owner_busy',undefined,503);const current=await this.owner.page(0,1);
-  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
-  for(const source of turn.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))fail('artifact_authority_changed',undefined,403);}
+ async verifiedRecovery(turnId,operation,observationDigest){
+  const turn=this.inspect(turnId);
+  if(turn.kind!=='worker'||!['outcome-unknown','stopped','failed','held'].includes(turn.state)||turn.resume_successor)fail('native_recovery_unavailable',undefined,409);
+  await this.checkArtifactAuthority(turn,{recovery:true});
+  // Admission may interleave with owner reads. Recheck before the synchronous
+  // evidence verification and journal transaction.
+  const turns=this.rt.j.all('chat-turn');
+  if(this.active||turns.some(t=>!settled.has(t.state)))fail('native_busy',undefined,409);
+  if(hash(this.inspect(turnId))!==hash(turn)||turns.filter(t=>t.run_id===turn.run_id).length!==1)fail('native_recovery_changed',undefined,409);
+  const observation=turn.effect_reconciliation;
+  if(!observation||observation.turn_id!==turn.id||observation.run_id!==turn.run_id||observation.observation_digest!==observationDigest)fail('native_effect_observation_changed',undefined,409);
+  const effects=this.worker.inspectEffects(turn.run_id);
+  if(effects.length!==1||effects[0].operation_id!==operation||effects[0].state!=='published_receipt_missing')fail('native_recovery_unavailable',undefined,409);
+  const {body:observedBody,...effect}=effects[0];
+  if(hash([effect])!==observationDigest)fail('native_effect_observation_changed',undefined,409);
+  // One journaled write intent and no genuine receipt. This digest binds
+  // the publishing run and destination root even for a resumed checkpoint.
+  const records=this.rt.j.db.prepare(`SELECT body FROM events
+    WHERE json_extract(body,'$.provenance.run_id')=?
+      AND json_extract(body,'$.type') IN ('conversation_dispatch_intent','pi_tool_intent','pi_tool_receipt')
+    ORDER BY seq LIMIT 3`).all(turn.run_id).map(row=>JSON.parse(row.body));
+  const [dispatch,intent]=records;
+  if(records.length!==2||dispatch.type!=='conversation_dispatch_intent'||dispatch.provenance.turn_id!==turn.id||
+     dispatch.payload.run_id!==turn.run_id||!turn.context_digest||dispatch.payload.context_digest!==turn.context_digest||
+     dispatch.provenance.policy_revision!==turn.policy_digest||intent.type!=='pi_tool_intent'||intent.provenance.turn_id!==turn.id||
+     intent.payload.tool!=='write_result'||intent.payload.operation_id!==operation||
+     intent.payload.content_digest!==effect.content_digest||intent.payload.effect_intent_digest!==effect.intent_digest)
+   fail('native_effect_writer_unconfirmed',undefined,409);
+  const body=confirmPublishedEffect(this.worker.root,turn.run_id,effect);
+  if(body!==observedBody)fail('native_effect_conflict',undefined,409);
+  const receipt={id:'recovery-'+turn.id,schema:'hapa.native-artifact-recovery/v1',turn_id:turn.id,run_id:turn.run_id,
+   operation_id:operation,dispatch_event_id:dispatch.id,intent_event_id:intent.id,intent_digest:effect.intent_digest,observation_digest:observationDigest,
+   mount_id:turn.mount_id,policy_digest:turn.policy_digest,owner_revision:turn.owner_revision,
+   shared_sources_digest:hash(turn.shared_sources??[]),instruction_digest:hash(turn.input),context_digest:turn.context_digest,
+   artifact:effect.artifact,content_digest:effect.content_digest,bytes:effect.bytes,backend_quiescence:'unverified',
+   resume_allowed:false,semantic_acceptance:'not_evaluated'};
+  return {turn,body,receipt};
+ }
+ async recoverPublished(input){
+  exact(input,['request_id','turn_id','operation_id','observation_digest']);identifier(input.request_id);
+  const {turn,body,receipt}=await this.verifiedRecovery(input.turn_id,input.operation_id,input.observation_digest);
+  const j=this.rt.j;
+  const recorded=j.transaction(()=>{
+   const prior=j.get('native-recovery',receipt.id);
+   if(prior&&hash(prior)!==hash(receipt))fail('native_recovery_changed',undefined,409);
+   return j.once(input.request_id,hash({operation:'native-recover',...input}),()=>{
+    if(prior)return prior;
+    j.capacity({control:true,events:1,bytes:16384});
+    j.put('native-recovery',receipt);
+    this.event(turn,'native_artifact_recovered',receipt);
+    return receipt;
+   });
+  });
+  return {receipt:recorded,body};
+ }
+ async readArtifact(input){
+  if('recovery_receipt_id' in input){
+   exact(input,['recovery_receipt_id']);identifier(input.recovery_receipt_id);
+   const saved=this.rt.j.get('native-recovery',input.recovery_receipt_id);
+   if(!saved)fail('native_recovery_not_found',undefined,404);
+   const {body,receipt}=await this.verifiedRecovery(saved.turn_id,saved.operation_id,saved.observation_digest);
+   if(hash(receipt)!==hash(saved))fail('native_recovery_changed',undefined,409);
+   return {receipt:saved,body};
+  }
+  exact(input,['turn_id']);const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='worker-finished')fail('native_artifact_unavailable',undefined,409);
+  if(this.active)fail('owner_busy',undefined,503);
+  await this.checkArtifactAuthority(turn);
   const result=this.worker.readArtifact(turn.run_id);if(result.digest!==turn.verification?.actual_digest)fail('native_artifact_changed',undefined,409);return {...result,semantic_acceptance:'not_evaluated'};
  }
  admit(input,kind='chat'){
