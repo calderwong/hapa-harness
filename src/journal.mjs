@@ -27,7 +27,7 @@ export class Journal {
  get(kind,id) { const r=this.db.prepare('SELECT body FROM objects WHERE kind=? AND id=?').get(kind,id); return r?JSON.parse(r.body):null; }
  put(kind,value) { this.db.prepare('INSERT INTO objects VALUES(?,?,?) ON CONFLICT(kind,id) DO UPDATE SET body=excluded.body').run(kind,value.id,canonical(value)); return value; }
  all(kind) {return this.db.prepare('SELECT body FROM objects WHERE kind=? ORDER BY rowid').all(kind).map(r=>JSON.parse(r.body));}
- transaction(fn) {this.db.exec('BEGIN IMMEDIATE');try {const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
+ transaction(fn,{deferred=false}={}) {this.db.exec(deferred?'BEGIN DEFERRED':'BEGIN IMMEDIATE');try {const result=fn();this.db.exec('COMMIT');return result;}catch(e){this.db.exec('ROLLBACK');throw e;}}
  pending(){return this.db.prepare("SELECT count(*) n FROM outbox WHERE state!='acknowledged'").get().n;}
  syncStatus(taskId=null,turnId=null){
   const filters=[],params=[];
