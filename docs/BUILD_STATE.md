@@ -24,6 +24,17 @@ remain open. The focused checks are `test/fixture-status-ui.py` and
 the recovery browser check. Both browser checks use Python Playwright and
 Chromium, with an optional `CHROMIUM_PATH` override.
 
+## Private prototype — portable pinned text in Prepare
+
+The two-workspace synthetic journey in `test/portable-skill.test.mjs` exercised
+the capabilities and Prepare application operations with fixture owner
+data and the production message packer using a counting tokenizer fixture.
+Both roots returned the same mount and message digests. Local grants admitted
+one exact author/name/revision, rejected changed bytes and disambiguated a
+same-name project procedure. Imported documents appeared only as reference
+data. This evidence covers the application path. Live models, real owner data,
+browser interaction, signed authorship and deployment remain unverified.
+
 ## Objective, phase and Loose Screws alignment
 
 Active goal remains the complete agreed v0.2 board, not a smaller demo. Current
