@@ -70,6 +70,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false,closing=null;const requests=new Set(),sockets=new Set();
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
+  '/v1/harness/route-preview':'route-preview',
   '/v1/harness/model-status':'model-status',
   '/v1/harness/game-role-open':'game-role-open','/v1/harness/game-role-close':'game-role-close','/v1/harness/game-role-bind':'game-role-bind','/v1/harness/game-role-decision':'game-role-decision','/v1/harness/game-role-result':'game-role-result',
   '/v1/harness/game-role-review':'game-role-review','/v1/harness/game-role-review-result':'game-role-review-result','/v1/harness/game-role-review-cancel':'game-role-review-cancel','/v1/harness/game-role-memory':'game-role-memory','/v1/harness/game-role-memory-step':'game-role-memory-step',

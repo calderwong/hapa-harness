@@ -95,7 +95,51 @@ $('#steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.dis
 $('#owner-memory').onclick=async()=>{const b=$('#owner-memory');b.disabled=true;$('#owner-result').textContent='Reading the owner…';try{$('#owner-result').textContent=JSON.stringify(await api('/v1/harness/owner-memory',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#owner-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{b.disabled=false;}};
-$('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
+let previewRevision=0;
+const previewResult=$('#red-preview-result');
+function clearRoutePreview(){
+ previewRevision++;
+ previewResult.hidden=true;
+ previewResult.textContent='';
+}
+function redDraftInput(){return {profile_id:$('#red-profile').value,text:$('#red-prompt').value};}
+function previewText({route,model_id,observation}){
+ const {age_ms,stale,residency,reason,memory,context_compatible}=observation;
+ const age=age_ms==null?'Unavailable':`${age_ms / 1000} s old at preview (${stale?'stale':'fresh'})`;
+ const lines=[
+  `Profile: ${route.profile_id} · ${model_id}`,
+  `Reason: ${route.reason}`,
+  `Cached check: ${age}`,
+  `Observed residency: ${residency.replaceAll('_',' ')}${reason?' · '+reason:''}`
+ ];
+ let reported=false;
+ for(const [key,label] of [
+  ['peak_device_allocated_bytes','Backend process peak'],
+  ['model_allocation_bytes','Model allocation'],
+  ['backend_model_allocation_bytes','Backend model allocations'],
+  ['backend_ceiling_bytes','Backend allocation ceiling']
+ ]){
+  if(memory?.[key]!=null){lines.push(`${label}: ${memory[key]} bytes`);reported=true;}
+ }
+ if(!reported)lines.push('Memory observation: unavailable');
+ const fit=context_compatible==null?'unknown':context_compatible?'meets configured window':'below configured window';
+ lines.push(`Observed context limit: ${fit}`, 'Additional memory for this draft: unknown', 'Response time: unknown');
+ return lines.join('\n');
+}
+$('#red-prompt').addEventListener('input',clearRoutePreview);
+$('#red-profile').addEventListener('change',clearRoutePreview);
+$('#red-preview').onclick=async()=>{
+ const revision=++previewRevision;
+ previewResult.hidden=false;
+ const draft=redDraftInput();
+ if(!draft.text.trim()){previewResult.textContent='Enter a message to preview its route.';return;}
+ previewResult.textContent='Reading the cached route information…';
+ try{
+  const preview=await api('/v1/harness/route-preview',draft);
+  if(revision===previewRevision)previewResult.textContent=previewText(preview);
+ }catch(error){if(revision===previewRevision)previewResult.textContent=error.message;}
+};
+$('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),...redDraftInput()});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
 $('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),skill_ids:$('#context-skill').value?[$('#context-skill').value]:[],profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};
 await poll();
@@ -154,7 +198,7 @@ function renderModelStatus(status){
  if(!status.configured){$('#model-status-rows').textContent='No local inference profiles configured.';return;}
  for(const row of status.profiles){const card=document.createElement('div'),title=document.createElement('p');title.textContent=`${row.profile_id}: ${row.residency.replaceAll('_',' ')}${row.reason?' · '+row.reason:''}`;card.append(title);if(row.context_compatible===false){const warning=document.createElement('p');warning.textContent='Loaded context is smaller than this profile requires.';card.append(warning);}const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect memory, queue and context';pre.textContent=JSON.stringify(row,null,2);details.append(summary,pre);card.append(details);$('#model-status-rows').append(card);}
 }
-$('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners and host memory pressure…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
+$('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners and host memory pressure…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));clearRoutePreview();}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
 
 $('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:turnId,request_id:crypto.randomUUID()});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);await refresh();}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);}};
 
@@ -172,7 +216,7 @@ $('#game-memory-list').onclick=async()=>{
  try{const status=await api('/v1/harness/game-memory-status',{});box.replaceChildren();const jobs=status.jobs.filter(j=>j.state==='committed'&&j.avatar_id==='red-reaper'&&j.namespace_id==='avatar:red-reaper'&&j.memory_record?.record_id);
   if(!jobs.length){box.textContent='No committed Red review memories are available.';return;}
   for(const job of jobs){const card=document.createElement('section'),title=document.createElement('p'),note=document.createElement('p');title.textContent=`Saved review: ${job.match_id}`;note.textContent='Generated proposal with linked evidence; not established fact.';
-   const discuss=button('Discuss this review with Red',async()=>{discuss.disabled=true;note.textContent='Checking Red’s current memory access…';try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});redConversation=null;redTurn=null;redDraft=true;$('#red-prompt').value=`From saved post-match record ${job.memory_record.record_id} for match ${job.match_id}, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.`;$('#red-status').textContent='A new conversation about the saved review is prepared. Review the prompt, then send it.';note.textContent='Prompt prepared in Talk with Red. Sending is a separate action.';$('#red-prompt').scrollIntoView({block:'center'});$('#red-prompt').focus();}catch(e){note.textContent=e.message;}finally{discuss.disabled=false;}});
+   const discuss=button('Discuss this review with Red',async()=>{discuss.disabled=true;note.textContent='Checking Red’s current memory access…';try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});redConversation=null;redTurn=null;redDraft=true;clearRoutePreview();$('#red-prompt').value=`From saved post-match record ${job.memory_record.record_id} for match ${job.match_id}, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.`;$('#red-status').textContent='A new conversation about the saved review is prepared. Review the prompt, then send it.';note.textContent='Prompt prepared in Talk with Red. Sending is a separate action.';$('#red-prompt').scrollIntoView({block:'center'});$('#red-prompt').focus();}catch(e){note.textContent=e.message;}finally{discuss.disabled=false;}});
    card.append(title,note,discuss);box.append(card);
   }
  }catch(e){box.textContent=e.message;}finally{b.disabled=false;}
