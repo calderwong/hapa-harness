@@ -191,6 +191,55 @@ UTF8 documents. Context preparation accepts optional `skill_ids`; required
 procedure bodies are complete or the build refuses. A procedure cannot grant
 execution authority. Source changes require explicit host requalification.
 
+### Carry a pinned text skill into Prepare
+
+Copy a text package into a directory you control in each workspace. Its
+`skill.json` uses relative document paths. The first document is the entrypoint.
+For example, a package with one document can be built using Node:
+
+```sh
+mkdir ada-review
+cd ada-review
+printf '%s\n' 'Compare the two revision receipts.' > SKILL.md
+node --input-type=module <<'JS'
+import {readFileSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const sha = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+const pkg = {contract:'hapa.text-skill/v1', owner:'ada', name:'review',
+  documents:[{path:'SKILL.md', sha256:sha('SKILL.md')}]};
+writeFileSync('skill.json', JSON.stringify(pkg));
+console.log(sha('skill.json'));
+JS
+```
+
+Keep the expected manifest SHA-256 with the reviewed revision. The pin covers
+the exact manifest bytes, which pin every document. The author is a declaration.
+A digest verifies byte identity. Signer authentication requires separate evidence.
+
+On each host, explicitly add a grant to the private Avatar's `skillsConfig`.
+Keep this binding outside the copied package. Use its existing `skills` and
+`documents` arrays (empty arrays are valid for a package-only binding).
+
+```json
+"packages": [{"owner":"ada","name":"review","root":"/absolute/local/ada-review","sha256":"<reviewed 64-character hex digest>"}]
+```
+
+Use the canonical local root. Package files and directories beneath it must
+belong to the current OS user and exclude group/other writes. Files must be
+regular, singly linked, non-executable UTF-8. Document paths admit ordinary
+relative names ending in `.md` or `.txt`. Only declared documents are read.
+Each document has a 128 KiB limit, with 32 documents and 256 KiB per selection.
+
+In **Prepare Red’s context**, choose the declared author, revision and scope
+in **Text skill**. The selector starts empty. The authenticated CLI
+`node src/cli.mjs capabilities` lists the same grants in `model_context.skills`.
+Pass the exact `owner/name@<manifest sha256>` ID in `skill_ids` on
+`compile-context`. A colliding local project skill has a separate `prepare_id`
+(`project/name`). The receipt includes document revisions and a mount digest.
+Removing the local grant revokes subsequent selections. Each Prepare rereads
+the pins and treats imported text as source data. Native workers use their
+existing private bindings. The package format carries text and identifiers only.
+
 Native steering uses `native-steer {"request_id":"ID","turn_id":"TURN_ID","expected_generation":1,"text":"Updated instruction"}` or **Steer file task**.
 It queues into the same Pi session and fences obsolete tool calls. Already
 completed effects remain history. Steering is bounded by the run’s original

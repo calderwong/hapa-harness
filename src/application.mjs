@@ -105,7 +105,7 @@ export class Application {
     const selection=participantView?null:this.optimizer?.selection(mount.id)??null;
     const owner=await this.avatarOwner.context(input.request,selection?.settings.retrieval_limit??50,input.shared_namespace_ids??[],participantView);
     const tasks=participantView?[]:this.runtime.j.all('task').filter(t=>t.mount_id===mount.id&&!['succeeded','failed','cancelled'].includes(t.state)).map(t=>({id:t.id,state:t.state,generation:t.generation}));
-    const context=await this.modelContext.compile({mount,owner,request:input.request,profileId:input.profile_id,correction:input.correction??null,tasks,selection,skillIds:input.skill_ids??[],participantView});
+    const context=await this.modelContext.compile({mount,owner,request:input.request,profileId:input.profile_id,correction:input.correction??null,tasks,selection,skillIds:input.skill_ids??[],prepare:operation==='compile-context',participantView});
     // Only metadata is journaled; canonical bodies remain with the owner.
     this.runtime.j.transaction(()=>{this.runtime.j.capacity();this.runtime.event(participantView?'game_context_compiled':'context_compiled',{mount_id:mount.id,profile_id:context.profile_id,context_digest:context.messages_digest,cache_fingerprint:context.cache_fingerprint,input_tokens:context.input_tokens,owner_revision:context.owner_revision,...(participantView?{participant_view:participantView,effective_policy_digest:context.policy_digest}:{}),source_bodies_copied:false},{mount,authority:`owner-policy:${mount.policy_revision}`});});
     return context;
