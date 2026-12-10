@@ -1,5 +1,32 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Private prototype — comparing prepared context
+
+In **Prepare Red’s context**, select **Keep a comparison receipt for this
+session** for two successful preparations on the same mount with the exact
+same purpose text. Choose the shared sources to review, then choose
+**Compare kept receipts**. If policy rotated, use **Mount Red’s memory** to
+obtain a fresh author mount for the same Avatar and namespace first.
+
+The CLI accepts `retain_manifest: true` on `compile-context`. Run
+`compare-context` with the original `mount_id`, exact `request`, current
+`shared_namespace_ids`, and an optional fresh `authority_mount_id`. The
+existing authenticated supervisor serves `POST /v1/harness/compare-context`.
+
+The supervisor retains at most two volatile manifests for one mount and
+purpose, each with at most 256 source identity hashes and integer revisions.
+A restart clears them. Oversized or missing manifests, stale authority, a
+mid-read denial and owner failures give a generic unavailable result.
+Current owner discovery filters stale namespace selections before record reads.
+Additions, revisions and omissions can appear only for identities in the
+current, bounded author retrieval. Missing records and hidden counts stay
+out of the comparison. Compiles retain their ordinary summary events.
+
+The synthetic CLI/API check is `node --test test/context-comparison.test.mjs`.
+After a policy rotation it showed one revised shared record, required a fresh
+author mount, suppressed the revoked source, and added zero SQLite changes.
+Production owner data and inference remain untested.
+
 ## Private prototype — interrupted run timeline
 
 In a fixture task’s **Inspect provenance, runs & receipts**, select a run and
