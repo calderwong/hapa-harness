@@ -126,7 +126,8 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(req.method==='GET'&&u.pathname==='/capabilities')return send(res,200,await application.execute('capabilities'));
    if(req.method==='GET'&&u.pathname==='/v1/harness/snapshot')return send(res,200,{recovery:recoveryOnly?recovery:null,storage:{used_bytes:rt.j.bytes(),reserved:rt.j.reservations(),max_bytes:rt.j.maxBytes,pending_events:rt.j.pending(),max_pending:rt.j.maxPending},mounts:rt.j.all('mount'),conversations:rt.j.all('conversation'),red_conversations:rt.j.all('red-conversation'),chat_turns:rt.j.all('chat-turn').map(t=>({...t,...(t.kind==='worker'?{recovery_receipt_id:rt.j.get('native-recovery','recovery-'+t.id)?.id??null}:{}),canonical_sync:rt.j.syncStatus(null,t.id)})),tasks:rt.snapshotTasks()});
    if(req.method==='GET'&&u.pathname==='/v1/harness/events'){
-    const after=Number(u.searchParams.get('after')??req.headers['last-event-id']??0);const result=rt.dispatch('events',{after});
+    const after=Number(u.searchParams.get('after')??req.headers['last-event-id']??0);const runId=u.searchParams.get('run_id');
+    const result=runId===null?rt.dispatch('events',{after}):rt.j.runTimeline(runId,after,Number(u.searchParams.get('limit')??25));
     if(req.headers.accept?.includes('text/event-stream')){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});for(const e of result.events)res.write(`id: ${e.sequence}\nevent: harness\ndata: ${JSON.stringify(e)}\n\n`);res.end(': bounded replay complete\n\n');return;}
     return send(res,200,result);
    }

@@ -1,5 +1,28 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Private prototype — interrupted run timeline
+
+In a fixture task’s **Inspect provenance, runs & receipts**, select a run and
+open **View run timeline**. The native file-task panel opens the same view for
+its selected run. The authenticated event replay accepts `run_id`, an exclusive
+`after` sequence, and a `limit` from 1 to 50 (default 25). For example:
+
+```sh
+node src/cli.mjs events '{"run_id":"run-A","after":0,"limit":25}'
+```
+
+The response projects event IDs and types, run and turn IDs, recorded times,
+worker bindings, and recorded causal parent IDs. The producer message time
+comes from the captured Pi message timestamp when available. Run-end time is
+unreported by this view. Follow `next_after` for another page. Turn-only events
+are excluded even when their turn ID matches.
+
+The interleaved fixture in `test/run-timeline.test.mjs` verified original
+sequences 1, 3 and 5 through the CLI and the real details UI. It retained the
+last observed effect and unknown end, with identical journal times and zero
+SQLite changes. Enable the browser check with `HAPA_TEST_TIMELINE_UI=1` and
+optionally set `CHROMIUM_PATH` for an installed Chromium.
+
 ## Private prototype — task history in collection snapshots
 
 The authenticated collection snapshot groups ordered run, effect and

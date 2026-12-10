@@ -30,6 +30,44 @@ async function api(path,body,retried=false){const r=await fetch(path,{method:bod
 function message(who,body){const el=document.createElement('div');el.className=`message ${who==='You'?'human':''}`;const label=document.createElement('small');label.textContent=who;el.append(label,document.createTextNode(body));$('#messages .empty')?.remove();$('#messages').append(el);el.scrollIntoView({block:'nearest'});}
 function button(label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=()=>fn().catch(showError);return b;}
 function showError(e){$('#error').textContent=e.message;}
+const timelineDialog=$('#timeline-dialog'),timelinePage=$('#timeline-page'),timelineNext=$('#timeline-next');
+let timelineRequest=0;
+function observedTime(ms){
+ return Number.isFinite(ms)&&Math.abs(ms)<=8640000000000000?new Date(ms).toISOString():'unknown';
+}
+async function readTimeline(runId,after=0){
+ const request=++timelineRequest;
+ timelinePage.textContent='Reading journal events…';
+ timelineNext.hidden=true;
+ $('#timeline-run').textContent='Run '+runId;
+ if(!timelineDialog.open)timelineDialog.showModal();
+ try{
+  const page=await api('/v1/harness/events?'+new URLSearchParams({run_id:runId,after}));
+  if(request!==timelineRequest||!timelineDialog.open)return;
+  const lines=page.events.map(e=>[
+   `#${e.sequence} · ${e.type} · ${e.id}`,
+   `Harness observed: ${observedTime(e.recorded_at)} · Producer message time: ${observedTime(e.producer_message_at)}`,
+   `Turn: ${e.turn_id??'unknown'} · Worker: ${e.worker??'unreported'} · Parents: ${e.causal_parents.join(', ')||'none recorded'}`
+  ].join('\n'));
+  timelinePage.textContent=(lines.join('\n\n')||'No matching events on this page.')+'\n\nProducer run-end time: unknown';
+  if(page.next_after!==null){
+   timelineNext.onclick=()=>readTimeline(runId,page.next_after);
+   timelineNext.hidden=false;
+  }
+ }catch(error){if(request===timelineRequest)timelinePage.textContent=error.message;}
+}
+$('#timeline-close').onclick=()=>timelineDialog.close();
+$('#worker-timeline').onclick=()=>readTimeline(workerTurn.run_id);
+function addTaskTimeline(details,task){
+ if(!task.runs.length)return;
+ const select=document.createElement('select');
+ select.setAttribute('aria-label','Timeline run');
+ for(const run of task.runs)select.add(new Option(run.id,run.id));
+ select.value=task.active_run_id??task.runs.at(-1).id;
+ if(select.selectedIndex<0)select.selectedIndex=select.options.length-1;
+ if(task.runs.length>1)details.append(select);
+ details.append(button('View run timeline',()=>readTimeline(select.value)));
+}
 function renderWorker(){
  const prior=workerTurn?.id;
  workerTurn=workerTurns.find(t=>t.id===selectedWorkerId)??workerTurns.at(-1)??null;
@@ -49,6 +87,7 @@ function renderWorker(){
  $('#worker-recover').disabled=!observed||observed.length!==1||observed[0].state!=='published_receipt_missing'||Boolean(workerTurn.resume_successor||workerTurn.recovery_receipt_id);
  $('#worker-artifact').textContent=workerTurn?.recovery_receipt_id?'Read recovered artifact':'Read verified artifact';
  $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished'&&!workerTurn?.recovery_receipt_id;
+ $('#worker-timeline').disabled=!workerTurn?.run_id;
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
@@ -79,7 +118,7 @@ async function refresh(){if(busy)return;busy=true;try{
   }));
   actions.append(button('Steer',async()=>{steeringTask=task;$('#steer-text').value=task.objective;$('#steer-error').textContent='';$('#steer-dialog').showModal();$('#steer-text').focus();},done));
   const stop=button('Stop',async()=>{await api(`/v1/harness/tasks/${task.id}/stop`,{request_id:crypto.randomUUID()});await refresh();},done);stop.className='stop';actions.append(stop);el.append(actions);
-  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);el.append(details);$('#tasks').append(el);
+  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);addTaskTimeline(details,task);el.append(details);$('#tasks').append(el);
  }
  renderedTasks=taskSignature;
  }
