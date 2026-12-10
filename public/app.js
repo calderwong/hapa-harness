@@ -180,7 +180,33 @@ $('#red-preview').onclick=async()=>{
 };
 $('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),...redDraftInput()});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
-$('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),skill_ids:$('#context-skill').value?[$('#context-skill').value]:[],profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};
+let receiptMount=null,comparisonVisible=false,comparisonRevision=0;
+function clearContextComparison(){
+ comparisonRevision++;
+ if(comparisonVisible)$('#context-result').textContent='';
+ comparisonVisible=false;
+}
+for(const selector of ['#context-request','#shared-namespaces']){
+ $(selector).addEventListener('input',clearContextComparison);
+}
+$('#mount-owner').addEventListener('click',clearContextComparison);
+const contextOutput=$('#context-result'),compareButton=$('#context-compare');
+compareButton.onclick=async()=>{
+ const revision=++comparisonRevision;
+ comparisonVisible=true;
+ contextOutput.textContent='Checking current owner access…';
+ if(!receiptMount||!ownerMount){contextOutput.textContent='Comparison unavailable.';return;}
+ const prepareButton=$('#context-form button[type=submit]');
+ prepareButton.disabled=compareButton.disabled=true;
+ try{
+  const r=await api('/v1/harness/compare-context',{mount_id:receiptMount,authority_mount_id:ownerMount.id,
+   request:$('#context-request').value,...sharedNamespaces()});
+  if(revision!==comparisonRevision)return;
+  contextOutput.textContent=r.status==='compared'?JSON.stringify(r,null,2):'Comparison unavailable.';
+ }catch{if(revision===comparisonRevision)contextOutput.textContent='Comparison unavailable.';}
+ finally{prepareButton.disabled=compareButton.disabled=false;}
+};
+$('#context-form').onsubmit=async e=>{e.preventDefault();clearContextComparison();const b=e.submitter;b.disabled=true;compareButton.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const keep=$('#context-retain').checked,mountId=ownerMount.id;const r=await api('/v1/harness/compile-context',{mount_id:mountId,retain_manifest:keep,...sharedNamespaces(),skill_ids:$('#context-skill').value?[$('#context-skill').value]:[],profile_id:$('#context-profile').value,request:$('#context-request').value});if(keep)receiptMount=mountId;const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;compareButton.disabled=false;}};
 await poll();
 
 $('#worker-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#worker-status').textContent='Admitting task…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const admitted=await api('/v1/harness/native-task',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,...sharedNamespaces(),text:$('#worker-prompt').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=false;}};
