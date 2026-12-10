@@ -1,5 +1,18 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Private prototype — task history in collection snapshots
+
+The authenticated collection snapshot groups ordered run, effect and
+presentation rows by fixture task inside one deferred SQLite read transaction.
+Each task retains its existing sync-status query. Single-task inspection and
+the native chat and recovery sections use their existing paths.
+
+`node --test test/collection-snapshot.test.mjs` replays the saved five-task
+fixture through the HTTP endpoint. Its complete response matched the former
+inspection loop byte for byte. The three child collections required 3 SELECTs
+and 17 JSON decodes, down from 15 and 85. SQLite reported zero changes during
+the query-only comparison. These counts measure child-history work only.
+
 ## Private prototype — draft route preview
 
 In **Talk with Red**, enter a message and choose **Preview route**. The same

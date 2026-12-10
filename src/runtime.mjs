@@ -44,6 +44,19 @@ export class Runtime {
  }
  mount(mountId){identifier(mountId);const m=this.j.get('mount',mountId);if(!m)fail('mount_not_found',undefined,404);return m;}
  task(taskId){identifier(taskId);const t=this.j.get('task',taskId);if(!t)fail('task_not_found',undefined,404);return t;}
+ snapshotTasks(){
+  return this.j.transaction(()=>{
+   const tasks=this.j.all('task').map(task=>({
+    ...task,runs:[],effects:[],presentations:[],canonical_sync:this.j.syncStatus(identifier(task.id))
+   }));
+   if(!tasks.length)return tasks;
+   const byId=new Map(tasks.map(task=>[task.id,task]));
+   for(const [kind,field] of [['run','runs'],['effect','effects'],['presentation','presentations']]){
+    for(const row of this.j.all(kind))byId.get(row.task_id)?.[field].push(row);
+   }
+   return tasks;
+  },{deferred:true});
+ }
  inspect(taskId){const t=this.task(taskId);return {...t,runs:this.j.all('run').filter(r=>r.task_id===t.id),effects:this.j.all('effect').filter(e=>e.task_id===t.id),presentations:this.j.all('presentation').filter(p=>p.task_id===t.id),canonical_sync:this.j.syncStatus(taskId)};}
  admit(input){identifier(input.request_id);const digest=hash(input);return this.j.once(input.request_id,digest,()=>{
   const m=this.mount(input.mount_id);if(!m.fixture)fail('real_execution_unqualified','This exact Avatar mount is read-only until a real conversation/worker profile is qualified.',503);text(input.text,'text');const kind=input.kind??'new_task';if(!['new_task','status'].includes(kind))fail('invalid_intent');
