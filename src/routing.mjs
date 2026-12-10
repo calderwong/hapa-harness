@@ -11,6 +11,6 @@ export function routeTurn({input,kind,config}){
   profile=intent==='deep_reasoning'?config.routing.deep_profile:intent==='retrieval'?(config.routing.retrieval_profile??config.routing.default_profile):config.routing.default_profile;
   reason=intent==='deep_reasoning'?'direct deeper reasoning; no preliminary model chain':intent==='retrieval'?'direct source-backed retrieval context':'conservative conversation route; fast-final calibration unavailable';mode='automatic';
  }
- if(!profile||!config.profiles[profile])fail('route_profile_unavailable','The selected local route is not configured; no substitute was dispatched.',503);
+ if(typeof profile!=='string'||!Object.hasOwn(config.profiles,profile))fail('route_profile_unavailable','The selected local route is not configured; no substitute was dispatched.',503);
  return {schema:ROUTING_POLICY.schema,policy_digest:hash(ROUTING_POLICY),mode,intent,profile_id:profile,reason,router_model_calls:0,maximum_profile_dispatches:1,fast_final_eligible:false,qualification:ROUTING_POLICY.qualification,authority:'unchanged host grants; route adds no tools or export'};
 }

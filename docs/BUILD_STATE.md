@@ -1,5 +1,23 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Private prototype — draft route preview
+
+In **Talk with Red**, enter a message and choose **Preview route**. The same
+planner used by chat admission selects the profile. Editing the prompt or changing
+the reasoner clears the displayed result. **Check local models** still owns the
+explicit observation refresh. The preview reads the cached check, including its
+age at preview, scoped memory measurements and profile context compatibility.
+Additional memory for the draft and response time remain unknown.
+
+The authenticated operation is `POST /v1/harness/route-preview`. With the
+CLI use `node src/cli.mjs route-preview '{"text":"Analyze this design","profile_id":"auto"}'`.
+It requires a local conversation binding. Synthetic browser and CLI readback
+matched for a stale automatic route and a second explicit profile, with the draft
+preserved and zero new turns, events, admission calls, native runs or probes.
+Run `HAPA_TEST_PREVIEW_UI=1 node --test test/route-preview.test.mjs` with
+Python Playwright and Chromium installed. Set `CHROMIUM_PATH` for a separate
+Chromium installation. Live model behavior remains unqualified.
+
 ## Fixture Status and interrupted artifact handoff
 
 Fixture **Status** opens the authenticated task inspection on the selected card.
