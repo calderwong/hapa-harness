@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fail, canonical } from './contract.mjs';
+import { fail, canonical, identifier } from './contract.mjs';
 // A concurrent atomic rename can invalidate one directory entry. Retry one
 // complete measurement; never turn unavailable data into zero or a partial sum.
 export function storageBytes(root,{readDirectory=readdirSync,stat=statSync}={}) {
@@ -62,6 +62,23 @@ export class Journal {
  // capture=false: a local-only event. It is journaled like any other but never queued for
  // Second Brain, so it does not count toward maxPending.
  append(event,{capture=true}={}) {const r=this.db.prepare('INSERT INTO events(id,body) VALUES(?,?)').run(event.id,canonical(event));if(capture)this.db.prepare("INSERT INTO outbox(event_id,destination) VALUES(?,'second-brain')").run(event.id);return Number(r.lastInsertRowid);}
+ runTimeline(runId,after=0,limit=25){
+  identifier(runId);
+  if(!Number.isSafeInteger(after)||after<0)fail('invalid_cursor');
+  if(!Number.isSafeInteger(limit)||limit<1||limit>50)fail('invalid_timeline_limit');
+  const rows=this.db.prepare(`SELECT seq,body FROM events
+   WHERE seq>? AND json_extract(body,'$.provenance.run_id')=?
+   ORDER BY seq LIMIT ?`).all(after,runId,limit+1);
+  const events=rows.slice(0,limit).map(({seq,body})=>{
+   const event=JSON.parse(body),source=event.provenance;
+   const messageTime=event.type==='pi_message_end'?event.payload?.message?.timestamp:null;
+   return {sequence:seq,id:event.id,type:event.type,run_id:source.run_id,turn_id:source.turn_id??null,
+    recorded_at:event.recorded_at??null,
+    producer_message_at:Number.isSafeInteger(messageTime)&&Math.abs(messageTime)<=8640000000000000?messageTime:null,
+    worker:source.worker??null,causal_parents:event.causal_parents??[]};
+  });
+  return {run_id:runId,events,next_after:rows.length>limit?events.at(-1).sequence:null};
+ }
  events(after=0,limit=200) { if(!Number.isSafeInteger(after)||after<0)fail('invalid_cursor');return this.db.prepare('SELECT seq,body FROM events WHERE seq>? ORDER BY seq LIMIT ?').all(after,Math.min(200,Math.max(1,limit))).map(r=>({sequence:r.seq,...JSON.parse(r.body)})); }
  once(requestId,digest,fn){const r=this.db.prepare('SELECT * FROM requests WHERE id=?').get(requestId);if(r){if(r.digest!==digest)fail('request_conflict','Request ID was reused with different content.',409);return JSON.parse(r.response);} const result=fn();this.db.prepare('INSERT INTO requests VALUES(?,?,?)').run(requestId,digest,canonical(result));return result;}
  close(){this.db.close();}
