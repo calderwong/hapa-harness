@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {ModelContext} from '../src/model-context.mjs';import {hash} from '../src/contract.mjs';
 import {buildReviewRequest} from '../src/optimizer-reviewer.mjs';
-const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url);
+const config=process.env.HAPA_CONTEXT_TEST_CONFIG??'';
 test('review evidence remains mandatory source data without relaxing chat or context limits',{skip:!existsSync(config)},async t=>{
  const compiler=new ModelContext(config);t.after(()=>compiler.close());
  const mount={avatar_id:'fixture-red',namespace_id:'fixture:red',actor_instance:'fixture-review',policy_revision:'policy1',fixture:false,identity:{avatar_id:'fixture-red'}};

@@ -206,7 +206,7 @@ LM Studio finishes current prefill after client disconnect. Its exact profile
 was observed idle/queued0 before replacement; no unrelated model was unloaded.
 
 The2,089-byte adapted virtual definition at profiles/qwen27-worker-model.yaml
-is installed at ~/.lmstudio/hub/models/hapa/qwen27-worker/model.yaml. It points
+is installed at the operator’s private model configuration. It points
 to unchanged upstream4bit weights. No original model/template/default was edited,
 no download or weight copy. Its enableThinking/preserveThinking defaults are false;
 reasoningEffort is medium. Model registry records exact definition SHA256.

@@ -1,9 +1,14 @@
 # Hapa Harness
 
-[Private Hapa source](https://github.com/calderwong/hapa-harness) ·
+[Public Hapa source](https://github.com/calderwong/hapa-harness) ·
 [Upstream Pi](https://github.com/earendil-works/pi) by Mario Zechner and contributors.
 Hapa owns the orchestration layer; Pi owns its integrated native agent loop.
 See [provenance](docs/UPSTREAM_PROVENANCE.md) and [packaging](docs/PACKAGING.md).
+
+Use and test privately. Keep state, test captures, credentials, local routes
+and personal records outside the source tree. Publish only reviewed source
+and portable development metadata. Historical evidence is not a test fixture.
+See [private NPC dialogue, relationships and Versus](docs/GAME_MEMORY.md).
 
 Local supervisor for Red with owner-backed memory and experimental local Pi
 conversation. It also retains a deterministic fixture workspace for task
@@ -13,9 +18,9 @@ benchmarks, optimizer improvements and human acceptance remain open.
 
 Track intention, delivered evidence, blockers and proposed development order on the
 [repository work board](https://github.com/calderwong/hapa-harness/tree/hapa-board).
-On the owner's Mac, use the [interactive board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness&view=strategy)
-to edit or compare strategies. [Board binding and provenance](docs/REPOSITORY_BOARD.md)
-explain near-live publication, privacy and portable state.
+The GitHub board is a historical projection. For current work, open project
+`hapa-app-hapa-harness` in the authorized local Quest Keeper or Overwatch.
+See [board binding and provenance](docs/REPOSITORY_BOARD.md).
 The board's completed-card percentage is not release acceptance. See
 [current build state](docs/BUILD_STATE.md) for the full remaining scope.
 
@@ -24,7 +29,7 @@ The board's completed-card percentage is not release acceptance. See
 Requires Node 24+ with `node:sqlite` (tested on 25.2.1). No packages to install.
 
 ```sh
-cd /Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness
+cd hapa-harness
 npm start
 ```
 
@@ -36,7 +41,7 @@ with Ctrl-C; restart with the same state directory to recover tasks and replay.
 To enable the existing **read-only** Second Brain character owner:
 
 ```sh
-HAPA_HARNESS_OWNER_CONFIG=/Users/calderwong/.hapa-second-brain/writers-room-characters/service.json npm start
+HAPA_HARNESS_OWNER_CONFIG="${PRIVATE_OWNER_CONFIG:?Set the authorized config path}" npm start
 ```
 
 The UI's “Read from Second Brain” uses Red’s exact `red-reaper` identity. This is
@@ -71,9 +76,18 @@ owner read. Token streaming is not claimed; these are meaningful progress events
 
 ## Verification and scope
 
-Run `npm test` and `npm run check`. Tests use disposable fixtures; installed
-integration checks report skips when prerequisites are unavailable. Native
-backend, full-release benchmarks and human acceptance remain separate gates.
+Start with `node --test --test-isolation=none test/runtime.test.mjs` for the
+offline fictional workflow. Run `npm test` and `npm run check` for broader checks.
+Owner integration tests require explicit private bindings. Supply absolute
+paths only for reviewed modules through `HAPA_SECOND_BRAIN_ROOT`,
+`HAPA_AVATAR_MEMORY_SCRIPT`, `HAPA_CAPTURE_OWNER_SCRIPT`,
+`HAPA_CONTEXT_TEST_CONFIG` or `HAPA_VERSUS_ROOT` as applicable. An omitted
+binding means those checks are skipped. Keep test reports in ignored private
+scratch or an external owner directory. Never redirect a run to historical
+tracked evidence.
+
+Use disposable fixtures. Native backend tests, full-release benchmarks and
+human acceptance remain separate gates.
 See [current evidence and remaining work](docs/BUILD_STATE.md).
 
 ## Ownership and attribution
@@ -82,7 +96,7 @@ Owned: Hapa supervisor, journal, fixture receiver, UI/API/CLI and tests authored
 for this assignment. Integrated: installed Second Brain `character_memory.py`
 (read-only, separately installed), Avatar Builder’s discovered identity reference.
 Upstream: Node.js standard library/SQLite; Hapa design tokens and UI conventions.
-Source requirements remain unchanged in `/Users/calderwong/Desktop/hapa-harness`.
+The separate source requirements remain unchanged.
 No model weights, proprietary worker binaries, or private memory corpus are bundled.
 
 ## Canonical capture adapter

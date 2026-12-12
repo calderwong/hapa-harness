@@ -1,5 +1,6 @@
 import {assertSecretFree} from './secret-boundary.mjs';
 import {hash,fail} from './contract.mjs';
+import {LOCAL_GAME_TYPES} from './game-summary.mjs';
 
 // One explicit sync request admits one event. No timers, recursive capture or
 // silent replay after a lost acknowledgment. Original requests survive restart.
@@ -9,7 +10,16 @@ export class CaptureSync {
   if(this.busy)fail('capture_busy',undefined,503);
   this.busy=true;
   try{
-   const row=this.j.db.prepare("SELECT o.*,e.body FROM outbox o JOIN events e ON e.id=o.event_id WHERE o.state!='acknowledged' AND (json_extract(e.body,'$.provenance.owner_namespace')=? OR (?=1 AND json_extract(e.body,'$.provenance.owner_namespace') IS NULL)) ORDER BY e.seq LIMIT 1").get(this.owner.config.namespaceId,this.owner.config.integration==='disposable-owner'?1:0);
+   // Never promote an old raw game row or assign a namespace to an
+   // unbound game event. Preserve these immutable rows and their pressure.
+   const row=this.j.db.prepare(`SELECT o.*,e.body FROM outbox o JOIN events e ON e.id=o.event_id
+    WHERE o.state!='acknowledged' AND json_extract(e.body,'$.type') NOT IN (SELECT value FROM json_each(?))
+    AND (?=0 OR json_extract(e.body,'$.type')='game_summary')
+    AND (json_extract(e.body,'$.provenance.owner_namespace')=? OR
+      (?=1 AND json_extract(e.body,'$.provenance.owner_namespace') IS NULL
+       AND json_extract(e.body,'$.type') NOT GLOB 'game_*'))
+    ORDER BY e.seq LIMIT 1`).get(JSON.stringify(LOCAL_GAME_TYPES),this.owner.config.namespaceId.startsWith('game:')?1:0,this.owner.config.namespaceId,
+     this.owner.config.integration==='disposable-owner'?1:0);
    if(!row)return {status:this.j.pending()?'binding_caught_up':'caught_up',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
    if(row.state==='held')return {status:'held',event_id:row.event_id,reason:JSON.parse(row.receipt??'{}').error??'manual_reconciliation_required'};
    let prepared=this.j.get('capture-request',row.event_id);
@@ -22,7 +32,18 @@ export class CaptureSync {
    try{
     // Existing pre-boundary outboxes also cross the current credential gate.
     // Hold the immutable source for explicit reconciliation; never silently edit.
-    assertSecretFree(JSON.parse(row.body));
+    const event=JSON.parse(row.body);
+    assertSecretFree(event);
+    if(event.type==='game_summary'){
+     // A type label alone is not evidence that the game summary passed the
+     // local projection. Never rewrite or send an older free-text edition.
+     const payload=event.payload,match=payload?.match_id;
+     const pin=typeof match==='string'?this.j.get('game-summary',match):null;
+     if(!pin||pin.event_id!==row.event_id||pin.event_sha256!==expected.event_sha256||
+       pin.input_digest!==payload.input_digest||pin.namespace_id!==expected.namespace_id||
+       expected.namespace_id!=='game:'+payload.game?.name||payload.personal_memory!==false||
+       event.provenance?.acting_avatar!==null)fail('capture_summary_unverified',undefined,409);
+    }
     // Reconcile before any append, including after a supervisor crash.
     const found=await this.owner.call('lookup',{operation_id:row.event_id});
     if(found.status==='committed')return acknowledge(found.receipt);
@@ -49,7 +70,7 @@ export class CaptureSync {
     this.fault('after_owner_commit');
     return acknowledge(result.receipt);
    }catch(error){
-    const held=['credential_content_excluded','revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_source_reference_mismatch','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch'].includes(error.code);
+    const held=['credential_content_excluded','revision_conflict','operation_id_conflict','capture_namespace_binding_conflict','capture_receipt_mismatch','capture_binding_changed','capture_source_reference_mismatch','capture_attempt_limit','capture_namespace_mismatch','capture_avatar_mismatch','capture_summary_unverified'].includes(error.code);
     this.j.transaction(()=>{this.j.capacity({events:0,bytes:8192,control:true});this.j.db.prepare('UPDATE outbox SET state=?,receipt=? WHERE event_id=?').run(held?'held':row.attempts||prepared?'outcome-unknown':'pending',JSON.stringify({error:error.code??'capture_interrupted'}),row.event_id);});
     return {status:held?'held':'pending_reconciliation',event_id:row.event_id,error:error.code??'capture_interrupted',pending:this.j.pending(),subscriber_acknowledgment:'not_dispatched'};
    }

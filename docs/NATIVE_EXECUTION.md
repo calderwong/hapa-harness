@@ -53,6 +53,22 @@ host-process sandbox test or full v0.2 T20 qualification. Real-provider operatio
 independent recovery, arbitrary-secret handling and human acceptance retain their
 separate evidence and open gates in BUILD_STATE.md.
 
+## Recover a file receipt
+
+For a held or interrupted worker, inspect retained work first. Use
+`native-reconcile` with `turn_id` and a fresh `request_id`. If a file exists and
+the journal verifies the original write intent, the operator can choose
+**Recover file receipt**. For the API or CLI, use another request ID and pass
+`recover_operation_id` from `recoverable_operation_id`, plus
+`expected_intent_digest` from the matching effect. A lost response is safe to
+reconcile against the original operation.
+
+Recovery verifies the file, intent and current grant before recording the
+missing receipt. Older turns without the original grant pin remain inspectable
+under the applicable policy. They cannot be repaired this way. Recovery never
+rewrites the result or runs the model. Task outcome and backend shutdown remain
+separate determinations.
+
 ## Admission, Stop and close
 
 The adapter reserves its single run synchronously, before any owner check or SDK

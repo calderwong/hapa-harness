@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,readFileSync,existsSync,rmSync,statSync,utimesSync,mkdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {ModelContext} from '../src/model-context.mjs';import {hash} from '../src/contract.mjs';
-const config=process.env.HAPA_CONTEXT_TEST_CONFIG??new URL('../.runtime/private/context-service.json',import.meta.url),available=existsSync(config);
+const config=process.env.HAPA_CONTEXT_TEST_CONFIG??'',available=existsSync(config);
 function fixture(t){const root=mkdtempSync(join(tmpdir(),'hapa-tokenizer-process-'));const compiler=new ModelContext(config);t.after(async()=>{await compiler.close();rmSync(root,{recursive:true,force:true});});
  const make=(name,suffix='')=>{const path=join(root,name);mkdirSync(path);const bodies={'tokenizer.json':JSON.stringify({version:'1.0',truncation:null,padding:null,added_tokens:[{id:0,content:'[UNK]',single_word:false,lstrip:false,rstrip:false,normalized:false,special:true}],normalizer:null,pre_tokenizer:{type:'Whitespace'},post_processor:null,decoder:null,model:{type:'WordLevel',vocab:{'[UNK]':0,hello:1,system:2,user:3,assistant:4},unk_token:'[UNK]'}}),'tokenizer_config.json':JSON.stringify({unk_token:'[UNK]'}),'chat_template.jinja':"{% for message in messages %}{{ message['role'] }} {{ message['content'] }} {% endfor %}{% if add_generation_prompt %} assistant {% endif %}"+suffix};
   for(const [name,body]of Object.entries(bodies))writeFileSync(join(path,name),body,{mode:0o600});

@@ -6,7 +6,7 @@ any time. Backup has priority and never invokes inference. Interpretation routes
 through Hapa Harness local vision profiles, with no paid fallback; review local
 outputs once in aggregate. Preserve accepted work, lane-specific stops, and
 per-item lineage. Do not restart old coupled helpers or rebuild context after
-every batch. See [the implementation and operating contract](/Users/calderwong/Documents/Codex/2026-06-29/can/hapa-dreamer/docs/INDEPENDENT_PIPELINES.md).
+every batch. See the Dreamer owner's `docs/INDEPENDENT_PIPELINES.md`.
 
 This supersedes conflicting serial-flow instructions. It does not resume workers,
 reset historical requests, or claim a complete source inventory or backup.

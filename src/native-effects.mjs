@@ -1,4 +1,4 @@
-import {openSync,closeSync,writeFileSync,readFileSync,fsyncSync,fstatSync,realpathSync,existsSync,readdirSync,linkSync,unlinkSync,constants} from 'node:fs';
+import {openSync,closeSync,writeFileSync,readFileSync,fsyncSync,fstatSync,lstatSync,realpathSync,existsSync,readdirSync,linkSync,unlinkSync,constants} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {canonical,hash,identifier,fail} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
@@ -11,6 +11,7 @@ function read(path,max){
 function flushDirectory(root){const fd=openSync(root,'r');try{fsyncSync(fd);}finally{closeSync(fd);}}
 function create(path,bytes){const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{writeFileSync(fd,bytes);fsyncSync(fd);}finally{closeSync(fd);}}
 function metadata(path,value){const pending=path+'.pending',root=resolve(path,'..');create(pending,canonical(value));linkSync(pending,path);flushDirectory(root);unlinkSync(pending);flushDirectory(root);}
+const receiptFor=({operation_id,artifact,content_digest,bytes})=>({operation_id,artifact,content_digest,bytes});
 
 // The model cannot choose a path. One bounded staging inode is linked into the
 // fixed artifact name without overwrite. Intent precedes every filesystem effect;
@@ -21,7 +22,7 @@ export function writeNativeResult(root,effectRoot,{runId,callId,text},emit){
  if(realpathSync(root)!==resolve(root)||realpathSync(effectRoot)!==resolve(effectRoot))fail('native_effect_boundary');
  const operation=hash({run:runId,call:callId}),path=join(effectRoot,'result.txt'),receiptPath=join(root,operation+'.json'),intentPath=join(root,operation+'.effect.json'),stage=join(root,operation+'.artifact.pending');
  const intent={schema:'hapa.native-effect/v1',operation_id:operation,run_id:runId,artifact:'result.txt',artifact_root_run_id:effectRoot.split('/').at(-1),content_digest:hash(text),bytes:Buffer.byteLength(text)};
- const receipt={operation_id:operation,artifact:'result.txt',content_digest:intent.content_digest,bytes:intent.bytes};
+ const receipt=receiptFor(intent);
  if(existsSync(receiptPath)){
   const old=JSON.parse(read(receiptPath,4096));if(hash(old)!==hash(receipt)||hash(read(path,16384).toString('utf8'))!==intent.content_digest)fail('native_effect_conflict');return old;
  }
@@ -52,9 +53,52 @@ export function inspectNativeEffects(nativeRoot,runId){
    if(bytes.length!==intent.bytes||!Buffer.from(body).equals(bytes)||hash(body)!==intent.content_digest)fail('native_effect_conflict');
    state='published_receipt_missing';
    if(existsSync(receiptPath)){
-    receipt=JSON.parse(read(receiptPath,4096));if(hash(receipt)!==hash({operation_id:intent.operation_id,artifact:'result.txt',content_digest:intent.content_digest,bytes:intent.bytes}))fail('native_effect_conflict');state='committed';
+    receipt=JSON.parse(read(receiptPath,4096));if(hash(receipt)!==hash(receiptFor(intent)))fail('native_effect_conflict');state='committed';
    }
   }else if(existsSync(receiptPath))fail('native_effect_conflict');
   return {operation_id:intent.operation_id,intent_digest:hash(intent),state,artifact:'result.txt',content_digest:intent.content_digest,bytes:intent.bytes,body,receipt,semantic_acceptance:'not_evaluated'};
  });
+}
+
+// Called only after the supervisor verifies the current grants and the
+// append-only tool intent. A published artifact still has its staging link
+// until the receipt is durable. Never publish a merely prepared artifact.
+export function recoverNativeReceipt(nativeRoot,runId,effect){
+ const root=join(nativeRoot,identifier(runId)),op=effect.operation_id;
+ const conflict=()=>fail('native_effect_conflict',undefined,409);
+ if(!/^[a-f0-9]{64}$/.test(op))conflict();
+ const intent=JSON.parse(read(join(root,op+'.effect.json'),4096));
+ if(hash(intent)!==effect.intent_digest||intent.run_id!==runId||intent.operation_id!==op||
+    intent.artifact!=='result.txt'||hash(receiptFor(intent))!==hash(receiptFor(effect)))conflict();
+ const stage=join(root,op+'.artifact.pending');
+ const artifact=join(nativeRoot,identifier(intent.artifact_root_run_id),'result.txt');
+ const receipt=join(root,op+'.json'),pending=receipt+'.pending';
+ const samePair=(a,b)=>{
+  const x=lstatSync(a),y=lstatSync(b);
+  if(!x.isFile()||!y.isFile()||x.dev!==y.dev||x.ino!==y.ino||x.nlink!==2)conflict();
+ };
+ const data=read(artifact,16384);
+ if(!data.equals(Buffer.from(effect.body))||hash(effect.body)!==intent.content_digest)conflict();
+ const encoded=Buffer.from(canonical(receiptFor(intent)));
+ const staged=existsSync(stage);
+ if(staged)samePair(stage,artifact);
+ // A second interruption can leave a fsynced pending receipt, both names,
+ // or the final receipt alone before the journal commit. Reuse exact bytes.
+ if(existsSync(pending)&&!read(pending,4096).equals(encoded))conflict();
+ if(!existsSync(receipt)){
+  if(!staged||effect.state!=='published_receipt_missing')conflict();
+  flushDirectory(resolve(artifact,'..'));
+  if(!existsSync(pending))create(pending,encoded);
+  else{
+   if(lstatSync(pending).nlink!==1)conflict();
+   const fd=openSync(pending,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+   try{fsyncSync(fd);}finally{closeSync(fd);}
+  }
+  linkSync(pending,receipt);
+ }
+ if(!read(receipt,4096).equals(encoded))conflict();
+ flushDirectory(root);
+ if(existsSync(pending)){samePair(pending,receipt);unlinkSync(pending);}
+ if(staged)unlinkSync(stage);
+ flushDirectory(root);
 }

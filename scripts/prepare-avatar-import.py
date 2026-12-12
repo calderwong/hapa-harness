@@ -38,7 +38,7 @@ def plan(source,avatar,revision):
         record_id='builder:'+avatar+':'+digest(record_key)[:32]
         items.append({'record_id':record_id,'pointer':pointer,'original_id':original_id,'classification':classification,
                       'content':content,'visibility':{'shared':shared,'excluded_avatar_ids':[],'project_id':None,'match_id':None,'allowed_roles':[]},
-                      'source':{'owner':'hapa-avatar-builder','id':original_id or avatar+pointer,'revision':revision,'digest':source_hash,'uri':'http://127.0.0.1:8797/api/avatars/'+avatar+'/mind','pointer':pointer},
+                      'source':{'owner':'hapa-avatar-builder','id':original_id or avatar+pointer,'revision':revision,'digest':source_hash,'pointer':pointer},
                       'tombstoned':obj.get('status')=='tombstoned' or legacy_class=='tombstone'})
     for key,value in mind.items():
         pointer='/mind/'+key

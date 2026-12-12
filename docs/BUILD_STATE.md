@@ -71,6 +71,26 @@ Keep public board publication under its own review. Preserve local optimizer
 work and reconcile the upstream documentation and license changes before any
 source integration or release.
 
+## Private use, delivery and recovery
+
+The local binding identifies the public repository. Both packaging paths use
+an explicit file inventory. Keep configuration, runtime data and captures
+outside tracked files. The crash test no longer writes a tracked report.
+Review historical distribution separately. A count-only check identified
+55 legacy evidence paths with possible machine paths or fixed loopback ports.
+Two published metadata documents still carry local references. No historical
+records were removed or upstream settings changed.
+
+With a disposable capture owner, 81 decisions and a private chat survived
+outbox pressure. Exhaustion failed atomically. After a lost reply and restart
+the owner had exactly one summary for each of two matches. The authenticated
+status surface reported unconfigured counts as unknown. No real owner was used.
+
+Two interrupted file cases recovered a single receipt without another model
+call or file rewrite, including a second crash between receipt creation and
+journal commit. Changed bytes and grants failed closed. See
+[Native execution](NATIVE_EXECUTION.md) for the operator action.
+
 ## Operator inspection and private supervisor
 
 The task **Status** button reads the same authenticated task as CLI Inspect.
@@ -118,11 +138,9 @@ Authorized: reversible implementation, configured local integration, private
 Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
 overrides, schedules, expanded identity grants or quota increases by implication.
 
-Repo: `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`.
-Source originals: `/Users/calderwong/Desktop/hapa-harness`; preserve them.
-Private publication: https://github.com/calderwong/hapa-harness .
-Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
-Board owner: `/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban`.
+Public source [on GitHub](https://github.com/calderwong/hapa-harness).
+Preserve the separate requirements. Overwatch owns project
+`hapa-app-hapa-harness`. Obtain private routes from the local registry.
 Append board events through its owner; do not rewrite history or close unproved
 outcomes. No subagents are active. The Versus owner is now resolved by its integration handoff below. A pending
 question asks for an existing permitted Avatar namespace/read grant beyond Red.
@@ -402,13 +420,9 @@ worker-skills.json, native-service.json under`.runtime/private`. Never print tok
 or commit these files. The future capture binding should name each new deployed
 source revision; preserve historical events and their original bindings.
 
-Avatar Builder root:
-`/Users/calderwong/Documents/Codex/2026-06-10/files-mentioned-by-the-user-screenshot/outputs/hapa-avatar-builder`.
-Owner APIs8797/8798,UI8807. Task local commit9b38aa414e46b09bc6deae4ff5171c55069a12ac
+Avatar Builder local commit 9b38aa414e46b09bc6deae4ff5171c55069a12ac
 is not pushed. Preserve unrelated dirtydocs/MESH_AVATAR_AUTHORING.md and untracked
-public-static/campfire-symbols. Second Brain root:
-`/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain`.
-Task local owner commit8ac50b4 (role attenuation/historical-source checks) is not pushed; preserve
+public-static/campfire-symbols. Second Brain local owner commit 8ac50b4 (role attenuation/historical-source checks) is not pushed; preserve
 its unrelated AGENTS/README/MESH/PROTOCOL_CATALOG edits. Use owner CLIs, no rawDB
 mutation. Source captures await Overwind acknowledgment separately.
 
@@ -441,7 +455,7 @@ only as confirmed by the client; reuse reviewed helper prefixes.
 
 ## Versus owner
 
-Authoritative owner: `/Users/calderwong/Desktop/hapa-verseUs-prototype`.
+Authoritative owner is the Hapa Versus rules engine.
 Participant/strategy adapters are source-built;61290 uses separate state and must
 not restart. Preserve GAME_INTEGRATION_HISTORY; current normal-browser evidence
 is above. FullT19/T29 remain open; missing-owner descriptions are obsolete.

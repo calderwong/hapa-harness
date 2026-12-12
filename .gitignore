@@ -7,3 +7,16 @@ work/
 
 __pycache__/
 *.pyc
+# Historical tracked evidence stays in Git. New operator outputs stay private.
+/evidence/
+*.private.*
+*.log
+.env
+.env.*
+*.token
+endpoint.json
+*.sqlite
+*.sqlite-*
+*.db-journal
+*.package.json
+*.tgz

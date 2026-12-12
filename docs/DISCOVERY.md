@@ -14,15 +14,13 @@ This is an experimental local integration, not the complete v0.2 release.
 
 Begin with Hapa's Shared Grounding and Agent Start, then this repository's
 README, AGENTS and current BUILD_STATE. The source manifest is `hapa-node.json`.
-The private repository is https://github.com/calderwong/hapa-harness .
-The source root is
-`/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`.
-The original specification folder is separate and remains unchanged.
+The [public repository](https://github.com/calderwong/hapa-harness) contains
+source. Use and testing are private. The original specification folder is separate and remains unchanged.
 
 ## Use and recovery
 
 Run `npm start` in the source root for an unconfigured loopback instance, or use
-the existing authorized supervisor at http://127.0.0.1:61237/ . Do not launch a
+the existing authorized supervisor's private endpoint. Do not launch a
 second instance over its state. `node src/cli.mjs capabilities` reads exact current
 bindings; `node src/cli.mjs snapshot` reports durable tasks and source commitment.
 Private owner/model bindings remain under `.runtime/private`, excluded from Git.
@@ -35,8 +33,7 @@ UI/API/CLI controls, permissions, dependencies and recovery behavior.
 - Second Brain owns canonical Avatar memory and immutable source capture.
 - Avatar Builder owns stable visual identity and its native authoring surface.
 - Pi0.80.2 owns the integrated native agent loop and checkpoint semantics.
-- Overwatch owns task intention/progress, through project`hapa-app-hapa-harness`:
-  http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
+- Overwatch owns task intention/progress, through project `hapa-app-hapa-harness`.
 - Overwind subscriber acknowledgment is separate from canonical source commit;
   no subscriber delivery is claimed.
 
@@ -45,7 +42,7 @@ UI/API/CLI controls, permissions, dependencies and recovery behavior.
 Wiki node path: `Nodes/Existing/hapa-harness.md`. The narrow Second Brain
 `node_registration.py` owner route binds that source to this native manifest.
 The local registration is discovery metadata, not automatic service activation,
-canon promotion or publication of the private repository/corpus. No telemetry
+canon promotion or publication of the private owner corpus. No telemetry
 autostart definition or public Hapa Awesome registration is installed.
 
 `docs/second-brain-index.json` selects this brief, OPERATIONS and BUILD_STATE for

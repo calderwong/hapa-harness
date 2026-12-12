@@ -5,13 +5,17 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+import os
 import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-OWNER=Path('/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain')
-sys.path.insert(0,str(OWNER))
-import avatar_memory as owner
+OWNER=Path(os.environ['HAPA_SECOND_BRAIN_ROOT']) if os.environ.get('HAPA_SECOND_BRAIN_ROOT') else None
+if OWNER:
+    if not OWNER.is_absolute(): raise ValueError('absolute owner path required')
+    sys.path.insert(0,str(OWNER))
+    import avatar_memory as owner
+    if Path(owner.__file__).resolve() != (OWNER/'avatar_memory.py').resolve(): raise ValueError('owner module mismatch')
 
 def module(name,path):
     spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
@@ -19,6 +23,7 @@ prepare=module('prepare',ROOT/'scripts/prepare-avatar-import.py')
 apply=module('apply',ROOT/'scripts/apply-avatar-import.py')
 checkpoint=module('checkpoint',ROOT/'scripts/owner-checkpoint.py')
 
+@unittest.skipUnless(OWNER, 'Set HAPA_SECOND_BRAIN_ROOT to the reviewed owner module directory')
 class ImportTests(unittest.TestCase):
     def test_repeated_commit_ack_losses_and_tombstone_resume(self):
         with tempfile.TemporaryDirectory(prefix='hapa-import-test-') as d:

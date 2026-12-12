@@ -1,30 +1,25 @@
-# Repository-linked work board
+# Repository work board
 
-[Open the GitHub board](https://github.com/calderwong/hapa-harness/tree/hapa-board)
-to read current Kanban, proposed development strategies and task provenance.
-This private repository's access controls also protect the board.
-The [portable binding](../.hapa/board.json) identifies the canonical owner and
-machine-readable state. `hapa-board` has its own publication history; `main`
-remains source code. Clone that branch to keep its JSON, readable Markdown and
-standalone HTML viewer. GitHub shows HTML source; download it to use the viewer.
+[The GitHub board](https://github.com/calderwong/hapa-harness/tree/hapa-board)
+is a public, read-only historical projection. The public repository contains
+source. Keep operation, private tests and personal data local.
 
-On the owner's Mac, [Development order](http://127.0.0.1:5181/?project=hapa-app-hapa-harness&view=strategy)
-adds saved, attributed plans beside Kanban. Choose or compare strategies, clone
-one, change order/rationale and save a new revision. Probes are distinct from
-full delivery; dependency-order warnings remain visible. A preferred proposal
-is not human acceptance, a permission grant or a task-status change.
+Overwatch owns project `hapa-app-hapa-harness`. Open that project through
+the operator's own installation to compare Kanban and the preferred
+development order. Quest Keeper reads the same events. Append changes
+through the owning API or CLI. Preserve previous plans and record what each
+check actually establishes.
 
-Overwatch's existing managed service publishes approved task/strategy fields to
-`hapa-board` after source changes. It checks every 15 seconds after the prior
-unit, with explicit source timestamps, immutable Git commits, bounded retries
-and pause controls. This is near-live while the owner/network are available;
-GitHub refresh is required. Source freshness is visible in each edition.
-Private raw events, comments, local evidence paths and memory are excluded;
-verification counts/assertions do not expose the underlying private proof.
+The [portable binding](../.hapa/board.json) identifies the repository and
+board branch. Its visibility describes the repository. It grants no write,
+deployment or publication authority. A source watermark identifies the
+project revision. Require a separately reviewed exact edition digest before
+any public transfer. A private-only change can advance the source watermark
+without changing approved content. The previous private-only publisher must
+stay held on this public target. The GitHub branch can lag indefinitely.
 
-Hapa policy: `hapa.repository-board-policy/v1`, canonical Wiki
-`Operations/Hapa Repository Board State.md`; front-door
-`docs/REPOSITORY_BOARDS.md`. Implementation owner: Overwatch Kanban,
-`docs/REPOSITORY_BOARDS.md`, `bin/repository-board.mjs`. The manifest grants no
-access and does not automatically start a publisher on cloned machines.
-The Harness pilot does not imply fleet-wide synchronization.
+Review development history, decisions, task titles and future intentions
+before publication. Omit private comments, machine routes, runtime records,
+prompts, operator settings, credentials, memories, individual test runs and
+personal identifiers. Keep protected original provenance with its owner.
+A portable source reference conveys no right to retrieve or publish a record.

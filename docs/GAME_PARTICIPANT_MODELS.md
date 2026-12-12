@@ -6,17 +6,25 @@ Until now the participant-game operations (`game-decision`, `game-review`, `game
 
 This change is additive and opt-in. A config without `providers` behaves exactly as before; a test proves this.
 
+The optional game launcher requires the operator to supply the reviewed
+toolchain directory in `LAB` and the selected provider port in `QWEN_PORT`,
+`ORNITH_PORT` or `INKLING_PORT`. It does not discover the operator installation.
+The separate native qualification script uses `HAPA_PI_SDK_ROOT` and
+`HAPA_PI_QUALIFICATION_PORT` and requires explicit approval to run.
+
 ## Config
 
 In the private game participant config (`HAPA_HARNESS_GAME_CONFIG`, mode 0600):
 
+Replace each port placeholder with an approved local provider port in a private file.
+
 ```json
 {
-  "provider": { "kind": "openai-compatible", "url": "http://127.0.0.1:1234/v1/chat/completions", "model": "qwen/qwen3.8-27b", "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700, "review_max_tokens": 4000 },
+  "provider": { "kind": "openai-compatible", "url": "http://127.0.0.1:${DEFAULT_PORT}/v1/chat/completions", "model": "qwen/qwen3.8-27b", "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700, "review_max_tokens": 4000 },
   "providers": {
-    "qwen4":   { "kind": "openai-compatible", "url": "http://127.0.0.1:18051/v1/chat/completions", "model": "qwen4-35b-a3b-4bit",      "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700 },
-    "ornith":  { "kind": "openai-compatible", "url": "http://127.0.0.1:18052/v1/chat/completions", "model": "ornith-1.5-35b-a3b-4bit", "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700 },
-    "inkling": { "kind": "openai-compatible", "url": "http://127.0.0.1:18053/v1/chat/completions", "model": "inkling-2-mini-4bit",     "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 1024 }
+    "qwen4":   { "kind": "openai-compatible", "url": "http://127.0.0.1:${QWEN_PORT}/v1/chat/completions", "model": "qwen4-35b-a3b-4bit",      "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700 },
+    "ornith":  { "kind": "openai-compatible", "url": "http://127.0.0.1:${ORNITH_PORT}/v1/chat/completions", "model": "ornith-1.5-35b-a3b-4bit", "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 700 },
+    "inkling": { "kind": "openai-compatible", "url": "http://127.0.0.1:${INKLING_PORT}/v1/chat/completions", "model": "inkling-2-mini-4bit",     "reasoning_effort": "none", "max_tokens": 300, "explained_max_tokens": 1024 }
   },
   "participant_providers": { "versus-red": "qwen4", "versus-thor": "ornith", "versus-leo": "inkling" },
   "avatars": ["red-reaper"],
@@ -142,13 +150,26 @@ Report: `docs/reviews/2026-12-05-avatar-model-benchmark.md` in `calderwong/hapa-
 
 Report: `docs/reviews/2026-12-06-avatar-model-benchmark-extension.md` in `calderwong/hapa-verseUs-prototype`.
 
-## Second Brain: one summary per game (Dec 6)
+## Second Brain game capture (Dec 11)
+
+Use **Check game capture capacity**, `game-summary-status '{}'` or authenticated
+`POST /v1/harness/game-summary-status`. Add `match_id` to check one delivery.
+This reads the local journal. Counts cover reservations, held and unassigned
+events, and remaining local slots and bytes. A missing game binding leaves
+owner-specific counts unknown. It never triggers delivery.
+
+The exact `game:<name>` binding accepts a single summary per match. Seat labels
+and free-form reasons stay out of the queued projection. Model names require an
+exact provider pin. Missing usage stays unknown. Legacy raw events and unassigned
+history never acquire a destination. Older summaries without a verified projection
+stay held. Explicit sync reconciles an uncertain acknowledgment before another
+delivery. This route grants no Avatar memory access.
 
 Calder chose this after the `spool_full` outage ("Summary per game").
 
 **Raw game events stay local:**
 - `game_request_admitted`, `game_decision`, `game_review` and `game_chat` events are still journaled.
-- They get no outbox row (`event(..., {capture:false})`), so they never count toward `maxPending` and are never sent.
+- New requests reserve local journal bytes without reserving capture slots. They get no outbox row and are never sent.
 - They stay in the local journal for `game-result`, recovery and audit.
 
 **One summary per game:** `POST /v1/harness/game-summary` (`src/game-summary.mjs`).
@@ -167,14 +188,14 @@ Calder chose this after the `spool_full` outage ("Summary per game").
   - a participant isn't admitted.
 - **Delivery:** still the explicit `sync` call, one event per call, now made by the game host right after each summary. There is no timer.
 
-**The Versus binding:**
-- **Private files:** `~/.hapa-harness-versus/private/second-brain-capture.json` (`HAPA_HARNESS_CAPTURE_CONFIG`, `live-owner`) and its access grant `second-brain-capture-access.json`. Both are mode 0600 and hold no secret.
+### Historical Versus binding and observations (Dec 6)
+- **Private files:** the private game installation (`HAPA_HARNESS_CAPTURE_CONFIG`, `live-owner`) and its access grant `second-brain-capture-access.json`. Both are mode 0600 and hold no secret.
 - **Namespace:** `game:hapa-versus`. Its owner ID `hapa-versus` is the game host, not an avatar; summaries name no acting avatar.
 - **Producer kind:** `imported`.
 - **Cap:** 64 MiB, the owner's maximum.
 - **Size:** a summary stores about 12 KB (event plus receipt), about 5,000 games in all. One 12-seed benchmark is 144 games.
 
-**Not sendable:** the 6,666 events queued before this change on the current state root, and the 10,000 in `~/.hapa-harness-versus-spool-full-20261206`.
+**Not sendable:** the 6,666 events queued before this change on the current state root, and the 10,000 in the private game installation.
 - They carry no namespace, so a live owner never receives them. Events are immutable, so they cannot be tagged now.
 - They stay as local evidence. They still count as pending, leaving about 3,300 events of room. Only summaries use it, and each is acknowledged when it is delivered.
 

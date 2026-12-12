@@ -39,8 +39,17 @@ export class Journal {
  }
  bytes(){return storageBytes(this.root); }
  reservations(){const r=this.db.prepare("SELECT coalesce(sum(bytes),0) bytes,coalesce(sum(events),0) events FROM reservations WHERE state='active'").get();return {bytes:Number(r.bytes),events:Number(r.events)};}
+ remainingCapacity(){
+  // Admission budget only. Never offer the separate stop/reconciliation reserve.
+  const reserved=this.reservations(),pending=this.pending(),used=this.bytes();
+  return {max_events:this.maxPending,pending_events:pending,reserved_events:reserved.events,
+   remaining_events:Math.max(0,this.maxPending-pending-reserved.events),
+   max_bytes:this.maxBytes,used_bytes:used,reserved_bytes:reserved.bytes,
+   remaining_bytes:Math.max(0,this.maxBytes-used-reserved.bytes)};
+ }
  reserve(id,{bytes,events}){
-  if(!Number.isSafeInteger(bytes)||bytes<1||!Number.isSafeInteger(events)||events<1)fail('invalid_reservation');
+  // Local-only work still reserves disk, but consumes no outbox slots.
+  if(!Number.isSafeInteger(bytes)||bytes<1||!Number.isSafeInteger(events)||events<0)fail('invalid_reservation');
   const old=this.db.prepare('SELECT * FROM reservations WHERE id=?').get(id);
   if(old){if(old.initial_bytes!==bytes||old.initial_events!==events)fail('reservation_conflict');return old;}
   this.capacity({bytes:bytes+16384,events});

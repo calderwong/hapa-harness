@@ -1,3 +1,4 @@
+import {assertSecretFree} from './secret-boundary.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {existsSync,lstatSync,readdirSync,readFileSync,writeFileSync,mkdirSync,openSync,closeSync,fstatSync,fsyncSync,renameSync,unlinkSync,constants,realpathSync} from 'node:fs';
 import {resolve,join,dirname,basename,relative,sep} from 'node:path';
@@ -23,11 +24,26 @@ function within(root,path){const rel=relative(root,path);return rel===''||(!rel.
 function safeParents(root,path){let p=root;for(const part of path.split('/').slice(0,-1)){p=join(p,part);if(!existsSync(p))mkdirSync(p,{mode:0o700});directory(p);}}
 
 export function buildPackage(root){
- root=realpathSync(root);const paths=['README.md','AGENTS.md','package.json','scripts/pack-context.py','scripts/release.mjs','scripts/state.mjs'];
- for(const dir of ['src','public','profiles','licenses','docs']){directory(join(root,dir));for(const p of inventory(join(root,dir)))if(cleanPath(dir+'/'+p))paths.push(dir+'/'+p);}
- if(paths.length>RELEASE_LIMITS.files)refuse('release_inventory_bound');let sourceBytes=0;
- const files=paths.sort().map(path=>{safeSourceParents(root,path);const body=regular(join(root,path),RELEASE_LIMITS.file_bytes);sourceBytes+=body.length;if(sourceBytes>RELEASE_LIMITS.source_bytes)refuse('release_source_bound');return {path,bytes:body.length,sha256:digest(body),body:body.toString('base64')};});
- const metadata=JSON.parse(regular(join(root,'package.json'),65536));if(metadata.hapa?.state_contract!==stateContract)refuse('release_source_state_contract');
+ root=realpathSync(root);
+ const metadata=JSON.parse(regular(join(root,'package.json'),65536));
+ if(metadata.hapa?.state_contract!==stateContract||metadata.private!==true)refuse('release_source_state_contract');
+ // The reviewed, exact npm file inventory is also the installation inventory.
+ // A new file under docs, profiles or src must never enter by name pattern alone.
+ const paths=metadata.files;
+ if(!Array.isArray(paths)||paths.length>RELEASE_LIMITS.files||new Set(paths).size!==paths.length||
+    paths.some(p=>typeof p!=='string'||!cleanPath(p)))refuse('release_inventory_bound');
+ let sourceBytes=0;
+ const files=paths.sort().map(path=>{
+  safeSourceParents(root,path);
+  const body=regular(join(root,path),RELEASE_LIMITS.file_bytes);
+  sourceBytes+=body.length;
+  if(sourceBytes>RELEASE_LIMITS.source_bytes)refuse('release_source_bound');
+  const source=body.toString('utf8');
+  assertSecretFree(source);
+  if(/\/(?:Users|home|Volumes)\/[^/\s]+\/|\/private\/(?:var|tmp)\/|(?:https?|wss?):\/\/(?:localhost|127\.0\.0\.1|10(?:\.\d+){3}|192\.168(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}):\d{2,5}\b/i.test(source))
+   refuse('release_private_reference');
+  return {path,bytes:body.length,sha256:digest(body),body:body.toString('base64')};
+ });
  const pkg={schema,state_contract:metadata.hapa.state_contract,version:metadata.version,files};const body=Buffer.from(JSON.stringify(pkg));validatePackage(body,digest(body));return {body,sha256:digest(body),files:files.length,source_bytes:files.reduce((n,f)=>n+f.bytes,0)};
 }
 function safeSourceParents(root,path){let p=root;for(const part of path.split('/').slice(0,-1)){p=join(p,part);directory(p);}}

@@ -2,8 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';import {createServer} from 'node:http';
 import {mkdtempSync,rmSync,existsSync,readFileSync,writeFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
 import {AvatarOwner} from '../src/avatar-owner.mjs';import {startServer} from '../src/server.mjs';
-const script=process.env.HAPA_AVATAR_MEMORY_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/avatar_memory.py';
-const contextConfig=fileURLToPath(new URL('../.runtime/private/context-service.json',import.meta.url));
+const script=process.env.HAPA_AVATAR_MEMORY_SCRIPT??'';
+const contextConfig=process.env.HAPA_CONTEXT_TEST_CONFIG??'';
 test('exact mount: real namespace owner CLI, bounded fixture Builder, API parity and no fixture execution under real identity',{skip:!existsSync(script)},async t=>{
  const root=mkdtempSync(join(tmpdir(),'hapa-harness-avatar-'));let app,owner,server,wrong=false;
  t.after(async()=>{await app?.close();await owner?.close();if(server)await new Promise(r=>server.close(r));rmSync(root,{recursive:true,force:true});});

@@ -21,8 +21,8 @@ export class GameRequests {
    if(prior&&prior.request_digest!==digest)fail('request_conflict','Game request ID was reused with different content.',409);
    if(prior||this.legacy(kind,rid))fail(`${kind}_duplicate`,'This game request was already consumed; use game-result to inspect retained work.',409);
    const reservation_id=`game:${id}`;
-   this.j.reserve(reservation_id,{bytes:1048576,events:2});
-   this.j.capacity({reservationId:reservation_id,bytes:65536,events:1});
+   this.j.reserve(reservation_id,{bytes:1048576,events:0});
+   this.j.capacity({reservationId:reservation_id,bytes:65536,events:0});
    const record={id,kind,request_id:rid,request_digest:digest,participant_id:participant,capsule_hash:input.request.capsule?.hash??null,
     supervisor_instance:this.rt.instance,state:'admitted',reservation_id,admitted_at:this.rt.clock(),deadline_ms:input.deadline_ms};
    this.j.put('game-request',record);
@@ -37,7 +37,7 @@ export class GameRequests {
   return this.j.transaction(()=>{
    const current=this.j.get('game-request',record.id);
    if(current?.state!=='admitted'||current.request_digest!==record.request_digest)fail('game_request_state_conflict',undefined,409);
-   this.j.capacity({reservationId:record.reservation_id,bytes:524288,events:1});
+   this.j.capacity({reservationId:record.reservation_id,bytes:524288,events:0});
    // Result and event commit together before the caller can acknowledge them.
    this.j.put('game-request',{...current,state:'completed',completed_at:this.rt.clock(),result,result_digest:hash(result)});
    this.rt.event(`game_${record.kind}`,result.receipt,{...provenance,capture:false});

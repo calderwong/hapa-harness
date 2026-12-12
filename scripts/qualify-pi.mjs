@@ -2,12 +2,16 @@
 // extensions, project/global context, packages, remote credentials or retries.
 import {mkdirSync,readdirSync,existsSync,readFileSync,writeFileSync,statSync,openSync,closeSync,constants} from 'node:fs';
 import {resolve,join} from 'node:path';import {createRequire} from 'node:module';import {createHash} from 'node:crypto';
-const sdkRoot='/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent';
+const sdkRoot=process.env.HAPA_PI_SDK_ROOT;
+if(!sdkRoot||resolve(sdkRoot)!==sdkRoot)throw Error('absolute private Pi SDK root required');
+const port=Number(process.env.HAPA_PI_QUALIFICATION_PORT);
+if(!Number.isSafeInteger(port)||port<1||port>65535)throw Error('private loopback provider port required');
 const {AuthStorage,ModelRegistry,SessionManager,SettingsManager,DefaultResourceLoader,createAgentSession,defineTool}=await import(sdkRoot+'/dist/index.js');
 const require=createRequire(sdkRoot+'/package.json');const {Type}=require('typebox');
 const choice=process.argv[3]??'qwen27';
-const profiles={qwen27:{baseUrl:'http://127.0.0.1:1234/v1',id:'hapa-harness-qwen27-4bit'},nano:{baseUrl:'http://127.0.0.1:8012/v1',id:'KRAFTON/Raon-1-nano-mlx'},mini:{baseUrl:'http://127.0.0.1:8011/v1',id:'Raon-1-mini-preview-mlx'}};
+const profiles={qwen27:{id:'hapa-harness-qwen27-4bit'},nano:{id:'KRAFTON/Raon-1-nano-mlx'},mini:{id:'Raon-1-mini-preview-mlx'}};
 const profile=profiles[choice];if(!profile)throw Error('unknown exact qualification profile');
+profile.baseUrl='http://127.0.0.1:'+port+'/v1';
 const root=resolve(process.argv[2]);if(existsSync(root)){if(readdirSync(root).length)throw Error('existing qualification must be reconciled');}else mkdirSync(root,{mode:0o700,recursive:false});
 const source=readFileSync(new URL(import.meta.url));const sourceDigest=createHash('sha256').update(source).digest('hex');writeFileSync(join(root,'qualifier-source.mjs'),source,{mode:0o600});
 const artifact=join(root,'result.txt'),expected='local-native-worker-qualified\n',events=[];

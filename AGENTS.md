@@ -1,6 +1,5 @@
 # Hapa Harness
-Read README.md and docs/BUILD_STATE.md first. Source requirements remain in
-/Users/calderwong/Desktop/hapa-harness; do not alter those originals.
+Read README.md and docs/BUILD_STATE.md first. Keep the separate source requirements unchanged.
 One supervisor, one application contract. Keep fixture and real integrations
 separate. Second Brain owns canonical memory. Never create a fallback memory DB.
 Verification follows Loose Screws below: focused checks during assembly;
@@ -13,8 +12,8 @@ process topology, recovery, and current authorization.
 ## Overwatch progress and intention
 
 Project: `hapa-app-hapa-harness`.
-Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness
-Owner root: `/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban`.
+Resolve the private Overwatch installation through the operator registry.
+GitHub carries a reviewed development projection only.
 Use the owner's API or `bin/overwatch-kanban.mjs` CLI; append events to the
 owner-managed log, never rewrite historical lines. Read current state before
 resuming; choose the first unfinished user outcome. At meaningful changes record
@@ -33,7 +32,7 @@ any time. Backup has priority and never invokes inference. Interpretation routes
 through Hapa Harness local vision profiles, with no paid fallback; review local
 outputs once in aggregate. Preserve accepted work, lane-specific stops, and
 per-item lineage. Do not restart old coupled helpers or rebuild context after
-every batch. See [the implementation and operating contract](/Users/calderwong/Documents/Codex/2026-06-29/can/hapa-dreamer/docs/INDEPENDENT_PIPELINES.md).
+every batch. See the Dreamer owner's `docs/INDEPENDENT_PIPELINES.md`.
 
 This supersedes conflicting serial-flow instructions. It does not resume workers,
 reset historical requests, or claim a complete source inventory or backup.

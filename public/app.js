@@ -11,7 +11,7 @@ function renderWorker(){
  const prior=workerTurn?.id;
  workerTurn=workerTurns.find(t=>t.id===selectedWorkerId)??workerTurns.at(-1)??null;
  selectedWorkerId=workerTurn?.id??null;
- if(prior!==selectedWorkerId)$('#worker-artifact-body').textContent='';
+ if(prior!==selectedWorkerId)nativeReview.clear();
  const signature=JSON.stringify(workerTurns.map(t=>[t.id,t.state,t.input]));
  if(signature!==workerOptionsSignature){
   const options=workerTurns.toReversed().map(t=>{const option=document.createElement('option');option.value=t.id;option.textContent=`${t.state} · ${t.input.slice(0,140)} · ${t.id.slice(-8)}`;return option;});
@@ -21,10 +21,11 @@ function renderWorker(){
  $('#worker-status').textContent=workerTurn?JSON.stringify({state:workerTurn.state,generation:workerTurn.generation,guidance:workerTurn.guidance,response:workerTurn.response,reason:workerTurn.reason,verification:workerTurn.verification,capture_completeness:workerTurn.capture_completeness??null,backend_quiescence:workerTurn.backend_quiescence,source_capture:workerTurn.canonical_sync,run_id:workerTurn.run_id,native_session_id:workerTurn.native_session_id},null,2):'No native file task yet.';
  $('#worker-resume').disabled=!workerTurn?.resume_binding||Boolean(workerTurn?.resume_successor)||!['stopped','failed'].includes(workerTurn?.state);
  $('#worker-steer').disabled=workerTurn?.state!=='running';
- $('#worker-reconcile').disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
+ nativeReview.update();
  $('#worker-artifact').disabled=workerTurn?.state!=='worker-finished';
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
+const nativeReview=bindNativeReview();
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
 function bindNpcDialogue(){
  const panel=$('#npc-dialogue'),field=name=>$('#npc-dialogue-'+name);
@@ -535,6 +536,27 @@ $('#compose').onsubmit=async e=>{e.preventDefault();const submit=e.submitter;sub
 $('#steer-dismiss').onclick=()=>$('#steer-dialog').close();
 $('#steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api(`/v1/harness/tasks/${steeringTask.id}/steer`,{request_id:crypto.randomUUID(),expected_generation:steeringTask.generation,text:$('#steer-text').value});$('#steer-dialog').close();await refresh();}catch(error){$('#steer-error').textContent=error.message;}finally{b.disabled=false;}};
 $('#owner-memory').onclick=async()=>{const b=$('#owner-memory');b.disabled=true;$('#owner-result').textContent='Reading the owner…';try{$('#owner-result').textContent=JSON.stringify(await api('/v1/harness/owner-memory',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#owner-result').textContent=e.message;}finally{b.disabled=false;}};
+async function checkGameSummary(){
+ const button=$('#game-summary-check'),status=$('#game-summary-status');
+ if(button.disabled)return;
+ button.disabled=true;
+ status.textContent='Checking the local capture queue…';
+ try{
+  const s=await api('/v1/harness/game-summary-status',{});
+  if(s.schema!=='hapa.game-summary-status/v1')throw Error();
+  const count=n=>Number.isSafeInteger(n)&&n>=0?String(n):'unknown';
+  const c=s.capacity,q=s.summary;
+  const lines=['Local space remaining · '+count(c.remaining_events)+' event slots · '+count(c.remaining_bytes)+' bytes',
+    'Held · '+count(s.held_events)+'    Unassigned · '+count(s.unassigned_events)+'    Raw local game events · '+count(s.local_only_events),
+    'These groups can overlap.'];
+  if(s.configured&&q)lines.push('Game summaries · '+count(q.pending)+' pending · '+count(q.uncertain)+' uncertain · '+count(q.held)+' held · '+count(q.acknowledged)+' acknowledged',
+   s.admission_available?'Local room for one game summary.':'Hold the next summary until capacity is available.');
+  else lines.push('Game capture unavailable. Delivery counts unknown.');
+  status.textContent=lines.join('\n');
+ }catch{status.textContent='Game capture status unavailable. No event was sent.';}
+ finally{button.disabled=false;}
+}
+$('#game-summary-check').onclick=checkGameSummary;
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
 $('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
@@ -605,7 +627,39 @@ function renderModelStatus(status){
 }
 $('#model-refresh').onclick=async()=>{const b=$('#model-refresh');b.disabled=true;$('#model-status-age').textContent='Reading local model owners and host memory pressure…';try{renderModelStatus(await api('/v1/harness/model-status',{refresh:true}));}catch(e){$('#model-status-age').textContent=e.message;}finally{b.disabled=false;}};
 
-$('#worker-reconcile').onclick=async()=>{const b=$('#worker-reconcile'),turnId=workerTurn.id;b.disabled=true;$('#worker-artifact-body').textContent='Inspecting retained work…';try{const r=await api('/v1/harness/native-reconcile',{turn_id:turnId,request_id:crypto.randomUUID()});if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=JSON.stringify(r,null,2);}catch(e){if(workerTurn?.id===turnId)$('#worker-artifact-body').textContent=e.message;}finally{b.disabled=!['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);}};
+function bindNativeReview(){
+ const inspect=$('#worker-reconcile'),body=$('#worker-artifact-body'),recover=document.createElement('button');
+ recover.type='button';recover.textContent='Recover file receipt';recover.hidden=true;
+ inspect.after(recover);body.setAttribute('role','status');
+ let pin=null,epoch=0,reading=false;
+ const eligible=()=>['stopped','failed','held','outcome-unknown'].includes(workerTurn?.state);
+ function update(){
+  inspect.disabled=reading||!eligible();
+  recover.hidden=inspect.disabled||!pin||pin.turn_id!==workerTurn?.id;
+ }
+ function clear(){epoch++;reading=false;pin=null;body.textContent='';update();}
+ async function review(repair){
+  if(reading||!eligible()||(repair&&(!pin||pin.turn_id!==workerTurn.id)))return;
+  const turn_id=workerTurn.id,request={turn_id,request_id:crypto.randomUUID(),...(repair?pin:{})};
+  const nonce=++epoch;
+  reading=true;pin=null;update();
+  body.textContent=repair?'Verifying the published file and recovering its receipt…':'Inspecting retained work…';
+  try{
+   const result=await api('/v1/harness/native-reconcile',request);
+   if(nonce!==epoch||turn_id!==workerTurn?.id||!eligible())return;
+   const effect=result.effects.find(e=>e.operation_id===result.recoverable_operation_id);
+   if(!repair&&effect)pin={turn_id,recover_operation_id:effect.operation_id,expected_intent_digest:effect.intent_digest};
+   const note=pin?'A file receipt can be recovered without running the worker again.':
+    result.recovered_operation_id?'File receipt recovered. The worker outcome remains unchanged.':'Retained file evidence';
+   body.textContent=note+'\nBackend shutdown remains unverified.\n'+JSON.stringify(result,null,2);
+  }catch(e){
+   if(nonce===epoch)body.textContent=e.message+(repair?' Inspect again to check the saved receipt.':'');
+  }finally{if(nonce===epoch){reading=false;update();}}
+ }
+ inspect.onclick=()=>review(false);
+ recover.onclick=()=>review(true);
+ return {clear,update};
+}
 
 $('#game-result-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;gameReviewRef=null;$('#game-memory-save').disabled=true;$('#game-result-body').textContent='Reading saved game result…';try{const r=await api('/v1/harness/game-result',{kind:$('#game-result-kind').value,request_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value});$('#game-result-body').textContent=JSON.stringify(r,null,2);if($('#game-result-kind').value==='review'&&r.state==='completed'&&r.result?.receipt.participant_id==='red-reaper'&&r.result?.receipt.outcome==='review'){gameReviewRef={review_id:$('#game-result-id').value,request_digest:$('#game-result-digest').value};$('#game-memory-save').disabled=false;}}catch(e){$('#game-result-body').textContent=e.message;}finally{b.disabled=false;}};
 

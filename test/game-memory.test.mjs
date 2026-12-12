@@ -14,7 +14,7 @@ import {GameParticipant} from '../src/game-participant.mjs';
 import {GameMemory,GameMemoryOwner} from '../src/game-memory.mjs';
 import {hash} from '../src/contract.mjs';
 import {config,gameInput,gameOutput} from './helpers/game-recovery-fixture.mjs';
-const ownerRoot='/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain';
+const ownerRoot=process.env.HAPA_SECOND_BRAIN_ROOT;
 
 // One setup Python child, depth1, explicit role and isolated interpreter, no
 // shell/GUI/network/retries. All owner calls below reuse the existing bounded
@@ -36,7 +36,7 @@ function open(root){
 }
 async function mount(f){const p=await f.reader.page(0,1);f.rt.j.put('mount',{id:'real-owner-fixture',avatar_id:'red-reaper',namespace_id:'avatar:red-reaper',fixture:false,policy_revision:p.access_policy.digest});return 'real-owner-fixture';}
 
-test('real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart',{skip:!existsSync(join(ownerRoot,'avatar_memory.py'))},async t=>{
+test('real owner: review source commits before memory, lost append acknowledgment recovers exactly across restart',{skip:!ownerRoot||!existsSync(join(ownerRoot,'avatar_memory.py'))},async t=>{
  const root=await setup(t);let f=open(root);t.after(async()=>{if(f)await f.close();});
  const input=gameInput('review');await f.game.review(input);const mountId=await mount(f);
  const request={request_id:'remember-review',mount_id:mountId,review_id:input.request.ref.review_id,request_digest:hash(input)};

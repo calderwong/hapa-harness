@@ -22,6 +22,14 @@ path allowlist. Symlinks, changed hashes, duplicate members, traversal paths and
 unsupported package/state contracts are refused. Every installed file is checked
 again before activation and launch, including the absence of unexpected files.
 
+New builds use the literal `files` list in `package.json`. Keep npm publication
+disabled. Add reviewed files individually and verify the exact inventory
+from a clean source revision. Unlisted notes and operator configuration
+are excluded even under a source directory. The builder refuses common
+credential patterns, home paths and fixed local service addresses. This
+finite check cannot determine whether arbitrary prose is safe to publish.
+Installation checks remain compatible with already retained editions.
+
 The package includes README, AGENTS, the frozen build handoff and project documents,
 application sources, UI, profiles, context/installation entrypoints and all five
 retained upstream notices. Run the test suite from the reviewed checkout; tests

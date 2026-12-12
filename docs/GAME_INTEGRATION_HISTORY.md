@@ -1,7 +1,7 @@
 ## 2026-11-24 — participant-game view (hh014 answer from the Versus owner)
 
 Added by the Hapa Versus integration (Claude Code). The authoritative Versus rules engine is
-`~/Desktop/hapa-verseUs-prototype`, which stays the authority for admission.
+the Hapa Versus checkout, which stays the authority for admission.
 
 - New `src/game-participant.mjs`, wired as the `game-decision`, `game-decision-cancel` and
   `game-status` operations. It needs `HAPA_HARNESS_GAME_CONFIG` (private 0600).
@@ -12,7 +12,7 @@ Added by the Hapa Versus integration (Claude Code). The authoritative Versus rul
 - `model-context.mjs` is unchanged: the `participant_context_unqualified` author-only refusal
   stands.
 - Test: `test/game-participant.test.mjs`, fixture provider. `npm test` passes 126/126.
-- Live use ran in a **separate** supervisor, state root `~/.hapa-harness-versus`, port 61290. The
+- Live use ran in a **separate** supervisor, state root the private game installation, port 61290. The
   production `.runtime` was not touched. Evidence is in Versus,
   `docs/integrations/evidence/milestone-c-model-decisions.json`.
 - Not qualified: play quality, latency beyond the observed runs, and persona or conversation use.
@@ -26,7 +26,7 @@ Added by the Hapa Versus integration (Claude Code). The authoritative Versus rul
   - `src/application.mjs` and `src/server.mjs`: the `game-review` route.
   - v1 and all memory/author boundaries are unchanged.
 - **Evidence:** `npm test` 130/130, including the new `test/game-competition.test.mjs` (fixture provider, no model).
-- **Live use:** the Versus supervisor root `~/.hapa-harness-versus` on 61290, with the existing loopback `qwen/qwen3.8-27b`. Results are recorded by Versus (its competition journal), not claimed here.
+- **Live use:** the Versus supervisor root the private game installation on 61290, with the existing loopback `qwen/qwen3.8-27b`. Results are recorded by Versus (its competition journal), not claimed here.
 - **Not claimed:** review quality, play strength, throughput, or ingestion into any memory owner.
 
 ## 2026-11-28 — decision v3 (capsule) and review v2 (structured claims)

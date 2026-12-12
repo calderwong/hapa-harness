@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync,realp
 import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
 import {Journal} from '../src/journal.mjs';import {CaptureOwner} from '../src/capture-owner.mjs';import {CaptureSync} from '../src/capture-sync.mjs';
 import {createBackup,restoreBackup} from '../src/state-backup.mjs';
-const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/harness_capture.py';
+const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'';
 if(process.env.HAPA_CAPTURE_TEST_CHILD)throw Error('Fixture child cannot reenter backup parent');
 // Reuses the existing owner-schema fixture and CaptureOwner process boundary.
 // Setup has one explicit Python child,20s+750ms shutdown, no retries or GUI.

@@ -11,7 +11,7 @@ import {CaptureSync} from '../src/capture-sync.mjs';
 import {Application} from '../src/application.mjs';
 import {Runtime} from '../src/runtime.mjs';
 import {captureInput,restoreInput} from '../src/input-capture.mjs';
-const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'/Users/calderwong/Documents/Codex/2026-05-25/can-you-grab-my-1-amazon/hapa_second_brain/harness_capture.py';
+const ownerScript=process.env.HAPA_CAPTURE_OWNER_SCRIPT??'';
 const here=fileURLToPath(new URL('.',import.meta.url));
 async function child(executable,args){
  let proc,timer,killTimer;const output=[];let bytes=0;

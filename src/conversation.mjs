@@ -3,6 +3,7 @@ import {NativePi,inspectNativeSource} from './native-pi.mjs';import {exact,ident
 import {assertSecretFree} from './secret-boundary.mjs';
 import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
+import {recoverNativeReceipt} from './native-effects.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
 
 export class Conversation {
@@ -24,26 +25,77 @@ export class Conversation {
  }
  event(turn,type,payload,native=null){const mount=this.rt.mount(turn.mount_id);return this.rt.event(type,payload,{mount,turn,authority:`owner-policy:${mount.policy_revision}`,native});}
  inspect(turnId){identifier(turnId);const t=this.rt.j.get('chat-turn',turnId);if(!t)fail('conversation_turn_not_found',undefined,404);return t;}
+ fileGrant(){
+  const {avatarId,namespaceId,principalId}=this.owner.config;
+  return hash({avatarId,namespaceId,principalId,worker:this.config.worker});
+ }
+ verifyEffectIntent(turn,effect){
+  const rows=this.rt.j.db.prepare(`SELECT json_extract(body,'$.type') AS type,json_extract(body,'$.payload') AS payload FROM events
+   WHERE json_extract(body,'$.type') IN ('pi_tool_intent','pi_tool_effect_prepared','pi_tool_receipt')
+   AND json_extract(body,'$.provenance.turn_id')=? AND json_extract(body,'$.provenance.run_id')=?
+   AND json_extract(body,'$.payload.operation_id')=? ORDER BY seq LIMIT 4`)
+   .all(turn.id,turn.run_id,effect.operation_id);
+  const pin=rows[0]?.type==='pi_tool_intent'&&JSON.parse(rows[0].payload);
+  if(pin?.tool!=='write_result'||pin.content_digest!==effect.content_digest||pin.effect_intent_digest!==effect.intent_digest||
+     rows[1]?.type!=='pi_tool_effect_prepared'||JSON.parse(rows[1].payload).content_digest!==effect.content_digest)
+   fail('native_effect_intent_unverified',undefined,409);
+  if(rows.length===2)return Boolean(turn.file_grant_digest)&&!turn.receipt_recovery;
+  if(rows.length!==3||rows[2].type!=='pi_tool_receipt'||hash(JSON.parse(rows[2].payload))!==hash(effect.receipt))
+   fail('native_effect_conflict',undefined,409);
+  return false;
+ }
  async reconcileEffects(input){
-  exact(input,['turn_id','request_id']);identifier(input.request_id);
+  input=structuredClone(input);
+  exact(input,['turn_id','request_id','recover_operation_id','expected_intent_digest']);identifier(input.request_id);
+  const recover='recover_operation_id' in input||'expected_intent_digest' in input;
+  if(recover&&![input.recover_operation_id,input.expected_intent_digest].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)))
+   fail('native_recovery_pin_required');
   const turn=this.inspect(input.turn_id);
   if(turn.kind!=='worker'||!['outcome-unknown','held','failed','stopped'].includes(turn.state))fail('native_reconciliation_state',undefined,409);
   if(this.active||this.rt.j.all('chat-turn').some(t=>!settled.has(t.state)))fail('native_busy',undefined,409);
+  const mount=this.rt.mount(turn.mount_id);
+  if(!turn.policy_digest||mount.fixture||mount.avatar_id!==this.owner.config.avatarId||mount.policy_revision!==turn.policy_digest||
+    (this.owner.config.namespaceId&&this.owner.config.namespaceId!==mount.namespace_id)||
+    ((recover||turn.file_grant_digest)&&turn.file_grant_digest!==this.fileGrant()))fail('artifact_authority_changed',undefined,403);
   const current=await this.owner.page(0,1);
-  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
+  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.source_watermark??turn.owner_revision))fail('artifact_authority_changed',undefined,403);
   for(const source of turn.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))fail('artifact_authority_changed',undefined,403);}
-  const effects=this.worker.inspectEffects(turn.run_id),metadata=effects.map(({body,...effect})=>effect);
+  if(this.closed||this.active||this.rt.j.all('chat-turn').some(t=>!settled.has(t.state))||hash(this.inspect(turn.id))!==hash(turn))
+   fail('native_busy',undefined,409);
+  let effects=this.worker.inspectEffects(turn.run_id);
+  const recoverable=effects.filter(e=>e.body!==null&&this.verifyEffectIntent(turn,e));
+  const target=effects.find(e=>e.operation_id===input.recover_operation_id);
+  if(recover&&(!target||target.body===null||target.intent_digest!==input.expected_intent_digest))
+   fail('native_recovery_mismatch',undefined,409);
   const receipt=this.rt.j.transaction(()=>this.rt.j.once(input.request_id,hash({operation:'native-reconcile',...input}),()=>{
    this.rt.j.capacity({control:true,events:1,bytes:32768});
+   if(recover){
+    if(turn.receipt_recovery)return turn.receipt_recovery;
+    // A prior attempt can have linked the file receipt just before a crash
+    // rolled back this transaction. Never replace a recorded Pi receipt.
+    if(!recoverable.includes(target))fail('native_receipt_not_missing',undefined,409);
+    recoverNativeReceipt(this.worker.root,turn.run_id,target);
+    effects=this.worker.inspectEffects(turn.run_id);
+    const checked=effects.find(e=>e.operation_id===target.operation_id);
+    if(checked?.state!=='committed'||checked.intent_digest!==target.intent_digest)fail('native_effect_conflict',undefined,409);
+   }
+   const metadata=effects.map(({body,...effect})=>effect);
    const observation={turn_id:turn.id,run_id:turn.run_id,effects:metadata,observation_digest:hash(metadata),backend_quiescence:'unverified',resume_allowed:false,state:turn.state,observed_at:Date.now()};
-   turn.effect_reconciliation=observation;this.rt.j.put('chat-turn',turn);this.event(turn,'native_effects_reconciled',observation);return observation;
+   if(recover){
+    observation.recovered_operation_id=target.operation_id;
+    turn.receipt_recovery=observation;
+   }
+   turn.effect_reconciliation=observation;
+   this.rt.j.put('chat-turn',turn);this.event(turn,recover?'native_effect_receipt_recovered':'native_effects_reconciled',observation);return observation;
   }));
-  if(receipt.observation_digest!==hash(metadata))fail('native_effect_observation_changed',undefined,409);
-  return {...receipt,effects,semantic_acceptance:'not_evaluated',notice:'Artifact facts only. No model dispatch, tool replay, completion or backend-quiescence claim.'};
+  if(receipt.observation_digest!==hash(effects.map(({body,...effect})=>effect))||
+     (recover&&receipt.recovered_operation_id!==input.recover_operation_id))fail('native_effect_observation_changed',undefined,409);
+  return {...receipt,effects,recoverable_operation_id:recover?null:recoverable[0]?.operation_id??null,
+   semantic_acceptance:'not_evaluated',notice:'Artifact facts only. No model dispatch, tool replay, completion or backend-quiescence claim.'};
  }
  async readArtifact(input){exact(input,['turn_id']);const turn=this.inspect(input.turn_id);if(turn.kind!=='worker'||turn.state!=='worker-finished')fail('native_artifact_unavailable',undefined,409);
   if(this.active)fail('owner_busy',undefined,503);const current=await this.owner.page(0,1);
-  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.owner_revision))fail('artifact_authority_changed',undefined,403);
+  if(current.access_policy.digest!==turn.policy_digest||hash(current.source_watermark)!==hash(turn.source_watermark??turn.owner_revision))fail('artifact_authority_changed',undefined,403);
   for(const source of turn.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))fail('artifact_authority_changed',undefined,403);}
   const result=this.worker.readArtifact(turn.run_id);if(result.digest!==turn.verification?.actual_digest)fail('native_artifact_changed',undefined,409);return {...result,semantic_acceptance:'not_evaluated'};
  }
@@ -132,7 +184,7 @@ export class Conversation {
    // tokenizer/profile pins. Later wire receipts reference its message digest;
    // a digest alone would not preserve the actual model input for audit.
    this.rt.j.transaction(()=>{this.rt.j.capacity({control:true,events:12,bytes:1048576,reservationId:current.reservation_id??null});captureInput((type,payload)=>this.event(current,type,payload),'conversation_context_compiled',context);});
-   this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.policy_digest=context.policy_digest;current.shared_sources=context.shared_sources??[];this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:toolGrants});});
+   this.rt.j.transaction(()=>{current.state='running';current.context_digest=context.messages_digest;current.owner_revision=context.owner_revision;current.source_watermark=context.source_watermark;current.policy_digest=context.policy_digest;current.shared_sources=context.shared_sources??[];if(fileTools)current.file_grant_digest=this.fileGrant();this.rt.j.put('chat-turn',current);this.event(current,'conversation_dispatch_intent',{run_id:current.run_id,profile:current.profile_id,context_digest:context.messages_digest,input_tokens:context.input_tokens,tool_grants:toolGrants});});
    const result=await this.worker.run({runId:current.run_id,generation:current.generation??1,...(current.resume_parent?{resumeFrom:this.inspect(current.resume_parent).run_id,resumeInstruction:current.resume_instruction}:{}),context,profile:this.config.profiles[current.profile_id],fileTools,...(fileTools?{source:this.config.worker.source,timeoutMs:this.config.worker.timeout_ms??120000}:{})});
    this.finish(this.inspect(turn.id),result);
   }catch(e){this.finish(this.inspect(turn.id),{state:e.code==='native_outcome_unknown'?'outcome-unknown':'failed',reason:e.code??'conversation_failed'});}

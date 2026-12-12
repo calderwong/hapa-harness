@@ -1,7 +1,7 @@
 # Participant-game view (game decisions)
 
 **Stage:** First Pass / Prototype. Added 24 November 2026 for Hapa Versus Milestone C. This is the
-Versus owner's answer to hh014: the rules engine is `~/Desktop/hapa-verseUs-prototype`, and it
+Versus owner's answer to hh014: the rules engine is the Hapa Versus checkout, and it
 stays the authority.
 
 ## Why a separate view
@@ -57,8 +57,10 @@ Otherwise the host plays its stored heuristic fallback.
 The private config file must be mode 0600 and owned by the user; it is set with
 `HAPA_HARNESS_GAME_CONFIG`:
 
+Replace each port placeholder with an approved local provider port in a private file.
+
 ```json
-{"provider":{"kind":"openai-compatible","url":"http://127.0.0.1:1234/v1/chat/completions","model":"qwen/qwen3.8-27b","reasoning_effort":"none","max_tokens":300},"avatars":["red-reaper"]}
+{"provider":{"kind":"openai-compatible","url":"http://127.0.0.1:${DEFAULT_PORT}/v1/chat/completions","model":"qwen/qwen3.8-27b","reasoning_effort":"none","max_tokens":300},"avatars":["red-reaper"]}
 ```
 
 - The model is the one Harbor already uses for Red. `reasoning_effort: none` keeps the answer in
@@ -66,8 +68,8 @@ The private config file must be mode 0600 and owned by the user; it is set with
 - Versus runs its own supervisor state root, separate from the Harness's production `.runtime`:
 
 ```bash
-HAPA_HARNESS_STATE=~/.hapa-harness-versus HAPA_HARNESS_PORT=61290 \
-  HAPA_HARNESS_GAME_CONFIG=~/.hapa-harness-versus/private/game-participant.json node src/server.mjs
+HAPA_HARNESS_STATE="${PRIVATE_GAME_STATE:?Specify an isolated state directory}" \
+  HAPA_HARNESS_GAME_CONFIG="${PRIVATE_GAME_CONFIG:?Specify the private game binding}" node src/server.mjs
 ```
 
 ## Evidence and limits

@@ -39,7 +39,7 @@
   ],
   "kanban": {
     "project_id": "hapa-app-hapa-harness",
-    "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
+    "url": "https://github.com/calderwong/hapa-harness/tree/hapa-board",
     "record_owner": "hapa-overwatch-kanban",
     "writeback": "Append intention, progress, evidence, blockers and next action at meaningful outcomes through owner API/CLI."
   },
@@ -59,8 +59,8 @@
   ],
   "source_ref": {
     "repository": "https://github.com/calderwong/hapa-harness",
-    "implementation_revision": "9bd5c01",
-    "visibility": "private"
+    "implementation_revision": "c06ace7",
+    "visibility": "public"
   },
   "dependencies": [
     "hapa-second-brain: canonical memory and capture",
@@ -75,7 +75,7 @@
   },
   "privacy": {
     "network": "literal loopback only",
-    "data": "private runtime and owner corpus excluded from Git",
+    "data": "Public source. Private test runs, instance configuration, owner records and logs. Legacy evidence requires separate review.",
     "providers": "remote dispatch disabled"
   },
   "launch_eligibility": {
@@ -83,20 +83,20 @@
     "scope": "Existing authorized Harness supervisor only; no fleet launcher installation"
   },
   "verification": {
-    "date": "2026-11-23",
-    "scope": "61 automated tests, bounded real local integration and UI checks",
-    "result": "partial; full acceptance unpassed"
+    "date": "2026-12-11",
+    "scope": "Isolated private NPC dialogue, directed relationships, scoped withdrawal and headless Versus replay",
+    "result": "partial; live encounter and human acceptance open"
   },
   "limitations": [
     "No qualified automatic optimizer host or two measured improvements",
-    "Real shared namespace and Hapa Versus owner unresolved",
+    "Second owner approval and real NPC encounter unverified",
     "Full model performance and persona benchmarks unpassed",
     "Native hard-kill and independent restore unqualified"
   ],
   "supersedes": null,
   "board_ref": {
     "project_id": "hapa-app-hapa-harness",
-    "url": "http://127.0.0.1:5181/?project=hapa-app-hapa-harness",
+    "url": "https://github.com/calderwong/hapa-harness/tree/hapa-board",
     "record_owner": "hapa-overwatch-kanban",
     "writeback": "Append intention, progress, evidence, blockers and next action at meaningful outcomes through owner API/CLI."
   }
