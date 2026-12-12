@@ -105,6 +105,10 @@ This policy replaces conflicting local test-cadence rules when adopted; it does
 not override platform/managed requirements. Small isolated changes may combine
 the phases into one short pass. Full policy: `docs/workflows/LOOSE_SCREWS.md` v1.0.0.
 
+## One Harness repository and visible checkpoints
+
+Use `calderwong/hapa-harness` for Harness source and Pages. Before editing or resuming a lane, use the current canonical base and a verified task branch in that repository. Follow [Git and Remote First](https://github.com/calderwong/hapa/blob/main/docs/GIT_REMOTE_FIRST.md). Record the board item, base, branch, and read-back commit. Cloud/desktop delivery or an exported patch is not a sync receipt. If a checkpoint is unverified or a branch materially diverges, make that visible on the existing board and tell the owner when it cannot be resolved in the lane. Preserve running checkouts and private runtime data; never bypass the issue with a replacement repository, demo, or isolated main.
+
 ## Repository board attachment
 
 Preserve the [binding](.hapa/board.json) and read the [board guide](docs/REPOSITORY_BOARD.md).
