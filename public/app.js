@@ -468,6 +468,7 @@ function taskCard(task,opened){
  notice.setAttribute('role','status');
  details.append(summary,pre);
  function display(current){
+  details.timeline?.close();
   title.textContent=current.objective;
   state.className='state '+current.state;
   state.textContent=current.state+' · generation '+current.generation+' · sync '+current.canonical_sync.status;
@@ -503,7 +504,7 @@ function taskCard(task,opened){
  });
  stop.className='stop';
  display(task);
- actions.append(inspect,steer,stop);
+ actions.append(inspect,button('Timeline',async()=>showTaskTimeline(task,details,pre)),steer,stop);
  el.append(title,state,actions,notice,details);
  return el;
 }
@@ -559,7 +560,91 @@ async function checkGameSummary(){
 $('#game-summary-check').onclick=checkGameSummary;
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
-$('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
+// One local expiry per visible reading. No polling or provider refresh.
+function wireRoutePreview(){
+ const preview=$('#route-preview'),profile=$('#red-profile'),draft=$('#red-prompt'),reading=$('#route-reading');
+ let epoch=0,expiry;
+ function clear(){
+  epoch++;clearTimeout(expiry);reading.textContent='';reading.hidden=true;preview.disabled=false;
+ }
+ draft.addEventListener('input',clear);
+ profile.addEventListener('change',clear);
+ preview.onclick=async()=>{
+  if(preview.disabled)return;
+  clear();
+  if(!draft.value.trim()){reading.hidden=false;reading.textContent='Enter a message to preview its route.';return;}
+  const n=epoch,body={profile_id:profile.value,text:draft.value};
+  preview.disabled=true;reading.hidden=false;reading.textContent='Checking the draft against local settings…';
+  try{
+   const result=await api('/v1/harness/route-preview',body);
+   if(n!==epoch)return;
+   if(body.profile_id!==profile.value||body.text!==draft.value){clear();return;}
+   if(result.schema!=='hapa.route-preview/v1')throw Error();
+   const {route,observation:o}=result;
+   const label=route.profile_id+' · '+route.reason+'. Draft '+result.draft_bytes+' bytes. Context '+result.context_tokens+
+     ' tokens, output limit '+result.max_output_tokens+'. Prompt tokens, cost and latency unknown. ';
+   const stale=()=>{reading.textContent=label+'Cached reading expired. Residency and pressure unknown.';};
+   if(o.status==='unknown')reading.textContent=label+'No matching model observation. Residency and pressure unknown.';
+   else{
+    const age=Math.max(o.age_ms,Date.now()-o.observed_at);
+    const remaining=Math.min(o.expires_at,o.pressure_expires_at??o.expires_at)-Date.now();
+    if(o.status!=='current'||remaining<=0||Date.now()<o.observed_at)
+     reading.textContent=label+'Stale reading ('+Math.floor(age/1000)+' s at preview). Residency and pressure unknown.';
+    else{
+     reading.textContent=label+'Observed '+Math.floor(age/1000)+' s ago at preview · '+o.residency.replaceAll('_',' ')+
+       ' · host pressure '+o.pressure+' · allocated '+(o.allocation_bytes===null?'unknown':Math.round(o.allocation_bytes/1048576)+' MiB')+
+       (o.context_compatible===false?'. Observed context is too small.':'');
+     expiry=setTimeout(stale,remaining);
+    }
+   }
+  }catch{if(n===epoch)reading.textContent='Route unavailable. Your draft is unchanged. Check the selected profile and message size.';}
+  finally{if(n===epoch)preview.disabled=false;}
+ };
+ window.addEventListener('pagehide',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+ return clear;
+}
+
+function wireAllowanceDemo(){
+ const picker=$('#allowance-provider'),read=$('#allowance-read'),display=$('#allowance-reading');
+ const samples=new Map();
+ let epoch=0,expiry;
+ function show(){
+  clearTimeout(expiry);
+  const id=picker.value,s=samples.get(id),label=id==='demo-orbit'?'Orbit':'Tide';
+  if(!s){display.textContent='No sample for '+label+'.';return;}
+  const title=label+' · '+s.window_minutes+' min window · sample '+new Date(s.observed_at).toISOString()+
+   ' · reset '+new Date(s.reset_at).toISOString()+'. ';
+  const expired=()=>{display.textContent=title+'Sample expired. Remaining '+s.unit+' unknown.';};
+  const remaining=s.expires_at-Date.now();
+  if(s.status!=='current'||remaining<=0||Date.now()<s.observed_at){expired();return;}
+  display.textContent=title+s.remaining+' of '+s.limit+' '+s.unit+' remaining in this example.';
+  expiry=setTimeout(expired,remaining);
+ }
+ function change(){epoch++;read.disabled=false;show();}
+ picker.onchange=change;
+ read.onclick=async()=>{
+  if(read.disabled)return;
+  const n=++epoch,provider_id=picker.value,observed_at=Date.now();
+  clearTimeout(expiry);read.disabled=true;display.textContent='Reading example…';samples.delete(provider_id);
+  try{
+   const r=await api('/v1/harness/provider-allowance',{provider_id,observed_at});
+   if(n!==epoch||picker.value!==provider_id)return;
+   if(!r.synthetic||r.schema!=='hapa.provider-allowance/v1'||r.provider_id!==provider_id||
+      r.observed_at!==observed_at||r.status==='unknown')throw Error();
+   samples.set(provider_id,r);
+   show();
+  }catch{if(n===epoch)display.textContent='Sample unavailable. Remaining allowance unknown.';}
+  finally{if(n===epoch)read.disabled=false;}
+ };
+ function clear(){epoch++;clearTimeout(expiry);samples.clear();display.textContent='No active sample.';read.disabled=false;}
+ window.addEventListener('pagehide',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+}
+const clearRoutePreview=wireRoutePreview();
+wireAllowanceDemo();
+
+$('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
 $('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};
 await poll();
@@ -675,7 +760,7 @@ $('#game-memory-list').onclick=async()=>{
  try{const status=await api('/v1/harness/game-memory-status',{});box.replaceChildren();const jobs=status.jobs.filter(j=>j.state==='committed'&&j.avatar_id==='red-reaper'&&j.namespace_id==='avatar:red-reaper'&&j.memory_record?.record_id);
   if(!jobs.length){box.textContent='No committed Red review memories are available.';return;}
   for(const job of jobs){const card=document.createElement('section'),title=document.createElement('p'),note=document.createElement('p');title.textContent=`Saved review: ${job.match_id}`;note.textContent='Generated proposal with linked evidence; not established fact.';
-   const discuss=button('Discuss this review with Red',async()=>{discuss.disabled=true;note.textContent='Checking Red’s current memory access…';try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});redConversation=null;redTurn=null;redDraft=true;$('#red-prompt').value=`From saved post-match record ${job.memory_record.record_id} for match ${job.match_id}, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.`;$('#red-status').textContent='A new conversation about the saved review is prepared. Review the prompt, then send it.';note.textContent='Prompt prepared in Talk with Red. Sending is a separate action.';$('#red-prompt').scrollIntoView({block:'center'});$('#red-prompt').focus();}catch(e){note.textContent=e.message;}finally{discuss.disabled=false;}});
+   const discuss=button('Discuss this review with Red',async()=>{discuss.disabled=true;note.textContent='Checking Red’s current memory access…';try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});redConversation=null;redTurn=null;redDraft=true;clearRoutePreview();$('#red-prompt').value=`From saved post-match record ${job.memory_record.record_id} for match ${job.match_id}, tell me the recorded result and what remains uncertain. Distinguish heuristic actions from the model that wrote the review. Cite the saved record and do not invent tactics.`;$('#red-status').textContent='A new conversation about the saved review is prepared. Review the prompt, then send it.';note.textContent='Prompt prepared in Talk with Red. Sending is a separate action.';$('#red-prompt').scrollIntoView({block:'center'});$('#red-prompt').focus();}catch(e){note.textContent=e.message;}finally{discuss.disabled=false;}});
    card.append(title,note,discuss);box.append(card);
   }
  }catch(e){box.textContent=e.message;}finally{b.disabled=false;}
@@ -689,3 +774,53 @@ $('#diagnostics-prepare').onclick=async()=>{
  }catch{status.textContent='Diagnostics could not be prepared. Existing work is unchanged; try again after checking the connection.';}finally{button.disabled=false;}
 };
 window.addEventListener('pagehide',()=>{if(diagnosticURL)URL.revokeObjectURL(diagnosticURL);});
+
+async function showTaskTimeline(task,details,pre){
+ details.timeline?.close();
+ const create=tag=>document.createElement(tag);
+ const panel=create('section'),filter=create('select'),label=create('label'),status=create('p'),list=create('pre');
+ const actions=create('div'),scopes=[];
+ function option(name,scope){
+  const el=create('option');
+  el.textContent=name;el.value=String(scopes.length);scopes.push(scope);filter.append(el);
+ }
+ option('Entire task',{});
+ for(const run of task.runs)option('Run '+run.generation+' · '+run.id.slice(-8),{run_id:run.id});
+ const turns=new Set([task.turn_id,...task.presentations.map(p=>p.turn_id)]);
+ for(const id of turns)if(id)option('Turn · '+id.slice(-8),{turn_id:id});
+ filter.value='0';label.textContent='Timeline for ';label.append(filter);
+ let cursor=null,loading=false;
+ const first=button('First page',async()=>read(0)),next=button('Next page',async()=>read(cursor));
+ const close=button('Return to details',async()=>view.close());
+ const view={close(){if(details.timeline===view){details.timeline=null;panel.remove();pre.hidden=false;}}};
+ details.timeline=view;details.open=true;pre.hidden=true;
+ actions.className='actions';actions.append(first,next,close);
+ status.setAttribute('role','status');panel.append(label,status,list,actions);pre.before(panel);
+ const utc=value=>value===null?'unknown':new Date(value).toISOString();
+ const title=e=>'#'+e.sequence+' · '+e.type.replaceAll('_',' ');
+ async function read(after){
+  if(loading||after===null||details.timeline!==view)return;
+  loading=true;first.disabled=next.disabled=filter.disabled=true;
+  status.textContent='Reading timeline…';list.textContent='';
+  try{
+   const scope=scopes[Number(filter.value)];
+   const page=await api('/v1/harness/task-timeline',{task_id:task.id,...scope,after});
+   if(details.timeline!==view)return;
+   if(page.task_id!==task.id||page.run_id!==(scope.run_id??null)||page.turn_id!==(scope.turn_id??null)||page.after!==after)
+    throw Error('Unexpected timeline');
+   cursor=page.next_after;
+   status.textContent=(page.last_event?'Last event '+title(page.last_event):'No recorded events')+
+    ' · '+(page.ended_at===null?'End open':'Ended '+utc(page.ended_at));
+   list.textContent=page.events.map(e=>[
+    title(e),[e.run_id&&'Run '+e.run_id.slice(-8),e.turn_id&&'Turn '+e.turn_id.slice(-8)].filter(Boolean).join(' · '),
+    'Observed '+utc(e.observed_at),'Source   '+utc(e.source_at)
+   ].filter(Boolean).join('\n')).join('\n\n');
+  }catch{
+   cursor=null;status.textContent='Timeline unavailable. Try the first page again.';
+  }finally{
+   loading=false;filter.disabled=first.disabled=false;next.disabled=cursor===null;
+  }
+ }
+ filter.onchange=()=>read(0);
+ await read(0);
+}

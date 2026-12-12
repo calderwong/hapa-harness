@@ -125,6 +125,7 @@
     "src/state-backup.mjs",
     "src/state-guard.mjs",
     "src/structured-output.mjs",
+    "src/task-timeline.mjs",
     "src/vision.mjs"
   ]
 }

@@ -117,6 +117,9 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false,closing=null;const requests=new Set(),sockets=new Set();
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
+  '/v1/harness/route-preview':'route-preview',
+  '/v1/harness/provider-allowance':'provider-allowance',
+  '/v1/harness/task-timeline':'task-timeline',
   '/v1/harness/model-status':'model-status',
   '/v1/harness/npc-relationship-inspect':'npc-relationship-inspect',
   '/v1/harness/npc-relationship-preview':'npc-relationship-preview',
@@ -195,7 +198,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(match&&req.method==='GET'&&!match[2])return send(res,200,rt.dispatch('inspect',{task_id:match[1]}));
    const operation=match?.[2]??routes[u.pathname];if(!operation||req.method!=='POST')fail('route_not_found',undefined,404);
    let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
-   if(recoveryOnly&&!['sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
+   if(recoveryOnly&&!['task-timeline','sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
    if(match)input={...input,task_id:match[1]};
    const client=operation==='npc-dialogue'?new AbortController():null;
    if(client){

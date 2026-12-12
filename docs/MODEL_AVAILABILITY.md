@@ -92,3 +92,21 @@ checks and receipts stay under1MiB within the existing whole-task20GiB ceiling.
 Live state/recovery allocations and model/capture quotas are unchanged. One
 file-based actual read verifies native child exit, with deterministic cancellation,
 force-kill and unavailable fixtures before deployment.
+
+## Before sending a message
+
+**Preview route** evaluates the draft with the chat router and the last
+matching local reading. It sends the draft only to the private supervisor.
+Editing it or switching profiles clears the preview. The CLI operation is
+`route-preview` with `text` and `profile_id` in a private input file. This
+shows the configured context and output limits. After ten seconds the
+observation expires. Token use, latency and money remain unknown. Preview
+does not mount an Avatar, load a model or reserve a turn.
+
+**Provider allowance** is a separate fictional example under local models.
+Choose Orbit or Tide, then **Take sample**. Each has its own UTC reset and
+units. The CLI operation `provider-allowance` accepts `provider_id`
+(`demo-orbit` or `demo-tide`) and the sample's `observed_at` in epoch
+milliseconds. A missing timestamp gives an unknown reading. Switching never
+renews a sample. Expiry drops the displayed balance, including at a window
+boundary. There is no account query or dispatch permission.

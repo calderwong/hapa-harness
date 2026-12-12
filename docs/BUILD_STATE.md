@@ -93,6 +93,14 @@ journal commit. Changed bytes and grants failed closed. See
 
 ## Operator inspection and private supervisor
 
+**Timeline** pages the selected task by journal sequence. Choose a run or
+turn to narrow it. The CLI accepts `task-timeline` with `task_id`, optional
+`run_id` or `turn_id`, and optional `after` and `limit` (1–100). Missing
+worker timestamps and unobserved endings stay unknown. A disposable
+supervisor exercised the actual CLI, authenticated routes and served handlers
+in a minimal DOM. It left the journal unchanged while showing an open run,
+a stale [route preview and two fictional allowance windows](MODEL_AVAILABILITY.md).
+
 The task **Status** button reads the same authenticated task as CLI Inspect.
 Two checks during an active task left the journal, conversation generation,
 outbox and final presentation intact. Deliberately asking for a conversational

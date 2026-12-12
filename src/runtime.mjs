@@ -4,6 +4,7 @@ import {BUILD_REFERENCE,SOURCE_BUILD} from './build-provenance.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
 import { Journal } from './journal.mjs';
 import { FixtureWorker } from './fixture.mjs';
+import { taskTimeline } from './task-timeline.mjs';
 import { CAPABILITIES, VERSION, id, hash, identifier, text, exact, fail, terminal, fixtureModes } from './contract.mjs';
 export class Runtime {
  constructor(root,options={}) {
@@ -26,8 +27,9 @@ export class Runtime {
   return sequence;
  }
  dispatch(operation,input={}) {
-  if(this.recoveryOnly&&!['health','capabilities','events','inspect','memory','context'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
+  if(this.recoveryOnly&&!['health','capabilities','events','inspect','task-timeline','memory','context'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
   assertSecretFree(input);
+  if(operation==='task-timeline')return taskTimeline(this.j,input);
   exact(input, {mount:['avatar_id'],turn:['request_id','conversation_id','mount_id','text','kind','task_id','fixture_mode'],inspect:['task_id'],steer:['request_id','task_id','expected_generation','text'],stop:['request_id','task_id'],events:['after'],context:['mount_id','request','correction'],memory:['mount_id','query'],capabilities:[],health:[]}[operation]||[]);
   if(operation==='health')return {ok:true,contract_version:VERSION};
   if(operation==='capabilities')return {...CAPABILITIES,source_build:{...BUILD_REFERENCE,manifest:SOURCE_BUILD},storage:{pending_sync:this.j.pending(),bytes:this.j.bytes(),max_bytes:this.j.maxBytes},tasks:this.j.all('task').length};
@@ -88,7 +90,7 @@ export class Runtime {
  }
  ingest(task,run,job){
   for(const e of job.events){if(run.seen.includes(e.id))continue;
-   run.seen.push(e.id);this.event(`worker_${e.type}`,{native_event_id:e.id,...e.payload},{task,run});
+   run.seen.push(e.id);this.event(`worker_${e.type}`,{native_event_id:e.id,...e.payload,source_observed_at:e.observed_at??null},{task,run});
    if(e.type==='effect'){
     const prior=this.j.get('effect',run.operation_id);this.j.put('effect',{...prior,id:run.operation_id,task_id:task.id,run_id:run.id,state:'receipt',receipt:e.payload});
    }
