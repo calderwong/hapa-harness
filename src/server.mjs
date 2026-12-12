@@ -1,4 +1,4 @@
-import {assertStateWritable,recoveryState} from './state-guard.mjs';
+import {assertStateWritable,recoveryState,inspectStateLock} from './state-guard.mjs';
 import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
@@ -42,9 +42,10 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const lock=join(root,'supervisor.lock');
  try{writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});}catch(e){
   if(e.code!=='EEXIST')throw e;
-  let owner;try{owner=JSON.parse(readFileSync(lock,'utf8')).pid;}catch{fail('lock_invalid','Inspect the existing supervisor lock before recovery.',409);}
-  try{process.kill(owner,0);fail('supervisor_running','Reuse the existing supervisor; a second process is not admitted.',409);}catch(err){if(err.code!=='ESRCH')throw err;}
-  unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
+  const previous=inspectStateLock(lock);
+  if(previous==='process-present')fail('supervisor_running','An existing supervisor lock has a live PID. Check its identity before reuse.',409);
+  if(previous==='invalid')fail('lock_invalid','Inspect the existing supervisor lock before recovery.',409);
+  fail('supervisor_reconciliation_required','Previous ownership is unresolved. Inspect state before managed recovery.',409);
  }
  const rt=new Runtime(root,{recoveryOnly});const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;

@@ -1,5 +1,9 @@
 # Hapa Harness current handoff — 2026-11-23
 
+## Source reconciliation: state ownership
+
+Supervisor startup refuses an unverifiable prior owner instead of deleting its lock. The state inspection command reports ownership before opening mutable state; see [State recovery](STATE_RECOVERY.md). This section describes the integration branch and does not report any live repair or lease release.
+
 ## Private prototype — comparing prepared context
 
 In **Prepare Red’s context**, select **Keep a comparison receipt for this

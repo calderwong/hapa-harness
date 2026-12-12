@@ -1,9 +1,12 @@
 import {createBackup,createLiveBackup,inspectBackup,restoreBackup,recoverBackup,activateRestore,planBackupRetirement,retireBackup} from '../src/state-backup.mjs';
+import {inspectStateOwnership} from '../src/state-guard.mjs';
 import {startServer} from '../src/server.mjs';
 const actions={create:createBackup,'create-live':createLiveBackup,inspect:inspectBackup,restore:restoreBackup,recover:recoverBackup,activate:activateRestore,'retire-plan':planBackupRetirement,retire:retireBackup};
 try{
  const action=process.argv[2],input=JSON.parse(process.argv[3]??'{}');
- if(action==='serve-recovery'){
+ if(action==='inspect-ownership'){
+  console.log(JSON.stringify(inspectStateOwnership(input)));
+ }else if(action==='serve-recovery'){
   const {root,port=0,captureConfig=null,avatarConfig=null,ownerConfig=null}=input;
   const server=await startServer({root,port,recoveryOnly:true,captureConfig,avatarConfig,ownerConfig});
   console.log(JSON.stringify({ok:true,url:server.url,mode:'reconciliation-only',automatic_work:false}));
