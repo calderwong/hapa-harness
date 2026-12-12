@@ -1,5 +1,18 @@
 # Hapa Harness current handoff — 2026-12-11
 
+## Current private checkpoint
+
+The primary stop remains unresolved. Startup preserves a previous supervisor
+lock and refuses to start another writer. Use [ownership inspection](STATE_RECOVERY.md)
+before any managed recovery. Two focused tests exercised dead, malformed,
+live and inaccessible PID cases. No real lease was released.
+
+[Encounter diagnostics](MODEL_AVAILABILITY.md) now include a bounded private
+window, host and Avatar filters, stage markers, pause and export. An isolated
+desktop browser preserved the exact paused download while new events arrived.
+Live operator and acoustic review remain open. The optional Inkling compiler
+counts the two visible reply tokens. Its execution binding remains unqualified.
+
 ## Local integration candidate
 
 The private candidate incorporates the upstream license files from

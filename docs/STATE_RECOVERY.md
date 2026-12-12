@@ -12,6 +12,21 @@ worker, GUI, retry loop or background schedule. Only serve-recovery starts one
 foreground loopback server; Ctrl-C closes it. Production deployment and a real
 state recovery exercise are separate from the disposable qualification evidence.
 
+## Inspect an uncertain stop
+
+Run `node scripts/state.mjs inspect-ownership '{"root":"/canonical/state"}'`
+with the existing private state root. This reads only the two lock headers,
+probes their positive PIDs with signal zero, and checks for journal sidecars
+by file metadata. It opens no database and sends no work. An inaccessible
+PID is unverified. A present PID may have been reused. Absent locks or
+sidecars cannot establish the outcome of pending effects.
+
+Startup now preserves any unresolved supervisor lock, including one whose
+PID has exited. For an uncertain stop, retain the journal, WAL, SHM and
+both leases together. Resolve ownership, stop intent and pending receipts
+under the original operator before managed recovery. Never discard a
+sidecar or infer permission to replay from an absent PID.
+
 ## Create and verify
 
 Stop the exact owning supervisor and wait for its normal closure. Direct vision
