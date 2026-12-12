@@ -21,8 +21,16 @@ session. Five focused tests and a separate disposable owner integration used
 two same-role players, two speakers and an excluded spectator. Seat rotation
 during Builder lookup and an owner exclusion during a pending response both
 withheld output. The authenticated operator check returned only metadata.
-No live game login or grant was exercised. Next, prepare distinct speaker
-views with source attribution and reviewed directional relationship evidence.
+No live game login or grant was exercised.
+
+The speaker adapter now combines a reviewed game view, a single direction of
+Builder metrics and exact source citations. A disposable integration used
+Builder's canonical write-through and the Brain reader. Two speakers saw
+different facts and trust values, a configured provider switch preserved the
+source reference, and state drift prevented delivery. Three focused cases
+covered unavailable evidence, missing history, invalid inputs and stale
+models. Replies were scripted. Connect the bounded text exchange and Stop
+before assessing actual model quality or accepting a live game.
 
 The portable board exporter now admits 4 MiB in local Overwatch source.
 Keep public board publication under its own review. Preserve local optimizer

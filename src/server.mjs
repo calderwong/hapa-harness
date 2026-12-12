@@ -3,6 +3,7 @@ import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
 import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
+import {NpcPerspective} from './npc-perspective.mjs';
 import {loadNpcRoster} from './npc-roster.mjs';
 import {GameParticipant} from './game-participant.mjs';
 import {GameRole} from './game-role.mjs';
@@ -53,6 +54,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  application.npcRoster=npcRoster;
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  application.npcRecall=npcRoster?.recallFor(application.game)??null;
+ application.npcPerspective=application.npcRecall?new NpcPerspective({game:application.game,recall:application.npcRecall}):null;
  application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;application.vision=new Vision(root);
@@ -76,6 +78,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
+  '/v1/harness/npc-perspective-check':'npc-perspective-check',
   '/v1/harness/npc-roster':'npc-roster',
   '/v1/harness/npc-recall-check':'npc-recall-check',
   '/v1/harness/game-role-open':'game-role-open','/v1/harness/game-role-close':'game-role-close','/v1/harness/game-role-bind':'game-role-bind','/v1/harness/game-role-decision':'game-role-decision','/v1/harness/game-role-result':'game-role-result',

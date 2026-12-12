@@ -80,6 +80,34 @@ output. Already delivered information cannot be recalled. This adds no memory
 writer, background sync or model call. Live authentication and consent remain
 separate from disposable test evidence.
 
+## Prepare one speaker's view
+
+A host may add a `perspective` to a private audience grant. It supplies a
+`state_revision`, up to 16 seat-visible `facts` with only `id` and `text`, and
+`dispositions`. The latter name exact pinned record IDs, a `review_revision`
+and the status `withheld`, `disputed` or `superseded`. Excluded pins are
+removed before the owner request. Missing evidence stays unknown. A new
+encounter with no memory pins may use its explicit game view after a fresh
+identity and namespace check. The host must determine visibility before
+supplying facts.
+
+The optional `relationship` is a separate, deliberately reviewed pin with
+`record_id`, `sequence`, `digest`, `target_avatar_id` and
+`projection: "reviewed-metrics/v1"`. Its target must be the other Avatar and
+an addressee. Harness checks the current Second Brain record written through
+Builder against its precise source identity and direction. Only trust, tension
+and loyalty for an active perspective enter the view. No reason, name, free
+form Mind field, inverse edge or personal history is imported. A numeric score
+describes what this speaker thinks. It cannot establish a reciprocal feeling.
+
+The in-process speaker adapter maps memory references back to source receipts
+privately. Only `delivery` (speaker, exact listeners and text) goes to a host
+for routing. Keep the citation receipt internal. The game must validate the
+current audience before delivery. The authenticated `npc-perspective-check`
+CLI and API take a grant ID and session epoch like the recall check. They
+report identity, game revision, counts and evidence states without dispatching
+a model. These checks do not establish a model's ability to keep confidence.
+
 ## Source-linked post-match review memory
 
 The explicit `game-memory` path retains a completed Red game review through

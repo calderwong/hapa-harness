@@ -62,6 +62,10 @@ export class NpcRoster {
     if (this.#closed) fail('npc_roster_closed', undefined, 503);
   }
 
+  get disposable() {
+    return this.#actors.every(a=>a.owner.config.integration==='disposable-owner');
+  }
+
   #admit(game) {
     for (const {participant_id, avatar_id} of this.#actors) {
       if (!game?.admitted(participant_id) || !game.config.avatars.includes(avatar_id) ||
@@ -96,7 +100,14 @@ export class NpcRoster {
           if (last && sequence===last.after_sequence+last.limit+1) last.limit++;
           else ranges.push({after_sequence:sequence-1,limit:1});
         }
-        let page, version;
+        let page=null, version;
+        if (!ranges.length) {
+          const listing=await checked(()=>owner.discover(namespaceId.slice(0,-1),20));
+          const rows=listing?.namespaces?.filter(n=>n.namespace_id===namespaceId||n.owner_avatar_id===avatar_id);
+          if (listing?.ok!==true || listing.contract!=='hapa.avatar-memory/v1' ||
+              rows?.length!==1 || rows[0].digest!==namespace_digest ||
+              rows[0].owner_avatar_id!==avatar_id || rows[0].namespace_id!==namespaceId) mismatch();
+        }
         for (const range of ranges) {
           const next = await checked(()=>owner.call('query',{namespace_id:namespaceId,...range,participant_view:view}));
           ensure();

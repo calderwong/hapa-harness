@@ -1,6 +1,7 @@
 import {openSync, closeSync, constants, fstatSync, readFileSync} from 'node:fs';
 import {exact, fail, hash, identifier} from './contract.mjs';
 import {assertSecretFree} from './secret-boundary.mjs';
+import {speakerView,validatePerspective} from './npc-perspective.mjs';
 
 const denied = () => fail('npc_audience_denied', undefined, 403);
 const stale = () => fail('npc_audience_changed', undefined, 409);
@@ -40,7 +41,7 @@ function authorize(host, request) {
   const ids = new Set();
   let selected;
   for (const g of host.grants) {
-    exact(g,['grant_id','player_id','speaker_id','listener_ids','role','records']);
+    exact(g,['grant_id','player_id','speaker_id','listener_ids','role','records','perspective']);
     for (const k of ['grant_id','player_id','speaker_id','role']) identifier(g[k]);
     if (ids.has(g.grant_id) || !actors.includes(g.speaker_id) || actors.includes(g.player_id) ||
         !['coach','opponent','companion'].includes(g.role)) denied();
@@ -58,6 +59,7 @@ function authorize(host, request) {
       pins.add(pin.record_id);
       positions.add(pin.sequence);
     }
+    if (g.perspective!==undefined) validatePerspective(g.perspective,g,actors);
     if (g.grant_id === request.grant_id) selected = g;
   }
   if (!selected) denied();
@@ -65,7 +67,7 @@ function authorize(host, request) {
   const {session_epoch,project_id,match_id,seats} = host;
   const seat = seats.A === speaker_id ? 'A' : 'B';
   const scope = {grant_id,session_epoch,project_id,match_id,seat,player_id,speaker_id,listener_ids,role};
-  return {scope,records,seats,revision:hash(host)};
+  return {scope,records,seats,perspective:selected.perspective,revision:hash(host)};
 }
 
 function selectRecord(item,scope,pins,namespace) {
@@ -110,24 +112,33 @@ export class NpcRecall {
   }
   async #readCurrent(ref,signal,deadline) {
     signal?.throwIfAborted();
-    const {scope,records:pins,seats,revision} = this.#binding(ref);
+    const {scope,records:pins,seats,revision,perspective} = this.#binding(ref);
     const view = {mode:'participant',project_id:scope.project_id,match_id:scope.match_id,role:npcRole(scope)};
-    if (!pins.length) denied();
+    if (!pins.length && !perspective) denied();
+    const included = pins.filter(pin=>!perspective?.dispositions.some(d=>d.record_id===pin.record_id));
+    const readPins = perspective?.relationship ? [...included,perspective.relationship] : included;
     const ensure = () => {
       signal?.throwIfAborted();
       if (performance.now() >= deadline) fail('npc_recall_timeout', undefined, 503);
       if (this.#binding(ref).revision!==revision) stale();
     };
-    const {identity,page} = await this.#read({scope,seats,view,pins,ensure});
+    const {identity,page} = await this.#read({scope,seats,view,pins:readPins,ensure});
     ensure();
+    if (identity?.avatar_id!==scope.speaker_id) denied();
+    if (!readPins.length) {
+      if (page!==null) denied();
+      const context={scope,identity,records:[],game_view:speakerView(scope,perspective,pins,[],null)};
+      return {context,fingerprint:hash({revision,context}),ensure};
+    }
     const policy = page?.access_policy;
-    if (identity?.avatar_id!==scope.speaker_id || page?.canonical_owner!=='hapa-second-brain' ||
+    if (page?.canonical_owner!=='hapa-second-brain' ||
         !policy?.view || !same(policy.view,view) || !digest(policy.digest) || !digest(policy.base_digest) ||
         !page.owner_revision || !page.source_watermark || !same(page.owner_revision,page.source_watermark) ||
         !Array.isArray(page.records) || page.shared_contexts) denied();
-    const records = page.records.map(item=>selectRecord(item,scope,pins,page.namespace)).filter(Boolean);
+    const records = page.records.map(item=>selectRecord(item,scope,included,page.namespace)).filter(Boolean);
     if (new Set(records.map(r=>r.record_id)).size!==records.length) denied();
     const context = {scope,identity,records};
+    if (perspective) context.game_view=speakerView(scope,perspective,pins,records,page);
     const fingerprint = hash({revision,context,policy,head:page.owner_revision});
     return {context,fingerprint,ensure};
   }
@@ -148,11 +159,15 @@ export class NpcRecall {
     return result;
   }
 
-  async check(input) {
+  scopeFor(input) {
     exact(input,['grant_id','session_epoch']);
     identifier(input.grant_id);
     if (!epoch(input.session_epoch)) denied();
-    const {scope,records:pins} = authorize(this.#current(),input);
+    return authorize(this.#current(),input).scope;
+  }
+  async check(input) {
+    const scope=this.scopeFor(input);
+    const {records:pins} = this.#binding(scope);
     if (!pins.length) return {schema:'hapa.npc-recall-check/v1',status:'no_pins',
       admitted_observations:0,inference:false,body_disclosure:false};
     return this.use(scope,({records})=>({
