@@ -17,7 +17,11 @@ export class OwnerCommandTransport {
   if(!this.commands.includes(command))fail('owner_operation_denied');
   if(this.active)fail('capture_busy',undefined,503);
   const payload=JSON.stringify(request);if(Buffer.byteLength(payload)>262144)fail('capture_request_limit');
-  const c=this.config,args=['-E','-s','-B',c.script,command,'--access-file',c.accessFile,'--db',c.db,'--request','-'];
+  const c=this.config,args=['-E','-s','-B',c.script,command,'--access-file',c.accessFile,'--db',c.db];
+  // Builder reads stdin directly and has no --request or --apply switches.
+  if(this.contract==='hapa.builder-memory/v1'){
+   if(c.integration!=='disposable-owner'||!['snapshot','replace'].includes(command))fail('owner_operation_denied');
+  }else args.push('--request','-');
   if(command==='append')args.push('--apply');
   let child,timer,killTimer,failure;const chunks=[];let bytes=0,diagnostics=0;
   try{return await new Promise((resolve,reject)=>{

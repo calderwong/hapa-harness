@@ -26,6 +26,112 @@ function renderWorker(){
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
+function bindNpcDialogue(){
+ const panel=$('#npc-dialogue'),field=name=>$('#npc-dialogue-'+name);
+ const epoch=field('epoch'),grants=field('grants'),text=field('text');
+ const status=field('status'),lines=field('lines'),encoder=new TextEncoder();
+ const validId=id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9:._-]{0,159}$/.test(id);
+ let active=null;
+ function display(message,body=''){
+  status.textContent=message;
+  lines.textContent=body;
+  lines.hidden=!body;
+ }
+ function input(){
+  const session_epoch=Number(epoch.value),grant_ids=grants.value.split(',').map(s=>s.trim());
+  if(!/^\d+$/.test(epoch.value)||!Number.isSafeInteger(session_epoch)||
+     grant_ids.length>4||!grant_ids.every(validId)||encoder.encode(text.value).length>2000)return null;
+  return {session_epoch,grant_ids,...(text.value.trim()?{text:text.value}:{})};
+ }
+ function controls(){
+  const running=Boolean(active);
+  epoch.disabled=grants.disabled=field('clear').disabled=running;
+  field('start').disabled=panel.hidden||running||!input();
+  field('start').textContent=text.value.trim()?'Send and start dialogue':'Start dialogue';
+  field('stop').disabled=field('interrupt').disabled=panel.hidden||!running||active.cancelling;
+ }
+ function reset(){
+  active=null;
+  epoch.value=grants.value=text.value='';
+  display('Enter the session epoch and one to four grant IDs.');
+  controls();
+ }
+ function finish(outcome){
+  if(outcome==='interrupted'){
+   display('Interrupted. Edit your message and send it when ready.');
+   text.focus();
+  }else{
+   text.value='';
+   display(outcome==='stopped'?'Dialogue stopped.':outcome==='deadline'?'The 30-second deadline expired.':'Dialogue held. Check the current grants.');
+  }
+ }
+ field('start').onclick=async()=>{
+  const request=input();
+  if(panel.hidden||active||!request)return;
+  const run=active={request_id:crypto.randomUUID()};
+  controls();
+  display('Dialogue in progress. Interrupt to join or stop to end it.');
+  try{
+   const r=await api('/v1/harness/npc-dialogue',{...request,request_id:run.request_id,deadline_ms:30000});
+   if(active!==run||run.cancelling)return;
+   if(r.outcome!=='completed'){finish(r.outcome);return;}
+   if(!Number.isSafeInteger(r.completed_turns)||r.completed_turns!==request.grant_ids.length||
+      !Array.isArray(r.lines)||r.lines.length>r.completed_turns)throw Error();
+   const visible=r.lines.map(line=>{
+    const {speaker_id,listener_ids,text}=line;
+    if(!validId(speaker_id)||!Array.isArray(listener_ids)||!listener_ids.length||listener_ids.length>2||
+       !listener_ids.every(validId)||listener_ids.includes(speaker_id)||typeof text!=='string'||
+       !text.trim()||encoder.encode(text).length>1200)throw Error();
+    return speaker_id+' → '+listener_ids.join(', ')+'\n'+text;
+   });
+   if(text.value===request.text)text.value='';
+   display(r.completed_turns+' turns completed. '+(visible.length?'':'No player-addressed lines.'),visible.join('\n\n'));
+  }catch{
+   if(active===run&&!run.cancelling)display('Dialogue result unavailable. No message was retried.');
+  }finally{
+   run.finished=true;
+   if(active===run&&(!run.cancelling||run.unconfirmed)){active=null;controls();}
+  }
+ };
+ async function stop(reason){
+  const run=active;
+  if(!run||run.cancelling||panel.hidden)return;
+  // Invalidate output before awaiting acknowledgement. A late completion
+  // must never replace a new request, even on an ambiguous stop response.
+  run.cancelling=true;
+  controls();
+  display(reason==='interrupted'?'Interrupt requested…':'Stop requested…');
+  try{
+   const r=await api('/v1/harness/npc-dialogue-stop',{request_id:run.request_id,reason});
+   if(active!==run)return;
+   if(r.outcome!==reason)throw Error();
+   active=null;
+   finish(reason);
+  }catch{
+   if(active!==run)return;
+   run.unconfirmed=true;
+   if(run.finished)active=null;
+   display('Cancellation unconfirmed. Any late lines will be withheld.');
+  }finally{controls();}
+ }
+ field('interrupt').onclick=()=>stop('interrupted');
+ field('stop').onclick=()=>stop('stopped');
+ field('clear').onclick=()=>{if(!active)reset();};
+ epoch.oninput=grants.oninput=()=>{display('');controls();};
+ text.oninput=()=>{
+  if(!active)display(encoder.encode(text.value).length>2000?'Shorten the message to 2,000 bytes.':'');
+  controls();
+ };
+ return capabilities=>{
+  const allowed=capabilities?.npc_dialogue?.configured===true;
+  if(panel.hidden===!allowed)return;
+  panel.hidden=!allowed;
+  reset();
+ };
+}
+const showNpcDialogue=bindNpcDialogue();
+window.addEventListener('pagehide',()=>showNpcDialogue(null));
+
 function bindNpcProposals(){
  const panel=$('#npc-proposals'),field=name=>$('#npc-proposal-'+name);
  const record=field('record'),kind=field('kind'),text=field('text'),id=field('id');
@@ -127,6 +233,130 @@ function bindNpcProposals(){
 const showNpcProposals=bindNpcProposals();
 window.addEventListener('pagehide',()=>showNpcProposals(null));
 
+function bindNpcRelationships(){
+ const panel=$('#npc-relationships'),field=name=>$('#npc-relationship-'+name);
+ const proposal=field('proposal'),review=field('review'),change=field('change');
+ const notice=field('notice'),details=field('details'),keys=['trust','tension','loyalty'];
+ const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+ const proposalId=s=>typeof s==='string'&&/^npc:[a-f0-9]{64}$/.test(s);
+ const reviewId=s=>typeof s==='string'&&/^relation:[a-f0-9]{64}$/.test(s);
+ const valid=v=>v&&['perspective','disputed'].includes(v.classification)&&
+  keys.every(k=>Number.isInteger(v[k])&&Math.abs(v[k])<=10);
+ const same=(a,b)=>a.classification===b.classification&&keys.every(k=>a[k]===b[k]);
+ const direction=r=>r.speaker_id+' → '+r.target_avatar_id+' · '+r.relationship_id;
+ const scores=v=>v.classification+'\nTrust '+v.trust+' · Tension '+v.tension+' · Loyalty '+v.loyalty;
+ let base=null,decision=null,busy=false,revision=0;
+ function allowed(action){
+  if(!base||base.id!==proposal.value)return false;
+  if(!base.applied)return action==='apply'&&base.current.classification==='perspective';
+  return action==='correct'||(action==='dispute'&&base.current.classification!=='disputed');
+ }
+ function draft(){
+  if(!allowed(change.value))return null;
+  const request={proposal_id:base.id,version_digest:base.version_digest,change:change.value};
+  if(change.value==='dispute')return request;
+  const metrics=Object.fromEntries(keys.map(k=>[k,field(k).value===''?NaN:Number(field(k).value)]));
+  const after={...metrics,classification:'perspective'};
+  return valid(after)&&!same(base.current,after)?{...request,metrics}:null;
+ }
+ function controls(){
+  const locked=busy||panel.hidden;
+  proposal.disabled=review.disabled=locked;
+  field('inspect').disabled=locked||!proposalId(proposal.value);
+  field('status').disabled=locked||!reviewId(review.value);
+  change.disabled=locked||!base;
+  for(const choice of change.options??[])choice.disabled=!allowed(choice.value);
+  for(const key of keys)field(key).disabled=locked||!base||change.value==='dispute';
+  const request=draft(),match=!locked&&decision&&review.value===decision.review_id;
+  field('preview').disabled=locked||!request;
+  field('approve').disabled=field('reject').disabled=!match||!request||decision.preview!==JSON.stringify(request);
+  field('reconcile').disabled=!match||decision.state!=='outcome_unknown';
+ }
+ function reset(message=''){
+  revision++;base=decision=null;
+  change.value='apply';
+  for(const key of keys)field(key).value='';
+  details.hidden=true;details.textContent='';notice.textContent=message;
+  controls();
+ }
+ function edit(){
+  revision++;decision=null;review.value='';
+  if(base){
+   details.hidden=false;
+   details.textContent=direction(base)+'\nCurrent · revision '+base.revision.sequence+'\n'+scores(base.current);
+   notice.textContent=allowed(change.value)?'Preview a change before deciding.':'This change is unavailable for this source.';
+  }
+  controls();
+ }
+ function render(r,action,input,request){
+  if(![r.speaker_id,r.target_avatar_id,r.relationship_id].every(
+    s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$/.test(s))||r.speaker_id===r.target_avatar_id)throw Error();
+  if(action==='inspect'){
+   if(!digest(r.version_digest)||!valid(r.current)||typeof r.applied!=='boolean'||
+      !Number.isSafeInteger(r.revision?.sequence)||r.revision.sequence<1||proposal.value!==input.proposal_id)throw Error();
+   base={...r,id:input.proposal_id};
+   change.value=base.applied?'correct':'apply';
+   for(const key of keys)field(key).value=String(base.current[key]);
+   edit();return;
+  }
+  const preview=action==='preview';
+  if(!proposalId(r.proposal_id)||!digest(r.preview_digest)||r.review_id!=='relation:'+r.preview_digest||
+     !['pending','committed','rejected','outcome_unknown','stale'].includes(r.state)||
+     !['apply','correct','dispute'].includes(r.change)||!valid(r.before)||!valid(r.after)||
+     (!preview&&r.review_id!==input.review_id))throw Error();
+  if(preview){
+   const after=request.metrics?{...request.metrics,classification:'perspective'}:{...base.current,classification:'disputed'};
+   if(r.state!=='pending'||r.proposal_id!==request.proposal_id||r.change!==request.change||
+      direction(r)!==direction(base)||!same(r.before,base.current)||!same(r.after,after)||
+      JSON.stringify(request)!==JSON.stringify(draft()))throw Error();
+  }
+  proposal.value=r.proposal_id;review.value=r.review_id;
+  decision={review_id:r.review_id,preview_digest:r.preview_digest,state:r.state,preview:preview?JSON.stringify(request):null};
+  details.textContent=[direction(r),r.change+' · '+r.state,'Before',scores(r.before),'After',scores(r.after)].join('\n');
+  details.hidden=false;
+  notice.textContent=preview?'Review both sets of scores and the direction before deciding.':
+   r.state==='stale'?'The owner revision changed. Inspect again before preparing another change.':
+   r.state==='outcome_unknown'?'Decision unconfirmed. Reconcile this review.':
+   r.state==='pending'?'Pending. Inspect and preview again before deciding.':'Review '+r.state+'. Inspect again for current scores.';
+ }
+ async function run(action){
+  controls();
+  if(field(action).disabled)return;
+  const request=draft(),preview=action==='preview',inspect=action==='inspect',status=action==='status';
+  const input=inspect?{proposal_id:proposal.value}:status?{review_id:review.value}:
+   preview?{request_id:crypto.randomUUID(),...request}:
+   {request_id:crypto.randomUUID(),review_id:review.value,preview_digest:decision.preview_digest,action};
+  busy=true;
+  if(inspect||preview)review.value='';
+  if(!preview)reset();
+  decision=null;details.textContent='';details.hidden=true;
+  notice.textContent='Checking the disposable owner…';controls();
+  const ticket=revision;
+  try{
+   const operation=inspect||preview||status?action:'decide';
+   const result=await api('/v1/harness/npc-relationship-'+operation,input);
+   if(ticket===revision&&!panel.hidden)render(result,action,input,request);
+  }catch{
+   if(ticket===revision)reset(inspect||preview?'No verified preview. Inspect the accepted proposal again.':
+    'Result unconfirmed. Check this review ID before another decision.');
+  }finally{busy=false;controls();}
+ }
+ proposal.oninput=()=>{review.value='';reset();};
+ review.oninput=()=>{proposal.value='';reset();};
+ change.onchange=()=>{if(base)for(const key of keys)field(key).value=String(base.current[key]);edit();};
+ for(const key of keys)field(key).oninput=edit;
+ for(const action of ['inspect','preview','approve','reject','status','reconcile'])field(action).onclick=()=>run(action);
+ return capabilities=>{
+  const allowed=capabilities?.npc_relationships?.configured===true;
+  if(panel.hidden===!allowed)return;
+  panel.hidden=!allowed;
+  proposal.value=review.value='';
+  reset();
+ };
+}
+const showNpcRelationships=bindNpcRelationships();
+window.addEventListener('pagehide',()=>showNpcRelationships(null));
+
 function taskCard(task,opened){
  const el=document.createElement('article'),title=document.createElement('h3'),state=document.createElement('span');
  const actions=document.createElement('div'),details=document.createElement('details');
@@ -195,8 +425,10 @@ async function refresh(){if(busy)return;busy=true;try{
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
  $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
+ showNpcDialogue(capabilities);
  showNpcProposals(capabilities);
- }catch(e){showNpcProposals(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ showNpcRelationships(capabilities);
+ }catch(e){showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));

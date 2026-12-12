@@ -19,7 +19,9 @@ export function loadNpcRoster(path) {
       fail('private_npc_config_required');
     config = JSON.parse(readFileSync(fd, 'utf8'));
   } finally { closeSync(fd); }
-  exact(config, ['actors','audience_file']);
+  exact(config, ['actors','audience_file','dialogue']);
+  if (config.dialogue !== undefined && (typeof config.dialogue !== 'boolean' ||
+      (config.dialogue && !config.audience_file))) fail('private_npc_config_required');
   if (config.audience_file !== undefined &&
       (typeof config.audience_file !== 'string' || !config.audience_file.startsWith('/')))
     fail('private_npc_config_required');
@@ -29,7 +31,7 @@ export function loadNpcRoster(path) {
     const {owner_config, ...binding} = actor;
     if (typeof owner_config !== 'string' || !owner_config.startsWith('/')) fail('private_npc_config_required');
     return {...binding, owner: new AvatarOwner(owner_config)};
-  }), config.audience_file ? () => readAudience(config.audience_file) : null, config.audience_file);
+  }), config.audience_file ? () => readAudience(config.audience_file) : null, config.audience_file, config.dialogue);
 }
 
 // Read-only identity resolution. Discovery proves namespace ownership only,
@@ -39,7 +41,8 @@ export class NpcRoster {
   #audience;
   #closed = false;
   #audienceFile;
-  constructor(actors, audience = null, audienceFile = null) {
+  constructor(actors, audience = null, audienceFile = null, dialogue = false) {
+    this.dialogue = dialogue === true;
     this.#audienceFile = audienceFile;
     this.#audience = audience;
     if (!Array.isArray(actors) || actors.length !== 2) fail('npc_pair_required');

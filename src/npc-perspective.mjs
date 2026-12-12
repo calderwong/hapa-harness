@@ -96,21 +96,25 @@ export class NpcPerspective {
   constructor({recall,game}) {this.recall=recall;this.game=game;}
   // Only the trusted private game adapter can supply a model consumer.
   // It gets a fresh speaker packet, no raw Brain records or author history.
-  async speak(ref,incoming,generate,{signal}={}) {
+  async speak(ref,incoming,generate,{signal,onVerified}={}) {
     const request=structuredClone(ref);
-    exact(incoming,['from','text']);
-    if (!request.listener_ids?.includes(incoming.from)) refuse();
-    text(incoming.text,'addressed_message',2000);
+    // A host cue starts the first speaker without impersonating a listener.
+    if (incoming!==null) {
+      exact(incoming,['from','text']);
+      if (!request.listener_ids?.includes(incoming.from)) refuse();
+      text(incoming.text,'addressed_message',2000);
+    }
     const line=structuredClone(incoming);
-    let selected,participant;
-    const result=await this.recall.use(request,async ctx=>{
+    let selected,participant,pin;
+    const result=await this.recall.use(request,async (ctx,fingerprint)=>{
+      pin=fingerprint;
       const {identity,scope,records,game_view}=ctx;
       const messages=packet(ctx,line);
       participant=identity.participant_id;
       const provider=this.game.providerFor(participant);
       selected=provider?.digest;
       if (!selected || !provider.p?.model) fail('npc_provider_unavailable',undefined,503);
-      const output=await generate({provider,messages,signal});
+      const output=await generate({provider,messages,signal},fingerprint);
       exact(output,['text','citations']);
       const reply=text(output.text,'npc_reply',1200).trim();
       if (!Array.isArray(output.citations) || output.citations.length>records.length ||
@@ -123,6 +127,7 @@ export class NpcPerspective {
       });
       assertSecretFree(reply);
       if (/\bM[1-8]\b/.test(reply) || reply.includes(policy) ||
+          reply.includes(messages[1].content) || records.some(r=>reply.includes(r.text)) ||
           records.some(r=>[r.record_id,r.digest,r.source.id].some(id=>id.length>=8&&reply.includes(id))))
         fail('npc_internal_reference_refused');
       return {
@@ -133,6 +138,7 @@ export class NpcPerspective {
     },{signal});
     if (hash(request)!==hash(ref) || this.game.providerFor(participant)?.digest!==selected)
       fail('npc_view_changed',undefined,409);
+    onVerified?.({fingerprint:pin,participant,provider_digest:selected});
     return result;
   }
   async check(input) {

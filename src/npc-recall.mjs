@@ -151,7 +151,7 @@ export class NpcRecall {
     const first = await this.#readCurrent(expected,signal,deadline);
     first.ensure();
     if (!same(expected,ref)) stale();
-    const result = await consume(first.context);
+    const result = await consume(first.context, first.fingerprint);
     first.ensure();
     const latest = await this.#readCurrent(expected,signal,deadline);
     if (latest.fingerprint!==first.fingerprint || !same(expected,ref)) stale();
@@ -159,12 +159,21 @@ export class NpcRecall {
     return result;
   }
 
-  scopeFor(input) {
+  // A relay also depends on the previous speaker. Check its exact original
+  // pin again before dispatch, including owner policy and identity changes.
+  async confirm(ref,fingerprint,signal) {
+    const current=await this.#readCurrent(ref,signal,performance.now()+55000);
+    current.ensure();
+    if (current.fingerprint!==fingerprint) stale();
+  }
+  pinFor(input) {
     exact(input,['grant_id','session_epoch']);
     identifier(input.grant_id);
     if (!epoch(input.session_epoch)) denied();
-    return authorize(this.#current(),input).scope;
+    const {scope,revision,perspective}=authorize(this.#current(),input);
+    return {scope,revision,state_revision:perspective?.state_revision};
   }
+  scopeFor(input) { return this.pinFor(input).scope; }
   async check(input) {
     const scope=this.scopeFor(input);
     const {records:pins} = this.#binding(scope);

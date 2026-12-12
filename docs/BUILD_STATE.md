@@ -29,16 +29,33 @@ Builder's canonical write-through and the Brain reader. Two speakers saw
 different facts and trust values, a configured provider switch preserved the
 source reference, and state drift prevented delivery. Three focused cases
 covered unavailable evidence, missing history, invalid inputs and stale
-models. Replies were scripted. Connect the bounded text exchange and Stop
-before assessing actual model quality or accepting a live game.
+models. Replies were scripted.
+
+Private dialogue now runs through the operator panel, CLI and supervisor.
+An isolated two-provider responder exercised a private NPC exchange, an
+interruption, new player grants and a stale position. Focused tests also
+covered early Stop, restart, identity changes, attempts to widen a private
+audience, timeouts and a late provider response. Only player-addressed
+lines reached the panel. No transcript entered the journal or capture queue.
+The first-party UI handlers ran against a minimal DOM. Actual model quality,
+a live game and human acceptance remain open.
 
 Encounter review is connected in the disposable owner only. The private
 panel, authenticated API and CLI status agreed on an approval. Restart tests
 lost both the approval and withdrawal acknowledgments and recovered a single
 append and a single tombstone. Stale, rejected and unauthorized reads failed.
 Unknown effects stay held until the exact receipt is verified. No authority
-transfers from an existing game-review writer. Relationship conversion and
-live approval remain separate tasks.
+transfers from an existing game-review writer.
+
+A separate disposable Builder review can apply, reject, correct and dispute
+one existing private direction. The served panel changed one fictional
+trust score. CLI readback after restart matched the exact owner revision.
+Old audience pins withheld the change. Refreshing the pin restored the
+reviewed perspective. Lost replies, duplicate source events and stale edits
+were exercised against the real owner adapters with synthetic records.
+Next connect the common game interface and a private view of both directions,
+their evidence, corrections and withdrawals. Real encounters still require
+separate authority.
 
 The portable board exporter now admits 4 MiB in local Overwatch source.
 Keep public board publication under its own review. Preserve local optimizer

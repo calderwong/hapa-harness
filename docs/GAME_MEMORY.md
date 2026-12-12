@@ -14,7 +14,7 @@ owner. The same authenticated operation is available through
 Keep private configuration and all test data outside the public source. Set
 `HAPA_HARNESS_NPC_CONFIG` alongside `HAPA_HARNESS_GAME_CONFIG` only for a
 supervisor intended to resolve this pair. The optional roster file is a private
-same-user JSON file (mode 0600, at most 8192 bytes). Its only field is
+same-user JSON file (mode 0600, at most 8192 bytes). Its required field is
 `actors`, an array of exactly two entries in A, B order. Supply these fields
 for each entry.
 
@@ -108,6 +108,39 @@ CLI and API take a grant ID and session epoch like the recall check. They
 report identity, game revision, counts and evidence states without dispatching
 a model. These checks do not establish a model's ability to keep confidence.
 
+## Talk privately with one or two Avatars
+
+A private roster with a host-owned audience file can explicitly opt into
+dialogue with `"dialogue":true`. Leave this off for read-only checks. The
+operator must have an approved local game provider for each participant.
+Opening the panel sends no prompts.
+
+In **Private NPC dialogue**, enter the host session epoch and one to four
+grant IDs in speaking order. Each grant needs a perspective for the same
+game revision. For a two-person conversation, alternate the speakers. Leave
+the player message blank for an Avatar to open. For a player to join, use
+new grants that address the player. A one-grant exchange can address just
+the player. The panel shows only player-addressed lines. **Interrupt to
+join** cancels pending generation and keeps the edited player message for
+a separate send. **Stop** ends the exchange. Neither control starts a retry.
+
+The authenticated POST and CLI operation `npc-dialogue` accepts
+`request_id`, `session_epoch`, ordered `grant_ids`, optional `text` (2,000
+bytes) and `deadline_ms` (1,000 through 60,000 for the entire exchange).
+Use a private input file for CLI text. Use `npc-dialogue-stop` with the same
+request ID and a reason of `interrupted` or `stopped`. Each send needs a
+fresh request ID, including after a lost connection. The journal consumes
+the ID before inference and saves local counts and digests without the
+conversation. A canceled or uncertain exchange has no transcript replay.
+
+Only the last addressed line can cross seats. Host, audience, owner and
+provider checks fence delivery. Changing the audience or a speaker's role
+requires a fresh exchange. The local model must return a complete JSON
+reply with text (1,200 bytes) and citations. Harness refuses extra actions,
+raw prompt echoes and invalid references. These structural checks cannot
+qualify a real model's discretion or verify the truth of its answer. Text
+creates no game effects or automatic memory writes.
+
 ## Review an encounter in a disposable owner
 
 **Private NPC memory review** is available only in an isolated fixture with
@@ -145,6 +178,37 @@ writer. The integration example in
 uses fictional data only. The review state stays in the private journal.
 Only opaque receipts enter its local event stream. No sync is enqueued.
 An approved proposal remains distinct from a reviewed Builder relationship.
+
+## Review one direction of a relationship
+
+Only in the isolated owner fixture, configure
+`HAPA_HARNESS_NPC_RELATIONSHIPS_CONFIG` alongside the proposal binding.
+The [fictional setup](../test/npc-relationship-fixture.mjs) pins the
+original `proposal_config`, a separate Builder `writer`, one existing
+private `relationship_id` and exact `target_avatar_id`. No live owner
+binding is accepted. Enter the approved proposal ID in the relationship
+panel, inspect the current direction, edit trust, tension or loyalty and
+preview before approving or rejecting. Each score is an integer from −10
+through 10. A correction or dispute needs a new review of the same source.
+
+The authenticated `npc-relationship-inspect` operation returns the current
+revision and version digest for a proposal. `npc-relationship-preview`
+requires a fresh request ID, proposal ID, version digest, change
+(`apply`, `correct` or `dispute`) and all three metrics except on dispute.
+`npc-relationship-decide` takes a fresh request ID, review ID, preview
+digest and action (`approve`, `reject` or `reconcile`). Inspect
+`npc-relationship-status` with the review ID after a lost reply. Reconcile
+an uncertain write before making another change. The original Builder
+revision and exact owner receipt govern recovery.
+
+Builder replaces a complete projection at an expected revision. Harness
+constructs it in memory from the existing owner snapshot, edits one edge
+and checks the returned projection and one changed Brain record. The
+opposite edge stays independent. The private journal links the event,
+source pins, reviewer and correction chain. Player narrative never enters
+the relationship. A new edge revision stays withheld from dialogue until
+the host explicitly reviews the new pin. A dispute remains a dispute.
+No relationship approval grants access to another owner or changes lore.
 
 ## Source-linked post-match review memory
 

@@ -8,6 +8,24 @@
 </div>
 <pre id="npc-roster-status" role="status" aria-atomic="true">Roster not checked.</pre>
 </section>
+<section id="npc-dialogue" class="task" aria-labelledby="npc-dialogue-heading" hidden>
+<h3 id="npc-dialogue-heading">Private NPC dialogue</h3>
+<p>Choose up to four turns. Only lines addressed to the player appear here.</p>
+<label for="npc-dialogue-epoch">Session epoch</label>
+<input id="npc-dialogue-epoch" inputmode="numeric" maxlength="16" autocomplete="off" spellcheck="false">
+<label for="npc-dialogue-grants">Grant IDs in speaking order, separated by commas</label>
+<textarea id="npc-dialogue-grants" rows="2" maxlength="660" autocomplete="off" spellcheck="false"></textarea>
+<label for="npc-dialogue-text">Player message (optional, up to 2,000 bytes)</label>
+<textarea id="npc-dialogue-text" maxlength="2000" autocomplete="off" spellcheck="false"></textarea>
+<div class="actions">
+<button type="button" id="npc-dialogue-start" disabled>Start dialogue</button>
+<button type="button" id="npc-dialogue-interrupt" disabled>Interrupt to join</button>
+<button type="button" id="npc-dialogue-stop" class="stop" disabled>Stop</button>
+<button type="button" id="npc-dialogue-clear">Clear panel</button>
+</div>
+<p id="npc-dialogue-status" role="status" aria-atomic="true"></p>
+<pre id="npc-dialogue-lines" aria-label="Current dialogue" hidden></pre>
+</section>
 <section id="npc-proposals" class="task" aria-labelledby="npc-proposal-heading" hidden>
 <h3 id="npc-proposal-heading">Private NPC memory review</h3>
 <p>Operator only · Disposable encounter. Preview saves a local draft. Approval writes to the test owner.</p>
@@ -38,6 +56,40 @@
 <button type="button" id="npc-proposal-status" disabled>Check status</button>
 <button type="button" id="npc-proposal-reconcile" disabled>Reconcile</button>
 <button type="button" id="npc-proposal-revoke" disabled>Revoke memory</button>
+</div>
+</section>
+<section id="npc-relationships" class="task" aria-labelledby="npc-relationship-heading" hidden>
+<h3 id="npc-relationship-heading">Private relationship review</h3>
+<p>Disposable test only. An accepted memory is evidence for a separate decision about one Avatar’s view of another.</p>
+<label for="npc-relationship-proposal">Accepted memory proposal ID</label>
+<input id="npc-relationship-proposal" maxlength="68" autocomplete="off" spellcheck="false">
+<button type="button" id="npc-relationship-inspect" disabled>Inspect relationship</button>
+<p>Use whole numbers from −10 to 10. A dispute keeps the scores and marks the perspective disputed.</p>
+<label>Change
+<select id="npc-relationship-change" autocomplete="off" disabled>
+<option value="apply">Apply</option>
+<option value="correct">Correct</option>
+<option value="dispute">Dispute</option>
+</select>
+</label>
+<div class="actions">
+<label>Trust <input type="number" id="npc-relationship-trust" min="-10" max="10" step="1" autocomplete="off" disabled></label>
+<label>Tension <input type="number" id="npc-relationship-tension" min="-10" max="10" step="1" autocomplete="off" disabled></label>
+<label>Loyalty <input type="number" id="npc-relationship-loyalty" min="-10" max="10" step="1" autocomplete="off" disabled></label>
+</div>
+<div class="actions"><button type="button" id="npc-relationship-preview" disabled>Preview change</button></div>
+<p id="npc-relationship-notice" role="status" aria-atomic="true"></p>
+<pre id="npc-relationship-details" hidden></pre>
+<div class="actions">
+<button type="button" id="npc-relationship-approve" disabled>Approve this change</button>
+<button type="button" id="npc-relationship-reject" disabled>Reject change</button>
+</div>
+<h4>Recover a decision</h4>
+<label for="npc-relationship-review">Relationship review ID</label>
+<input id="npc-relationship-review" maxlength="73" autocomplete="off" spellcheck="false">
+<div class="actions">
+<button type="button" id="npc-relationship-status" disabled>Check status</button>
+<button type="button" id="npc-relationship-reconcile" disabled>Reconcile decision</button>
 </div>
 </section>
 <section class="task"><h3>Game memory by role</h3><p>Prepare a fresh context for this match and role using the model profile and purpose above. Permitted shared sources remain available. This does not submit a game action.</p><form id="game-context-form"><label for="game-context-project">Project ID</label><input id="game-context-project" value="hapa-versus" required maxlength="160"><label for="game-context-match">Match ID</label><input id="game-context-match" required maxlength="160"><label for="game-context-role">Knowledge role</label><select id="game-context-role"><option value="opponent">Opponent</option><option value="coach">Coach</option><option value="post-match">Post-match</option></select><button type="submit">Prepare role memory</button></form><pre id="game-context-result" role="status">Choose the exact match and role.</pre></section><section class="task"><h3>Canonical capture</h3><p>Commit one pending event through the configured owner. Subscriber delivery is separate.</p><button id="sync-one">Sync next event</button><pre id="sync-result">Requires a Harness capture binding.</pre></section><section class="task"><h3>Optimizer reviews</h3><p>Inspect bounded review jobs and their evidence. Reviews require a qualified host; completion of a review is separate from a measured improvement.</p><button id="optimizer-refresh">Read review status</button><button id="optimizer-start" disabled>Start context review</button><button id="optimizer-linked-start" disabled>Review the optimizer</button><div id="optimizer-jobs"></div><pre id="optimizer-status">Not loaded.</pre></section><section class="task"><h3>Saved game results</h3><p>Inspect a saved decision or review after an interrupted connection. The game host decides whether a proposal is still valid for the match.</p><form id="game-result-form"><label for="game-result-kind">Result type</label><select id="game-result-kind"><option value="decision">Decision</option><option value="review">Review</option></select><label for="game-result-id">Request ID</label><input id="game-result-id" required maxlength="160"><label for="game-result-digest">Request digest</label><input id="game-result-digest" required pattern="[a-f0-9]{64}" maxlength="64"><button type="submit">Read saved result</button></form><button id="game-memory-save" disabled>Retain review in Red’s memory</button><button id="game-memory-step" disabled>Continue memory sync</button><p>Reviews remain attributed proposals. Canonical source capture and memory commitment are separate; no facts or canon are approved automatically.</p><pre id="game-memory-status" role="status">No review selected for retention.</pre><button id="game-memory-list">Show saved review memories</button><div id="game-memory-records" aria-label="Saved Red game reviews"></div><pre id="game-result-body" role="status">Requires a configured game participant.</pre></section><section class="task"><h3>Diagnostic report</h3><p>Prepare a bounded report of versions, queue state and sync status. Message bodies, memories, credentials and local paths are excluded.</p><button id="diagnostics-prepare">Prepare diagnostics</button><a id="diagnostics-download" hidden download="hapa-harness-diagnostics.json">Download JSON</a><pre id="diagnostics-status" role="status">No report prepared.</pre></section><details><summary>Capabilities & limits</summary><pre id="capabilities"></pre></details></aside></main><dialog id="steer-dialog"><form id="steer-form"><h2>Steer this task</h2><label for="steer-text">Updated objective</label><textarea id="steer-text" required maxlength="8000"></textarea><p>Completed effects remain in history. Future work uses this objective.</p><div class="actions"><button type="button" id="steer-dismiss">Keep current objective</button><button type="submit">Apply steering</button></div><p id="steer-error" role="alert"></p></form></dialog><script type="module" src="/app.js"></script></body></html>

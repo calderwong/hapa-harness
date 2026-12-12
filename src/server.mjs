@@ -3,7 +3,9 @@ import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
 import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
+import {loadNpcRelationships} from './npc-relationships.mjs';
 import {loadNpcProposals} from './npc-proposals.mjs';
+import {NpcDialogue} from './npc-dialogue.mjs';
 import {NpcPerspective} from './npc-perspective.mjs';
 import {loadNpcRoster} from './npc-roster.mjs';
 import {GameParticipant} from './game-participant.mjs';
@@ -47,7 +49,9 @@ function requireProposalScratch(root,path) {
  }
 }
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,npcConfig=null,npcProposalConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerConfig=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,npcConfig=null,npcProposalConfig=null,npcRelationshipConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerConfig=null,optimizerSchedule=null}={}) {
+ if(npcRelationshipConfig&&(!npcProposalConfig||dirname(npcRelationshipConfig)!==dirname(npcProposalConfig)))
+  fail('npc_relationship_binding_required',undefined,403);
  if(npcProposalConfig)requireProposalScratch(root,npcProposalConfig);
  const recovery=recoveryState(root);
  if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||npcConfig||npcProposalConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerConfig||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
@@ -82,6 +86,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  application.npcRecall=npcRoster?.recallFor(application.game)??null;
  application.npcPerspective=application.npcRecall?new NpcPerspective({game:application.game,recall:application.npcRecall}):null;
+ application.npcDialogue=npcRoster?.dialogue&&application.npcPerspective?new NpcDialogue(application.npcPerspective):null;
  application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;application.vision=new Vision(root);
@@ -93,11 +98,13 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  let optimizer,optimizerController;
  try{
   application.npcProposals=npcProposalConfig?loadNpcProposals(npcProposalConfig,rt,application.npcRecall):null;
+  application.npcRelationships=npcRelationshipConfig?
+    loadNpcRelationships(npcRelationshipConfig,rt,application.npcProposals,npcProposalConfig):null;
   if(optimizerHostFactory)optimizerHost=await optimizerHostFactory({runtime:rt,owner:avatarOwner,compiler:modelContext,foreground});
   if(optimizerConfig)optimizerHost=await createConfiguredOptimizerHost({path:optimizerConfig,runtime:rt,owner:avatarOwner,compiler:modelContext,profiles:conversation?.config.profiles,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
  }catch(error){
-  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>application.npcProposals?.close(),()=>npcRoster?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
+  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>application.npcRelationships?.close(),()=>application.npcProposals?.close(),()=>npcRoster?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
   if(!incomplete)unlinkSync(lock);throw error;
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
@@ -106,6 +113,12 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
+  '/v1/harness/npc-relationship-inspect':'npc-relationship-inspect',
+  '/v1/harness/npc-relationship-preview':'npc-relationship-preview',
+  '/v1/harness/npc-relationship-decide':'npc-relationship-decide',
+  '/v1/harness/npc-relationship-status':'npc-relationship-status',
+  '/v1/harness/npc-dialogue':'npc-dialogue',
+  '/v1/harness/npc-dialogue-stop':'npc-dialogue-stop',
   '/v1/harness/npc-perspective-check':'npc-perspective-check',
   '/v1/harness/npc-proposal-preview':'npc-proposal-preview',
   '/v1/harness/npc-proposal-decide':'npc-proposal-decide',
@@ -175,7 +188,13 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    const operation=match?.[2]??routes[u.pathname];if(!operation||req.method!=='POST')fail('route_not_found',undefined,404);
    let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
    if(recoveryOnly&&!['sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
-   if(match)input={...input,task_id:match[1]};const result=await application.execute(operation,input);
+   if(match)input={...input,task_id:match[1]};
+   const client=operation==='npc-dialogue'?new AbortController():null;
+   if(client){
+    if(res.destroyed)return;
+    res.once('close',()=>{if(!res.writableEnded)client.abort();});
+   }
+   const result=await application.execute(operation,input,client?{signal:client.signal}:undefined);
    return send(res,operation==='turn'?202:200,result);
   }catch(e){if(!res.destroyed&&!res.writableEnded)send(res,e.status??500,{error:e.code??'internal_error',message:e.code?e.message:'Request failed; inspect local diagnostics.'});}
  };
@@ -199,7 +218,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    const listener=new Promise((resolve,reject)=>server.close(error=>error?reject(incomplete()):resolve()));
    grace=setTimeout(()=>{for(const socket of sockets)socket.destroy();},1000);
    for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));
-   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>application.npcProposals?.close(),()=>npcRoster?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
+   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>application.npcRelationships?.close(),()=>application.npcProposals?.close(),()=>npcRoster?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
    const cleanup=(async()=>{
     const results=await Promise.allSettled([listener,...owned.map(fn=>Promise.resolve().then(fn))]);
     await Promise.all([...sockets].map(socket=>new Promise(resolve=>socket.once('close',resolve))));
@@ -216,7 +235,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,npcProposalConfig:process.env.HAPA_HARNESS_NPC_PROPOSALS_CONFIG??null,npcConfig:process.env.HAPA_HARNESS_NPC_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null,optimizerConfig:process.env.HAPA_HARNESS_OPTIMIZER_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,npcRelationshipConfig:process.env.HAPA_HARNESS_NPC_RELATIONSHIPS_CONFIG??null,npcProposalConfig:process.env.HAPA_HARNESS_NPC_PROPOSALS_CONFIG??null,npcConfig:process.env.HAPA_HARNESS_NPC_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null,optimizerConfig:process.env.HAPA_HARNESS_OPTIMIZER_CONFIG??null});
  app.server.once('quiesced',()=>process.exit(0));
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
