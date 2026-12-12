@@ -29,6 +29,22 @@ Keep public board publication under its own review. Preserve local optimizer
 work and reconcile the upstream documentation and license changes before any
 source integration or release.
 
+## Operator inspection and private supervisor
+
+The task **Status** button reads the same authenticated task as CLI Inspect.
+Two checks during an active task left the journal, conversation generation,
+outbox and final presentation intact. Deliberately asking for a conversational
+status turn remains available. A five-task journal now decodes each of the 17
+run, effect and presentation rows once per snapshot. The old read decoded 85
+rows. Serialized task output and per-task sync state matched with zero writes.
+The served handler ran in a minimal DOM against the disposable supervisor.
+
+The primary endpoint refused the health check. Both the recorded supervisor
+PID and the separate vision lease PID were absent. The old lock files remain.
+Preserve any deliberate stop and existing journal. Resolve shutdown intent and
+unknown effects before authorized managed recovery. The December 1 live
+readback below is historical. No service was replaced for these checks.
+
 ## Objective, phase and Loose Screws alignment
 
 Active goal remains the complete agreed v0.2 board, not a smaller demo. Current

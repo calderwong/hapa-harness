@@ -26,6 +26,57 @@ function renderWorker(){
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
+function taskCard(task,opened){
+ const el=document.createElement('article'),title=document.createElement('h3'),state=document.createElement('span');
+ const actions=document.createElement('div'),details=document.createElement('details');
+ const summary=document.createElement('summary'),pre=document.createElement('pre'),notice=document.createElement('div');
+ el.className='task';
+ actions.className='actions';
+ details.dataset.task=task.id;
+ details.open=opened;
+ summary.textContent='Inspect provenance, runs & receipts';
+ notice.setAttribute('role','status');
+ details.append(summary,pre);
+ function display(current){
+  title.textContent=current.objective;
+  state.className='state '+current.state;
+  state.textContent=current.state+' · generation '+current.generation+' · sync '+current.canonical_sync.status;
+  pre.textContent=JSON.stringify(current,null,2);
+  const done=['succeeded','failed','cancelled','outcome-unknown'].includes(current.state);
+  steer.disabled=stop.disabled=done;
+  task=current;
+ }
+ const inspect=button('Status',async()=>{
+  if(inspect.disabled)return;
+  inspect.disabled=true;
+  notice.textContent='Reading task…';
+  try{
+   const current=await api('/v1/harness/tasks/'+encodeURIComponent(task.id));
+   if(current.id!==task.id||current.generation<task.generation)throw Error('Unexpected task revision.');
+   display(current);
+   details.open=true;
+   notice.textContent='Inspected '+current.runs.length+' run(s) · '+current.presentations.length+' presentation(s)';
+  }catch{
+   notice.textContent='Status unavailable. Showing the last recorded snapshot.';
+  }finally{inspect.disabled=false;}
+ });
+ const steer=button('Steer',async()=>{
+  steeringTask=task;
+  $('#steer-text').value=task.objective;
+  $('#steer-error').textContent='';
+  $('#steer-dialog').showModal();
+  $('#steer-text').focus();
+ });
+ const stop=button('Stop',async()=>{
+  await api('/v1/harness/tasks/'+encodeURIComponent(task.id)+'/stop',{request_id:crypto.randomUUID()});
+  await refresh();
+ });
+ stop.className='stop';
+ display(task);
+ actions.append(inspect,steer,stop);
+ el.append(title,state,actions,notice,details);
+ return el;
+}
 async function refresh(){if(busy)return;busy=true;try{
  const snapshot=await api('/v1/harness/snapshot');mount=snapshot.mounts.find(m=>m.fixture)??mount;conversation=snapshot.conversations.find(c=>c.mount_id===mount?.id)?.id??conversation;
  if(!redDraft)redConversation=snapshot.red_conversations?.filter(c=>(c.kind??'chat')==='chat').at(-1)??redConversation;
@@ -38,14 +89,7 @@ async function refresh(){if(busy)return;busy=true;try{
  if(taskSignature!==renderedTasks){
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));
  $('#tasks').replaceChildren();
- for(const task of snapshot.tasks.toReversed()){
-  const el=document.createElement('article');el.className='task';const title=document.createElement('h3');title.textContent=task.objective;const state=document.createElement('span');state.className=`state ${task.state}`;state.textContent=`${task.state} · generation ${task.generation} · sync ${task.canonical_sync.status}`;el.append(title,state);
-  const actions=document.createElement('div');actions.className='actions';const done=['succeeded','failed','cancelled','outcome-unknown'].includes(task.state);
-  actions.append(button('Status',async()=>{await api('/v1/harness/turns',{request_id:crypto.randomUUID(),mount_id:task.mount_id,conversation_id:task.conversation_id,text:'How is the task going?',kind:'status',task_id:task.id});await refresh();}));
-  actions.append(button('Steer',async()=>{steeringTask=task;$('#steer-text').value=task.objective;$('#steer-error').textContent='';$('#steer-dialog').showModal();$('#steer-text').focus();},done));
-  const stop=button('Stop',async()=>{await api(`/v1/harness/tasks/${task.id}/stop`,{request_id:crypto.randomUUID()});await refresh();},done);stop.className='stop';actions.append(stop);el.append(actions);
-  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);el.append(details);$('#tasks').append(el);
- }
+ for(const task of snapshot.tasks.toReversed())$('#tasks').append(taskCard(task,opened.has(task.id)));
  renderedTasks=taskSignature;
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
