@@ -1,4 +1,26 @@
-# Hapa Harness current handoff — 2026-11-23
+# Hapa Harness current handoff — 2026-12-11
+
+## NPC continuity first
+
+Keep Harness source public. Use and test privately. Preserve the original board
+history and both development orders. The active goal covers the remaining
+operator, integration and qualification work alongside NPC memory, directional
+relationships and conversation. The game retains authority over legal effects.
+
+The first identity connection is in [Game memory](GAME_MEMORY.md). Five focused
+checks and one disposable integration exercised the two-seat metadata route,
+including model reassignment, swapped seats, owner drift, access withdrawal,
+shutdown and the authenticated API, CLI and served UI handler. The integration
+uses the Second Brain command, fixture Builder index and a minimal DOM. No live
+owner, graphical browser, match, model or service replacement was exercised.
+Keep the roster optional. A verified namespace does not establish player
+authorization. Next, restrict recall to an exact player and audience across
+seat changes and revocation before passing any source to either speaker.
+
+The portable board exporter now admits 4 MiB in local Overwatch source.
+Keep public board publication under its own review. Preserve local optimizer
+work and reconcile the upstream documentation and license changes before any
+source integration or release.
 
 ## Objective, phase and Loose Screws alignment
 

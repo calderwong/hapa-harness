@@ -1,4 +1,41 @@
-# Source-linked post-match review memory
+# Avatar identity and source-linked game memory
+
+## Check a private NPC roster
+
+The operator can inspect the two configured Versus seats in **Private NPC
+roster**. **Check roster** shows the configured order. **Preview swapped
+seats** reverses the preview only. Neither operation starts a game, sends an
+inference request, changes an active role, reads a memory body or writes to an
+owner. The same authenticated operation is available through
+`POST /v1/harness/npc-roster` and `node src/cli.mjs npc-roster`. Supply
+`{}` or `{"swap":true}`. The response has schema `hapa.npc-roster/v1` and two
+`seats`, each with `seat`, `participant_id`, `avatar_id` and `identity_revision`.
+
+Keep private configuration and all test data outside the public source. Set
+`HAPA_HARNESS_NPC_CONFIG` alongside `HAPA_HARNESS_GAME_CONFIG` only for a
+supervisor intended to resolve this pair. The optional roster file is a private
+same-user JSON file (mode 0600, at most 8192 bytes). Its only field is
+`actors`, an array of exactly two entries in A, B order. Supply these fields
+for each entry.
+
+| Field | Required source |
+| --- | --- |
+| `participant_id` | An admitted game participant or the Avatar's own admitted ID |
+| `avatar_id` | An admitted Avatar and its exact Avatar Builder index ID |
+| `owner_config` | Absolute private file path to an existing AvatarOwner reader configuration for that Avatar |
+| `namespace_digest` | Verified Second Brain namespace digest from owner discovery for the same namespace and Avatar |
+
+Keep both actors in the same integration mode. Never mix a disposable fixture
+and a live owner. Do not construct these pins from display names or model IDs.
+On every check Harness resolves both compact Builder records and asks each
+owner for one bounded discovery page starting after the namespace prefix
+without its last character. The namespace digest pins the original provision,
+including its trust domain. A missing match in that page is unresolved.
+Reconcile an actual owner or index change privately before changing a pin.
+No owner paths, namespace pins, record bodies or provider settings are returned.
+The pair gives no player access grant and does not authorize recall or control.
+
+## Source-linked post-match review memory
 
 The explicit `game-memory` path retains a completed Red game review through
 Second Brain. It first commits the exact review and producer receipt as a

@@ -94,6 +94,30 @@ $('#optimizer-refresh').onclick=optimizerStatus;
 
 for(const [selector,target] of [['#optimizer-start','context-selection'],['#optimizer-linked-start','optimizer-selection']])$(selector).onclick=async()=>{const b=$(selector);b.disabled=true;$('#optimizer-status').textContent='Admitting review…';try{const status=await api('/v1/harness/optimizer-status',{}),admission=target==='context-selection'?status.admission:status.targets?.[target]?.admission;if(!status.configured||!admission)throw Error('The configured reviewer is not ready to admit this review.');await api('/v1/harness/optimizer-start',{request_id:crypto.randomUUID(),...admission});await optimizerStatus();}catch(e){$('#optimizer-status').textContent=e.message;}};
 
+async function checkNpcRoster(swap){
+ const check=$('#npc-roster-check'),preview=$('#npc-roster-swap'),status=$('#npc-roster-status');
+ if(check.disabled)return;
+ check.disabled=preview.disabled=true;
+ status.textContent='Checking the private roster…';
+ try{
+  const roster=await api('/v1/harness/npc-roster',swap?{swap:true}:{});
+  if(roster?.schema!=='hapa.npc-roster/v1'||!Array.isArray(roster.seats)||roster.seats.length!==2)throw Error();
+  const seats=['A','B'].map(seat=>roster.seats.find(row=>row?.seat===seat));
+  const validId=id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9:._-]{0,159}$/.test(id);
+  for(const row of seats){
+   if(!validId(row?.participant_id)||!validId(row.avatar_id)||!validId(row.identity_revision))throw Error();
+  }
+  if(seats[0].participant_id===seats[1].participant_id||seats[0].avatar_id===seats[1].avatar_id)throw Error();
+  const heading=swap?'Swapped preview only':'Configured seats';
+  const rows=seats.map(row=>`Seat ${row.seat}\nParticipant  ${row.participant_id}\nAvatar       ${row.avatar_id}\nRevision     ${row.identity_revision}`);
+  status.textContent=[heading,...rows].join('\n\n');
+ }catch{
+  status.textContent='Roster unavailable. Check the private roster binding and connection, then try again.';
+ }finally{check.disabled=preview.disabled=false;}
+}
+$('#npc-roster-check').onclick=()=>checkNpcRoster(false);
+$('#npc-roster-swap').onclick=()=>checkNpcRoster(true);
+
 function renderModelStatus(status){
  const pressure=status.system_memory_pressure;$('#system-memory-pressure').textContent=pressure?.observed_at!==null&&pressure?.observed_at!==undefined?`Host memory pressure: ${pressure.level}${pressure.stale?' (stale)':''} · ${Math.round(pressure.age_ms/1000)}s ago · macOS kernel${pressure.reason?' · '+pressure.reason:''}`:`Host memory pressure: unknown · ${pressure?.reason??'not_observed'}`;
  $('#model-status-age').textContent=status.observed_at?`${status.stale?'Last observation (stale)':'Observed'} ${new Date(status.observed_at).toLocaleTimeString()} · ${Math.round(status.age_ms/1000)}s ago`:'Not checked. Use Check local models for a current observation.';

@@ -3,6 +3,7 @@ import {GameRoleReview} from './game-role-review.mjs';
 import { Vision } from './vision.mjs';
 import { createServer } from 'node:http';
 import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
+import {loadNpcRoster} from './npc-roster.mjs';
 import {GameParticipant} from './game-participant.mjs';
 import {GameRole} from './game-role.mjs';
 import {GameRoleSession} from './game-role-session.mjs';
@@ -26,13 +27,15 @@ import { Runtime } from './runtime.mjs';
 import { fail, VERSION } from './contract.mjs';
 const base=fileURLToPath(new URL('../',import.meta.url));
 const equal=(a,b)=>typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerConfig=null,optimizerSchedule=null}={}) {
+export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0.1',interval=150,recoveryOnly=false,ownerConfig=null,captureConfig=null,avatarConfig=null,contextConfig=null,nativeConfig=null,gameConfig=null,npcConfig=null,gameMemoryConfig=null,optimizerHost=null,optimizerHostFactory=null,optimizerConfig=null,optimizerSchedule=null}={}) {
  const recovery=recoveryState(root);
- if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerConfig||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
+ if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||npcConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerConfig||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
  else assertStateWritable(root);
  if(existsSync(join(root,'state-operation.lock'))&&!['vision-analyze','vision-reconcile'].includes(JSON.parse(readFileSync(join(root,'state-operation.lock'),'utf8')).role))fail('state_operation_locked');
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if([optimizerHost,optimizerHostFactory,optimizerConfig].filter(Boolean).length>1||optimizerHostFactory&&typeof optimizerHostFactory!=='function')fail('optimizer_host_factory_conflict');
+ if(npcConfig&&!gameConfig)fail('npc_game_config_required');
+ const npcRoster=npcConfig?loadNpcRoster(npcConfig):null;
  const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;
  const owner=ownerConfig?new CharacterOwner(ownerConfig):null;
  const captureOwner=captureConfig?new CaptureOwner(captureConfig):null;
@@ -47,6 +50,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   unlinkSync(lock);writeFileSync(lock,JSON.stringify({pid:process.pid}),{flag:'wx',mode:0o600});
  }
  const rt=new Runtime(root,{recoveryOnly});const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
+ application.npcRoster=npcRoster;
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
  application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
@@ -62,7 +66,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   if(optimizerConfig)optimizerHost=await createConfiguredOptimizerHost({path:optimizerConfig,runtime:rt,owner:avatarOwner,compiler:modelContext,profiles:conversation?.config.profiles,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
  }catch(error){
-  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
+  let incomplete=false;for(const close of [()=>optimizer?.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>gameMemoryOwner?.close(),()=>modelStatus.close(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>npcRoster?.close(),()=>modelContext?.close(),()=>rt.close()]){try{await close();}catch{incomplete=true;}}
   if(!incomplete)unlinkSync(lock);throw error;
  }
  application.optimizer=optimizer;optimizer.controller=optimizerController;if(conversation)conversation.selectionProvider=async(mountId,turnId)=>{await optimizerHost?.refresh?.();return optimizer.selection(mountId,turnId);};
@@ -71,6 +75,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
+  '/v1/harness/npc-roster':'npc-roster',
   '/v1/harness/game-role-open':'game-role-open','/v1/harness/game-role-close':'game-role-close','/v1/harness/game-role-bind':'game-role-bind','/v1/harness/game-role-decision':'game-role-decision','/v1/harness/game-role-result':'game-role-result',
   '/v1/harness/game-role-review':'game-role-review','/v1/harness/game-role-review-result':'game-role-review-result','/v1/harness/game-role-review-cancel':'game-role-review-cancel','/v1/harness/game-role-memory':'game-role-memory','/v1/harness/game-role-memory-step':'game-role-memory-step',
   '/v1/harness/game-context':'game-context','/v1/harness/game-memory':'game-memory','/v1/harness/game-memory-step':'game-memory-step','/v1/harness/game-memory-status':'game-memory-status',
@@ -158,7 +163,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    const listener=new Promise((resolve,reject)=>server.close(error=>error?reject(incomplete()):resolve()));
    grace=setTimeout(()=>{for(const socket of sockets)socket.destroy();},1000);
    for(const abort of application.game?.active.values()??[])abort.abort(Object.assign(Error('supervisor closing'),{code:'cancelled'}));
-   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
+   const owned=[()=>modelStatus.close(),()=>optimizerController.close(),()=>optimizer.close(),()=>optimizerHost?.linkedHost!==optimizerHost?optimizerHost?.linkedHost?.close?.():undefined,()=>optimizerHost?.close?.(),()=>conversation?.close(),()=>owner?.close(),()=>captureOwner?.close(),()=>avatarOwner?.close(),()=>npcRoster?.close(),()=>gameMemoryOwner?.close(),()=>modelContext?.close()];
    const cleanup=(async()=>{
     const results=await Promise.allSettled([listener,...owned.map(fn=>Promise.resolve().then(fn))]);
     await Promise.all([...sockets].map(socket=>new Promise(resolve=>socket.once('close',resolve))));
@@ -175,7 +180,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  return {url:`http://${authority}`,root,rt,server,close};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null,optimizerConfig:process.env.HAPA_HARNESS_OPTIMIZER_CONFIG??null});
+ const app=await startServer({root:resolve(process.env.HAPA_HARNESS_STATE??'.runtime'),port:Number(process.env.HAPA_HARNESS_PORT??0),ownerConfig:process.env.HAPA_HARNESS_OWNER_CONFIG??process.argv[2]??null,captureConfig:process.env.HAPA_HARNESS_CAPTURE_CONFIG??null,avatarConfig:process.env.HAPA_HARNESS_AVATAR_CONFIG??null,contextConfig:process.env.HAPA_HARNESS_CONTEXT_CONFIG??null,nativeConfig:process.env.HAPA_HARNESS_NATIVE_CONFIG??null,npcConfig:process.env.HAPA_HARNESS_NPC_CONFIG??null,gameConfig:process.env.HAPA_HARNESS_GAME_CONFIG??null,gameMemoryConfig:process.env.HAPA_HARNESS_GAME_MEMORY_CONFIG??null,optimizerConfig:process.env.HAPA_HARNESS_OPTIMIZER_CONFIG??null});
  app.server.once('quiesced',()=>process.exit(0));
  console.log(JSON.stringify({ok:true,url:app.url,state_root:app.root,mode:'fixture'}));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>app.close().then(()=>process.exit(0)));
