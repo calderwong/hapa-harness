@@ -172,7 +172,11 @@ provider report remains unknown. No per-model accelerator load is inferred.
 It leaves the journal and Stop controls alone. **Download full private
 window** saves the displayed snapshot including rows hidden by filters.
 Keep it on the private host. Its pseudonymous identifiers and revision
-digests are linkable. The view fetches only on request.
+digests are linkable. Choose **Follow 20 changes** for up to 20 additional readings as the
+existing visible session observes new journal sequences. There is no extra
+timer. Pause, closing the panel or a failed read ends following. Expand
+**Stages and markers** for the sequence and gaps around a flagged moment.
+An observed gap alone does not establish its cause.
 
 The CLI operation `encounter-window` and authenticated POST
 `/v1/harness/encounter-window` use an empty object for latest. Pass

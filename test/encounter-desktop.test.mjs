@@ -51,6 +51,13 @@ test('desktop browser preserves a frozen private window and downloads the exact 
  await page.locator('#window-latest').click();
  await page.locator('#window-rows').getByText(/Marked/).first().waitFor();
  await page.locator('#window-marked').check();
+ await page.locator('#window-follow').click();
+ await page.getByText(/Following · 20 reads left/).waitFor();
+ await page.locator('#encounter-mark').click();
+ await page.getByText(/Following · 19 reads left/).waitFor();
+ await page.locator('#window-pause').click();
+ await page.getByText(/Stages and markers/).click();
+ assert.equal(await page.locator('#window-rows details strong').count(),2);
  assert.equal(await page.locator('#window-rows article').count(),1);
  assert.deepEqual(errors,[]);
  t.diagnostic('Frozen export matched before the mark and Jump to latest showed the subsequent mark.');

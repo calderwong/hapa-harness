@@ -552,10 +552,10 @@ const setEncounterTurns=bindEncounterTrace();
 
 function bindEncounterWindow(){
  const field=id=>$('#window-'+id);
- const panel=field('panel'),jump=field('latest'),pause=field('pause'),save=field('export');
+ const panel=field('panel'),jump=field('latest'),pause=field('pause'),save=field('export'),follow=field('follow');
  const status=field('status'),list=field('rows'),marked=field('marked');
  const filters=[[field('host'),'host_ref'],[field('avatar'),'avatar_ref'],[field('profile'),'profile_id']];
- let snapshot=null,paused=false,epoch=0,loading=false,message='';
+ let snapshot=null,paused=false,epoch=0,loading=false,message='',remaining=0;
  const keys=(o,names)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>names.split(' ').includes(k));
  const safe=v=>v===null||typeof v==='boolean'||Number.isSafeInteger(v)||
   (typeof v==='string'&&v.length<=240&&!/[\/\\\r\n]/.test(v));
@@ -580,14 +580,15 @@ function bindEncounterWindow(){
   return item;
  }
  function render(){
-  pause.disabled=!snapshot||paused;
+  pause.disabled=(!snapshot&&!remaining)||paused;
+  follow.disabled=loading||remaining>0;
   save.disabled=marked.disabled=!snapshot;
   jump.disabled=loading;
   const rows=snapshot?.rows??[];
   const visible=rows.filter(r=>(!marked.checked||r.marked===true)&&
    filters.every(([select,key])=>!select.value||select.value===show(r[key])));
   const max=Math.max(1,...rows.map(r=>r.elapsed_ms??0));
-  status.textContent=[message,snapshot&&(paused?'Paused':'Snapshot')+' through #'+snapshot.through+
+  status.textContent=[message,snapshot&&(paused?'Paused':remaining?'Following · '+remaining+' reads left':'Snapshot')+' through #'+snapshot.through+
    ' · after #'+snapshot.after+(snapshot.partial?' · partial':'')+' · '+visible.length+' of '+rows.length+' turns'+
    (visible.length?'':rows.length?' · no filter matches':' · empty window')].filter(Boolean).join(' ');
   list.replaceChildren();
@@ -610,17 +611,29 @@ function bindEncounterWindow(){
     'Context '+show(r.context_digest),'Source revision '+show(r.source_revision_digest),
     'GPU and Neural Engine attribution unmeasured.'
    ].join('\n')));
-   article.append(refs);list.append(article);
+   article.append(refs);
+   const stages=document.createElement('details');
+   stages.append(element('summary','Stages and markers · '+r.events.length));
+   let prior=null;
+   for(const entry of r.events){
+    const mark=entry.type==='encounter_marker';
+    const delta=prior!=null&&entry.observed_at!=null&&entry.observed_at>=prior?
+     ' · +'+(entry.observed_at-prior)+' ms':'';
+    stages.append(element(mark?'strong':'p','#'+entry.sequence+' '+
+     (mark?'★ Human marker':entry.type.replaceAll('_',' '))+delta));
+    prior=entry.observed_at;
+   }
+   article.append(stages);list.append(article);
   }
  }
  function freeze(){
-  epoch++;paused=Boolean(snapshot);message='';render();
+  epoch++;remaining=0;paused=Boolean(snapshot);message='';render();
  }
  pause.onclick=freeze;
  panel.ontoggle=()=>{if(!panel.open)freeze();};
  for(const [filter] of filters)filter.onchange=render;
  marked.onchange=render;
- jump.onclick=async()=>{
+ async function load(){
   if(loading||!panel.open)return;
   const token=++epoch;
   loading=true;message='Reading latest window…';render();
@@ -637,8 +650,13 @@ function bindEncounterWindow(){
     select.replaceChildren(...options);select.disabled=false;select.value=values.includes(previous)?previous:'';
    }
   }catch{
-   if(token===epoch)message=snapshot?'Update unavailable. Keeping prior snapshot.':'Window unavailable.';
+   if(token===epoch){remaining=0;message=snapshot?'Update unavailable. Keeping prior snapshot.':'Window unavailable.';}
   }finally{loading=false;render();}
+ }
+ jump.onclick=()=>{remaining=0;return load();};
+ follow.onclick=()=>{
+  if(!panel.open||loading||remaining)return;
+  remaining=20;paused=false;return load();
  };
  save.onclick=()=>{
   if(!snapshot||!panel.open)return;
@@ -646,6 +664,12 @@ function bindEncounterWindow(){
   link.download='private-encounter-'+snapshot.through+'.json';
   link.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
   try{link.click();}finally{URL.revokeObjectURL(link.href);}
+ };
+ // Reuse the existing snapshot loop. A changed cursor permits one read.
+ // Never run a timer, queue work behind a request or retry a failed read.
+ return sequence=>{
+  if(!remaining||!panel.open||paused||loading||!snapshot||sequence<=snapshot.through)return;
+  remaining--;return load();
  };
 }
 const encounterWindow=bindEncounterWindow();
@@ -720,6 +744,7 @@ async function refresh(){if(busy)return;busy=true;try{
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
  $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
+ void encounterWindow(cursor);
  showManualProfiles(capabilities);
  showContextSkills(capabilities.model_context?.skills);
  showNpcDialogue(capabilities);

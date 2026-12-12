@@ -18,9 +18,10 @@
 <pre id="encounter-events" tabindex="0" aria-label="Recorded stages in sequence order with host observation times" hidden></pre>
 <details id="window-panel">
 <summary>Compare recent turns</summary>
-<p>Read up to 32 turns from the host journal. The window changes only on request. Pause keeps the displayed window even if a read is in progress.</p>
+<p>Read up to 32 turns from the host journal. Follow reads at most 20 updates when the journal advances. Pause keeps the displayed window even if a read is in progress.</p>
 <div class="actions">
 <button type="button" id="window-latest">Jump to latest</button>
+<button type="button" id="window-follow">Follow 20 changes</button>
 <button type="button" id="window-pause" disabled>Pause display</button>
 </div>
 <fieldset><legend>Filter this window</legend>

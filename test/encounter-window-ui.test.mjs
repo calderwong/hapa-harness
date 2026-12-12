@@ -17,12 +17,12 @@ function fixture(){
   append(...c){this.children.push(...c);},setAttribute(){},click(){clicks++;}};}
  for(const [,key] of html.matchAll(/id="(window-[^"]+)"/g))nodes['#'+key]=make(key);
  const get=key=>nodes['#window-'+key];
- runInNewContext(js.slice(js.indexOf('function bindEncounterWindow('),js.indexOf('const encounterWindow='))+'bindEncounterWindow()',{
+ const observe=runInNewContext(js.slice(js.indexOf('function bindEncounterWindow('),js.indexOf('const encounterWindow='))+'bindEncounterWindow()',{
   $:id=>nodes[id],document:{createElement:make},Blob,URL:{createObjectURL:b=>{file=b;return 'blob:fixture';},revokeObjectURL(){}},
   api:(path,body)=>{calls.push([path,structuredClone(body)]);return reply();}
  });
  get('panel').open=true;
- return {get,calls,respond:fn=>{reply=fn;},download:async()=>{get('export').onclick();assert.equal(clicks,1);return JSON.parse(await file.text());}};
+ return {get,calls,observe,respond:fn=>{reply=fn;},download:async()=>{get('export').onclick();assert.equal(clicks,1);return JSON.parse(await file.text());}};
 }
 
 test('manual comparison preserves the elapsed scale and exports every row regardless of filters',async()=>{
@@ -64,4 +64,22 @@ test('unknown nested prompt data cannot enter the download',async()=>{
  await get('latest').onclick();
  assert.equal(get('export').disabled,true);
  assert.equal(get('rows').children.length,0);
+});
+
+test('follow uses changed cursors only, caps work and stops on failure or pause',async()=>{
+ const {get,calls,observe,respond}=fixture();
+ await get('follow').onclick();
+ await observe(19);
+ assert.equal(calls.length,1);
+ for(let n=20;n<41;n++){
+  respond(()=>({...snapshot,through:n}));
+  await observe(n);
+ }
+ assert.equal(calls.length,21);
+ await get('follow').onclick();get('pause').onclick();await observe(50);
+ assert.equal(calls.length,22);
+ respond(()=>{throw Error('unavailable');});
+ await get('follow').onclick();await observe(60);
+ assert.equal(calls.length,23);
+ assert.match(get('status').textContent,/unavailable/i);
 });
