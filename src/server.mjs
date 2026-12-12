@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import {GameMemory,GameMemoryOwner} from './game-memory.mjs';
 import {loadNpcRelationships} from './npc-relationships.mjs';
 import {loadNpcProposals} from './npc-proposals.mjs';
+import {NpcHistory} from './npc-history.mjs';
 import {NpcDialogue} from './npc-dialogue.mjs';
 import {NpcPerspective} from './npc-perspective.mjs';
 import {loadNpcRoster} from './npc-roster.mjs';
@@ -100,6 +101,10 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   application.npcProposals=npcProposalConfig?loadNpcProposals(npcProposalConfig,rt,application.npcRecall):null;
   application.npcRelationships=npcRelationshipConfig?
     loadNpcRelationships(npcRelationshipConfig,rt,application.npcProposals,npcProposalConfig):null;
+  application.npcHistory=application.npcRelationships?new NpcHistory({
+   runtime:rt,recall:application.npcRecall,proposals:application.npcProposals,relationships:application.npcRelationships
+  }):null;
+  if(application.npcPerspective)application.npcPerspective.history=application.npcHistory;
   if(optimizerHostFactory)optimizerHost=await optimizerHostFactory({runtime:rt,owner:avatarOwner,compiler:modelContext,foreground});
   if(optimizerConfig)optimizerHost=await createConfiguredOptimizerHost({path:optimizerConfig,runtime:rt,owner:avatarOwner,compiler:modelContext,profiles:conversation?.config.profiles,foreground});
   optimizer=new OptimizerWorkflow(rt,{host:optimizerHost});optimizerController=new OptimizerController(optimizer,{config:optimizerSchedule,foreground});
@@ -117,6 +122,8 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   '/v1/harness/npc-relationship-preview':'npc-relationship-preview',
   '/v1/harness/npc-relationship-decide':'npc-relationship-decide',
   '/v1/harness/npc-relationship-status':'npc-relationship-status',
+  '/v1/harness/npc-history':'npc-history',
+  '/v1/harness/npc-position-check':'npc-position-check',
   '/v1/harness/npc-dialogue':'npc-dialogue',
   '/v1/harness/npc-dialogue-stop':'npc-dialogue-stop',
   '/v1/harness/npc-perspective-check':'npc-perspective-check',

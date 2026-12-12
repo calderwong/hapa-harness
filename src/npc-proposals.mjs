@@ -279,12 +279,54 @@ export function loadNpcProposals(path,runtime,recall) {
     check();
     return result;
   }
+
+  // Trusted review only, inside one fenced NpcRecall.use. Resolve just the
+  // selected pins. Never send pending draft text to history or from the DB.
+  async function historyEvidence(context,ids) {
+    if(!same(scope,context.scope)||!Array.isArray(ids)||ids.length>25) denied();
+    const result=new Map();
+    const query=j.db.prepare("SELECT json_remove(body,'$.text') body FROM objects WHERE kind=? AND id=?");
+    const identity=identityPins(context);
+    let head;
+    for(const id of new Set(ids)) {
+      const row=query.get(collection,identifier(id));
+      if(!row) continue;
+      const job=JSON.parse(row.body);
+      if(job.binding!==bindingDigest||job.id!==id||job.identity!==identity||
+          !['committed','pending','outcome_unknown'].includes(job.state)) continue;
+      const source=context.records.find(r=>r.record_id===job.source.record_id);
+      if(!source||!same(pin(source),pin(job.source))||!same(source.source,job.source.source)) continue;
+      if(job.state==='committed'||!head) {
+        const expected=job.state==='committed'?job.receipt:job.source;
+        let current;
+        try {current=await page(expected.sequence);}
+        catch(error) {
+          check();
+          if(error.code==='npc_proposal_denied') continue;
+          throw error;
+        }
+        if(!same(pin(current.record),pin(expected))) continue;
+        if(head&&!same(head,current.head)) stale();
+        head=current.head;
+      }
+      const state=job.state==='pending'&&!same(job.head,head)?'stale':job.state;
+      result.set(id,{state,kind:job.kind,head,source:pin(source),receipt:job.receipt});
+    }
+    check();
+    return result;
+  }
   return {
     get busy(){return busy;},
     preview:input=>exclusive(()=>preview(structuredClone(input))),
     decide:input=>exclusive(()=>decide(structuredClone(input))),
     status:input=>exclusive(()=>{exact(input,['proposal_id']);return receipt(get(input.proposal_id));}),
     use:(id,consume)=>exclusive(()=>use(id,consume)),
+    historyBinding(rt,reader) {
+      check();
+      if(rt!==runtime||reader!==recall) denied();
+      return bindingDigest;
+    },
+    historyEvidence:(context,ids)=>exclusive(()=>historyEvidence(context,ids)),
     async close(){closed=true;await writer.close();}
   };
 }

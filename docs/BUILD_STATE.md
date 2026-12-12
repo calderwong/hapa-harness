@@ -53,9 +53,18 @@ trust score. CLI readback after restart matched the exact owner revision.
 Old audience pins withheld the change. Refreshing the pin restored the
 reviewed perspective. Lost replies, duplicate source events and stale edits
 were exercised against the real owner adapters with synthetic records.
-Next connect the common game interface and a private view of both directions,
-their evidence, corrections and withdrawals. Real encounters still require
-separate authority.
+The private history panel, CLI and API agreed on both views and the
+correction history. After a withdrawal and restart, the original direction
+was withheld in both the panel and a fresh dialogue request. The independent
+reverse view was retained. Only the active fixture owner has history access.
+
+The private host adapter ran against headless Versus at
+`d7c7a6feed53cf96b64c6fade0ba09c2e4e18c29`. Ordinary play advanced the first
+tick, the stale ticket failed and a fresh confirmed choice reached exactly
+one subsequent tick. Both replay fingerprints verified. A second synthetic
+host exercised the same interface and cancellation during authorization.
+No Versus checkout, deployed app or public route changed. Real NPC play,
+a second owner's grant, model behavior and human acceptance remain open.
 
 The portable board exporter now admits 4 MiB in local Overwatch source.
 Keep public board publication under its own review. Preserve local optimizer

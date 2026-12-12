@@ -7,7 +7,7 @@ const deny=()=>fail('npc_dialogue_scope',undefined,403);
 const stale=()=>fail('npc_dialogue_changed',undefined,409);
 
 function route(recall,input) {
-  exact(input,['request_id','session_epoch','grant_ids','text','deadline_ms']);
+  exact(input,['request_id','session_epoch','grant_ids','text','deadline_ms','binding']);
   identifier(input.request_id);
   const {grant_ids,session_epoch,deadline_ms}=input;
   if (!Array.isArray(grant_ids) || !grant_ids.length || grant_ids.length>4 ||
@@ -17,6 +17,10 @@ function route(recall,input) {
   assertSecretFree(input);
   const turns=grant_ids.map(grant_id=>recall.pinFor({grant_id,session_epoch}));
   const first=turns[0];
+  if (input.binding!==undefined) {
+    exact(input.binding,['schema','position_digest','audience_digest','authority_digest']);
+    if (input.binding.schema!=='hapa.npc-position/v1' || input.binding.audience_digest!==first.revision) stale();
+  }
   const {player_id}=first.scope;
   if (!first.state_revision || (input.text!==undefined && !first.scope.listener_ids.includes(player_id))) deny();
   const speakers=new Map();
@@ -124,7 +128,10 @@ export class NpcDialogue {
       for (const {scope,state_revision} of turns) {
         guard();
         let verified;
-        const {delivery,receipt}=await this.perspective.speak(scope,incoming,async (args,currentPin)=>{
+        const {delivery,receipt}=await this.perspective.speak(scope,incoming,async (args,currentPin,position)=>{
+          if (!receipts.length && request.binding &&
+              (request.binding.position_digest!==position ||
+               request.binding.authority_digest!==hash({fingerprint:currentPin,provider:args.provider.digest}))) stale();
           if (pins.has(scope.speaker_id) && pins.get(scope.speaker_id).fingerprint!==currentPin) stale();
           await confirmOthers(scope);
           return generate(this.game,args);

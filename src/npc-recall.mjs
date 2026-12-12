@@ -138,7 +138,15 @@ export class NpcRecall {
     const records = page.records.map(item=>selectRecord(item,scope,included,page.namespace)).filter(Boolean);
     if (new Set(records.map(r=>r.record_id)).size!==records.length) denied();
     const context = {scope,identity,records};
-    if (perspective) context.game_view=speakerView(scope,perspective,pins,records,page);
+    if (perspective) {
+      context.game_view=speakerView(scope,perspective,pins,records,page);
+      const edge=perspective.relationship;
+      const source=edge && page.records.find(r=>r.record_id===edge.record_id)?.sources?.[0]?.id;
+      // A Harness-reviewed edge remains tied to the proposal that justified
+      // it. A copied grant alone cannot restore that authority on restart.
+      if (typeof source==='string' && source.startsWith('relation:'))
+        context.review={id:source,record_id:edge.record_id,sequence:edge.sequence,digest:edge.digest};
+    }
     const fingerprint = hash({revision,context,policy,head:page.owner_revision});
     return {context,fingerprint,ensure};
   }
@@ -171,7 +179,8 @@ export class NpcRecall {
     identifier(input.grant_id);
     if (!epoch(input.session_epoch)) denied();
     const {scope,revision,perspective}=authorize(this.#current(),input);
-    return {scope,revision,state_revision:perspective?.state_revision};
+    return {scope,revision,state_revision:perspective?.state_revision,
+      relationship_sequence:perspective?.relationship?.sequence};
   }
   scopeFor(input) { return this.pinFor(input).scope; }
   async check(input) {

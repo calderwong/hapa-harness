@@ -94,6 +94,10 @@ function packet({scope,identity,records,game_view},incoming) {
 
 export class NpcPerspective {
   constructor({recall,game}) {this.recall=recall;this.game=game;}
+  async #view(ctx) {
+    if (!ctx.review || await this.history?.allows(ctx)) return ctx;
+    return {...ctx,game_view:{...ctx.game_view,relationship:{status:'withheld'}}};
+  }
   // Only the trusted private game adapter can supply a model consumer.
   // It gets a fresh speaker packet, no raw Brain records or author history.
   async speak(ref,incoming,generate,{signal,onVerified}={}) {
@@ -109,12 +113,13 @@ export class NpcPerspective {
     const result=await this.recall.use(request,async (ctx,fingerprint)=>{
       pin=fingerprint;
       const {identity,scope,records,game_view}=ctx;
-      const messages=packet(ctx,line);
+      const messages=packet(await this.#view(ctx),line);
       participant=identity.participant_id;
       const provider=this.game.providerFor(participant);
       selected=provider?.digest;
       if (!selected || !provider.p?.model) fail('npc_provider_unavailable',undefined,503);
-      const output=await generate({provider,messages,signal},fingerprint);
+      const output=await generate({provider,messages,signal},fingerprint,
+        hash({scope,identity_revision:identity.identity_revision,state_revision:game_view.state_revision}));
       exact(output,['text','citations']);
       const reply=text(output.text,'npc_reply',1200).trim();
       if (!Array.isArray(output.citations) || output.citations.length>records.length ||
@@ -141,10 +146,25 @@ export class NpcPerspective {
     onVerified?.({fingerprint:pin,participant,provider_digest:selected});
     return result;
   }
+  // Trusted game hosts prove that their exact binding matches the private
+  // host grant. No player identity, record or observation travels back.
+  async position(input) {
+    exact(input,['grant_id','session_epoch','position_digest']);
+    const {grant_id,session_epoch,position_digest}=input;
+    const {scope,revision}=this.recall.pinFor({grant_id,session_epoch});
+    return this.recall.use(scope,({identity,game_view},fingerprint)=>{
+      const provider=this.game.providerFor(identity.participant_id);
+      if (!game_view || !provider?.digest || this.game.providerFor(identity.avatar_id)?.digest!==provider.digest ||
+          position_digest!==hash({scope,identity_revision:identity.identity_revision,state_revision:game_view.state_revision}))
+        fail('npc_position_changed',undefined,409);
+      return {schema:'hapa.npc-position/v1',position_digest,audience_digest:revision,
+        authority_digest:hash({fingerprint,provider:provider.digest})};
+    });
+  }
   async check(input) {
     const scope=this.recall.scopeFor(input);
-    return this.recall.use(scope,ctx=>{
-      const {identity,game_view}=ctx;
+    return this.recall.use(scope,async ctx=>{
+      const {identity,game_view}=await this.#view(ctx);
       if (!game_view) refuse();
       return {schema:'hapa.npc-perspective-check/v1',avatar_id:identity.avatar_id,identity_revision:identity.identity_revision,
         state_revision:game_view.state_revision,visible_facts:game_view.facts.length,relationship:game_view.relationship.status,

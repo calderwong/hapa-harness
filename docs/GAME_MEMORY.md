@@ -210,6 +210,59 @@ the relationship. A new edge revision stays withheld from dialogue until
 the host explicitly reviews the new pin. A dispute remains a dispute.
 No relationship approval grants access to another owner or changes lore.
 
+## Inspect both directions after a game
+
+In **Private relationship history**, supply the current epoch and two reciprocal
+grants for the same player and position. The authenticated `npc-history`
+operation takes `session_epoch` and `grant_ids` in either order. The result
+sorts by seat. The writer side shows the current revision, visible changes,
+source and proposal revisions, and outstanding reviews. A separate owner
+controls the reverse direction. Its reviewed scores can be available even
+when its history and proposal counts are unknown.
+
+This is a private, on-demand read. It omits narrative, record keys and
+personal identifiers. The view covers at most 12 changes and 12 outstanding
+items drawn from the last 128 local journal objects. Check `truncated` before
+interpreting a count. On a fresh read, a withdrawn proposal cannot authorize
+a historical score or a fresh dialogue prompt. A retained owner record or an
+old grant alone cannot restore the score. This does not undo past disclosures.
+
+## Connect a private game host
+
+Use [NpcGame](../src/npc-game.mjs) in the trusted game process with an
+explicitly enabled host and authenticated Harness transport. Its default
+is off. [The private Versus example](../test/npc-versus-integration.test.mjs)
+binds existing headless Versus modules to [versusNpc](../src/npc-versus.mjs).
+The caller supplies the authoritative session, generation, exact granted
+scope, identity and controller revisions, current bot, already agreed
+other plan and choice handler. Only set `confirmable` at a private planning
+boundary where this host owns the seat. This adapter does not attach to
+online, desktop or public browser play.
+
+1. Call `observe()` for the current seat view and choices. The trusted host
+   pins the match, seat, player, role, listeners, identity and state through
+   `npc-position-check`. It supplies a grant and epoch plus a digest of the
+   exact scope, identity revision and game state fingerprint.
+2. Use `talk()` for a bounded exchange beginning with that grant. The host
+   must advance its authoritative audience snapshot when a position changes.
+   Using `stop()` also invalidates a pending move.
+3. Use `propose()` for one game decision. Only game observations and options
+   go to the existing decision model. A conversation cannot submit a plan.
+   The host verifies the selected keys and generates the explanation from
+   the matching options. The ordinary heuristic fills unselected decisions.
+4. After reviewing the pending proposal, pass just `request_id` and
+   `preview_digest` to `confirm()` within 60 seconds. New proposals,
+   conversational turns, a stale host or changed owner invalidate the ticket.
+   The game repeats its legality check and resolves the tick through its own
+   rules. The receipt identifies the accepted plan and replay tick by digest.
+   A lost acknowledgment requires checking that replay. Tickets are consumed
+   before dispatch, have no automatic retry and do not survive restart.
+
+The [Tidewalk fixture](../test/npc-game.test.mjs) illustrates the same
+interface for another host. It uses a synthetic transport. The Versus test
+runs the real rules and a private disposable supervisor with scripted model
+answers. Neither proves a live player's acceptance.
+
 ## Source-linked post-match review memory
 
 The explicit `game-memory` path retains a completed Red game review through

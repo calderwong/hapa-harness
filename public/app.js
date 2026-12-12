@@ -132,7 +132,103 @@ function bindNpcDialogue(){
 const showNpcDialogue=bindNpcDialogue();
 window.addEventListener('pagehide',()=>showNpcDialogue(null));
 
-function bindNpcProposals(){
+function bindNpcHistory(){
+ const panel=$('#npc-history'),field=name=>$('#npc-history-'+name);
+ const epoch=field('epoch'),grants=field('grants'),status=field('status'),read=field('read');
+ const views=[field('a'),field('b')];
+ let revision=0,busy=false;
+ function request(){
+  const session_epoch=Number(epoch.value),grant_ids=grants.value.split(',').map(s=>s.trim());
+  if(!/^\d+$/.test(epoch.value)||!Number.isSafeInteger(session_epoch)||grant_ids.length!==2||
+     grant_ids[0]===grant_ids[1]||!grant_ids.every(s=>/^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$/.test(s)))return null;
+  return {session_epoch,grant_ids};
+ }
+ function controls(){read.disabled=busy||panel.hidden||!request();}
+ function clear(message=''){
+  revision++;
+  for(const view of views){view.hidden=true;view.textContent='';}
+  status.textContent=message;
+  controls();
+ }
+ function reset(){epoch.value=grants.value='';clear();}
+ // Render only finite metrics, revision numbers and known labels. Never echo
+ // server messages, record bodies, grant IDs or participant names.
+ function label(value,options){
+  if(!options.includes(value))throw Error();
+  return value.replaceAll('_',' ');
+ }
+ function number(value){
+  if(!Number.isSafeInteger(value)||value<1)throw Error();
+  return '#'+value;
+ }
+ function scores(m){
+  if(m===null)return 'unavailable';
+  return ['trust','tension','loyalty'].map(key=>{
+   if(!Number.isInteger(m[key])||Math.abs(m[key])>10)throw Error();
+   return key+' '+m[key];
+  }).join(' · ');
+ }
+ function format(row,from,to){
+  if(row.from!==from||row.to!==to)throw Error();
+  const c=row.current,access=label(row.access,['owner-review','perspective-only']);
+  const state=label(c.status,['perspective','disputed','unknown','withheld','superseded']);
+  const audience=label(c.visibility,['owner-only','granted-perspective','withheld']);
+  const hidden=state==='withheld'||audience==='withheld';
+  if(access==='perspective-only'&&audience==='owner-only')throw Error();
+  const lines=[from+' → '+to+' · '+access,'Audience  '+audience,
+   'Current  '+state+(hidden||c.revision===null?'':' · revision '+number(c.revision)),
+   hidden?'Scores withheld':scores(c.metrics)];
+  if(access==='perspective-only')return [...lines,'History and outstanding proposals are owner-only.'].join('\n');
+  if(!Array.isArray(row.history)||row.history.length>12||!Array.isArray(row.outstanding)||
+     row.outstanding.length>12||typeof row.truncated!=='boolean')throw Error();
+  lines.push('','Visible changes · '+row.history.length+' (newest first)');
+  for(const h of row.history){
+   if(h.visibility!=='owner-only')throw Error();
+   lines.push(number(h.revision)+' · '+label(h.change,['apply','correct','dispute']),
+    'Before  '+scores(h.before),'After   '+scores(h.after),
+    'Source '+number(h.evidence.source_revision)+' · proposal '+number(h.evidence.proposal_revision));
+  }
+  lines.push('','Visible outstanding proposals · '+row.outstanding.length);
+  for(const p of row.outstanding){
+   if(p.visibility!=='owner-only')throw Error();
+   const type=label(p.type,['memory','relationship']);
+   const kind=label(p.kind,type==='memory'?['observation','interpretation','preference']:['apply','correct','dispute']);
+   lines.push(type+' · '+kind+' · '+label(p.state,['pending','stale','outcome_unknown'])+' · source '+number(p.source_revision));
+  }
+  if(row.truncated)lines.push('Additional entries omitted. Up to 12 per list.');
+  return lines.join('\n');
+ }
+ read.onclick=async()=>{
+  const input=request();
+  if(panel.hidden||busy||!input)return;
+  busy=true;clear('Checking both directions…');
+  const ticket=revision;
+  try{
+   const r=await api('/v1/harness/npc-history',input);
+   if(ticket!==revision||panel.hidden)return;
+   if(r.schema!=='hapa.npc-history/v1'||r.limit!==12||!Array.isArray(r.directions)||r.directions.length!==2||
+      JSON.stringify(input)!==JSON.stringify(request()))throw Error();
+   const pair=[format(r.directions[0],'A','B'),format(r.directions[1],'B','A')];
+   views.forEach((v,i)=>{v.textContent=pair[i];v.hidden=false;});
+   status.textContent='Private snapshot. Counts cover visible entries only.';
+  }catch{
+   if(ticket===revision)clear('History unavailable. Check the session and both grants.');
+  }finally{busy=false;controls();}
+ };
+ epoch.oninput=grants.oninput=()=>clear();
+ field('clear').onclick=reset;
+ const configure=capabilities=>{
+  const allowed=capabilities?.npc_history?.configured===true;
+  if(panel.hidden===!allowed)return;
+  panel.hidden=!allowed;reset();
+ };
+ configure.clear=reset;
+ return configure;
+}
+const showNpcHistory=bindNpcHistory();
+window.addEventListener('pagehide',()=>showNpcHistory(null));
+
+function bindNpcProposals(clearHistory=()=>{}){
  const panel=$('#npc-proposals'),field=name=>$('#npc-proposal-'+name);
  const record=field('record'),kind=field('kind'),text=field('text'),id=field('id');
  const notice=field('notice'),details=field('details'),body=field('body');
@@ -187,6 +283,7 @@ function bindNpcProposals(){
    status?{proposal_id:id.value}:{request_id:crypto.randomUUID(),proposal_id:id.value,
     preview_digest:previous.preview_digest,action};
   if(preview)id.value='';else text.value='';
+  clearHistory();
   inFlight=true;
   clear(preview?'Preparing a private preview…':status?'Checking status…':'Checking the decision with the owner…');
   const ticket=revision;
@@ -215,7 +312,7 @@ function bindNpcProposals(){
   }catch{
    if(revision===ticket)clear(preview?'No preview confirmed. Check the source and draft.':
     'Result unconfirmed. Check status before another decision.');
-  }finally{inFlight=false;controls();}
+  }finally{clearHistory();inFlight=false;controls();}
  }
  for(const action of ['preview','approve','reject','status','reconcile','revoke'])field(action).onclick=()=>run(action);
  record.oninput=text.oninput=()=>clear('');
@@ -230,10 +327,10 @@ function bindNpcProposals(){
   clear('');
  };
 }
-const showNpcProposals=bindNpcProposals();
+const showNpcProposals=bindNpcProposals(showNpcHistory.clear);
 window.addEventListener('pagehide',()=>showNpcProposals(null));
 
-function bindNpcRelationships(){
+function bindNpcRelationships(clearHistory=()=>{}){
  const panel=$('#npc-relationships'),field=name=>$('#npc-relationship-'+name);
  const proposal=field('proposal'),review=field('review'),change=field('change');
  const notice=field('notice'),details=field('details'),keys=['trust','tension','loyalty'];
@@ -328,6 +425,7 @@ function bindNpcRelationships(){
    {request_id:crypto.randomUUID(),review_id:review.value,preview_digest:decision.preview_digest,action};
   busy=true;
   if(inspect||preview)review.value='';
+  clearHistory();
   if(!preview)reset();
   decision=null;details.textContent='';details.hidden=true;
   notice.textContent='Checking the disposable owner…';controls();
@@ -339,7 +437,7 @@ function bindNpcRelationships(){
   }catch{
    if(ticket===revision)reset(inspect||preview?'No verified preview. Inspect the accepted proposal again.':
     'Result unconfirmed. Check this review ID before another decision.');
-  }finally{busy=false;controls();}
+  }finally{clearHistory();busy=false;controls();}
  }
  proposal.oninput=()=>{review.value='';reset();};
  review.oninput=()=>{proposal.value='';reset();};
@@ -354,7 +452,7 @@ function bindNpcRelationships(){
   reset();
  };
 }
-const showNpcRelationships=bindNpcRelationships();
+const showNpcRelationships=bindNpcRelationships(showNpcHistory.clear);
 window.addEventListener('pagehide',()=>showNpcRelationships(null));
 
 function taskCard(task,opened){
@@ -428,7 +526,8 @@ async function refresh(){if(busy)return;busy=true;try{
  showNpcDialogue(capabilities);
  showNpcProposals(capabilities);
  showNpcRelationships(capabilities);
- }catch(e){showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ showNpcHistory(capabilities);
+ }catch(e){showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));
@@ -437,7 +536,7 @@ $('#steer-dismiss').onclick=()=>$('#steer-dialog').close();
 $('#steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api(`/v1/harness/tasks/${steeringTask.id}/steer`,{request_id:crypto.randomUUID(),expected_generation:steeringTask.generation,text:$('#steer-text').value});$('#steer-dialog').close();await refresh();}catch(error){$('#steer-error').textContent=error.message;}finally{b.disabled=false;}};
 $('#owner-memory').onclick=async()=>{const b=$('#owner-memory');b.disabled=true;$('#owner-result').textContent='Reading the owner…';try{$('#owner-result').textContent=JSON.stringify(await api('/v1/harness/owner-memory',{avatar_id:'red-reaper'}),null,2);}catch(e){$('#owner-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
-$('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{b.disabled=false;}};
+$('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
 $('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
 $('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};

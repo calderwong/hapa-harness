@@ -115,6 +115,13 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
     const {id,proposal_id,change,before,after,state,preview_digest,receipt=null}=job;
     return {...direction,review_id:id,proposal_id,change,before,after,state,preview_digest,receipt};
   }
+  async function authorizedResult(job) {
+    // A journal receipt alone cannot resurrect scores after withdrawal.
+    await proposals.use(job.proposal_id,()=>true);
+    if(job.inherited_from) await proposals.use(job.inherited_from,()=>true);
+    check();
+    return result(job);
+  }
   function save(job,request_id) {
     j.capacity({bytes:131072,events:0});
     j.put(collection,job);
@@ -153,6 +160,13 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
   async function inspectCurrent(proposal_id) {
     const accepted=await proposals.status({proposal_id:identifier(proposal_id)});
     if(accepted.state!=='committed'||accepted.receipt.record_id!==proposal_id) denied();
+    // A second proposal is not permission to read a withdrawn prior edge.
+    // Keep the two source reads sequential. Neither consumer may write.
+    const currentFence=()=>j.get('npc-relationship-fence',record_id)??null;
+    const latest=currentFence();
+    if(latest&&latest.state!=='committed') stale();
+    const active=latest?get(latest.review_id):null;
+    if(active&&active.state!=='committed') stale();
     const plan=await proposals.use(proposal_id,async content=>{
       if(!same(content.scope,proposal.scope)||content.preview_digest!==accepted.preview_digest||
           content.purpose!==proposal.purpose||content.retention!==proposal.retention) denied();
@@ -171,17 +185,25 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
       const key=hash({record_id,namespace:proposal.namespace_digest,event_id:source.event.id,project:source.event.owner});
       const previous=j.get('npc-relationship-source',key);
       const snap=await snapshot();
-      if(previous) {
+      const expected=active?.receipt??previous;
+      if(previous&&active&&previous.review_id!==active.id) stale();
+      if(expected) {
         // A later edit could restore exactly the same scores. Compare the
         // actual current owner record too, not just the displayed numbers.
-        const page=await brain.call('mount',{namespace_id:ref.namespace_id,after_sequence:previous.sequence-1,limit:1});
+        const page=await brain.call('mount',{namespace_id:ref.namespace_id,after_sequence:expected.sequence-1,limit:1});
         const current=page.records?.[0];
         if(!same(page.owner_revision,snap.stamp.revision)||current?.record_id!==record_id||
-           current.sequence!==previous.sequence||current.digest!==previous.digest) stale();
+           current.sequence!==expected.sequence||current.digest!==expected.digest||
+           !same(snap.edge,current.content.legacy_value)) stale();
       }
       const version_digest=hash({bindingDigest,source,stamp:snap.stamp,previous});
       return {...snap,source,key,previous,version_digest};
     });
+    if(active&&active.proposal_id!==proposal_id) {
+      await proposals.use(active.proposal_id,()=>true);
+      plan.inherited_from=active.proposal_id;
+    }
+    if(!same(latest,currentFence())) stale();
     check();
     return plan;
   }
@@ -205,6 +227,7 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
       edge_digest:hash(edge),projection_digest:hash(plan.mind),key};
     const preview_digest=hash(proof);
     return {...proof,id:'relation:'+preview_digest,binding:bindingDigest,proposal_id:source.proposal_id,
+      ...(plan.inherited_from?{inherited_from:plan.inherited_from}:{}),
       preview_digest,state:'pending'};
   }
   async function preview(input) {
@@ -284,19 +307,21 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
     if(job.preview_digest!==input.preview_digest) stale();
     if(action==='reconcile') {
       once(input,()=>{});
-      return job.state==='outcome_unknown'?confirm(job,request_id):result(job);
+      if(job.state!=='outcome_unknown') return authorizedResult(job);
+      await authorizedResult(job);
+      return confirm(job,request_id);
     }
     if(action==='reject') {
       once(input,()=>{
         if(job.state!=='pending'||!same(get(job.id),job)) stale();
         job.state='rejected';save(job,request_id);
       });
-      return result(get(job.id));
+      return authorizedResult(get(job.id));
     }
     if(action!=='approve') denied();
     if(job.state!=='pending') {
       once(input,stale);
-      return result(job);
+      return authorizedResult(job);
     }
     checkFence();
     const plan=await inspectCurrent(job.proposal_id);
@@ -310,7 +335,7 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
       fence(job);
       save(job,request_id);
     });
-    if(!fresh) return result(get(job.id));
+    if(!fresh) return authorizedResult(get(job.id));
     check();
     let response;
     try {
@@ -333,7 +358,13 @@ export function loadNpcRelationships(path,runtime,proposals,proposalPath) {
     inspect:input=>exclusive(input,inspect),
     preview:input=>exclusive(input,preview),
     decide:input=>exclusive(input,decide),
-    status:input=>exclusive(input,q=>{exact(q,['review_id']);return result(get(q.review_id));}),
+    status:input=>exclusive(input,q=>{exact(q,['review_id']);return authorizedResult(get(q.review_id));}),
+    historyBinding(rt,memory) {
+      check();
+      if(rt!==runtime||memory!==proposals) denied();
+      return {scope:structuredClone(proposal.scope),target_avatar_id,binding:bindingDigest,
+        fence:j.get('npc-relationship-fence',record_id)??null};
+    },
     async close(){closed=true;await builder.close();await brain.close();}
   };
 }
