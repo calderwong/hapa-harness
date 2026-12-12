@@ -159,3 +159,28 @@ for the mandatory-memory example on both preparation and wire measurement.
 No inference was required. Native transport, exact serving token parity,
 structured replies, license, cancellation, simultaneous residency and
 latency remain unqualified.
+
+### Compare and export
+
+Open **Compare recent turns** and choose **Jump to latest**. Each bar uses
+the same elapsed-time scale. Filter by host, Avatar, profile or a human
+marker. Expand a row for context and source references. Prepared tokens,
+backend cache reads and reported outputs have separate meanings. A missing
+provider report remains unknown. No per-model accelerator load is inferred.
+
+**Pause display** keeps that reading, including during a pending refresh.
+It leaves the journal and Stop controls alone. **Download full private
+window** saves the displayed snapshot including rows hidden by filters.
+Keep it on the private host. Its pseudonymous identifiers and revision
+digests are linkable. The view fetches only on request.
+
+The CLI operation `encounter-window` and authenticated POST
+`/v1/harness/encounter-window` use an empty object for latest. Pass
+`{"through":123}` with an observed journal sequence to reproduce a window
+in the same journal under the same build and registry. The exclusive
+`after` cursor is the next older window's inclusive `through`. A window
+covers up to 512 slots, 32 most recently active turns and 128 recognized
+events per turn. Partial windows can omit whole turns. This is a bounded
+diagnostic sample. It cannot establish exhaustive history. Paused readings
+remain local in page memory. No device telemetry or automatic sampling
+starts on opening the view.

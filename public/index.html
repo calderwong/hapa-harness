@@ -16,6 +16,24 @@
 <p id="encounter-status" role="status">No saved turn selected.</p>
 <p id="encounter-summary" hidden></p>
 <pre id="encounter-events" tabindex="0" aria-label="Recorded stages in sequence order with host observation times" hidden></pre>
+<details id="window-panel">
+<summary>Compare recent turns</summary>
+<p>Read up to 32 turns from the host journal. The window changes only on request. Pause keeps the displayed window even if a read is in progress.</p>
+<div class="actions">
+<button type="button" id="window-latest">Jump to latest</button>
+<button type="button" id="window-pause" disabled>Pause display</button>
+</div>
+<fieldset><legend>Filter this window</legend>
+<label for="window-host">Host</label><select id="window-host" disabled></select>
+<label for="window-avatar">Avatar</label><select id="window-avatar" disabled></select>
+<label for="window-profile">Profile</label><select id="window-profile" disabled></select>
+<label><input type="checkbox" id="window-marked" disabled> Marked only</label>
+</fieldset>
+<p id="window-status" role="status">No snapshot loaded.</p>
+<div id="window-rows"></div>
+<button type="button" id="window-export" disabled>Download full private window</button>
+<p>Includes every row in this snapshot, even those hidden by filters. Keep this JSON file private.</p>
+</details>
 </section>
 <div id="tasks"></div><section class="task"><h3>Red’s canonical character layers</h3><button id="owner-memory">Read from Second Brain</button><pre id="owner-result">Not loaded</pre></section><section class="task"><h3>Owned/shared Avatar memory</h3><button id="mount-owner">Mount Red’s memory</button><pre id="mount-result">Requires an exact Avatar namespace binding.</pre></section><section class="task"><h3>Shared memory sources</h3><p>Browse namespaces permitted by Red’s current owner policy. Select up to two sources for the next message, context build, or file task. Authorship remains with each source.</p><details><summary>Check another Avatar without loading records</summary>
 <form id="scope-check"><label for="scope-actor">Exact Avatar ID</label><input id="scope-actor" required maxlength="160" autocomplete="off">

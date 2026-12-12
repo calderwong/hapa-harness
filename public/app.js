@@ -550,6 +550,106 @@ function bindEncounterTrace(){
 }
 const setEncounterTurns=bindEncounterTrace();
 
+function bindEncounterWindow(){
+ const field=id=>$('#window-'+id);
+ const panel=field('panel'),jump=field('latest'),pause=field('pause'),save=field('export');
+ const status=field('status'),list=field('rows'),marked=field('marked');
+ const filters=[[field('host'),'host_ref'],[field('avatar'),'avatar_ref'],[field('profile'),'profile_id']];
+ let snapshot=null,paused=false,epoch=0,loading=false,message='';
+ const keys=(o,names)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>names.split(' ').includes(k));
+ const safe=v=>v===null||typeof v==='boolean'||Number.isSafeInteger(v)||
+  (typeof v==='string'&&v.length<=240&&!/[\/\\\r\n]/.test(v));
+ const metadata=(o,names)=>keys(o,names)&&Object.values(o).every(safe);
+ function valid(data){
+  // Refuse to export an expanded server contract without reviewing its fields.
+  const fields='schema turn_id source host_ref avatar_ref run_ref profile_id model_id admitted_at elapsed_ms input_tokens output_tokens cache_read_tokens context_limit model_requests context_digest source_revision_digest marked state profile_digest input_basis clock context_sequence request_basis truncated resource_attribution gpu_percent ane_percent';
+  return keys(data,'schema through after partial clock rows')&&data.schema==='hapa.encounter-window/v1'&&
+   data.clock==='host journal UTC milliseconds'&&Number.isSafeInteger(data.through)&&Number.isSafeInteger(data.after)&&
+   typeof data.partial==='boolean'&&Array.isArray(data.rows)&&data.rows.length<=32&&
+   data.rows.every(({events,spans,audio,schema,model_id,...row})=>
+    (!schema||schema==='hapa.encounter-trace/v1')&&metadata(row,fields)&&
+    (model_id==null||typeof model_id==='string'&&/^[\w.-]+(?:\/[\w.-]+)?$/.test(model_id))&&
+    (!audio||metadata(audio,'state reason deadline_misses dropouts'))&&
+    Array.isArray(events)&&events.length<=128&&events.every(e=>metadata(e,'sequence type observed_at'))&&
+    Array.isArray(spans)&&spans.length<=128&&spans.every(s=>metadata(s,'dispatch_sequence end_sequence request elapsed_ms outcome')));
+ }
+ const show=v=>v??'unknown';
+ function element(tag,text){
+  const item=document.createElement(tag);
+  item.textContent=text;
+  return item;
+ }
+ function render(){
+  pause.disabled=!snapshot||paused;
+  save.disabled=marked.disabled=!snapshot;
+  jump.disabled=loading;
+  const rows=snapshot?.rows??[];
+  const visible=rows.filter(r=>(!marked.checked||r.marked===true)&&
+   filters.every(([select,key])=>!select.value||select.value===show(r[key])));
+  const max=Math.max(1,...rows.map(r=>r.elapsed_ms??0));
+  status.textContent=[message,snapshot&&(paused?'Paused':'Snapshot')+' through #'+snapshot.through+
+   ' · after #'+snapshot.after+(snapshot.partial?' · partial':'')+' · '+visible.length+' of '+rows.length+' turns'+
+   (visible.length?'':rows.length?' · no filter matches':' · empty window')].filter(Boolean).join(' ');
+  list.replaceChildren();
+  for(const r of visible){
+   const article=document.createElement('article');
+   const source=r.source==='fixture'?'Fixture':r.source==='journal'?'Host observation':'Source unknown';
+   const elapsed=r.elapsed_ms==null?'Duration unknown':r.elapsed_ms+' ms';
+   article.append(element('strong',(r.marked?'★ Marked · ':'')+show(r.profile_id)+' · '+show(r.state)),
+    element('p',source+' · '+elapsed));
+   if(r.elapsed_ms!=null){
+    const bar=document.createElement('meter');
+    bar.max=max;bar.value=r.elapsed_ms;bar.setAttribute('aria-label','Turn elapsed milliseconds on this window’s scale');
+    article.append(bar);
+   }
+   article.append(element('p','Prepared '+show(r.input_tokens)+' · cache read '+show(r.cache_read_tokens)+
+    ' · output '+show(r.output_tokens)+' tokens\nContext limit '+show(r.context_limit)+' · dispatches '+show(r.model_requests)));
+   const refs=document.createElement('details');
+   refs.append(element('summary','Turn and context references'),element('p',[
+    'Turn '+show(r.turn_id),'Host '+show(r.host_ref),'Avatar '+show(r.avatar_ref),'Model '+show(r.model_id),
+    'Context '+show(r.context_digest),'Source revision '+show(r.source_revision_digest),
+    'GPU and Neural Engine attribution unmeasured.'
+   ].join('\n')));
+   article.append(refs);list.append(article);
+  }
+ }
+ function freeze(){
+  epoch++;paused=Boolean(snapshot);message='';render();
+ }
+ pause.onclick=freeze;
+ panel.ontoggle=()=>{if(!panel.open)freeze();};
+ for(const [filter] of filters)filter.onchange=render;
+ marked.onchange=render;
+ jump.onclick=async()=>{
+  if(loading||!panel.open)return;
+  const token=++epoch;
+  loading=true;message='Reading latest window…';render();
+  try{
+   const data=await api('/v1/harness/encounter-window',{});
+   if(token!==epoch||!panel.open)return;
+   if(!valid(data))throw Error();
+   snapshot=data;paused=false;message='';
+   for(const [select,key] of filters){
+    const previous=select.value,values=[...new Set(data.rows.map(r=>show(r[key])))];
+    const options=['',...values].map(value=>{
+     const option=element('option',value||'All');option.value=value;return option;
+    });
+    select.replaceChildren(...options);select.disabled=false;select.value=values.includes(previous)?previous:'';
+   }
+  }catch{
+   if(token===epoch)message=snapshot?'Update unavailable. Keeping prior snapshot.':'Window unavailable.';
+  }finally{loading=false;render();}
+ };
+ save.onclick=()=>{
+  if(!snapshot||!panel.open)return;
+  const link=document.createElement('a');
+  link.download='private-encounter-'+snapshot.through+'.json';
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot)],{type:'application/json'}));
+  try{link.click();}finally{URL.revokeObjectURL(link.href);}
+ };
+}
+const encounterWindow=bindEncounterWindow();
+
 function taskCard(task,opened){
  const el=document.createElement('article'),title=document.createElement('h3'),state=document.createElement('span');
  const actions=document.createElement('div'),details=document.createElement('details');

@@ -11,7 +11,7 @@ import {createServer} from 'node:http';
 import {startServer} from '../src/server.mjs';
 import {Conversation} from '../src/conversation.mjs';
 import {hash} from '../src/contract.mjs';
-import {encounterTrace} from '../src/encounter-trace.mjs';
+import {encounterTrace,encounterWindow} from '../src/encounter-trace.mjs';
 import {Runtime} from '../src/runtime.mjs';
 
 test('one isolated Pi reply is traceable through the served controls, CLI and API',{timeout:15000},async t=>{
@@ -44,6 +44,8 @@ test('one isolated Pi reply is traceable through the served controls, CLI and AP
  rt.j.put('mount',{id:'bound',avatar_id:'test',namespace_id:'avatar:test',actor_instance:'fixture',policy_revision:'v1',fixture:false});
  conversation=new Conversation(rt,owner,compiler,config);
  const {turn_id}=conversation.admit({request_id:'first',mount_id:'bound',text:messages[1].content,profile_id:id});
+ const queued=encounterWindow(rt,{});
+ assert.equal(queued.rows[0].state,'queued');
  await conversation.pump();
  const turn=conversation.inspect(turn_id);
  assert.equal(turn.state,'answered');assert.equal(turn.response,'DO_NOT_COPY_REPLY');assert.equal(calls,1);
@@ -65,6 +67,15 @@ test('one isolated Pi reply is traceable through the served controls, CLI and AP
  assert.equal(trace.events[0].type,'conversation_admitted');
  assert.equal(trace.events.at(-1).type,'conversation_answered');
  assert.doesNotMatch(JSON.stringify(trace),/DO_NOT_COPY|127\.0\.0\.1|avatar:test/);
+ assert.deepEqual(await api('/v1/harness/encounter-window',{through:queued.through}),queued);
+ const snapshot=await api('/v1/harness/encounter-window',{});
+ assert.equal(snapshot.rows[0].marked,false);
+ assert.equal(snapshot.rows[0].cache_read_tokens,null);
+ assert.equal(snapshot.rows[0].state,'answered');
+ assert.match(snapshot.rows[0].avatar_ref,/^[0-9a-f]{64}$/);
+ assert.match(snapshot.rows[0].host_ref,/^[0-9a-f]{64}$/);
+ assert(!JSON.stringify(snapshot).includes(rt.executor));
+ assert.doesNotMatch(JSON.stringify(snapshot),/DO_NOT_COPY|127\.0\.0\.1|avatar:test/);
  const html=await (await get('/')).text(),js=await (await get('/app.js')).text();
  const nodes=Object.fromEntries([...html.matchAll(/id="(encounter-[^"]+)"/g)].map(([,name])=>['#'+name,{replaceChildren(){}}]));
  const $=selector=>nodes[selector];
@@ -82,6 +93,26 @@ test('one isolated Pi reply is traceable through the served controls, CLI and AP
  assert.deepEqual(JSON.parse(stdout),repeated);
  assert.equal(repeated.events.filter(e=>e.type==='encounter_marker').length,1);
  assert.equal(repeated.elapsed_ms,trace.elapsed_ms);
+ assert.equal(rt.j.pending(),pending);assert.equal(calls,1);
+ const updated=await api('/v1/harness/encounter-window',{});
+ assert.equal(updated.rows[0].marked,true);
+ assert.deepEqual(await api('/v1/harness/encounter-window',{through:snapshot.through}),snapshot);
+ const {stdout:replay}=await promisify(execFile)(process.execPath,[fileURLToPath(new URL('../src/cli.mjs',import.meta.url)),
+  'encounter-window',JSON.stringify({through:updated.through})],{env:{HAPA_HARNESS_STATE:root},timeout:3500,killSignal:'SIGKILL',maxBuffer:65536});
+ assert.deepEqual(JSON.parse(replay),updated);
+ const element=()=>({value:'',setAttribute(){},replaceChildren(){},append(){},click(){}});
+ for(const [,name] of html.matchAll(/id="(window-[^"]+)"/g))nodes['#'+name]=element();
+ let exported;
+ runInNewContext(js.slice(js.indexOf('function bindEncounterWindow('),js.indexOf('const encounterWindow='))+'bindEncounterWindow()',
+  {$,api,Blob,document:{createElement:element},URL:{createObjectURL(blob){exported=blob;return 'blob:mock';},revokeObjectURL(){}}},{timeout:250});
+ $('#window-panel').open=true;await $('#window-latest').onclick();
+ assert.match($('#window-status').textContent,/1 of 1/);
+ $('#window-pause').onclick();
+ await api('/v1/harness/encounter-mark',{turn_id,request_id:'later'});
+ $('#window-export').onclick();
+ assert.deepEqual(JSON.parse(await exported.text()),updated);
+ await $('#window-latest').onclick();$('#window-export').onclick();
+ assert.deepEqual(JSON.parse(await exported.text()),await api('/v1/harness/encounter-window',{}));
  assert.equal(rt.j.pending(),pending);assert.equal(calls,1);
 });
 
@@ -112,4 +143,7 @@ test('limits and scope hold without raw data, guessed time or control capacity',
  rt.j.db.prepare("INSERT INTO events(seq,id,body) VALUES(?,?,?)").run(999,'gap','{}');
  const old=encounterTrace(rt,input);
  assert.equal(old.truncated,true);assert.equal(old.admitted_at,null);assert.equal(old.model_requests,null);
+ assert.throws(()=>encounterWindow(rt,{through:1000}),{code:'invalid_cursor'});
+ assert.throws(()=>encounterWindow(rt,{through:-1}),{code:'invalid_cursor'});
+ assert.equal(encounterWindow(rt,{}).partial,true);
 });

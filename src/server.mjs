@@ -120,6 +120,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   '/v1/harness/memory-scope':'memory-scope',
   '/v1/harness/route-preview':'route-preview',
   '/v1/harness/provider-allowance':'provider-allowance',
+  '/v1/harness/encounter-window':'encounter-window',
   '/v1/harness/encounter-trace':'encounter-trace',
   '/v1/harness/encounter-mark':'encounter-mark',
   '/v1/harness/task-timeline':'task-timeline',
@@ -201,7 +202,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
    if(match&&req.method==='GET'&&!match[2])return send(res,200,rt.dispatch('inspect',{task_id:match[1]}));
    const operation=match?.[2]??routes[u.pathname];if(!operation||req.method!=='POST')fail('route_not_found',undefined,404);
    let input;try{input=JSON.parse(data.toString('utf8'));}catch{fail('invalid_json');}
-   if(recoveryOnly&&!['task-timeline','encounter-trace','sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
+   if(recoveryOnly&&!['task-timeline','encounter-trace','encounter-window','sync','sync-status','owner-memory','avatar-memory','memory-namespaces','shared-memory'].includes(operation))fail('recovery_mutation_fenced',undefined,409);
    if(match)input={...input,task_id:match[1]};
    const client=operation==='npc-dialogue'?new AbortController():null;
    if(client){
