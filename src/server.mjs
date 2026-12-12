@@ -30,7 +30,8 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const recovery=recoveryState(root);
  if(recoveryOnly){if(recovery?.state!=='reconciliation_required'||nativeConfig||gameConfig||gameMemoryConfig||optimizerHost||optimizerHostFactory||optimizerConfig||optimizerSchedule)fail('recovery_mode_binding');if(existsSync(join(root,'superseded.json')))fail('state_owner_superseded');}
  else assertStateWritable(root);
- if(existsSync(join(root,'state-operation.lock'))&&!['vision-analyze','vision-reconcile'].includes(JSON.parse(readFileSync(join(root,'state-operation.lock'),'utf8')).role))fail('state_operation_locked');
+ const operationLock=inspectStateLock(join(root,'state-operation.lock'),true);
+ if(!['absent','process-present'].includes(operationLock))fail('state_operation_locked',undefined,409);
  if(host!=='127.0.0.1')fail('non_loopback_forbidden');
  if([optimizerHost,optimizerHostFactory,optimizerConfig].filter(Boolean).length>1||optimizerHostFactory&&typeof optimizerHostFactory!=='function')fail('optimizer_host_factory_conflict');
  const gameMemoryOwner=gameMemoryConfig?new GameMemoryOwner(gameMemoryConfig):null;

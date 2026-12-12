@@ -21,13 +21,15 @@ export function verifyStateLease(root,lease){if(typeof lease!=='function'||lease
 
 // A PID probe can disprove liveness, never ownership, shutdown intent or
 // effect settlement. Even ESRCH is not permission to unlink a lease.
-export function inspectStateLock(path){
+export function inspectStateLock(path,concurrentVision=false){
  let fd;
  try{
   fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
   const s=fstatSync(fd);
   if(!s.isFile()||s.nlink!==1||s.uid!==process.getuid()||s.size>4096)return 'invalid';
-  const {pid}=JSON.parse(readFileSync(fd,'utf8'));
+  const {pid,role,nonce}=JSON.parse(readFileSync(fd,'utf8'));
+  if(concurrentVision&&(!['vision-analyze','vision-reconcile'].includes(role)||
+    typeof nonce!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(nonce)))return 'invalid';
   if(!Number.isSafeInteger(pid)||pid<1||pid>2147483647)return 'invalid';
   try{process.kill(pid,0);return 'process-present';}
   catch(e){return e.code==='ESRCH'?'process-absent':'unverified';}
