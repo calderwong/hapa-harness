@@ -1,7 +1,7 @@
 # Repository work board
 
 [The GitHub board](https://github.com/calderwong/hapa-harness/tree/hapa-board)
-is a public, read-only historical projection. The public repository contains
+is a public, read-only historical projection. The [snapshot from December 4](https://github.com/calderwong/hapa-harness/tree/9ee131fde18e3c1a07f032af28563a660a3e80d3) has its own cutoff. The public repository contains
 source. Keep operation, private tests and personal data local.
 
 Overwatch owns project `hapa-app-hapa-harness`. Open that project through

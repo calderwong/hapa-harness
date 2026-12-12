@@ -19,6 +19,8 @@
   },
   "files": [
     "AGENTS.md",
+    "LICENSE",
+    "LICENSING.md",
     "README.md",
     "docs/BUILD_STATE.md",
     "docs/CAPTURE.md",
@@ -42,6 +44,7 @@
     "docs/OPTIMIZER_TRIALS.md",
     "docs/PACKAGING.md",
     "docs/PERSONA_QUALIFICATION.md",
+    "docs/QWEN4.md",
     "docs/RELEASE_RESOURCE_PLAN.md",
     "docs/REPOSITORY_BOARD.md",
     "docs/SHUTDOWN.md",

@@ -4,7 +4,7 @@ import {exact,hash,identifier,text,fail} from './contract.mjs';import {assertSec
 const registry=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
 export const EVALUATION_GRANTS=Object.freeze({tools:[],file_tools:false,remote_export:false});
 export function evaluationBoundary({owner,mount,profile}){
- const source=registry.profiles.find(p=>p.id===profile.id);if(!source||source.served_id!==profile.modelId||source.context_window!==profile.contextWindow)fail('evaluation_profile_changed');
+ const source=registry.profiles.find(p=>p.id===profile.id);if(!source||source.manual_only||source.served_id!==profile.modelId||source.context_window!==profile.contextWindow)fail('evaluation_profile_changed');
  if(mount.fixture||owner.namespace?.namespace_id!==mount.namespace_id||owner.namespace?.owner_avatar_id!==mount.avatar_id||owner.access_policy?.digest!==mount.policy_revision||owner.access_policy.view.mode!=='author'||owner.shared_contexts?.length)fail('evaluation_owner_boundary');
  if(!Array.isArray(owner.mandatory_records)||owner.mandatory_records.length>100)fail('evaluation_mandatory_bound');
  return {profile_digest:hash(source),policy_digest:owner.access_policy.digest,grants_digest:hash(EVALUATION_GRANTS),mandatory_digest:hash({identity:mount.identity,actor_instance:mount.actor_instance,policy:CONTEXT_POLICY,records:owner.mandatory_records.map(r=>({id:r.record_id,digest:r.digest,sequence:r.sequence})).sort((a,b)=>a.id.localeCompare(b.id))}),source_watermark:hash(owner.source_watermark)};
@@ -16,7 +16,7 @@ export function evaluationBoundary({owner,mount,profile}){
 export class NativeEvaluationRunner {
  constructor({runtime,owner,compiler,mount,profile,boundary,reservationId,authorize,timeoutMs=14000,workerFactory=options=>new NativePi(join(runtime.j.root,'optimizer-native'),options)}){
   exact(profile,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=registry.profiles.find(p=>p.id===profile.id);
-  if(!source||source.served_id!==profile.modelId||source.context_window!==profile.contextWindow||!Number.isSafeInteger(profile.maxTokens)||profile.maxTokens<1||profile.maxTokens>source.output_reserve)fail('evaluation_profile_binding');
+  if(!source||source.manual_only||source.served_id!==profile.modelId||source.context_window!==profile.contextWindow||!Number.isSafeInteger(profile.maxTokens)||profile.maxTokens<1||profile.maxTokens>source.output_reserve)fail('evaluation_profile_binding');
   const u=new URL(profile.baseUrl);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||!u.port||u.pathname!=='/v1'||u.username||u.password||u.search||u.hash)fail('evaluation_loopback_required');
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>30000||typeof authorize!=='function')fail('evaluation_host_binding');
   exact(boundary,['profile_digest','policy_digest','grants_digest','mandatory_digest','source_watermark']);if(Object.keys(boundary).length!==5||Object.values(boundary).some(v=>typeof v!=='string'||!/^[a-f0-9]{64}$/.test(v))||boundary.profile_digest!==hash(source)||boundary.grants_digest!==hash(EVALUATION_GRANTS))fail('evaluation_boundary_binding');

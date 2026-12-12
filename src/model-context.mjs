@@ -55,6 +55,8 @@ export class ModelContext {
    if(!['context-selection','optimizer-selection'].includes(reviewPacket.target)||!Array.isArray(reviewPacket.evidence)||!reviewPacket.evidence.length||reviewPacket.evidence.length>32||Buffer.byteLength(JSON.stringify(reviewPacket))>16384)fail('review_context_bound');
   }
   const baseProfile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
+  if(baseProfile?.manual_only&&(participantView||toolGrants.length||reviewPacket!==null))
+   fail('manual_conversation_only');
   if(!baseProfile||!binding)fail('context_profile_unavailable',undefined,503);
   // Host-only game attenuation; never enlarge a registered profile or discard
   // mandatory sources to satisfy a smaller budget. Author paths stay unchanged.

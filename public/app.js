@@ -525,12 +525,13 @@ async function refresh(){if(busy)return;busy=true;try{
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
  $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
+ showManualProfiles(capabilities);
  showContextSkills(capabilities.model_context?.skills);
  showNpcDialogue(capabilities);
  showNpcProposals(capabilities);
  showNpcRelationships(capabilities);
  showNpcHistory(capabilities);
- }catch(e){showContextSkills(null);clearPrepared();showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ }catch(e){showManualProfiles(null);showContextSkills(null);clearPrepared();showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));
@@ -561,6 +562,25 @@ async function checkGameSummary(){
 $('#game-summary-check').onclick=checkGameSummary;
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
 $('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;clearPrepared();showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
+// Preserve the user's selection even if a binding disappears. A disabled
+// selection must not quietly route a draft to a different model.
+function showManualProfiles(capabilities){
+ const select=$('#red-profile'),available=capabilities?.model_status?.optional_profiles??[];
+ for(const profile of available){
+  if(profile.manual_only!==true||Array.from(select.options).some(o=>o.value===profile.id))continue;
+  const option=document.createElement('option');
+  option.value=profile.id;option.dataset.manual='true';select.append(option);
+ }
+ for(const option of select.options){
+  if(option.dataset.manual!=='true')continue;
+  const bound=available.some(p=>p.id===option.value&&p.manual_only===true&&p.configured===true)&&
+   capabilities.native_conversation?.configured===true&&capabilities.model_context?.configured===true&&
+   capabilities.model_context.profiles?.some(p=>p.id===option.value);
+  if(option.selected&&!bound)clearRoutePreview();
+  option.disabled=!bound;
+  option.textContent=option.value+(bound?' · manual text chat':' · unconfigured');
+ }
+}
 // One local expiry per visible reading. No polling or provider refresh.
 function wireRoutePreview(){
  const preview=$('#route-preview'),profile=$('#red-profile'),draft=$('#red-prompt'),reading=$('#route-reading');
@@ -645,7 +665,19 @@ function wireAllowanceDemo(){
 const clearRoutePreview=wireRoutePreview();
 wireAllowanceDemo();
 
-$('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
+$('#red-compose').onsubmit=async e=>{
+ e.preventDefault();
+ const b=e.submitter,profile=$('#red-profile'),profile_id=profile.value;
+ b.disabled=true;
+ try{
+  if(profile.selectedOptions[0]?.disabled)throw Error('Select an available conversation profile.');
+  let selected=redConversation?{id:redConversation.mount_id}:ownerMount;
+  if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});
+  if(profile.value!==profile_id||profile.selectedOptions[0]?.disabled)throw Error('Conversation profile changed. Check your selection and send again.');
+  const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id,text:$('#red-prompt').value});
+  redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();
+ }catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}
+};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
 function wireScopeCheck(){
  const form=$('#scope-check'),reading=$('#scope-reading');

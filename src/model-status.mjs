@@ -37,6 +37,14 @@ const list=v=>Array.isArray(v)&&v.length<=128?v:null;
 const unknown=reason=>({residency:'unknown',reason,context_limit:null,queue:null,memory:null});
 function observation(profile,body,status){
  const backend=profile.runtime.backend;
+ if(backend==='Hapa MLX Qwen4'){
+  if(body.model!==profile.served_id||body.revision!==profile.revision||
+     body.runtime_commit!==profile.runtime.mlx_lm_commit||body.verified!==true||
+     body.loaded!==true||body.context_window!==profile.context_window)throw Error('model_status_identity_mismatch');
+  return {residency:'loaded',reason:null,context_limit:body.context_window,
+   revision:profile.revision,runtime_commit:profile.runtime.mlx_lm_commit,
+   queue:null,memory:{peak_device_allocated_bytes:boundedNumber(body.peak_memory_bytes),scope:'MLX process peak'}};
+ }
  if(backend==='official custom MLX-LM'){
   if(body.ok!==true||body.model!==profile.served_id||typeof body.loaded!=='boolean')throw Error('model_status_schema');
   return {residency:body.loaded?'loaded':'not_loaded',reason:null,context_limit:null,queue:null,memory:{peak_device_allocated_bytes:boundedNumber(body.peak_memory_bytes),scope:'backend process peak; not current model residency'},cache:{retained_bytes:boundedNumber(body.prompt_cache?.retained_bytes),entries:boundedNumber(body.prompt_cache?.entries),exact_prefix_hit:null},runtime_version:typeof body.mlx==='string'?body.mlx.slice(0,40):null,accelerator_available:typeof body.metal==='boolean'?body.metal:null};
@@ -64,7 +72,14 @@ export class ModelStatus {
   this.fetch=fetchImpl;this.now=now;this.pressure=pressure;this.pending=null;this.last=null;this.closed=false;
   for(const p of this.profiles){const u=new URL(p.baseUrl);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||u.username||u.password||u.pathname!=='/v1'||u.search||u.hash)fail('native_loopback_profile_required');if(!manifest.profiles.some(m=>m.id===p.id&&m.served_id===p.modelId))fail('native_profile_binding_mismatch');}
  }
- snapshot(){return {schema:'hapa.model-status/v1',observed_at:this.last?.observed_at??null,age_ms:this.last?Math.max(0,this.now()-this.last.observed_at):null,stale:!this.last||this.now()-this.last.observed_at>=10000,refreshing:Boolean(this.pending),configured:this.profiles.length>0,profiles:this.last?.profiles??this.profiles.map(p=>({profile_id:p.id,...unknown('not_observed')})),qualification:'Residency observation only; F01/F02/F03 and foreground capacity unqualified',system_memory_pressure:pressureSnapshot(this.last?.pressure,this.now()),automatic_load:false,automatic_refresh:false};}
+ snapshot(){
+  const optional_profiles=manifest.profiles.filter(p=>p.manual_only).map(p=>({
+   id:p.id,repository:p.repository,revision:p.revision,manual_only:true,
+   configured:this.profiles.some(binding=>binding.id===p.id),
+   capabilities:{...p.capabilities},capability_scope:'Manual text conversation only'
+  }));
+  return {schema:'hapa.model-status/v1',optional_profiles,observed_at:this.last?.observed_at??null,age_ms:this.last?Math.max(0,this.now()-this.last.observed_at):null,stale:!this.last||this.now()-this.last.observed_at>=10000,refreshing:Boolean(this.pending),configured:this.profiles.length>0,profiles:this.last?.profiles??this.profiles.map(p=>({profile_id:p.id,...unknown('not_observed')})),qualification:'Residency observation only; F01/F02/F03 and foreground capacity unqualified',system_memory_pressure:pressureSnapshot(this.last?.pressure,this.now()),automatic_load:false,automatic_refresh:false};
+ }
  async refresh(){
   if(this.closed)fail('model_status_closed',undefined,503);if(this.pending)return this.pending;
   if(this.last&&this.now()-this.last.observed_at<10000)return this.snapshot();
@@ -84,7 +99,7 @@ export class ModelStatus {
    const profile=manifest.profiles.find(p=>p.id===binding.id),origin=new URL(binding.baseUrl).origin,backend=profile.runtime.backend;let value;
    try{
     if(controller.signal.aborted)throw Error('model_status_timeout');
-    if(backend==='official custom MLX-LM')value=observation(profile,await get(origin+'/health'));
+    if(backend==='official custom MLX-LM'||backend==='Hapa MLX Qwen4')value=observation(profile,await get(origin+'/health'));
     else if(backend==='oMLX'){const body=await get(origin+'/v1/models/status');let status=null;try{status=await get(origin+'/api/status');}catch{}value=observation(profile,body,status);}
     else if(backend==='LM Studio MLX')value=observation(profile,await get(origin+'/api/v1/models'));
     else value=unknown('unsupported_status_contract');

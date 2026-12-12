@@ -4,6 +4,7 @@ import {assertSecretFree} from './secret-boundary.mjs';
 import {routeTurn} from './routing.mjs';
 import {captureInput} from './input-capture.mjs';
 import {recoverNativeReceipt} from './native-effects.mjs';
+import {ModelStatus} from './model-status.mjs';
 const settled=new Set(['answered','worker-finished','failed','stopped','outcome-unknown','held']);
 
 export class Conversation {
@@ -14,8 +15,11 @@ export class Conversation {
   exact(this.config,['profiles','worker','routing']);
   if(this.config.routing){exact(this.config.routing,['default_profile','retrieval_profile','deep_profile']);for(const profile of Object.values(this.config.routing))if(!this.config.profiles[profile])fail('route_profile_unavailable');}
   const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
+  this.manualProfiles=new Set(manifest.profiles.filter(p=>p.manual_only===true).map(p=>p.id));
   for(const [pid,p] of Object.entries(this.config.profiles)){
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
+   if(this.manualProfiles.has(pid)&&(Object.values(this.config.routing??{}).includes(pid)||this.config.worker?.profile_id===pid))
+    fail('manual_conversation_only');
    if(!source||pid!==p.id||p.modelId!==source.served_id||p.contextWindow!==source.context_window||!Number.isSafeInteger(p.maxTokens)||p.maxTokens<1||p.maxTokens>source.output_reserve)fail('native_profile_binding_mismatch');
   }
   if(this.config.worker){exact(this.config.worker,['profile_id','skill_ids','source','timeout_ms']);if(!this.config.profiles[this.config.worker.profile_id]||!Array.isArray(this.config.worker.skill_ids)||!this.config.worker.skill_ids.length)fail('native_worker_binding');exact(this.config.worker.source,['id','path','sha256']);if(this.config.worker.timeout_ms!==undefined&&(!Number.isSafeInteger(this.config.worker.timeout_ms)||this.config.worker.timeout_ms<100||this.config.worker.timeout_ms>900000))fail('native_timeout_invalid');}
@@ -156,9 +160,24 @@ export class Conversation {
   }
   return {...receipt,delivery:this.rt.j.get('native-control',receipt.command_id).state};
  }
- async authorize(runId,_action){
+ async checkManual(turn){
+  const profile=this.config.profiles[turn.profile_id];
+  if(!profile||turn.kind!=='chat'||turn.route?.mode!=='explicit-profile'||turn.route.profile_id!==profile.id)
+   fail('manual_conversation_only');
+  // One fresh identity check on this bound loopback origin. No pressure
+  // process, cached operator snapshot, model text, loading or fallback.
+  const probe=new ModelStatus([profile],{pressure:{read:async()=>null,close:async()=>{}}});
+  try{
+   const [row]=(await probe.refresh()).profiles;
+   if(row.residency!=='loaded'||row.context_compatible!==true)fail('manual_model_unavailable',undefined,503);
+  }finally{await probe.close();}
+ }
+ async authorize(runId,action){
   const turn=this.rt.j.all('chat-turn').find(t=>t.run_id===runId);
   if(this.closed||!turn||turn.stop_requested||!this.active?.context)return false;
+  // The endpoint may change while Pi builds its request. Recheck at the
+  // actual forwarding boundary, which also checks the current owner grant.
+  if(action==='model_transport'&&this.manualProfiles.has(turn.profile_id))await this.checkManual(turn);
   try{const current=await this.owner.page(0,1);if(current.access_policy.digest!==this.active.context.policy_digest||hash(current.source_watermark)!==hash(this.active.context.source_watermark))return false;for(const source of this.active.context.shared_sources??[]){const page=await this.owner.sharedPage(source.namespace_id,0,1);if(page.access_policy.digest!==source.policy_digest||hash(page.source_watermark)!==hash(source.source_watermark))return false;}return true;}catch{return false;}
  }
  capture(runId,type,payload){
@@ -178,6 +197,8 @@ export class Conversation {
    const history=previous.map(t=>({turn_id:t.id,user:t.input,assistant:t.response,producer_profile:t.profile_id,correction:t.correction,verification:'model-generated; not independently fact-checked'}));
    const fileTools=turn.kind==='worker',toolGrants=fileTools?['read_source: exactly the host-pinned source','write_result: create result.txt once, at most 16384 bytes, in this isolated run','read_result: read that run artifact']:[];
    const context=await this.compiler.compile({mount,owner,request:turn.input,profileId:turn.profile_id,correction:turn.correction,history,selection,skillIds:fileTools?this.config.worker.skill_ids:[],toolGrants});this.active.context=context;
+   if(this.manualProfiles.has(turn.profile_id)&&!this.closed&&!this.inspect(turn.id).stop_requested)
+    await this.checkManual(turn);
    if(turn.resume_parent){const parent=this.inspect(turn.resume_parent);if(parent.policy_digest!==context.policy_digest||hash(parent.owner_revision)!==hash(context.owner_revision)||parent.context_digest!==context.messages_digest)fail('native_resume_context_changed',undefined,409);}
    let current=this.inspect(turn.id);if(current.stop_requested){this.finish(current,{state:'stopped',reason:'stopped_before_dispatch'});return;}
    // Keep the exact effective context once, including source dependencies and

@@ -3,7 +3,7 @@ import {ModelStatus as Status} from '../src/model-status.mjs';
 import {unknownPressure} from '../src/memory-pressure.mjs';
 class ModelStatus extends Status {constructor(profiles,options={}){super(profiles,{pressure:{read:async()=>unknownPressure('unsupported_platform'),close:async()=>{}},...options});}}
 const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
-const profiles=Object.fromEntries(manifest.profiles.filter(p=>p.id!=='qwen27-4bit').map(p=>[p.id,{id:p.id,modelId:p.served_id,baseUrl:`http://127.0.0.1:${p.id==='raon-nano'?8012:p.id==='raon-mini'?8011:1234}/v1`,contextWindow:p.context_window,maxTokens:64}]));
+const profiles=Object.fromEntries(manifest.profiles.filter(p=>!p.manual_only&&p.id!=='qwen27-4bit').map(p=>[p.id,{id:p.id,modelId:p.served_id,baseUrl:`http://127.0.0.1:${p.id==='raon-nano'?8012:p.id==='raon-mini'?8011:1234}/v1`,contextWindow:p.context_window,maxTokens:64}]));
 function replies(){return {
  '8012/health':{ok:true,model:profiles['raon-nano'].modelId,loaded:true,metal:true,mlx:'0.32.4',peak_memory_bytes:100,prompt_cache:{entries:2,retained_bytes:20}},
  '8011/v1/models/status':{current_model_memory:1000,final_ceiling:2000,models:[{id:profiles['raon-mini'].modelId,loaded:true,is_loading:false,max_context_window:65536,actual_size:900,model_path:'/private/path'}]},

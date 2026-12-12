@@ -13,7 +13,7 @@ export class RoleGameDecision {
   const config=game?.config.role_context;
   if(config){
    exact(config,['profile_id','context_window']);const profile=profiles.find(p=>p.id===config.profile_id);
-   if(!profile||profile.served_id!==game.config.provider.model||!Number.isSafeInteger(config.context_window)||config.context_window<1024||config.context_window>profile.context_window||game.config.provider.max_tokens>profile.output_reserve)fail('game_role_profile_mismatch');
+   if(!profile||profile.manual_only||profile.served_id!==game.config.provider.model||!Number.isSafeInteger(config.context_window)||config.context_window<1024||config.context_window>profile.context_window||game.config.provider.max_tokens>profile.output_reserve)fail('game_role_profile_mismatch');
    const url=new URL(game.config.provider.url),bound=modelStatus?.profiles?.find(p=>p.id===config.profile_id);
    if(url.username||url.password||url.search||url.hash||url.pathname!=='/v1/chat/completions'||!bound||bound.modelId!==profile.served_id||bound.baseUrl!==url.origin+'/v1')fail('game_role_provider_binding_mismatch');
    this.binding=config;this.contextBudget=Math.min(8192,profile.context_budget);

@@ -13,6 +13,7 @@ const registry=JSON.parse(readFileSync(new URL('../profiles/local.json',import.m
 export async function createNativeOptimizerHost({runtime,owner,compiler,mount,evaluationProfile,reviewerProfile,
  corpusPath,corpusDigest,qualification,evidenceIds,foreground,clock=Date.now,reviewerTier='ordinary',
  reviewerFactory=options=>new NativeOptimizerReviewer(options),runnerFactory=options=>new NativeEvaluationRunner(options)}){
+ if(registry.some(p=>p.manual_only&&[evaluationProfile?.id,reviewerProfile?.id].includes(p.id)))fail('manual_conversation_only');
  const j=runtime.j;
  const ownerRevision=()=>owner.config?.script?hash(readFileSync(owner.config.script)):null,ownerDigest=ownerRevision();
  if(mount.fixture||typeof foreground!=='function')fail('optimizer_native_host_binding');

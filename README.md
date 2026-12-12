@@ -3,12 +3,13 @@
 [Public Hapa source](https://github.com/calderwong/hapa-harness) ·
 [Upstream Pi](https://github.com/earendil-works/pi) by Mario Zechner and contributors.
 Hapa owns the orchestration layer; Pi owns its integrated native agent loop.
-See [provenance](docs/UPSTREAM_PROVENANCE.md) and [packaging](docs/PACKAGING.md).
+See [licensing scope](LICENSING.md), [provenance](docs/UPSTREAM_PROVENANCE.md) and [packaging](docs/PACKAGING.md).
 
 Use and test privately. Keep state, test captures, credentials, local routes
 and personal records outside the source tree. Publish only reviewed source
 and portable development metadata. Historical evidence is not a test fixture.
 See [private NPC dialogue, relationships and Versus](docs/GAME_MEMORY.md).
+For optional text conversation, see [manual Qwen4 setup](docs/QWEN4.md).
 
 Local supervisor for Red with owner-backed memory and experimental local Pi
 conversation. It also retains a deterministic fixture workspace for task

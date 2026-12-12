@@ -1,5 +1,18 @@
 # Hapa Harness current handoff — 2026-12-11
 
+## Local integration candidate
+
+The private candidate incorporates the upstream license files from
+`f73e4d6` and preserves the dated board anchor. The public Git ancestry
+still needs reconciliation before a future push. The optional [Qwen4
+text profile](QWEN4.md) preserves all existing profiles and routing.
+Its health declarations are checked on explicit chat and before transport.
+Game provider configuration is separate. No provider, weights, operator
+bindings, evidence captures or historical test records ship in the package.
+The local tests use a provider double. Earlier model runs belong to their
+original revisions. Live model, resource and cancellation qualification
+remain open for this candidate.
+
 ## NPC continuity first
 
 Keep Harness source public. Use and test privately. Preserve the original board

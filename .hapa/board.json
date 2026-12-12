@@ -17,5 +17,9 @@
   "updateMode": "held-for-public-edition-review",
   "freshness": "Historical GitHub projection. Compare the approved edition digest and owner watermark before claiming parity.",
   "writeRoute": "Canonical Overwatch API/CLI only; GitHub projection is read-only.",
-  "privacy": "Public development metadata only after review. Runtime records, test results and private evidence remain with the owner."
+  "privacy": "Public development metadata only after review. Runtime records, test results and private evidence remain with the owner.",
+  "publicationState": "held",
+  "publisherRequiredVisibility": "private",
+  "snapshotCommit": "9ee131fde18e3c1a07f032af28563a660a3e80d3",
+  "sourceUpdatedAt": "2026-12-04T02:52:38.391Z"
 }

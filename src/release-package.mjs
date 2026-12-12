@@ -13,7 +13,7 @@ function regular(path,max){const fd=openSync(path,constants.O_RDONLY|constants.O
 function json(path,max=1048576){return JSON.parse(regular(path,max));}
 function directory(path){const s=lstatSync(path);if(!s.isDirectory()||s.isSymbolicLink())refuse('release_directory');}
 function privateDirectory(path){directory(path);const s=lstatSync(path);if(s.uid!==process.getuid()||(s.mode&0o077))refuse('release_private_root');}
-function cleanPath(path){return /^(src\/[a-z0-9-]+\.mjs|public\/(app\.js|index\.html|style\.css)|profiles\/[a-zA-Z0-9._-]+\.(json|yaml)|scripts\/(pack-context\.py|release\.mjs|state\.mjs)|licenses\/[a-zA-Z0-9._-]+|docs\/[a-zA-Z0-9._-]+\.md|README\.md|AGENTS\.md|package\.json)$/.test(path);}
+function cleanPath(path){return /^(src\/[a-z0-9-]+\.mjs|public\/(app\.js|index\.html|style\.css)|profiles\/[a-zA-Z0-9._-]+\.(json|yaml)|scripts\/(pack-context\.py|release\.mjs|state\.mjs)|licenses\/[a-zA-Z0-9._-]+|docs\/[a-zA-Z0-9._-]+\.md|LICENSE|LICENSING\.md|README\.md|AGENTS\.md|package\.json)$/.test(path);}
 function inventory(root,prefix=''){
  const out=[];for(const name of readdirSync(join(root,prefix))){const path=prefix?prefix+'/'+name:name,s=lstatSync(join(root,path));if(s.isSymbolicLink())refuse('release_symlink');if(s.isDirectory())out.push(...inventory(root,path));else if(s.isFile())out.push(path);else refuse('release_special_file');if(out.length>512)refuse('release_inventory_bound');}return out.sort();
 }
