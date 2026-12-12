@@ -1,5 +1,22 @@
 # Native execution boundaries
 
+## Installed worker decision
+
+Harness does not support the Bionic 1.1.7+7 native lifecycle. The installed
+bundle version differs from the 1.2.1 and 1.2.2 references. A URL handler
+alone establishes no headless contract. `capabilities.workers.bionic`
+reports the version, disabled state and eight unverified operations. No chat
+endpoint, fixture or other worker acts on its behalf.
+
+Reconsider only with documented, version-matched controls for starting a
+bounded job, observing events, inspecting state, steering and cancellation,
+resuming a settled checkpoint, replaying without duplicate effects and
+retrieving attributed artifacts. Test action confinement and quiescence
+after cancellation before enabling execution. The installed build's
+internal capabilities beyond those interfaces remain unknown.
+
+## Pi
+
 Hapa owns the native worker's capabilities and transport; installed Pi owns its
 agent loop, provider serialization, tool parsing and checkpoints. This is a
 capability boundary for model and provider output. The trusted host process and

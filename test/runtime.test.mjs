@@ -4,9 +4,28 @@ import { mkdtempSync,rmSync,readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Runtime } from '../src/runtime.mjs';
+import { Application } from '../src/application.mjs';
 import { id } from '../src/contract.mjs';
 function setup(t,opts={}){const root=mkdtempSync(join(tmpdir(),'hapa-harness-test-'));let now=1000;const r=new Runtime(root,{clock:()=>now,...opts});t.after(()=>{r.close();rmSync(root,{recursive:true,force:true});});const m=r.dispatch('mount',{avatar_id:'fixture-avatar-red'});return {r,root,m,step:()=>{now+=10000;return r.tick();},start:(mode='normal')=>r.dispatch('turn',{request_id:id('request'),mount_id:m.id,text:'Create a blue result',fixture_mode:mode})};}
 function drain(s){for(let i=0;i<16;i++)s.step();}
+test('unsupported worker reports the missing contract and cannot silently dispatch',async t=>{
+ const {r,m}=setup(t),app=new Application(r);
+ const {workers,native_conversation,native_worker}=await app.execute('capabilities');
+ const b=workers.bionic;
+ assert.equal(b.version,'1.1.7+7');
+ assert.equal(b.support,'unsupported-by-harness');
+ assert.equal(b.enabled,false);
+ assert.equal(b.inference_fallback,false);
+ for(const key of ['start','observe','inspect','steer','cancel','resume','replay','artifacts'])
+  assert.equal(b[key],'unverified');
+ assert.equal(native_conversation.worker,'pi:0.80.2');
+ assert.equal(native_worker.configured,false);
+ const input={worker:'bionic',mount_id:m.id,request_id:'unsupported',text:'synthetic'};
+ await assert.rejects(app.execute('native-task',input),{code:'native_conversation_unavailable'});
+ await assert.rejects(app.execute('turn',input),{code:'invalid_fields'});
+ assert.equal(r.j.all('task').length,0);
+ assert.equal(r.j.all('chat-turn').length,0);
+});
 test('T09/T12 admission is atomic and exact retries return existing identity',t=>{const s=setup(t);const input={request_id:'stable-request',mount_id:s.m.id,text:'Hello'};const a=s.r.dispatch('turn',input);assert.deepEqual(s.r.dispatch('turn',input),a);assert.equal(s.r.j.all('task').length,1);assert.throws(()=>s.r.dispatch('turn',{...input,text:'Changed'}),{code:'request_conflict'});assert.equal(s.r.j.pending(),s.r.j.events().length);});
 test('T21 worker finished is separate from verification and success',t=>{const s=setup(t),a=s.start();const states=[];for(let i=0;i<7;i++){s.step();states.push(s.r.task(a.task_id).state);}assert(states.includes('worker-finished'));assert(states.includes('verifying'));const result=s.r.inspect(a.task_id);assert.equal(result.state,'succeeded');assert.equal(result.presentations.length,1);assert(result.runs[0].verification.ok);});
 for(const mode of ['bad-artifact','false-success'])test(`T21 ${mode} cannot pass verification`,t=>{const s=setup(t),a=s.start(mode);drain(s);assert.equal(s.r.task(a.task_id).state,'failed');assert.equal(s.r.inspect(a.task_id).presentations.length,0);});
