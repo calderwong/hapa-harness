@@ -54,3 +54,21 @@ test('a stale vision lease cannot admit startup by its role alone',async t=>{
  assert.deepEqual(readdirSync(root),['state-operation.lock']);
  release();
 });
+
+test('healthy Vision ownership survives a private supervisor lifecycle',async t=>{
+ const root=setup(t),path=join(root,'state-operation.lock');
+ const {stateLease}=await import('../src/state-guard.mjs');
+ const release=stateLease(root,'vision-analyze');
+ const before=readFileSync(path);
+ const app=await startServer({root,interval:60000});
+ try{
+  const health=await fetch(app.url+'/health',{signal:AbortSignal.timeout(1500),redirect:'error'});
+  assert.equal((await health.json()).ok,true);
+  await assert.rejects(startServer({root}),{code:'supervisor_running'});
+ }finally{await app.close();}
+ assert.equal(app.server.listening,false);
+ assert.equal(inspectStateOwnership({root}).supervisor,'absent');
+ assert.deepEqual(readFileSync(path),before);
+ release();
+ assert.equal(inspectStateOwnership({root}).operation,'absent');
+});
