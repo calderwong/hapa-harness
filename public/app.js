@@ -26,6 +26,107 @@ function renderWorker(){
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
+function bindNpcProposals(){
+ const panel=$('#npc-proposals'),field=name=>$('#npc-proposal-'+name);
+ const record=field('record'),kind=field('kind'),text=field('text'),id=field('id');
+ const notice=field('notice'),details=field('details'),body=field('body');
+ const proposalId=value=>typeof value==='string'&&/^npc:[a-f0-9]{64}$/.test(value);
+ const identifier=value=>typeof value==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,159}$/.test(value);
+ const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+ const unknown=state=>state==='outcome_unknown'||state==='revocation_unknown';
+ const draft=()=>({record_id:record.value,kind:kind.value,...(kind.value==='observation'?{}:{text:text.value})});
+ let revision=0,inFlight=false,current=null;
+ function controls(){
+  const locked=inFlight||panel.hidden;
+  record.disabled=kind.disabled=id.disabled=locked;
+  field('draft').hidden=kind.value==='observation';
+  text.disabled=locked||field('draft').hidden;
+  field('preview').disabled=locked||!identifier(record.value)||(!text.disabled&&!text.value.trim());
+  field('status').disabled=locked||!proposalId(id.value);
+  const match=!locked&&current&&current.proposal_id===id.value;
+  field('approve').disabled=field('reject').disabled=!match||current.draft!==JSON.stringify(draft());
+  field('reconcile').disabled=!match||!unknown(current.state);
+  field('revoke').disabled=!match||current.state!=='committed';
+ }
+ function clear(message){
+  revision++;current=null;
+  details.textContent=body.textContent='';
+  details.hidden=body.hidden=true;
+  notice.textContent=message;
+  controls();
+ }
+ function showPreview(r,input){
+  const s=r.scope,pin=r.source,source=pin?.source;
+  if(r.state!=='pending'||pin?.record_id!==input.record_id||r.kind!==input.kind||
+     typeof r.text!=='string'||!r.text.trim()||('text' in input&&input.text!==r.text)||
+     !Number.isSafeInteger(pin.sequence)||pin.sequence<1||!digest(pin.digest)||
+     !Array.isArray(s?.listener_ids)||!s.listener_ids.length||
+     ![s.player_id,s.speaker_id,s.role,s.project_id,s.match_id,...s.listener_ids,
+       source?.owner,source?.id,source?.revision,r.purpose,r.retention,r.classification].every(identifier))throw Error();
+  details.textContent=[
+   'Avatar  '+s.speaker_id+' · '+s.role,'Subject  '+s.player_id,'Audience  '+s.listener_ids.join(', '),
+   'Encounter  '+s.project_id+' / '+s.match_id,'Source  '+source.owner+' / '+source.id+' @ '+source.revision,
+   'Record  '+pin.record_id+' #'+pin.sequence,'Digest  '+pin.digest,'Purpose  '+r.purpose,
+   'Retention  '+r.retention,'Classification  '+r.classification,'Exact proposed text'
+  ].join('\n');
+  body.textContent=r.text;
+  details.hidden=body.hidden=false;
+ }
+ async function run(action){
+  controls();
+  if(field(action).disabled)return;
+  const preview=action==='preview',status=action==='status',previous=current;
+  const original=preview?draft():null;
+  const input=preview?{request_id:crypto.randomUUID(),...original}:
+   status?{proposal_id:id.value}:{request_id:crypto.randomUUID(),proposal_id:id.value,
+    preview_digest:previous.preview_digest,action};
+  if(preview)id.value='';else text.value='';
+  inFlight=true;
+  clear(preview?'Preparing a private preview…':status?'Checking status…':'Checking the decision with the owner…');
+  const ticket=revision;
+  try{
+   const operation=preview?'preview':status?'status':'decide';
+   const r=await api('/v1/harness/npc-proposal-'+operation,input);
+   if(revision!==ticket||panel.hidden)return;
+   if(!proposalId(r.proposal_id)||!digest(r.preview_digest)||
+      (!preview&&r.proposal_id!==input.proposal_id)||(input.preview_digest&&r.preview_digest!==input.preview_digest)||
+      !['pending','committed','rejected','revoked','outcome_unknown','revocation_unknown'].includes(r.state))throw Error();
+   if(preview){
+    if(JSON.stringify(original)!==JSON.stringify(draft()))throw Error();
+    showPreview(r,input);
+   }else if([r.kind,r.classification,r.purpose,r.retention].every(identifier)){
+    details.textContent=[r.kind+' · '+r.classification,r.purpose+' · '+r.retention,'Preview digest  '+r.preview_digest].join('\n');
+    details.hidden=false;
+   }
+   id.value=r.proposal_id;
+   // Only a reviewed preview can authorize a decision. A status receipt can
+   // enable reconciliation or withdrawal, never approval of an unseen draft.
+   current={proposal_id:r.proposal_id,preview_digest:r.preview_digest,state:r.state,
+    draft:preview?JSON.stringify(original):null};
+   notice.textContent=preview?'Review the source, audience and exact text before deciding.':
+    unknown(r.state)?'Outcome unconfirmed. Reconcile before taking further action.':
+    r.state==='pending'?'Pending. Preview the original draft again to review it.':'Proposal '+r.state+'.';
+  }catch{
+   if(revision===ticket)clear(preview?'No preview confirmed. Check the source and draft.':
+    'Result unconfirmed. Check status before another decision.');
+  }finally{inFlight=false;controls();}
+ }
+ for(const action of ['preview','approve','reject','status','reconcile','revoke'])field(action).onclick=()=>run(action);
+ record.oninput=text.oninput=()=>clear('');
+ id.oninput=()=>{text.value='';clear('');};
+ kind.onchange=()=>{text.value='';clear('');};
+ return capabilities=>{
+  const allowed=capabilities?.npc_proposals?.configured===true;
+  if(allowed===!panel.hidden)return;
+  panel.hidden=!allowed;
+  record.value=id.value=text.value='';
+  kind.value='observation';
+  clear('');
+ };
+}
+const showNpcProposals=bindNpcProposals();
+window.addEventListener('pagehide',()=>showNpcProposals(null));
+
 function taskCard(task,opened){
  const el=document.createElement('article'),title=document.createElement('h3'),state=document.createElement('span');
  const actions=document.createElement('div'),details=document.createElement('details');
@@ -94,7 +195,8 @@ async function refresh(){if(busy)return;busy=true;try{
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
  $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
- }catch(e){failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ showNpcProposals(capabilities);
+ }catch(e){showNpcProposals(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));

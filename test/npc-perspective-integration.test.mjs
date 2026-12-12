@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,writeFileSync,readFileSync,symlinkSync,mkdirSync,readdirSync} from 'node:fs';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {runInNewContext} from 'node:vm';
+import {randomUUID} from 'node:crypto';
 import {join,isAbsolute} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -13,6 +17,16 @@ import {NpcPerspective} from '../src/npc-perspective.mjs';
 import {startServer} from '../src/server.mjs';
 
 const script=process.env.HAPA_AVATAR_MEMORY_SCRIPT;
+test('an isolated review cannot follow a linked journal root',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'hapa-harness-npc-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const other=join(root,'untouched');
+  mkdirSync(other,{mode:0o700});
+  symlinkSync(other,join(root,'state'));
+  await assert.rejects(startServer({root:join(root,'state'),npcProposalConfig:join(root,'binding.json')}),
+    {code:'npc_proposal_isolated_fixture_required'});
+  assert.deepEqual(readdirSync(other),[]);
+});
 test('speaker-specific memories, game observations and reviewed Builder metrics survive a provider swap',{
   skip:!script && 'Set HAPA_AVATAR_MEMORY_SCRIPT to an approved owner module'
 },async t=>{
@@ -95,11 +109,56 @@ test('speaker-specific memories, game observations and reviewed Builder metrics 
     return {text:'Too late',citations:[]};
   }),{code:'npc_audience_changed'});
   await roster.close();
-  app=await startServer({root:join(root,'state'),interval:60000,gameConfig,npcConfig});
+  // Separate, disposable proposal binding. No reader inherits a write grant.
+  const read=name=>JSON.parse(readFileSync(join(root,name),'utf8'));
+  const {builderUrl,builderOffset,...reader}=read('sun.json');
+  const writer=save('writer.json',{...reader,accessFile:save('write-access.json',{
+    ...read('access-sun.json'),write_avatar_ids:['sun']
+  })});
+  const npcProposalConfig=save('proposal.json',{writer,namespace_digest:pins.sun,
+    purpose:'encounter-memory',retention:'until-revoked',scope:scope(0)});
+  const supervisor={root:join(root,'state'),interval:60000,gameConfig,npcConfig,npcProposalConfig};
+  await assert.rejects(startServer({...supervisor,root:join(root,'other')}),{code:'npc_proposal_isolated_fixture_required'});
+  app=await startServer(supervisor);
   const session=await fetch(app.url+'/session',{method:'POST',headers:{Origin:app.url,'Sec-Fetch-Site':'same-origin','X-Hapa-Intent':'first-party'}});
   const headers={Origin:app.url,'Sec-Fetch-Site':'same-origin','X-Hapa-Intent':'first-party',Cookie:session.headers.get('set-cookie').split(';')[0]};
   const res=await fetch(app.url+'/v1/harness/npc-perspective-check',{method:'POST',headers,body:JSON.stringify({grant_id:'grant-0',session_epoch:4})});
   assert.equal(res.status,200);
   assert.deepEqual(await res.json(),{schema:'hapa.npc-perspective-check/v1',avatar_id:'sun',identity_revision:'v1',
     state_revision:'state-6',visible_facts:1,relationship:'perspective',dispositions:['observed'],inference:false,body_disclosure:false});
+  const js=await (await fetch(app.url+'/app.js')).text();
+  const html=await (await fetch(app.url+'/')).text();
+  const nodes={};
+  for(const [,id] of html.matchAll(/id="(npc-proposal[^"]+)"/g)) nodes['#'+id]={value:'',hidden:true};
+  const responses=[];
+  const api=async(path,input)=>{
+    const response=await fetch(app.url+path,{method:'POST',headers,body:JSON.stringify(input),redirect:'error',signal:AbortSignal.timeout(15000)});
+    assert.equal(response.status,200);
+    const body=await response.json();
+    responses.push(body);
+    return body;
+  };
+  const configure=runInNewContext(js.slice(js.indexOf('function bindNpcProposals('),js.indexOf('const showNpcProposals='))+
+    'bindNpcProposals()',{$:key=>nodes[key],crypto:{randomUUID},api},{timeout:500});
+  const cap=await (await fetch(app.url+'/capabilities',{headers})).json();
+  assert.equal(cap.npc_proposals.configured,true);
+  configure(cap);
+  const field=k=>nodes['#npc-proposal-'+k];
+  field('record').value='sun-note-1';
+  field('record').oninput();
+  await field('preview').onclick();
+  assert.equal(field('body').textContent,'Fictional meeting sun-note-1');
+  assert.equal(field('approve').disabled,false);
+  await field('approve').onclick();
+  assert.equal(responses[1].state,'committed');
+  assert.equal(field('body').textContent,'');
+  const {stdout}=await promisify(execFile)(process.execPath,[fileURLToPath(new URL('../src/cli.mjs',import.meta.url)),
+    'npc-proposal-status',JSON.stringify({proposal_id:field('id').value})],
+    {env:{HAPA_HARNESS_STATE:supervisor.root},shell:false,timeout:5000,killSignal:'SIGKILL',maxBuffer:65536});
+  assert.deepEqual(JSON.parse(stdout),responses[1]);
+  assert(!stdout.includes('Fictional meeting'));
+  await field('revoke').onclick();
+  assert.equal(responses[2].state,'revoked');
+  assert.equal(app.rt.j.pending(),0);
+  assert(!JSON.stringify(app.rt.j.events()).includes('Fictional meeting'));
 });

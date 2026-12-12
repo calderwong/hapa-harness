@@ -108,6 +108,44 @@ CLI and API take a grant ID and session epoch like the recall check. They
 report identity, game revision, counts and evidence states without dispatching
 a model. These checks do not establish a model's ability to keep confidence.
 
+## Review an encounter in a disposable owner
+
+**Private NPC memory review** is available only in an isolated fixture with
+its own journal and a separate single-Avatar writer. Choose a source record
+and an observation, interpretation or preference. An observation uses the
+source text unchanged. An interpretation is saved as a generated proposal.
+Review the subject, speaker, listeners, source, purpose, retention and exact
+text. **Approve this preview** and **Reject draft** are separate actions. Edits invalidate the
+preview. Withdrawal appends a tombstone and blocks later reads. It does not
+erase the original history or reclaim earlier copies.
+
+The authenticated CLI and POST operations are `npc-proposal-preview`,
+`npc-proposal-decide` and `npc-proposal-status`. Use a private input file
+with the CLI's `--file` option for drafts. Never include personal records in
+arguments, fixtures or developer evidence. Preview requires a request ID,
+record ID, kind and, for interpretation or preference, text. Decisions require
+a request ID, proposal ID, preview digest and action. Status takes the
+proposal ID and returns a receipt without draft content.
+
+On uncertainty, inspect status. If pending, preview the identical draft
+again. If an approval or withdrawal is unconfirmed, use **Reconcile**.
+The owner must confirm the original operation. After a withdrawal, the Brain
+withholds the tombstone from ordinary lookup. Recovery then checks the
+advanced owner head and asks for the same operation with its original,
+now-stale expected head. Only the exact already-committed receipt is accepted.
+A missing receipt stays unresolved. Never create a second proposal to fix a
+lost acknowledgment.
+
+The private fixture binding `HAPA_HARNESS_NPC_PROPOSALS_CONFIG` pins the
+disposable writer, namespace digest, exact audience scope, purpose
+`encounter-memory` and retention `until-revoked`. This mode requires
+the isolated test root and refuses live bindings or the existing post-match
+writer. The integration example in
+[the perspective test](../test/npc-perspective-integration.test.mjs)
+uses fictional data only. The review state stays in the private journal.
+Only opaque receipts enter its local event stream. No sync is enqueued.
+An approved proposal remains distinct from a reviewed Builder relationship.
+
 ## Source-linked post-match review memory
 
 The explicit `game-memory` path retains a completed Red game review through

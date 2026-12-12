@@ -1,4 +1,5 @@
 import { openSync, closeSync, fstatSync, readFileSync, constants } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { AvatarOwner } from './avatar-owner.mjs';
 import { exact, fail, hash, identifier } from './contract.mjs';
 import { assertSecretFree } from './secret-boundary.mjs';
@@ -28,7 +29,7 @@ export function loadNpcRoster(path) {
     const {owner_config, ...binding} = actor;
     if (typeof owner_config !== 'string' || !owner_config.startsWith('/')) fail('private_npc_config_required');
     return {...binding, owner: new AvatarOwner(owner_config)};
-  }), config.audience_file ? () => readAudience(config.audience_file) : null);
+  }), config.audience_file ? () => readAudience(config.audience_file) : null, config.audience_file);
 }
 
 // Read-only identity resolution. Discovery proves namespace ownership only,
@@ -37,7 +38,9 @@ export class NpcRoster {
   #actors;
   #audience;
   #closed = false;
-  constructor(actors, audience = null) {
+  #audienceFile;
+  constructor(actors, audience = null, audienceFile = null) {
+    this.#audienceFile = audienceFile;
     this.#audience = audience;
     if (!Array.isArray(actors) || actors.length !== 2) fail('npc_pair_required');
     const aliases = new Set(), namespaces = new Set(), pins = new Set();
@@ -62,8 +65,10 @@ export class NpcRoster {
     if (this.#closed) fail('npc_roster_closed', undefined, 503);
   }
 
-  get disposable() {
-    return this.#actors.every(a=>a.owner.config.integration==='disposable-owner');
+  isDisposableIn(dir) {
+    return Boolean(this.#audienceFile && dirname(this.#audienceFile)===dir && this.#actors.every(({owner:{config}})=>
+      config.integration==='disposable-owner' && config.db===join(dir,'owner.db') && dirname(config.accessFile)===dir));
+
   }
 
   #admit(game) {

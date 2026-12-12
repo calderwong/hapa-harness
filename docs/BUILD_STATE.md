@@ -32,6 +32,14 @@ covered unavailable evidence, missing history, invalid inputs and stale
 models. Replies were scripted. Connect the bounded text exchange and Stop
 before assessing actual model quality or accepting a live game.
 
+Encounter review is connected in the disposable owner only. The private
+panel, authenticated API and CLI status agreed on an approval. Restart tests
+lost both the approval and withdrawal acknowledgments and recovered a single
+append and a single tombstone. Stale, rejected and unauthorized reads failed.
+Unknown effects stay held until the exact receipt is verified. No authority
+transfers from an existing game-review writer. Relationship conversion and
+live approval remain separate tasks.
+
 The portable board exporter now admits 4 MiB in local Overwatch source.
 Keep public board publication under its own review. Preserve local optimizer
 work and reconcile the upstream documentation and license changes before any
