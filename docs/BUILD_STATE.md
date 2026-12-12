@@ -27,13 +27,13 @@ then compose the private native host/canary; select measured ordinary observatio
 UI/API/CLI proposal completed and abstained; do not replay unchanged evidence
 to force a candidate. See OPTIMIZER_BINDING.md. Full cohorts, namespace
 and resource gates remain open; maintenance is no longer the current blocker.
-Authorized: reversible implementation, configured local integration, private
-Harness pushes. No paid calls/downloads, unrelated pushes, fleet boot, pause
+The original private push scope applied to the earlier private repository.
+The current source repository is public. No paid calls/downloads, unrelated pushes, fleet boot, pause
 overrides, schedules, expanded identity grants or quota increases by implication.
 
 Repo: `/Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness`.
 Source originals: `/Users/calderwong/Desktop/hapa-harness`; preserve them.
-Private publication: https://github.com/calderwong/hapa-harness .
+[Public source](https://github.com/calderwong/hapa-harness) · [Board snapshot and publication hold](REPOSITORY_BOARD.md)
 Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness .
 Board owner: `/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban`.
 Append board events through its owner; do not rewrite history or close unproved
@@ -430,3 +430,10 @@ main61237 were preserved. No private owner-memory qualification is implied.
 - Versus binds Red → Qwen4, Thor → Ornith and Leo → Inkling through participants `versus-red`, `versus-thor` and `versus-leo`.
 - Tests: `test/game-participant-models.test.mjs`; all `test/game-*` 45/45.
 - Details: [GAME_PARTICIPANT_MODELS.md](GAME_PARTICIPANT_MODELS.md).
+
+## December 11, 2026 — public board discovery
+
+The repository binding and guides now distinguish the public snapshot at
+`9ee131f` from the live Overwatch project. The snapshot refers to December 4
+source data. The private-only publisher is held while the destination is
+public. Check the [board guide](REPOSITORY_BOARD.md) before using this edition.

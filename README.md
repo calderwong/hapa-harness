@@ -13,20 +13,19 @@ admission, steering, Stop, artifact verification and crash recovery. This is
 **not the complete v0.2 release**; native worker qualification, game integration, model
 benchmarks, optimizer improvements and human acceptance remain open.
 
-Track intention, delivered evidence, blockers and proposed development order on the
-[repository work board](https://github.com/calderwong/hapa-harness/tree/hapa-board).
-On the owner's Mac, use the [interactive board](http://127.0.0.1:5181/?project=hapa-app-hapa-harness&view=strategy)
-to edit or compare strategies. [Board binding and provenance](docs/REPOSITORY_BOARD.md)
-explain near-live publication, privacy and portable state.
-The board's completed-card percentage is not release acceptance. See
-[current build state](docs/BUILD_STATE.md) for the full remaining scope.
+The [public work board](https://github.com/calderwong/hapa-harness/tree/hapa-board)
+is a historical snapshot of the December 4, 2026 UTC project state. Automatic
+publication is held because the publisher requires a private destination.
+Use the [board guide](docs/REPOSITORY_BOARD.md) for provenance and the
+[current build handoff](docs/BUILD_STATE.md) for implementation context.
 
 ## Run
 
 Requires Node 24+ with `node:sqlite` (tested on 25.2.1). No packages to install.
 
+Run this command from the root of your clone.
+
 ```sh
-cd /Users/calderwong/Documents/Codex/2026-11-23/files-mentioned-by-the-user-hapa/outputs/hapa-harness
 npm start
 ```
 
@@ -38,7 +37,7 @@ with Ctrl-C; restart with the same state directory to recover tasks and replay.
 To enable the existing **read-only** Second Brain character owner:
 
 ```sh
-HAPA_HARNESS_OWNER_CONFIG=/Users/calderwong/.hapa-second-brain/writers-room-characters/service.json npm start
+HAPA_HARNESS_OWNER_CONFIG="$HOME/.hapa-second-brain/writers-room-characters/service.json" npm start
 ```
 
 The UI's “Read from Second Brain” uses Red’s exact `red-reaper` identity. This is
@@ -84,7 +83,7 @@ Owned: Hapa supervisor, journal, fixture receiver, UI/API/CLI and tests authored
 for this assignment. Integrated: installed Second Brain `character_memory.py`
 (read-only, separately installed), Avatar Builder’s discovered identity reference.
 Upstream: Node.js standard library/SQLite; Hapa design tokens and UI conventions.
-Source requirements remain unchanged in `/Users/calderwong/Desktop/hapa-harness`.
+The original requirements remain with the source owner.
 No model weights, proprietary worker binaries, or private memory corpus are bundled.
 
 ## Canonical capture adapter

@@ -1,9 +1,10 @@
 # Runtime boundaries and recovery
 
-Authorization: the user's November 23 pasted implementation assignment permits
-ordinary reversible local implementation. Subsequent explicit instructions
-authorize private Harness source publication; no unrelated repository push, paid
-dispatch, worker upgrade, fleet startup or paused-worker resumption is implied.
+The November 23 implementation scope covered reversible local changes and
+was later extended to private source publication. Harness is now public.
+The [historical board and publication hold](REPOSITORY_BOARD.md) describe
+what readers can access. The earlier grant covers neither public board
+updates nor paid dispatch, upgrades, fleet startup or worker resumption.
 
 Placement: this repository contains source and compact evidence. `.runtime/`
 contains operational journals, fixture-only tiny JSON artifacts, token and lock.

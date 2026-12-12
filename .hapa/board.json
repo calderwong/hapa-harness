@@ -6,7 +6,7 @@
   "recordOwner": "hapa-overwatch-kanban",
   "repository": "calderwong/hapa-harness",
   "repositoryId": "1468501350",
-  "visibility": "private",
+  "visibility": "public",
   "boardBranch": "hapa-board",
   "boardUrl": "https://github.com/calderwong/hapa-harness/tree/hapa-board",
   "stateUrl": "https://github.com/calderwong/hapa-harness/blob/hapa-board/board.json",
@@ -15,8 +15,12 @@
   "projectionSchema": "hapa.repository-board/v1",
   "policy": "hapa.repository-board-policy/v1",
   "policyDocument": "docs/REPOSITORY_BOARD.md",
-  "updateMode": "existing-owner-near-live-publication",
-  "freshness": "Owner checks every 15 seconds after its last unit; source watermark and Git commit identify each edition. Offline, paused or held publication remains stale. Refresh GitHub to view later commits.",
+  "updateMode": "historical-snapshot",
+  "freshness": "The public snapshot has a fixed source watermark. Check the canonical Overwatch project for current work.",
   "writeRoute": "Canonical Overwatch API/CLI only; GitHub projection is read-only.",
-  "privacy": "Repository access required. Private comments, raw event history, owner memories, media and local evidence references are excluded."
+  "privacy": "The source and historical projection are public. The private-only publisher must hold. No private event log, comments, owner data, memory or local evidence may be published.",
+  "publicationState": "held",
+  "publisherRequiredVisibility": "private",
+  "snapshotCommit": "9ee131fde18e3c1a07f032af28563a660a3e80d3",
+  "sourceUpdatedAt": "2026-12-04T02:52:38.391Z"
 }
