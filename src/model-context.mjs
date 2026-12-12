@@ -84,7 +84,9 @@ export class ModelContext {
   const eligible=selection?.settings.selection_limit?candidates.slice(0,selection.settings.selection_limit):candidates;
   const input=JSON.stringify({profile,artifact_directory:binding.artifactDirectory,envelope,candidates:eligible,request,policy,instructions:skills?.documents??[]});
   if(Buffer.byteLength(input)>1048576)fail('context_input_limit');
-  const result=await this.invoke(input);const selected=new Set(result.selected_ids);const records=[...mandatory,...candidates.filter(r=>selected.has(r.id))];
+  const result=await this.invoke(input);
+  if(skills&&this.skills.mount(mount.avatar_id,skillIds).digest!==skills.digest)fail('skill_binding_changed',undefined,409);
+  const selected=new Set(result.selected_ids);const records=[...mandatory,...candidates.filter(r=>selected.has(r.id))];
   return {...result,...(participantView?{participant_view:participantView,base_policy_digest:owner.access_policy.base_digest,context_origin:'fresh-owner-read; no prior history or checkpoint'}:{}),...(selection?{selection_configuration:selection,omitted_for_selection:candidates.length-eligible.length}:{}),namespace_id:mount.namespace_id,owner_revision:owner.owner_revision,source_watermark:owner.source_watermark,policy_digest:owner.access_policy.digest,
      ...(sharedSources.length?{shared_sources:sharedSources}:{}),retrieval_query:owner.retrieval_query??null,owner_omissions:owner.omissions,selection_profile:owner.selection_profile,
      dependencies:records.map(r=>({id:r.id,revision:r.revision,digest:r.digest,...(r.namespace_id?{namespace_id:r.namespace_id,record_id:r.record_id,owner_avatar_id:r.owner_avatar_id}:{})})),

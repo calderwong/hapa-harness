@@ -69,6 +69,7 @@
     "src/capture-profile.mjs",
     "src/capture-sync.mjs",
     "src/cli.mjs",
+    "src/context-changes.mjs",
     "src/context.mjs",
     "src/contract.mjs",
     "src/conversation.mjs",

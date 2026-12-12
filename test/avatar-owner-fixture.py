@@ -34,3 +34,8 @@ head={'sequence':0,'digest':None}
 for rid,shared,body in [('blue-public',True,'Blue observed a cobalt comet.'),('blue-private',False,'PRIVATE BLUE OBSERVATION')]:
     result=owner.run('append',{'namespace_id':'avatar:fixture-blue','operation_id':'append-'+rid,'expected_sequence':head['sequence'],'expected_digest':head['digest'],'record_id':rid,'change_type':'append','classification':'observation','content':{'text':body},'sources':[{'owner':'fixture','id':rid,'revision':'1'}],'reason':'Fixture shared/private separation','related_records':[],'visibility':{'shared':shared,'excluded_avatar_ids':[],'project_id':None,'match_id':None,'allowed_roles':[]},'occurred_at':None,'task_id':None,'run_id':None,'turn_id':None,'parent_event_ids':[],'about_entity_ids':[],'for_principal_ids':[],'claimed_author':None},blue,db,True)
     head=result['head']
+
+# A distinct writer for this disposable namespace. No change to the reader.
+blue_access=root/'blue-fixture-access.json'
+blue_access.write_text(json.dumps(blue))
+blue_access.chmod(0o600)

@@ -204,6 +204,26 @@ UTF8 documents. Context preparation accepts optional `skill_ids`; required
 procedure bodies are complete or the build refuses. A procedure cannot grant
 execution authority. Source changes require explicit host requalification.
 
+For portable procedures use a private `hapa.skill-mount/v2` binding with
+`avatar_id` and `catalogs`. Each entry holds the host's `owner`, absolute
+canonical `root`, relative `manifest`, catalog `sha256` and explicitly granted
+local `skill_ids`. The portable `hapa.skill-catalog/v1` document contains
+`owner`, `skills` (id, entrypoint, document_ids, purpose) and `documents`
+(id, relative path, sha256, max_bytes). Move the catalog unchanged and
+bind its root privately on the receiving host. Select up to four procedures
+by `owner:id` in **Prepare context**. Changing a grant or a source while
+the tokenizer is working invalidates the preparation. See the
+[two-workspace example](test/skill-catalog.test.mjs).
+
+Prepare twice with the same mount, purpose, profile and selection to
+compare sources. Only currently permitted records can be named. The
+comparison separates owner omissions, selection limits and token limits.
+It keeps a single in-memory baseline of opaque keys and revisions. A
+remount, policy change, failure or restart requires a new baseline. Up to
+256 records can be compared and up to 32 changes displayed. Larger sets
+are marked explicitly. The private CLI returns the same `changes` field
+through `compile-context`. Keep command input and responses private.
+
 Native steering uses `native-steer {"request_id":"ID","turn_id":"TURN_ID","expected_generation":1,"text":"Updated instruction"}` or **Steer file task**.
 It queues into the same Pi session and fences obsolete tool calls. Already
 completed effects remain history. Steering is bounded by the run’s original

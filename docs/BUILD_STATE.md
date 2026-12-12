@@ -93,6 +93,19 @@ journal commit. Changed bytes and grants failed closed. See
 
 ## Operator inspection and private supervisor
 
+An exact second Builder identity and distinct Second Brain namespace were
+confirmed through owner metadata. The reader returned no record bodies.
+Keep the selected pair and custodian in the private handoff. A second
+speaker, authenticated player, game admission and relationship permissions
+remain open. The original post-match grant is unchanged. Primary supervisor
+stop intent is unresolved. Do not replay its worker or remove its lease.
+
+With a disposable owner and installed offline tokenizer, the CLI established
+a baseline, the UI handler showed an authorized revision change and the next
+read refused a revoked namespace. The compiler accepted a pinned procedure.
+Two relocated catalogs with a name collision resolved to the same procedure
+hashes. Mid-preparation source or grant changes refused delivery. No model ran.
+
 **Timeline** pages the selected task by journal sequence. Choose a run or
 turn to narrow it. The CLI accepts `task-timeline` with `task_id`, optional
 `run_id` or `turn_id`, and optional `after` and `limit` (1–100). Missing

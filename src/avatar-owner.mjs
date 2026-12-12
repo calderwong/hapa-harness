@@ -43,3 +43,49 @@ export class AvatarOwner extends OwnerCommandTransport {
   return {...result,...(shared.length?{shared_contexts:shared}:{}),retrieval_query:{transform:'line-whitespace-to-space/v1',original_digest:hash(query),search_digest:hash(search),truncated:false}};
  }
 }
+
+// The canonical query selects sequence > after_sequence. The highest safe
+// cursor gives us the authenticated head without retrieving a memory page.
+// Reject surprising results rather than falling back to an ordinary read.
+export async function namespaceHead(owner,namespace_id,avatar_id,view=null){
+ identifier(namespace_id);identifier(avatar_id);
+ const p=await owner.call('query',{namespace_id,after_sequence:Number.MAX_SAFE_INTEGER,limit:1,
+  ...(view?{participant_view:view}:{})});
+ const ns=p?.namespace,head=p?.source_watermark,policy=p?.access_policy;
+ const digest=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ if(p?.ok!==true||p.contract!=='hapa.avatar-memory/v1'||p.canonical_owner!=='hapa-second-brain'||
+   p.freshness!=='transaction_snapshot'||ns?.namespace_id!==namespace_id||ns.owner_avatar_id!==avatar_id||
+   !digest(ns.digest)||!ns.trust_domain_id||!digest(policy?.digest)||!policy.view||
+   (view&&(!digest(policy.base_digest)||hash(policy.view)!==hash(view)))||
+   !Number.isSafeInteger(head?.sequence)||head.sequence<0||(head.sequence? !digest(head.digest):head.digest!==null)||
+   !p.owner_revision||hash(head)!==hash(p.owner_revision)||
+   !Array.isArray(p.records)||p.records.length||p.next_after_sequence!==null||p.omitted_candidates!==0)
+  fail('memory_scope_unverified',undefined,409);
+ return {namespace_digest:ns.digest,domain:ns.trust_domain_id,head,policy};
+}
+
+// The configured operator may verify a proposed pairing before mounting
+// either Avatar or letting the game offer them a seat. This gives no right
+// to read a record, write a proposal or impersonate the other speaker.
+export async function memoryScope(owner,{namespace_id,avatar_id}){
+ const {namespaceId,avatarId}=owner.config;
+ if(namespace_id===namespaceId||avatarId===avatar_id)fail('distinct_namespace_required');
+ const own=await namespaceHead(owner,namespaceId,avatarId);
+ const shared=await namespaceHead(owner,namespace_id,avatar_id);
+ if(own.domain!==shared.domain||own.namespace_digest===shared.namespace_digest||
+    own.policy.digest!==shared.policy.digest||hash(own.policy.view)!==hash(shared.policy.view))
+  fail('memory_scope_changed',undefined,409);
+ return {schema:'hapa.memory-scope/v1',same_domain:true,distinct_owners:true,policy_view:own.policy.view.mode,
+   owned_revision:own.head.sequence,shared_revision:shared.head.sequence,record_bodies_returned:0,
+   grant_issued:false,speaker_admitted:false,game_access_checked:false};
+}
+
+export async function verifyPreparedAccess(reader,owner,view){
+ for(const page of [owner,...(owner.shared_contexts??[])]){
+  const ns=page.namespace;
+  const now=await namespaceHead(reader,ns.namespace_id,ns.owner_avatar_id,view);
+  if(now.namespace_digest!==ns.digest||now.domain!==ns.trust_domain_id||
+     now.policy.digest!==page.access_policy.digest||hash(now.head)!==hash(page.source_watermark))
+   fail('prepared_access_changed','The source or permission changed during preparation. Prepare again.',409);
+ }
+}

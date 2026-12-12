@@ -525,11 +525,12 @@ async function refresh(){if(busy)return;busy=true;try{
  }
  const stream=await api(`/v1/harness/events?after=${cursor}`);for(const e of stream.events){cursor=e.sequence;if(shown.has(e.id))continue;shown.add(e.id);if(e.type==='admitted'&&e.payload.kind==='new_task')message('You',e.payload.input);if(e.type==='presentation_committed')message(`Red · ${e.payload.kind}`,e.payload.body);if(e.type==='worker_progress')message('Fixture progress',e.payload.text);if(e.type==='verification_completed'&&!e.payload.ok)message('Verification failed',e.payload.reason??'The artifact differs from the expected result.');}
  $('#connection').textContent=`Connected · ${snapshot.tasks.length} tasks · replay cursor ${cursor}`;$('#storage-status').textContent=snapshot.storage?`${(snapshot.storage.used_bytes/1048576).toFixed(1)} MiB stored · ${(snapshot.storage.reserved.bytes/1048576).toFixed(1)} MiB reserved · ${(snapshot.storage.max_bytes/1048576).toFixed(0)} MiB limit`:'Storage status unavailable';const capabilities=await api('/capabilities');$('#capabilities').textContent=JSON.stringify(capabilities,null,2);if(capabilities.model_status)renderModelStatus(capabilities.model_status);failures=0;
+ showContextSkills(capabilities.model_context?.skills);
  showNpcDialogue(capabilities);
  showNpcProposals(capabilities);
  showNpcRelationships(capabilities);
  showNpcHistory(capabilities);
- }catch(e){showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ }catch(e){showContextSkills(null);clearPrepared();showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));
@@ -559,7 +560,7 @@ async function checkGameSummary(){
 }
 $('#game-summary-check').onclick=checkGameSummary;
 $('#sync-one').onclick=async()=>{const b=$('#sync-one');b.disabled=true;try{$('#sync-result').textContent=JSON.stringify(await api('/v1/harness/sync',{}),null,2);await refresh();}catch(e){$('#sync-result').textContent=e.message;}finally{b.disabled=false;}};
-$('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
+$('#mount-owner').onclick=async()=>{const b=$('#mount-owner');b.disabled=true;clearPrepared();showNpcHistory.clear();try{ownerMount=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});$('#mount-result').textContent=JSON.stringify(ownerMount,null,2);}catch(e){$('#mount-result').textContent=e.message;}finally{showNpcHistory.clear();b.disabled=false;}};
 // One local expiry per visible reading. No polling or provider refresh.
 function wireRoutePreview(){
  const preview=$('#route-preview'),profile=$('#red-profile'),draft=$('#red-prompt'),reading=$('#route-reading');
@@ -646,7 +647,94 @@ wireAllowanceDemo();
 
 $('#red-compose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{let selected=redConversation?{id:redConversation.mount_id}:ownerMount;if(!selected)selected=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/chat',{request_id:crypto.randomUUID(),mount_id:selected.id,...(redConversation?{conversation_id:redConversation.id}:{}),...sharedNamespaces(),profile_id:$('#red-profile').value,text:$('#red-prompt').value});redConversation={id:r.conversation_id,mount_id:selected.id};redDraft=false;clearRoutePreview();$('#red-prompt').value='';await refresh();}catch(e){$('#red-status').textContent=e.message;}finally{b.disabled=false;}};
 $('#red-stop').onclick=async()=>{try{if(redTurn)await api('/v1/harness/chat-stop',{request_id:crypto.randomUUID(),turn_id:redTurn.id});await refresh();}catch(e){$('#red-status').textContent=e.message;}};
-$('#context-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#context-result').textContent='Preparing current memory…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value});const {messages,...receipt}=r;$('#context-result').textContent=JSON.stringify(receipt,null,2);}catch(e){$('#context-result').textContent=e.message;}finally{b.disabled=false;}};
+function wireScopeCheck(){
+ const form=$('#scope-check'),reading=$('#scope-reading');
+ let revision=0;
+ const clear=()=>{revision++;reading.textContent='';};
+ form.oninput=clear;
+ form.onsubmit=async e=>{
+  e.preventDefault();const button=e.submitter;if(button.disabled)return;
+  const n=++revision;
+  reading.textContent='Checking namespace metadata…';button.disabled=true;
+  try{
+   const r=await api('/v1/harness/memory-scope',{avatar_id:$('#scope-actor').value,namespace_id:$('#scope-namespace').value});
+   if(n!==revision)return;
+   if(r.schema!=='hapa.memory-scope/v1'||!r.same_domain||!r.distinct_owners||r.record_bodies_returned!==0||r.grant_issued)throw Error();
+   reading.textContent='Distinct owner namespaces verified · revisions '+r.owned_revision+' and '+r.shared_revision+
+    '. No memory text returned. Game admission and encounter permissions remain separate.';
+  }catch{if(n===revision)reading.textContent='Could not verify this pairing under the current owner policy.';}
+  finally{button.disabled=false;}
+ };
+ window.addEventListener('pagehide',clear);
+}
+let contextGeneration=0,procedureSignature=null;
+function clearPrepared(){
+ contextGeneration++;
+ $('#context-changes').textContent='';
+ $('#context-result').textContent='';
+}
+function showContextSkills(list){
+ const rows=Array.isArray(list)?list:[],signature=JSON.stringify(rows);
+ if(signature===procedureSignature)return;
+ if(procedureSignature!==null)clearPrepared();
+ procedureSignature=signature;
+ const panel=$('#context-procedures'),select=$('#context-skills');
+ panel.hidden=rows.length===0;select.replaceChildren();
+ for(const item of rows){
+  const option=document.createElement('option');
+  option.value=item.id;option.textContent=item.id+' · '+item.purpose;
+  select.append(option);
+ }
+}
+function describeChanges(report){
+ if(!report||report.status==='unavailable')return 'Comparison unavailable. Prepare a fresh baseline.';
+ const fmt=n=>n??'unknown',o=report.omissions;
+ const lines=[report.status==='baseline'?'Baseline saved for this purpose.':
+  report.changes.length+' changes shown · '+fmt(report.no_longer_visible)+' no longer in the permitted selection.',
+  'Omissions by stage · owner '+fmt(o.owner)+' · selection '+fmt(o.selection)+' · token budget '+fmt(o.budget)+'.'];
+ for(const v of report.changes){
+  const prior=v.previous_revision===null?'':'r'+v.previous_revision+' → ';
+  lines.push(v.source+' '+v.id+' · '+v.change+' · '+prior+'r'+v.revision+' · '+v.reason.replaceAll('_',' '));
+ }
+ if(report.truncated)lines.push('Only a bounded comparison is available.');
+ return lines.join('\n');
+}
+function wireContextPreparation(){
+ $('#context-form').oninput=clearPrepared;
+ $('#shared-namespaces').addEventListener('change',clearPrepared);
+ window.addEventListener('pagehide',clearPrepared);
+ $('#context-form').onsubmit=async e=>{
+  e.preventDefault();const b=e.submitter;if(b.disabled)return;
+  clearPrepared();
+  const current=contextGeneration;
+  b.disabled=true;$('#context-result').textContent='Preparing current memory…';
+  try{
+   const skill_ids=[...$('#context-skills').selectedOptions].map(s=>s.value);
+   if(skill_ids.length>4)throw Error('skill limit');
+   const selection={...sharedNamespaces(),profile_id:$('#context-profile').value,request:$('#context-request').value,skill_ids};
+   ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});
+   if(current!==contextGeneration)return;
+   const r=await api('/v1/harness/compile-context',{mount_id:ownerMount.id,...selection});
+   if(current!==contextGeneration)return;
+   const {messages,changes,...receipt}=r;
+   $('#context-changes').textContent=describeChanges(changes);
+   $('#context-result').textContent=JSON.stringify(receipt,null,2);
+  }catch(error){
+   if(current!==contextGeneration)return;
+   clearPrepared();
+   if(error.message!=='skill limit'){
+    ownerMount=null;$('#shared-namespaces').replaceChildren();$('#memory-namespace').replaceChildren();
+    $('#shared-memory-result').textContent='';$('#mount-result').textContent='';$('#game-context-result').textContent='';
+    memoryCursor=memoryReadNamespace=namespaceCursor=null;
+    for(const id of ['#memory-more','#memory-next','#memory-read'])$(id).disabled=true;
+   }
+   $('#context-result').textContent=error.message==='skill limit'?'Select up to four procedures.':
+     'Preparation unavailable. Check the owner, profile and procedure grants, then rediscover shared sources.';
+  }finally{b.disabled=false;}
+ };
+}
+wireScopeCheck();
+wireContextPreparation();
 await poll();
 
 $('#worker-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#worker-status').textContent='Admitting task…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const admitted=await api('/v1/harness/native-task',{request_id:crypto.randomUUID(),mount_id:ownerMount.id,...sharedNamespaces(),text:$('#worker-prompt').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}finally{b.disabled=false;}};
@@ -658,7 +746,7 @@ $('#worker-steer-form').onsubmit=async e=>{e.preventDefault();const b=e.submitte
 
 $('#worker-resume-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const admitted=await api('/v1/harness/native-resume',{request_id:crypto.randomUUID(),turn_id:workerTurn.id,text:$('#worker-resume-text').value});selectedWorkerId=admitted.turn_id;await refresh();}catch(e){$('#worker-status').textContent=e.message;}};
 
-async function discoverNamespaces(more=false){const b=more?$('#memory-more'):$('#memory-discover');b.disabled=true;$('#shared-memory-result').textContent='Reading permitted namespaces…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/memory-namespaces',{mount_id:ownerMount.id,after:more?namespaceCursor:'',limit:20});if(!more){$('#memory-namespace').replaceChildren();$('#shared-namespaces').replaceChildren();}for(const ns of r.namespaces){const option=document.createElement('option');option.value=ns.namespace_id;option.textContent=ns.owner_avatar_id+' · '+ns.namespace_id;$('#memory-namespace').append(option);if(ns.namespace_id!==ownerMount.namespace_id)$('#shared-namespaces').append(option.cloneNode(true));}namespaceCursor=r.next_after;$('#memory-more').disabled=!namespaceCursor;$('#memory-read').disabled=!$('#memory-namespace').options.length;$('#shared-memory-result').textContent=namespaceCursor?'More namespaces are available.':$('#shared-namespaces').options.length?'Selected shared sources will be checked again for each request.':'Only Red’s namespace is available under the current binding. No other Avatar namespace is assumed.';}catch(e){$('#shared-memory-result').textContent=e.message;}finally{b.disabled=more?!namespaceCursor:false;}}
+async function discoverNamespaces(more=false){const b=more?$('#memory-more'):$('#memory-discover');b.disabled=true;$('#shared-memory-result').textContent='Reading permitted namespaces…';try{ownerMount??=await api('/v1/harness/mounts',{avatar_id:'red-reaper'});const r=await api('/v1/harness/memory-namespaces',{mount_id:ownerMount.id,after:more?namespaceCursor:'',limit:20});if(!more){clearPrepared();$('#memory-namespace').replaceChildren();$('#shared-namespaces').replaceChildren();}for(const ns of r.namespaces){const option=document.createElement('option');option.value=ns.namespace_id;option.textContent=ns.owner_avatar_id+' · '+ns.namespace_id;$('#memory-namespace').append(option);if(ns.namespace_id!==ownerMount.namespace_id)$('#shared-namespaces').append(option.cloneNode(true));}namespaceCursor=r.next_after;$('#memory-more').disabled=!namespaceCursor;$('#memory-read').disabled=!$('#memory-namespace').options.length;$('#shared-memory-result').textContent=namespaceCursor?'More namespaces are available.':$('#shared-namespaces').options.length?'Selected shared sources will be checked again for each request.':'Only Red’s namespace is available under the current binding. No other Avatar namespace is assumed.';}catch(e){$('#shared-memory-result').textContent=e.message;}finally{b.disabled=more?!namespaceCursor:false;}}
 async function readSharedMemory(next=false){const b=next?$('#memory-next'):$('#memory-read');b.disabled=true;$('#shared-memory-result').textContent='Reading permitted records…';try{const namespace=next?memoryReadNamespace:$('#memory-namespace').value;const r=await api('/v1/harness/shared-memory',{mount_id:ownerMount.id,namespace_id:namespace,after_sequence:next?memoryCursor:0,limit:20});memoryReadNamespace=namespace;memoryCursor=r.next_after_sequence;$('#shared-memory-result').textContent=JSON.stringify(r,null,2);$('#memory-next').disabled=memoryCursor===null;}catch(e){$('#shared-memory-result').textContent=e.message;}finally{b.disabled=next?memoryCursor===null:false;}}
 $('#memory-discover').onclick=()=>discoverNamespaces();$('#memory-more').onclick=()=>discoverNamespaces(true);$('#memory-read').onclick=()=>readSharedMemory();$('#memory-next').onclick=()=>readSharedMemory(true);
 

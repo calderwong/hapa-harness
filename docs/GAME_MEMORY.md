@@ -1,5 +1,17 @@
 # Avatar identity and source-linked game memory
 
+## Check a second namespace before mounting
+
+Use **Check another Avatar without loading records** or send the exact
+`avatar_id` and `namespace_id` to authenticated `POST /v1/harness/memory-scope`.
+The private CLI operation is `memory-scope`. It asks the current reader for
+both namespace heads with a cursor beyond admissible record sequences.
+It rejects any returned record, mismatched holder, changed policy or
+different trust domain. Each head is an owner snapshot. A positive response
+establishes no permission to speak, retrieve a particular record or write.
+Use a separately authorized reader per speaker. The same head check fences
+prepared context against policy or source changes during tokenization.
+
 ## Check a private NPC roster
 
 The operator can inspect the two configured Versus seats in **Private NPC

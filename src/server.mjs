@@ -117,6 +117,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const token=readFileSync(tokenPath,'utf8');const sessions=new Map();let authority,timer,closed=false,quiescing=false,closing=null;const requests=new Set(),sockets=new Set();
  const routes={
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
+  '/v1/harness/memory-scope':'memory-scope',
   '/v1/harness/route-preview':'route-preview',
   '/v1/harness/provider-allowance':'provider-allowance',
   '/v1/harness/task-timeline':'task-timeline',
