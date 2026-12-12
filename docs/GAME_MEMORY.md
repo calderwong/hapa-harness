@@ -35,6 +35,51 @@ Reconcile an actual owner or index change privately before changing a pin.
 No owner paths, namespace pins, record bodies or provider settings are returned.
 The pair gives no player access grant and does not authorize recall or control.
 
+## Check private encounter recall
+
+The optional `audience_file` in the roster is an absolute path to a same-user,
+mode 0600 JSON file of at most 32768 bytes. The trusted host owns the current
+session and operator-approved record pins. No API sets this file. The game
+must authenticate the player, verify seat ownership, advance the session epoch
+on changes and atomically replace the current snapshot. A browser-supplied
+player name is insufficient. The live game bridge is still pending.
+
+| Field | Scope |
+| --- | --- |
+| `schema` | `hapa.npc-audience/v1` |
+| `project_id`, `match_id`, `session_epoch` | Current game, match and nonnegative host generation |
+| `seats` | A and B mapped to distinct roster Avatar IDs |
+| `grants` | Up to 16 unique grants, each with `grant_id`, `player_id`, `speaker_id`, `listener_ids`, `role` and `records` |
+| `listener_ids` | Sorted unique addressees drawn from the player and the other Avatar |
+| `role` | `coach`, `opponent` or `companion` |
+| `records` | Up to eight exact, unique `record_id`, `sequence`, `digest` triples from that speaker's namespace |
+
+Use `node src/cli.mjs npc-recall-check` or the authenticated
+`POST /v1/harness/npc-recall-check` with only `grant_id` and `session_epoch`.
+These return a count and status. `no_pins` skips owner retrieval.
+`withheld_or_unresolved` means at least one pin did not qualify. This check
+cannot establish that any other record exists or that the Brain is empty.
+
+For each private read, the Brain filters the participant view by project,
+match and the role computed by `npcRole` from the player, speaker, listeners
+and knowledge role. Harness reserves that selector against raw game-context
+requests. The selector confers no authority. Harness separately checks the
+trusted host grant, namespace, principal, current record digest and direct
+event source. Only private direct observations with exact single-player
+addressing and an exact audience are eligible. Summaries, parent or related
+record chains, hidden sources and earlier revisions stay out. The reader
+handles short sequence ranges inside Harness. An owner page may contain
+additional rows when an earlier revision has been superseded. Only exact
+approved matches reach the private consumer.
+
+The consumer prepares output in memory. It must never deliver or write from
+inside the callback. Before returning its result Harness checks the audience
+again and independently rereads identity, current owner policy and records.
+A seat change, stop, failed read, owner revision or withdrawal blocks pending
+output. Already delivered information cannot be recalled. This adds no memory
+writer, background sync or model call. Live authentication and consent remain
+separate from disposable test evidence.
+
 ## Source-linked post-match review memory
 
 The explicit `game-memory` path retains a completed Red game review through

@@ -14,8 +14,15 @@ shutdown and the authenticated API, CLI and served UI handler. The integration
 uses the Second Brain command, fixture Builder index and a minimal DOM. No live
 owner, graphical browser, match, model or service replacement was exercised.
 Keep the roster optional. A verified namespace does not establish player
-authorization. Next, restrict recall to an exact player and audience across
-seat changes and revocation before passing any source to either speaker.
+authorization.
+
+The audience gate now admits exact direct observations for a trusted host
+session. Five focused tests and a separate disposable owner integration used
+two same-role players, two speakers and an excluded spectator. Seat rotation
+during Builder lookup and an owner exclusion during a pending response both
+withheld output. The authenticated operator check returned only metadata.
+No live game login or grant was exercised. Next, prepare distinct speaker
+views with source attribution and reviewed directional relationship evidence.
 
 The portable board exporter now admits 4 MiB in local Overwatch source.
 Keep public board publication under its own review. Preserve local optimizer

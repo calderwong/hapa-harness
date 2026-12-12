@@ -52,6 +52,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
  const rt=new Runtime(root,{recoveryOnly});const application=new Application(rt,owner,captureOwner?new CaptureSync(rt.j,captureOwner):null,avatarOwner,modelContext);const tokenPath=join(root,'operator.token');
  application.npcRoster=npcRoster;
  application.game=gameConfig?new GameParticipant(gameConfig,rt):null;
+ application.npcRecall=npcRoster?.recallFor(application.game)??null;
  application.gameMemory=new GameMemory(rt,{reader:avatarOwner,writer:gameMemoryOwner,capture:application.capture,game:application.game});
  const conversation=nativeConfig&&avatarOwner&&modelContext?new Conversation(rt,avatarOwner,modelContext,nativeConfig):null;application.conversation=conversation;
  const modelStatus=new ModelStatus(conversation?.config.profiles);application.modelStatus=modelStatus;application.vision=new Vision(root);
@@ -76,6 +77,7 @@ export async function startServer({root=resolve('.runtime'),port=0,host='127.0.0
   '/v1/harness/vision-models':'vision-models','/v1/harness/vision-analyze':'vision-analyze',
   '/v1/harness/model-status':'model-status',
   '/v1/harness/npc-roster':'npc-roster',
+  '/v1/harness/npc-recall-check':'npc-recall-check',
   '/v1/harness/game-role-open':'game-role-open','/v1/harness/game-role-close':'game-role-close','/v1/harness/game-role-bind':'game-role-bind','/v1/harness/game-role-decision':'game-role-decision','/v1/harness/game-role-result':'game-role-result',
   '/v1/harness/game-role-review':'game-role-review','/v1/harness/game-role-review-result':'game-role-review-result','/v1/harness/game-role-review-cancel':'game-role-review-cancel','/v1/harness/game-role-memory':'game-role-memory','/v1/harness/game-role-memory-step':'game-role-memory-step',
   '/v1/harness/game-context':'game-context','/v1/harness/game-memory':'game-memory','/v1/harness/game-memory-step':'game-memory-step','/v1/harness/game-memory-status':'game-memory-status',

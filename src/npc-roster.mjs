@@ -1,7 +1,8 @@
 import { openSync, closeSync, fstatSync, readFileSync, constants } from 'node:fs';
 import { AvatarOwner } from './avatar-owner.mjs';
-import { exact, fail, identifier } from './contract.mjs';
+import { exact, fail, hash, identifier } from './contract.mjs';
 import { assertSecretFree } from './secret-boundary.mjs';
+import { NpcRecall, readAudience } from './npc-recall.mjs';
 
 const digest = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const mismatch = () => fail('npc_owner_mismatch', undefined, 409);
@@ -17,22 +18,27 @@ export function loadNpcRoster(path) {
       fail('private_npc_config_required');
     config = JSON.parse(readFileSync(fd, 'utf8'));
   } finally { closeSync(fd); }
-  exact(config, ['actors']);
+  exact(config, ['actors','audience_file']);
+  if (config.audience_file !== undefined &&
+      (typeof config.audience_file !== 'string' || !config.audience_file.startsWith('/')))
+    fail('private_npc_config_required');
   if (!Array.isArray(config.actors) || config.actors.length !== 2) fail('npc_pair_required');
   return new NpcRoster(config.actors.map(actor => {
     exact(actor, ['participant_id', 'avatar_id', 'namespace_digest', 'owner_config']);
     const {owner_config, ...binding} = actor;
     if (typeof owner_config !== 'string' || !owner_config.startsWith('/')) fail('private_npc_config_required');
     return {...binding, owner: new AvatarOwner(owner_config)};
-  }));
+  }), config.audience_file ? () => readAudience(config.audience_file) : null);
 }
 
 // Read-only identity resolution. Discovery proves namespace ownership only,
 // never a grant to read memories, write proposals or act on behalf of a seat.
 export class NpcRoster {
   #actors;
+  #audience;
   #closed = false;
-  constructor(actors) {
+  constructor(actors, audience = null) {
+    this.#audience = audience;
     if (!Array.isArray(actors) || actors.length !== 2) fail('npc_pair_required');
     const aliases = new Set(), namespaces = new Set(), pins = new Set();
     this.#actors = actors.map(({participant_id, avatar_id, namespace_digest, owner}) => {
@@ -56,16 +62,67 @@ export class NpcRoster {
     if (this.#closed) fail('npc_roster_closed', undefined, 503);
   }
 
+  #admit(game) {
+    for (const {participant_id, avatar_id} of this.#actors) {
+      if (!game?.admitted(participant_id) || !game.config.avatars.includes(avatar_id) ||
+          (participant_id !== avatar_id && game.config.avatars.includes(participant_id)))
+        fail('npc_not_admitted', undefined, 403);
+    }
+  }
+
+  recallFor(game) {
+    if (!game || !this.#audience) return null;
+    return new NpcRecall({
+      current: () => { this.#checkOpen(); this.#admit(game); return this.#audience(); },
+      read: async ({scope, seats, view, pins, ensure}) => {
+        const actor = this.#actors.find(a => a.avatar_id === scope.speaker_id);
+        if (!actor || !this.#actors.every(a=>Object.values(seats).includes(a.avatar_id))) mismatch();
+        const {owner, avatar_id, namespaceId, namespace_digest, participant_id} = actor;
+        const checked = async operation => {
+          ensure();
+          if (owner.config.avatarId!==avatar_id || owner.config.namespaceId!==namespaceId) mismatch();
+          try { return await operation(); }
+          catch { ensure(); fail('npc_owner_unavailable', undefined, 503); }
+        };
+        const identity = await checked(()=>owner.identity(avatar_id));
+        if (identity?.owner!=='hapa-avatar-builder' || identity.avatar_id!==avatar_id || !digest(identity.digest)) mismatch();
+
+        // Request only pinned sequence ranges. The owner's query skips old
+        // revisions, so discard any replacement row outside its exact range.
+        // No context ranking, mandatory bodies, pagination or retry.
+        const ranges = [];
+        for (const {sequence} of pins.toSorted((a,b)=>a.sequence-b.sequence)) {
+          const last = ranges.at(-1);
+          if (last && sequence===last.after_sequence+last.limit+1) last.limit++;
+          else ranges.push({after_sequence:sequence-1,limit:1});
+        }
+        let page, version;
+        for (const range of ranges) {
+          const next = await checked(()=>owner.call('query',{namespace_id:namespaceId,...range,participant_view:view}));
+          ensure();
+          if (next?.ok!==true || next.contract!=='hapa.avatar-memory/v1' || next.canonical_owner!=='hapa-second-brain' ||
+              next.namespace?.namespace_id!==namespaceId || next.namespace.owner_avatar_id!==avatar_id ||
+              next.namespace.digest!==namespace_digest || !Array.isArray(next.records) || next.records.length>range.limit)
+            mismatch();
+          const stamp = hash([next.access_policy,next.owner_revision,next.source_watermark]);
+          if (page && stamp!==version) fail('npc_owner_changed',undefined,409);
+          version=stamp;
+          page??={...next,records:[]};
+          page.records.push(...next.records.filter(r=>r.sequence>range.after_sequence && r.sequence<=range.after_sequence+range.limit));
+        }
+        const resolved = {avatar_id,participant_id,identity_revision:identifier(identity.revision),identity_digest:identity.digest};
+        assertSecretFree(resolved);
+        return {identity:resolved,page};
+      }
+    });
+  }
+
   async preview(game, input) {
     this.#checkOpen();
     exact(input, ['swap']);
     if (Object.hasOwn(input, 'swap') && typeof input.swap !== 'boolean') fail('npc_swap_invalid');
     const actors = input.swap ? [...this.#actors].reverse() : this.#actors;
-    for (const {participant_id, avatar_id} of actors) {
-      if (!game?.admitted(participant_id) || !game.config.avatars.includes(avatar_id) ||
-          (participant_id !== avatar_id && game.config.avatars.includes(participant_id)))
-        fail('npc_not_admitted', undefined, 403);
-    }
+    this.#admit(game);
     const seats = [];
     for (const {participant_id, avatar_id, namespace_digest, namespaceId, owner} of actors) {
       if (owner.config.avatarId !== avatar_id || owner.config.namespaceId !== namespaceId) mismatch();

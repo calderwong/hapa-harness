@@ -12,6 +12,9 @@ export function participantViewCheck(view){
  exact(view,['mode','project_id','match_id','role']);
  if(view.mode!=='participant')fail('participant_view_required');
  for(const k of ['project_id','match_id','role'])identifier(view[k]);
+ // A raw participant request cannot mint the NPC owner selector. The NPC
+ // adapter also checks the trusted match audience and exact revision pins.
+ if(view.role.startsWith('npc-v1-'))fail('npc_audience_required',undefined,403);
  return view;
 }
 const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
