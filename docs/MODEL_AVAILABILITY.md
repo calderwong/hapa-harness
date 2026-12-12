@@ -110,3 +110,32 @@ units. The CLI operation `provider-allowance` accepts `provider_id`
 milliseconds. A missing timestamp gives an unknown reading. Switching never
 renews a sample. Expiry drops the displayed balance, including at a window
 boundary. There is no account query or dispatch permission.
+
+## Inspect a private encounter
+
+Choose a saved chat or file turn in **Encounter trace**. **Inspect trace**
+reads one snapshot. **Mark moment** records the operator's click at host
+receipt time. If delivery is uncertain, retry in the same tab to reuse the
+request ID. Inspect after reloading before making another mark.
+
+The authenticated POST routes and CLI use the same operations.
+
+- `encounter-trace` accepts `turn_id`. The CLI form is
+  `node src/cli.mjs encounter-trace --file "$TRACE_REQUEST"`.
+- `encounter-mark` also requires a unique `request_id`. Retries with the
+  same ID and turn return the current trace without a second mark. Up to
+  eight private marks per turn use ordinary journal capacity. A mark has
+  no note field, outbox entry, inference cost or effect on the recorded
+  latency of a completed turn.
+
+The projection reads at most the latest 512 journal slots and returns up
+to 128 recognized events for the exact turn and run. Older stages may be
+absent. The original journal remains intact. Sequence gives ordering.
+Clock differences use host observation time. Dispatch to transport completion
+includes the local client path. This does not measure first audible speech.
+Token counts distinguish prepared input from provider-reported output.
+Source and context digests identify the prepared revision without returning
+record content. Missing audio counters, unreported usage and incomplete spans
+remain unknown. The declared profile is not a live model attestation.
+Disposable owner runs are labeled fixture. Legacy turns without source pins
+remain unknown. No timer, model probe or audio callback collects this trace.

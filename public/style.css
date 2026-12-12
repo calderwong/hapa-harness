@@ -9,3 +9,7 @@ dialog{width:min(600px,90vw);background:#101727;color:var(--text);border:1px sol
 }
 #scope-check input, #context-skills { width: 100%; min-width: 0; max-width: 100%; }
 #scope-check, #context-procedures { margin-block: .75rem; }
+#encounter-turn { display: block; width: 100%; max-width: 100%; }
+#encounter-status { color: var(--muted); font-size: 13px; }
+#encounter-summary, #encounter-status { white-space: pre-line; overflow-wrap: anywhere; }
+#encounter-events { font-size: 12px; line-height: 1.7; padding: 8px; border-left: 2px solid var(--cyan); }

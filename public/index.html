@@ -4,7 +4,20 @@
 <label for="allowance-provider">Example provider</label>
 <select id="allowance-provider"><option value="demo-orbit">Orbit · requests</option><option value="demo-tide">Tide · tokens</option></select>
 <button type="button" id="allowance-read">Take sample</button>
-<p id="allowance-reading" role="status">No sample for Orbit.</p></details></section><div id="tasks"></div><section class="task"><h3>Red’s canonical character layers</h3><button id="owner-memory">Read from Second Brain</button><pre id="owner-result">Not loaded</pre></section><section class="task"><h3>Owned/shared Avatar memory</h3><button id="mount-owner">Mount Red’s memory</button><pre id="mount-result">Requires an exact Avatar namespace binding.</pre></section><section class="task"><h3>Shared memory sources</h3><p>Browse namespaces permitted by Red’s current owner policy. Select up to two sources for the next message, context build, or file task. Authorship remains with each source.</p><details><summary>Check another Avatar without loading records</summary>
+<p id="allowance-reading" role="status">No sample for Orbit.</p></details></section>
+<section class="task" id="encounter-trace" aria-labelledby="encounter-heading">
+<h3 id="encounter-heading">Encounter trace</h3>
+<label for="encounter-turn">Chat or file task · newest first</label>
+<select id="encounter-turn" disabled></select>
+<div class="actions">
+<button type="button" id="encounter-inspect" disabled>Inspect trace</button>
+<button type="button" id="encounter-mark" disabled>Mark moment</button>
+</div>
+<p id="encounter-status" role="status">No saved turn selected.</p>
+<p id="encounter-summary" hidden></p>
+<pre id="encounter-events" tabindex="0" aria-label="Recorded stages in sequence order with host observation times" hidden></pre>
+</section>
+<div id="tasks"></div><section class="task"><h3>Red’s canonical character layers</h3><button id="owner-memory">Read from Second Brain</button><pre id="owner-result">Not loaded</pre></section><section class="task"><h3>Owned/shared Avatar memory</h3><button id="mount-owner">Mount Red’s memory</button><pre id="mount-result">Requires an exact Avatar namespace binding.</pre></section><section class="task"><h3>Shared memory sources</h3><p>Browse namespaces permitted by Red’s current owner policy. Select up to two sources for the next message, context build, or file task. Authorship remains with each source.</p><details><summary>Check another Avatar without loading records</summary>
 <form id="scope-check"><label for="scope-actor">Exact Avatar ID</label><input id="scope-actor" required maxlength="160" autocomplete="off">
 <label for="scope-namespace">Exact Second Brain namespace</label><input id="scope-namespace" required maxlength="160" autocomplete="off">
 <button type="submit">Check namespace metadata</button><p id="scope-reading" role="status">No records or game permissions are requested.</p></form></details>

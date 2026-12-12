@@ -456,6 +456,100 @@ function bindNpcRelationships(clearHistory=()=>{}){
 const showNpcRelationships=bindNpcRelationships(showNpcHistory.clear);
 window.addEventListener('pagehide',()=>showNpcRelationships(null));
 
+function bindEncounterTrace(){
+ const node=name=>$('#encounter-'+name);
+ const turn=node('turn'),inspect=node('inspect'),mark=node('mark');
+ const status=node('status'),summary=node('summary'),events=node('events');
+ const pending=new Map(),full=new Set();
+ let signature,selected='',epoch=0,waiting=false,ids=new Set();
+ const label=value=>typeof value==='string'&&value.length?value:'unknown';
+ const count=n=>Number.isSafeInteger(n)&&n>=0?n:'unknown';
+ const time=n=>Number.isSafeInteger(n)&&Math.abs(n)<=8640000000000000?new Date(n).toISOString():'unknown';
+ function controls(){
+  inspect.disabled=waiting||!ids.has(selected);
+  mark.disabled=inspect.disabled||full.has(selected);
+  mark.textContent=full.has(selected)?'Marker limit reached':pending.has(selected)?'Retry same marker':'Mark moment';
+ }
+ function clear(message){
+  summary.hidden=events.hidden=true;
+  summary.textContent=events.textContent='';
+  status.textContent=message;
+ }
+ turn.onchange=()=>{
+  epoch++;
+  selected=ids.has(turn.value)?turn.value:'';
+  clear(!selected?'No saved turn selected.':pending.has(selected)?
+   'Marker delivery uncertain. Retry uses the same request.':
+   'Inspect a snapshot or add a timestamped marker to this turn. No prompt text is recorded by the marker.');
+  controls();
+ };
+ async function read(write){
+  if(waiting||!ids.has(selected)||selected!==turn.value||(write&&full.has(selected)))return;
+  const turn_id=selected,current=epoch;
+  waiting=true;
+  clear(write?'Recording marker…':'Reading trace…');
+  controls();
+  try{
+   if(write&&!pending.has(turn_id))pending.set(turn_id,crypto.randomUUID());
+   const result=await api('/v1/harness/encounter-'+(write?'mark':'trace'),
+    write?{turn_id,request_id:pending.get(turn_id)}:{turn_id});
+   if(result?.schema!=='hapa.encounter-trace/v1'||result.turn_id!==turn_id||
+      !Array.isArray(result.events)||result.events.length>128)throw Error();
+   if(write)pending.delete(turn_id);
+   if(current!==epoch)return;
+   const origin=result.source==='fixture'?'Fixture':result.source==='journal'?'Host journal observation':'Source unknown';
+   status.textContent=(write?'Marker recorded. ':'')+origin+' · snapshot only. Inspect again to refresh.';
+   const elapsed=count(result.elapsed_ms);
+   summary.textContent=[
+    label(result.state)+' · '+(elapsed==='unknown'?'elapsed time unknown':elapsed+' ms elapsed'),
+    'Admitted '+time(result.admitted_at),
+    'Turn '+turn_id,
+    'Profile '+label(result.profile_id)+' · model '+label(result.model_id),
+    'Prepared input tokens '+count(result.input_tokens)+' · out '+count(result.output_tokens)+' · dispatches '+count(result.model_requests),
+    'Context digest '+label(result.context_digest),
+    result.audio?.reason==='audio_not_attached'?'Audio unavailable · no audio attached. Deadline misses and dropouts unknown.':'Audio measurements unknown.',
+    result.truncated===true?'Partial trace · some stages omitted.':result.truncated===false?'Recorded stages':'Trace coverage unknown'
+   ].join('\n');
+   const spans=new Map((result.spans??[]).map(span=>[span.dispatch_sequence,span]));
+   events.textContent=result.events.map(event=>{
+    const stage=event.type==='encounter_marker'?'★ Human marker':label(event.type).replaceAll('_',' ');
+    const when=time(event.observed_at);
+    const offset=when!=='unknown'&&time(result.admitted_at)!=='unknown'?event.observed_at-result.admitted_at:null;
+    const span=spans.get(event.sequence);
+    const detail=span?(count(span.elapsed_ms)==='unknown'?' · duration unknown':' · '+span.elapsed_ms+' ms duration'):'';
+    return '#'+count(event.sequence)+'  '+(offset===null?when:(offset>=0?'+':'')+offset+' ms')+'  '+stage+detail;
+   }).join('\n')||'No stages returned.';
+   summary.hidden=events.hidden=false;
+  }catch(error){
+   if(write&&error.message==='encounter_marker_limit'){
+    pending.delete(turn_id);
+    full.add(turn_id);
+    if(current===epoch)clear('This turn has eight markers. Inspect the trace to review them.');
+    return;
+   }
+   if(current===epoch)clear(write?'Marker delivery uncertain. Retry uses the same request.':'Trace unavailable. Inspect again to retry.');
+  }finally{waiting=false;controls();}
+ }
+ inspect.onclick=()=>read(false);
+ mark.onclick=()=>read(true);
+ return rows=>{
+  // Reuse the existing turn list. No trace reads or writes during refresh.
+  const choices=(rows??[]).filter(t=>t.id&&(t.kind==='chat'||t.kind==='worker')).map(t=>
+   [t.id,(t.kind==='worker'?'File task':'Chat')+' · '+label(t.state)+' · '+label(t.profile_id)+' · '+t.id]).reverse();
+  const next=JSON.stringify(choices);
+  if(next===signature)return;
+  signature=next;
+  ids=new Set(choices.map(([id])=>id));
+  turn.replaceChildren(...choices.map(([id,title])=>{
+   const option=document.createElement('option');option.value=id;option.textContent=title;return option;
+  }));
+  turn.disabled=!choices.length;
+  turn.value=ids.has(selected)?selected:choices[0]?.[0]??'';
+  if(turn.value!==selected||!selected)turn.onchange();
+ };
+}
+const setEncounterTurns=bindEncounterTrace();
+
 function taskCard(task,opened){
  const el=document.createElement('article'),title=document.createElement('h3'),state=document.createElement('span');
  const actions=document.createElement('div'),details=document.createElement('details');
@@ -516,6 +610,7 @@ async function refresh(){if(busy)return;busy=true;try{
  if(signature!==redSignature){$('#red-messages').replaceChildren();for(const turn of chatTurns){const item=document.createElement('div');item.className='message';const label=document.createElement('small');label.textContent=`You · ${turn.profile_id}${turn.route?' · '+turn.route.mode:''}`;const question=document.createElement('p');question.textContent=turn.input;const answer=document.createElement('p');answer.textContent=turn.response??`${turn.state}${turn.reason?' · '+turn.reason:''}`;item.append(label,question,answer);if(turn.route){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect routing decision';pre.textContent=JSON.stringify(turn.route,null,2);details.append(summary,pre);item.append(details);}if(turn.capture_completeness){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Inspect capture coverage';pre.textContent=JSON.stringify(turn.capture_completeness,null,2);details.append(summary,pre);item.append(details);}$('#red-messages').append(item);}redSignature=signature;}
  const active=redTurn&&!['answered','failed','stopped','held','outcome-unknown'].includes(redTurn.state);$('#red-stop').disabled=!active;$('#red-status').textContent=redDraft?'A new conversation about the saved review is prepared. Review the prompt, then send it.':redTurn?`${redTurn.state} · source capture ${redTurn.canonical_sync?.status??'unknown'}${redTurn.canonical_sync?.pending_events?' ('+redTurn.canonical_sync.pending_events+' pending)':''}${redTurn.native_capture?.status==='held'?' · native capture held':''} · experimental profile`:'Ready for a local conversation when configured.';
  workerTurns=(snapshot.chat_turns??[]).filter(t=>t.kind==='worker');renderWorker();
+ setEncounterTurns(snapshot.chat_turns);
  const taskSignature=JSON.stringify(snapshot.tasks);
  if(taskSignature!==renderedTasks){
  const opened=new Set([...document.querySelectorAll('#tasks details[open]')].map(d=>d.dataset.task));
@@ -531,7 +626,7 @@ async function refresh(){if(busy)return;busy=true;try{
  showNpcProposals(capabilities);
  showNpcRelationships(capabilities);
  showNpcHistory(capabilities);
- }catch(e){showManualProfiles(null);showContextSkills(null);clearPrepared();showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
+ }catch(e){setEncounterTurns(null);showManualProfiles(null);showContextSkills(null);clearPrepared();showNpcDialogue(null);showNpcProposals(null);showNpcRelationships(null);showNpcHistory(null);failures++;$('#connection').textContent='Connection interrupted. Durable work remains available; use Refresh to reconnect.';showError(e);}finally{busy=false;}
 }
 async function poll(){await refresh();if(failures<3&&!document.hidden)timer=setTimeout(poll,1500);}
 $('#refresh').onclick=()=>{clearTimeout(timer);poll();};document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});window.addEventListener('pagehide',()=>clearTimeout(timer));

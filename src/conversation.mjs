@@ -15,6 +15,7 @@ export class Conversation {
   exact(this.config,['profiles','worker','routing']);
   if(this.config.routing){exact(this.config.routing,['default_profile','retrieval_profile','deep_profile']);for(const profile of Object.values(this.config.routing))if(!this.config.profiles[profile])fail('route_profile_unavailable');}
   const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
+  this.profileDigests=new Map(manifest.profiles.map(p=>[p.id,hash(p)]));
   this.manualProfiles=new Set(manifest.profiles.filter(p=>p.manual_only===true).map(p=>p.id));
   for(const [pid,p] of Object.entries(this.config.profiles)){
    exact(p,['id','baseUrl','modelId','contextWindow','maxTokens']);const source=manifest.profiles.find(v=>v.id===pid);
@@ -119,6 +120,8 @@ export class Conversation {
    this.rt.j.capacity({events:100,bytes:2097152});
    conversation??={id:cid,kind,mount_id:mount.id,avatar_id:mount.avatar_id,created_at:Date.now()};if((conversation.kind??'chat')!==kind)fail('conversation_kind_conflict');this.rt.j.put('red-conversation',conversation);
    const turn={id:id('chat-turn'),run_id:id('pi-run'),kind,generation:1,conversation_id:cid,mount_id:mount.id,profile_id:route.profile_id,route,input:input.text,...(input.shared_namespace_ids?.length?{shared_namespace_ids:input.shared_namespace_ids}:{}),correction:input.correction??null,state:'queued',created_at:Date.now(),attempts:0};
+   turn.trace_source=this.owner.config.integration==='live-owner'?'journal':'fixture';
+   turn.trace_profile_digest=this.profileDigests.get(turn.profile_id);
    this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;this.rt.j.put('chat-turn',turn);const seq=this.event(turn,'conversation_admitted',{text:input.text,correction:turn.correction,profile:turn.profile_id,conversation_id:cid,route,durable:true,canonical_sync:'pending'});
    return {turn_id:turn.id,conversation_id:cid,state:'queued',route,admission_sequence:seq,canonical_sync:'pending',fixture:false,qualification:'experimental; not F01 or human accepted'};
   }));
@@ -138,6 +141,8 @@ export class Conversation {
    if(this.rt.j.all('chat-turn').filter(t=>!settled.has(t.state)).length>=8)fail('conversation_queue_full',undefined,503);
    this.rt.j.capacity({events:100,bytes:2097152});
    const turn={id:id('chat-turn'),run_id:id('pi-run'),kind:'worker',generation:(parent.generation??1)+1,conversation_id:parent.conversation_id,mount_id:parent.mount_id,profile_id:parent.profile_id,input:parent.input,...(parent.shared_namespace_ids?{shared_namespace_ids:parent.shared_namespace_ids}:{}),correction:parent.correction,state:'queued',created_at:Date.now(),attempts:0,resume_parent:parent.id,resume_instruction:input.text};
+   turn.trace_source=this.owner.config.integration==='live-owner'?'journal':'fixture';
+   turn.trace_profile_digest=this.profileDigests.get(turn.profile_id);
    this.rt.j.reserve(turn.id,{bytes:32*1024*1024,events:160});turn.reservation_id=turn.id;parent.resume_successor=turn.id;this.rt.j.put('chat-turn',parent);this.rt.j.put('chat-turn',turn);
    const seq=this.event(turn,'native_resume_admitted',{parent_turn_id:parent.id,parent_run_id:parent.run_id,instruction:input.text,generation:turn.generation,canonical_sync:'pending'});
    return {turn_id:turn.id,parent_turn_id:parent.id,conversation_id:turn.conversation_id,state:turn.state,admission_sequence:seq,canonical_sync:'pending',fixture:false};
