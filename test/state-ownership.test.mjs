@@ -4,7 +4,7 @@ import {mkdtempSync,rmSync,readdirSync,readFileSync,writeFileSync,realpathSync,s
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {startServer} from '../src/server.mjs';
-import {inspectStateOwnership} from '../src/state-guard.mjs';
+import {inspectStateLock,inspectStateOwnership} from '../src/state-guard.mjs';
 
 function setup(t){
  const root=realpathSync(mkdtempSync(join(tmpdir(),'hapa-lease-')));
@@ -40,4 +40,17 @@ test('invalid, linked and inaccessible PID probes never imply a stopped writer',
  t.mock.method(process,'kill',()=>{throw Object.assign(Error(),{code:'EPERM'});});
  assert.equal(inspectStateOwnership({root}).supervisor,'unverified');
  await assert.rejects(startServer({root}),{code:'supervisor_reconciliation_required'});
+});
+
+test('a stale vision lease cannot admit startup by its role alone',async t=>{
+ const root=setup(t),path=join(root,'state-operation.lock');
+ const {stateLease}=await import('../src/state-guard.mjs');
+ const release=stateLease(root,'vision-analyze');
+ assert.equal(inspectStateLock(path,true),'process-present');
+ const before=readFileSync(path);
+ t.mock.method(process,'kill',()=>{throw Object.assign(Error(),{code:'ESRCH'});});
+ await assert.rejects(startServer({root}),{code:'state_operation_locked'});
+ assert.deepEqual(readFileSync(path),before);
+ assert.deepEqual(readdirSync(root),['state-operation.lock']);
+ release();
 });
