@@ -12,7 +12,7 @@ function regular(path,max){const fd=openSync(path,constants.O_RDONLY|constants.O
 function json(path,max=1048576){return JSON.parse(regular(path,max));}
 function directory(path){const s=lstatSync(path);if(!s.isDirectory()||s.isSymbolicLink())refuse('release_directory');}
 function privateDirectory(path){directory(path);const s=lstatSync(path);if(s.uid!==process.getuid()||(s.mode&0o077))refuse('release_private_root');}
-function cleanPath(path){return /^(src\/[a-z0-9-]+\.mjs|public\/(app\.js|index\.html|style\.css)|profiles\/[a-zA-Z0-9._-]+\.(json|yaml)|scripts\/(pack-context\.py|release\.mjs|state\.mjs)|licenses\/[a-zA-Z0-9._-]+|docs\/[a-zA-Z0-9._-]+\.md|README\.md|AGENTS\.md|package\.json)$/.test(path);}
+function cleanPath(path){return /^(src\/[a-z0-9-]+\.mjs|public\/(app\.js|index\.html|style\.css)|profiles\/[a-zA-Z0-9._-]+\.(json|yaml)|scripts\/(pack-context\.py|release\.mjs|state\.mjs)|licenses\/[a-zA-Z0-9._-]+|docs\/[a-zA-Z0-9._-]+\.md|LICENSE|LICENSING\.md|README\.md|AGENTS\.md|package\.json)$/.test(path);}
 function inventory(root,prefix=''){
  const out=[];for(const name of readdirSync(join(root,prefix))){const path=prefix?prefix+'/'+name:name,s=lstatSync(join(root,path));if(s.isSymbolicLink())refuse('release_symlink');if(s.isDirectory())out.push(...inventory(root,path));else if(s.isFile())out.push(path);else refuse('release_special_file');if(out.length>512)refuse('release_inventory_bound');}return out.sort();
 }
@@ -24,6 +24,7 @@ function safeParents(root,path){let p=root;for(const part of path.split('/').sli
 
 export function buildPackage(root){
  root=realpathSync(root);const paths=['README.md','AGENTS.md','package.json','scripts/pack-context.py','scripts/release.mjs','scripts/state.mjs'];
+ for(const p of ['LICENSE','LICENSING.md'])if(existsSync(join(root,p)))paths.push(p);
  for(const dir of ['src','public','profiles','licenses','docs']){directory(join(root,dir));for(const p of inventory(join(root,dir)))if(cleanPath(dir+'/'+p))paths.push(dir+'/'+p);}
  if(paths.length>RELEASE_LIMITS.files)refuse('release_inventory_bound');let sourceBytes=0;
  const files=paths.sort().map(path=>{safeSourceParents(root,path);const body=regular(join(root,path),RELEASE_LIMITS.file_bytes);sourceBytes+=body.length;if(sourceBytes>RELEASE_LIMITS.source_bytes)refuse('release_source_bound');return {path,bytes:body.length,sha256:digest(body),body:body.toString('base64')};});
