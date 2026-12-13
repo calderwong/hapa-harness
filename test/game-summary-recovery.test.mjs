@@ -4,6 +4,8 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Runtime} from '../src/runtime.mjs';
+import {CaptureSync} from '../src/capture-sync.mjs';
+import {hash} from '../src/contract.mjs';
 import {GameSummaries,GAME_SUMMARY_SCHEMA} from '../src/game-summary.mjs';
 
 const input={
@@ -34,5 +36,43 @@ test('partial match retry after reopen does not enqueue again or reuse a receipt
   assert.throws(()=>open(rt,'fixture-game-one').record({...input,match_id:'typed',replay:{...input.replay,replay_hash:['b'.repeat(64)]}}),{code:'game_summary_replay'});
   assert.equal(count(),1);
   assert.equal(rt.j.pending(),1);
+ }finally{rt?.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('lost acknowledgement for a partial match reconciles by exact lookup after reopening',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'hapa-match-capture-'));
+ const ns='fixture-game-one';
+ let rt,stored=null,appends=0;
+ const owner={
+  config:{namespaceId:ns,principalId:'fixture-principal',integration:'test'},
+  async call(operation,args){
+   if(operation==='lookup')return stored&&stored.operation_id===args.operation_id?{status:'committed',receipt:stored}:{status:'not_found'};
+   if(operation==='head')return {namespace_id:ns,head:{sequence:0,digest:null}};
+   assert.equal(operation,'append');
+   assert.equal(++appends,1);
+   assert.equal(hash(args.event_json),args.event_sha256);
+   assert.equal(JSON.parse(args.event_json).payload.result.outcome,'unfinished');
+   stored={contract:'hapa.harness-capture/v1',source_commitment:'committed',namespace_id:ns,recorded_by:'fixture-principal',
+    operation_id:args.operation_id,event_sha256:args.event_sha256,sequence:1,digest:'c'.repeat(64)};
+   return {receipt:stored};
+  }
+ };
+ try{
+  rt=new Runtime(dir);
+  const rec=open(rt,ns).record(input);
+  const interrupted=await new CaptureSync(rt.j,owner,{fault:stage=>{if(stage==='after_owner_commit')throw new Error('synthetic lost acknowledgement');}}).step();
+  assert.equal(interrupted.status,'pending_reconciliation');
+  assert.equal(rt.j.pending(),1);
+  rt.close();rt=null;
+  rt=new Runtime(dir);
+  assert.equal(open(rt,ns).record(input).event_id,rec.event_id);
+  const sync=new CaptureSync(rt.j,owner);
+  const recovered=await sync.step();
+  assert.equal(recovered.status,'committed');
+  assert.equal(recovered.event_id,rec.event_id);
+  assert.deepEqual(recovered.receipt,stored);
+  assert.equal(rt.j.pending(),0);
+  assert.equal((await sync.step()).status,'caught_up');
+  assert.equal(appends,1);
  }finally{rt?.close();rmSync(dir,{recursive:true,force:true});}
 });
