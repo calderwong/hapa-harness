@@ -43,7 +43,7 @@ export class GameSummaries {
   if(!Number.isSafeInteger(input.result.tick)||input.result.tick<0)fail('game_summary_tick');
   exact(input.replay,['verified','final_fingerprint','replay_hash']);
   if(typeof input.replay.verified!=='boolean')fail('game_summary_replay');
-  for(const k of ['final_fingerprint','replay_hash'])if(input.replay[k]!==null&&!/^[a-f0-9]{64}$/.test(String(input.replay[k])))fail('game_summary_replay');
+  for(const k of ['final_fingerprint','replay_hash'])if(input.replay[k]!==null&&(typeof input.replay[k]!=='string'||!/^[a-f0-9]{64}$/.test(input.replay[k])))fail('game_summary_replay');
   return ids;
  }
  // What the Harness itself answered for this match, from its local journal.
@@ -69,7 +69,7 @@ export class GameSummaries {
   const digest=hash(input),namespace=this.capture.owner.config.namespaceId;
   return this.j.transaction(()=>{
    const prior=this.j.get('game-summary',input.match_id);
-   if(prior){if(prior.input_digest!==digest)fail('request_conflict','A different summary was already recorded for this match.',409);return {...prior,state:'already_recorded'};}
+   if(prior){if(prior.namespace_id!==namespace)fail('capture_binding_changed',undefined,409);if(prior.input_digest!==digest)fail('request_conflict','A different summary was already recorded for this match.',409);return {...prior,state:'already_recorded'};}
    this.j.capacity({events:1,bytes:65536});
    const payload={schema:'hapa.game-summary/1',game:input.game,run_id:input.run_id,match_id:input.match_id,scenario:input.scenario,seats:input.seats,
     result:input.result,replay:input.replay,input_digest:digest,
