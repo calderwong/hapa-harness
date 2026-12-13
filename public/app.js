@@ -91,6 +91,17 @@ function renderWorker(){
  $('#worker-stop').disabled=!workerTurn||['worker-finished','stopped','failed','held','outcome-unknown'].includes(workerTurn.state);
 }
 $('#worker-history').onchange=()=>{selectedWorkerId=$('#worker-history').value;renderWorker();};
+function applyTaskStatus(current,taskId,inspected){
+ if(!current||inspected?.id!==taskId||!Number.isSafeInteger(inspected.generation)
+    ||inspected.generation<Number(current.dataset.generation))return false;
+ const badge=current.parentElement.querySelector('.state');
+ badge.className=`state ${inspected.state}`;
+ badge.textContent=`${inspected.state} · generation ${inspected.generation} · sync ${inspected.canonical_sync.status}`;
+ current.querySelector('pre').textContent=JSON.stringify(inspected,null,2);
+ current.dataset.generation=String(inspected.generation);
+ current.open=true;
+ return true;
+}
 async function refresh(){if(busy)return;busy=true;try{
  const snapshot=await api('/v1/harness/snapshot');mount=snapshot.mounts.find(m=>m.fixture)??mount;conversation=snapshot.conversations.find(c=>c.mount_id===mount?.id)?.id??conversation;
  if(!redDraft)redConversation=snapshot.red_conversations?.filter(c=>(c.kind??'chat')==='chat').at(-1)??redConversation;
@@ -109,16 +120,11 @@ async function refresh(){if(busy)return;busy=true;try{
   actions.append(button('Status',async()=>{
    const inspected=await api(`/v1/harness/tasks/${encodeURIComponent(task.id)}`);
    const current=document.querySelector(`#tasks details[data-task="${CSS.escape(task.id)}"]`);
-   if(!current)return;
-   const badge=current.parentElement.querySelector('.state');
-   badge.className=`state ${inspected.state}`;
-   badge.textContent=`${inspected.state} · generation ${inspected.generation} · sync ${inspected.canonical_sync.status}`;
-   current.querySelector('pre').textContent=JSON.stringify(inspected,null,2);
-   current.open=true;
+   if(current&&!applyTaskStatus(current,task.id,inspected))throw Error('Status response was stale or for another task. Showing the latest snapshot.');
   }));
   actions.append(button('Steer',async()=>{steeringTask=task;$('#steer-text').value=task.objective;$('#steer-error').textContent='';$('#steer-dialog').showModal();$('#steer-text').focus();},done));
   const stop=button('Stop',async()=>{await api(`/v1/harness/tasks/${task.id}/stop`,{request_id:crypto.randomUUID()});await refresh();},done);stop.className='stop';actions.append(stop);el.append(actions);
-  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);addTaskTimeline(details,task);el.append(details);$('#tasks').append(el);
+  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');details.dataset.task=task.id;details.dataset.generation=String(task.generation);details.open=opened.has(task.id);summary.textContent='Inspect provenance, runs & receipts';pre.textContent=JSON.stringify(task,null,2);details.append(summary,pre);addTaskTimeline(details,task);el.append(details);$('#tasks').append(el);
  }
  renderedTasks=taskSignature;
  }
