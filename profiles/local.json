@@ -551,5 +551,44 @@
       },
       "wire_normalization": "lmstudio-openai-tools/v1"
     }
+  ],
+  "context_only": [
+    {
+      "id": "inkling-2-mini-4bit",
+      "repository": "mlx-community/Inkling-2-Mini-4bit",
+      "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+      "quantization": "4bit",
+      "license": null,
+      "context_only": true,
+      "context_window": 8192,
+      "output_reserve": 512,
+      "context_budget": 6144,
+      "max_user_tokens": 1024,
+      "thinking": false,
+      "tools": [],
+      "tokenizer_runtime": "transformers==5.20.2",
+      "template_variables": {
+        "reasoning_effort": "none"
+      },
+      "response_boundary": "inkling-visible/v1",
+      "execution_qualification": "Offline context only. No approved inference, role decision, worker or audio binding.",
+      "artifacts": [
+        {
+          "bytes": 26178678,
+          "file": "tokenizer.json",
+          "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+        },
+        {
+          "bytes": 2882,
+          "file": "tokenizer_config.json",
+          "sha256": "2090107583ef1cd15a08cb644e3218dafe62f29dbadf5c8026839d13b8b24dde"
+        },
+        {
+          "bytes": 6868,
+          "file": "chat_template.jinja",
+          "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc"
+        }
+      ]
+    }
   ]
 }

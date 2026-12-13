@@ -15,6 +15,8 @@ export function participantViewCheck(view){
  return view;
 }
 const manifest=JSON.parse(readFileSync(new URL('../profiles/local.json',import.meta.url),'utf8'));
+// Compiler-only profiles stay out of every dispatch registry.
+const contextProfiles=[...manifest.profiles,...(manifest.context_only??[])];
 const sourceRecord=r=>({id:r.record_id,owner_avatar_id:r.owner_avatar_id,author:r.authored_by,classification:r.classification,
  revision:r.sequence,digest:r.digest,sources:r.sources,content:r.content,change_type:r.change_type,
  origin:r.producer?.origin??'unknown',related_records:r.related_records});
@@ -26,11 +28,11 @@ export class ModelContext {
   exact(this.config,['python','profiles','skillsConfig']);
   this.skills=this.config.skillsConfig?new SkillMount(this.config.skillsConfig):null;
   if(typeof this.config.python!=='string'||!this.config.python.startsWith('/'))fail('context_python_required');
-  for(const [id,b] of Object.entries(this.config.profiles)){exact(b,['artifactDirectory']);if(!manifest.profiles.some(p=>p.id===id)||!b.artifactDirectory?.startsWith('/'))fail('context_profile_binding_invalid');}
+  for(const [id,b] of Object.entries(this.config.profiles)){exact(b,['artifactDirectory']);if(!contextProfiles.some(p=>p.id===id)||!b.artifactDirectory?.startsWith('/'))fail('context_profile_binding_invalid');}
   this.active=null;this.child=null;this.workerExit=null;this.fault=null;this.closed=false;this.counter=0;this.buffer=Buffer.alloc(0);
  }
  status(){return {state:this.closed?(this.child?'closing':'closed'):this.fault?'held':this.active?'preparing':this.child?'resident':'cold',reason:this.fault,worker_pid:this.child?.pid??null,requests_started:this.counter,cache_slots:1,automatic_retry:false,peak_rss_bytes:this.lastWorker?.peak_rss_bytes??null};}
- profiles(){return manifest.profiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
+ profiles(){return contextProfiles.filter(p=>this.config.profiles[p.id]).map(p=>({id:p.id,digest:hash(p),context_budget:p.context_budget,context_window:p.context_window,tools:p.tools,execution_qualification:p.execution_qualification}));}
  async compile({mount,owner,request,profileId,correction=null,tasks=[],history=[],skillIds=[],prepare=false,toolGrants=[],selection=null,participantView=null,contextBudget=null,reviewPacket=null}){
   if(this.active)fail('context_busy',undefined,503);
   text(request,'request',8000);if(correction!==null)text(correction,'correction',8000);
@@ -51,8 +53,9 @@ export class ModelContext {
    identifier(reviewPacket.job_id);
    if(!['context-selection','optimizer-selection'].includes(reviewPacket.target)||!Array.isArray(reviewPacket.evidence)||!reviewPacket.evidence.length||reviewPacket.evidence.length>32||Buffer.byteLength(JSON.stringify(reviewPacket))>16384)fail('review_context_bound');
   }
-  const baseProfile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
+  const baseProfile=contextProfiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
   if(!baseProfile||!binding)fail('context_profile_unavailable',undefined,503);
+  if(baseProfile.context_only&&(participantView||toolGrants.length||reviewPacket!==null))fail('offline_context_only');
   // Host-only game attenuation; never enlarge a registered profile or discard
   // mandatory sources to satisfy a smaller budget. Author paths stay unchanged.
   if(contextBudget!==null&&(!participantView||!Number.isSafeInteger(contextBudget)||contextBudget<1024||contextBudget>baseProfile.context_budget))fail('participant_context_budget_invalid');
@@ -92,8 +95,9 @@ export class ModelContext {
  async measure({profileId,messages,tools=[],maxTokens}){
   assertSecretFree({messages,tools});
   if(this.active)fail('context_busy',undefined,503);
-  const profile=manifest.profiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
+  const profile=contextProfiles.find(p=>p.id===profileId),binding=this.config.profiles[profileId];
   if(!profile||!binding)fail('context_profile_unavailable',undefined,503);
+  if(profile.context_only&&tools.length)fail('offline_context_only');
   if(!Number.isSafeInteger(maxTokens)||maxTokens<1||maxTokens>profile.output_reserve)fail('native_output_bound');
   return this.invoke(JSON.stringify({operation:'measure-wire',profile,artifact_directory:binding.artifactDirectory,messages,tools,max_tokens:maxTokens}));
  }

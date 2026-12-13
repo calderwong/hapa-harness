@@ -92,3 +92,23 @@ checks and receipts stay under1MiB within the existing whole-task20GiB ceiling.
 Live state/recovery allocations and model/capture quotas are unchanged. One
 file-based actual read verifies native child exit, with deterministic cancellation,
 force-kill and unavailable fixtures before deployment.
+
+## Inkling Mini preparation
+
+The optional `context_only` entry for `inkling-2-mini-4bit` pins three
+tokenizer files. An operator can bind its artifact directory for private
+`compile-context` inspection without adding a native execution profile.
+Keep the existing game provider separate. The provisional offline limits
+are 8,192 tokens in total, 6,144 for context, 1,024 for user input and
+512 for output. They do not attest a backend capacity.
+
+For plain text the Mini template needs explicit effort `none` plus the
+two-token visible model opening used by the local MLX game adapter.
+Both the context packer and wire measurement enforce that overhead.
+To reproduce with a private, isolated context configuration, set
+`HAPA_MINI_TEST_CONFIG` and run `node --test test/inkling-context.test.mjs`.
+The installed tokenizer counted 66 tokens for the small fixture and 360
+for the mandatory-memory example on both preparation and wire measurement.
+No inference was required. Native transport, exact serving token parity,
+structured replies, license, cancellation, simultaneous residency and
+latency remain unqualified.
