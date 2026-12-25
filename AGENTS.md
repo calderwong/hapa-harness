@@ -119,3 +119,7 @@ The [GitHub snapshot](https://github.com/calderwong/hapa-harness/tree/hapa-board
 is public and historical. Use Overwatch for current state and append task or
 strategy changes there. Keep the private-only publisher held. Never edit the
 generated branch by hand or export raw events, comments, memory or local evidence.
+
+## Code and documentation always sync — 2026-12-25
+
+Push what you commit, at once. Code and documentation always sync to this repository's home on GitHub, public or private, and nobody asks Calder about it. Data that a running copy made follows `.hapa/sync.json`; without a rule it stays. Keys never go. Never force. The rule: [Code, documentation and data](https://github.com/calderwong/hapa/blob/main/docs/CODE_DOCS_AND_DATA.md).
