@@ -1,5 +1,8 @@
 # Hapa Harness
 Read README.md and docs/BUILD_STATE.md first. Keep the separate source requirements unchanged.
+
+Read README.md and docs/BUILD_STATE.md first. The owner retains the
+original source requirements. Preserve those originals.
 One supervisor, one application contract. Keep fixture and real integrations
 separate. Second Brain owns canonical memory. Never create a fallback memory DB.
 Verification follows Loose Screws below: focused checks during assembly;
@@ -14,6 +17,9 @@ process topology, recovery, and current authorization.
 Project: `hapa-app-hapa-harness`.
 Resolve the private Overwatch installation through the operator registry.
 GitHub carries a reviewed development projection only.
+
+Board: http://127.0.0.1:5181/?project=hapa-app-hapa-harness
+Owner repository: [Overwatch Kanban](https://github.com/calderwong/hapa-overwatch-kanban).
 Use the owner's API or `bin/overwatch-kanban.mjs` CLI; append events to the
 owner-managed log, never rewrite historical lines. Read current state before
 resuming; choose the first unfinished user outcome. At meaningful changes record
@@ -33,6 +39,8 @@ through Hapa Harness local vision profiles, with no paid fallback; review local
 outputs once in aggregate. Preserve accepted work, lane-specific stops, and
 per-item lineage. Do not restart old coupled helpers or rebuild context after
 every batch. See the Dreamer owner's `docs/INDEPENDENT_PIPELINES.md`.
+
+every batch. See [the Dreamer integration contract](docs/DREAMER_VISION.md).
 
 This supersedes conflicting serial-flow instructions. It does not resume workers,
 reset historical requests, or claim a complete source inventory or backup.
@@ -106,9 +114,8 @@ the phases into one short pass. Full policy: `docs/workflows/LOOSE_SCREWS.md` v1
 
 ## Repository board attachment
 
-Read `.hapa/board.json` and `docs/REPOSITORY_BOARD.md` for the canonical board
-identity and GitHub projection. Preserve this binding when moving/cloning the
-repository. Append task/strategy updates through Overwatch; do not hand-edit
-the generated `hapa-board` branch or include private comments, raw history,
-local evidence or memory in publication fields. The existing owner publishes
-after changes; inspect its visible receipt before claiming GitHub is current.
+Preserve the [binding](.hapa/board.json) and read the [board guide](docs/REPOSITORY_BOARD.md).
+The [GitHub snapshot](https://github.com/calderwong/hapa-harness/tree/hapa-board)
+is public and historical. Use Overwatch for current state and append task or
+strategy changes there. Keep the private-only publisher held. Never edit the
+generated branch by hand or export raw events, comments, memory or local evidence.
