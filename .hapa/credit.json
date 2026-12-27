@@ -1,0 +1,74 @@
+{
+  "schema": "hapa.credit/1",
+  "name": "Hapa Harness",
+  "what": "Directs an Avatar through long work: supervisor, journal, choice of context, tools and memory",
+  "shelf": "orchestration",
+  "license": "AGPL-3.0-or-later",
+  "elsewhere": [
+    {
+      "paths": "docs/**, *.md",
+      "license": "CC-BY-4.0",
+      "why": "Pages and protocols issued for reuse, as LICENSING.md says"
+    },
+    {
+      "paths": "licenses/**, evidence/upstream-notices.json",
+      "license": "their own",
+      "why": "Notices of others, unchanged"
+    }
+  ],
+  "reserved": [
+    "The name Hapa and its signs",
+    "Music, pictures and Avatars as characters, unless their own Card says otherwise",
+    "Models and the programs that run them (Raon, Qwen, MLX, LM Studio): under their own terms, as docs/UPSTREAM_PROVENANCE.md says",
+    "Turns and private records that were not released"
+  ],
+  "link": "https://github.com/calderwong/hapa-harness",
+  "holds": [
+    {
+      "name": "Hapa.ai / Calder Wong"
+    }
+  ],
+  "made": [
+    {
+      "who": "Calder Wong",
+      "did": "the idea, the direction and the decisions",
+      "shows": "149 commits by December 27, 2026"
+    },
+    {
+      "who": "Codex",
+      "did": "worked on it",
+      "shows": "21 commits by December 27, 2026"
+    },
+    {
+      "who": "Loom",
+      "did": "worked on it",
+      "shows": "2 commits by December 27, 2026"
+    },
+    {
+      "who": "Claude Opus 5.5",
+      "did": "wrote along",
+      "shows": "13 commits by December 27, 2026"
+    },
+    {
+      "who": "Claude Opus 5.6",
+      "did": "wrote along",
+      "shows": "2 commits by December 27, 2026"
+    }
+  ],
+  "contains": [
+    {
+      "name": "Pi",
+      "by": "Mario Zechner and contributors",
+      "license": "MIT",
+      "url": "https://github.com/earendil-works/pi",
+      "where": "licenses/pi-MIT.txt",
+      "changed": "nothing. Only its notice lies here, the program is installed apart"
+    }
+  ],
+  "learned_from": [],
+  "parents": [],
+  "gaps": [
+    "Which agent wrote which part before December 2026: most commits carry only the name of Calder Wong",
+    "Who taught the ideas in it: nobody has linked that here yet"
+  ]
+}

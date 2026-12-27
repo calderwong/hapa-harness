@@ -1,6 +1,8 @@
 # Licensing scope
 
-First-party Hapa Harness code is MIT; see [LICENSE](LICENSE). Preserve the
+First-party Hapa Harness code is AGPL-3.0-or-later with
+[additional terms](LICENSE-ADDITIONS.md); see [LICENSE](LICENSE). What was taken
+from here under MIT before December 27, 2026 stays MIT. Preserve the
 separate notices in [licenses/](licenses/) and the terms of external code,
 models and other third-party material.
 

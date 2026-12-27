@@ -1,6 +1,7 @@
 {
   "name": "hapa-harness",
   "version": "0.2.0-prototype.1",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
   "engines": {

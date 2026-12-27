@@ -333,3 +333,7 @@ See [the preserved operating contract](docs/DREAMER_VISION.md). No worker is
 resumed by enabling these local adapters.
 
 Game results survive restarts. See [game recovery](docs/GAME_PARTICIPANT.md) and [explicit post-match review memory](docs/GAME_MEMORY.md), which requires a separate owner write grant.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE) with [additional terms](LICENSE-ADDITIONS.md): free to use, change and sell. Whoever passes on a changed version, or lets others use one over a network, gives them its source, and the line “Built on Hapa Harness, from Hapa” stays. What was taken from here under MIT before December 27, 2026 stays MIT. Who made it, what is in it from others and what is not given: [NOTICE.md](NOTICE.md). Why this license: [Licenses and credit](https://github.com/calderwong/hapa/blob/main/docs/LICENSING.md).

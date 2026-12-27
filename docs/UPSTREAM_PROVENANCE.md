@@ -7,7 +7,7 @@ Hapa did not develop that loop or the integrated model weights/inference engines
 
 | Relationship | Component and owner | Exact scope and evidence |
 | --- | --- | --- |
-| Owned | Hapa Harness | Supervisor, application contract, journal/outbox, presentation, context selection, bounded host tools, adapters and tests in this repository. The repository is private; no new public distribution license is assigned here. |
+| Owned | Hapa Harness | Supervisor, application contract, journal/outbox, presentation, context selection, bounded host tools, adapters and tests in this repository. AGPL-3.0-or-later with additional terms since December 27, 2026, MIT before; see [licensing scope](../LICENSING.md). |
 | Adapted | LM Studio virtual-model template | `profiles/qwen27-worker-model.yaml` adjusts the local Qwen worker's template/thinking settings. It does not change or claim authorship of Qwen weights. The original installed model profile remains separate. |
 | Integrated | Pi by Mario Zechner/contributors | Installed `@earendil-works/pi-coding-agent`0.80.2; native SDK loop retained. [Versioned package](https://github.com/earendil-works/pi/blob/v0.80.2/packages/coding-agent/package.json), [versioned MIT license](https://github.com/earendil-works/pi/blob/v0.80.2/LICENSE). License preserved in `licenses/pi-MIT.txt`. Pi/runtime code is not vendored. |
 | Integrated | Second Brain and Avatar Builder | Separately installed owners of canonical memory and identity/assets. Harness adapters and reversible owner patches do not transfer ownership to Harness. No private corpus or assets are bundled. |
